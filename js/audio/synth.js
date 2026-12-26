@@ -14,6 +14,8 @@ let ns=0x2F6E2B1;
 const rnd=()=>{ns^=ns<<13;ns^=ns>>>17;ns^=ns<<5;return(ns>>>0)/4294967296};
 const NN=32768, NOISE=new F(NN); for(let i=0;i<NN;i++)NOISE[i]=rnd()*2-1;
 let nAt=0; const noiseAt=()=>nAt=(nAt+7919)&(NN-1);
+/* every sound starts from its own place in the noise, so it is the same whatever was painted before it */
+const grain=(name,v)=>{let h=17;for(let i=0;i<name.length;i++)h=(h*31+name.charCodeAt(i))|0;nAt=(h*7+(v||0)*4099)&(NN-1)};
 
 /* ---------- small tools on arrays ---------- */
 /* a decaying sine as a two-term recursion: the cheapest honest partial there is */
@@ -143,7 +145,7 @@ const I={
 };
 for(const k in I){const q=I[k];q.zones=[];q.k=k;if(q.kit){for(let v=0;v<q.kit;v++)q.zones.push({m:60,v,d:null})}else for(let m=q.lo+1;m-2<=q.hi;m+=4)q.zones.push({m,d:null})}
 
-const paint=(q,z)=>{if(z.d)return z;const r=q.make(q.kit?z.m:hz(z.m),z.v);z.f=r.f||hz(z.m);z.loop=r.loop||null;z.d=level(r.d,q.kit?.16:.2);
+const paint=(q,z)=>{if(z.d)return z;grain(q.k,z.m*3+(z.v||0));const r=q.make(q.kit?z.m:hz(z.m),z.v);z.f=r.f||hz(z.m);z.loop=r.loop||null;z.d=level(r.d,q.kit?.16:.2);
   const w=synth.work;w.n++;w.samples+=z.d.length;return z};
 const zone=(q,m,v)=>q.kit?q.zones[(v||0)%q.kit]:q.zones[clamp(Math.round((m-q.lo-1)/4),0,q.zones.length-1)];
 
@@ -152,14 +154,14 @@ const jobs=[];let busy=0;
 const now=()=>(typeof performance!=='undefined'?performance:Date).now();
 function slice(){busy=0;const t0=now();while(jobs.length&&now()-t0<6)jobs.shift()();synth.work.ms+=now()-t0;if(jobs.length)wake()}
 function wake(){if(busy||typeof setTimeout==='undefined')return;busy=1;if(typeof requestIdleCallback==='function')requestIdleCallback(slice,{timeout:300});else setTimeout(slice,24)}
-const synth=SN.synth={SR,I,hz,TAU,NOISE,NN,SIN,TN,noiseAt,rnd,ring,lp,hp,bp,fadeIn,fadeOut,level,buf,wave,amps,held,pluck,work:{ms:0,n:0,samples:0},
+const synth=SN.synth={SR,I,hz,TAU,NOISE,NN,SIN,TN,noiseAt,grain,rnd,ring,lp,hp,bp,fadeIn,fadeOut,level,buf,wave,amps,held,pluck,work:{ms:0,n:0,samples:0},
   job(fn){jobs.push(fn);wake()},
   prepare(names){for(const k of names){const q=I[k];if(q)for(const z of q.zones)if(!z.d)jobs.push(()=>paint(q,z))}wake()},
   paintAll(names){const t=now();for(const k of names||Object.keys(I))for(const z of I[k].zones)paint(I[k],z);return now()-t},
   paint,zone};
 
 /* ---------- the room: 1.7 s of decaying noise that gets darker as it dies ---------- */
-function room(ctx){const sr=ctx.sampleRate,n=Math.round(1.7*sr),b=ctx.createBuffer(2,n,sr);
+function room(ctx){grain('room');const sr=ctx.sampleRate,n=Math.round(1.7*sr),b=ctx.createBuffer(2,n,sr);
   for(let c=0;c<2;c++){const d=b.getChannelData(c);let y=0,z=0,s=noiseAt(),e=0;
     for(let i=0;i<n;i++){const t=i/n;if(!(i&63))e=Math.exp(-6.2*t)*(i<.012*sr?i/(.012*sr):1);const k=.42*(1-t)*(1-t)+.05;
       y+=k*(NOISE[(s+i+((i>>15)*7001))&(NN-1)]-y);z+=k*(y-z);d[i]=z*e*(1+2*t)}

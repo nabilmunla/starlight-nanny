@@ -153,7 +153,7 @@ const V={dasha:[232,1.08,1,'aeoi',.06],gloria:[262,1.12,.86,'aoAe',.1],rex:[128,
 V.granny=V.zoya;for(let i=1;i<8;i++)V['guest'+i]=[[150,1,1,'oaey',.08],[240,1.1,1,'aeio',.08],[112,.93,.9,'ouya',.08],[270,1.14,1.1,'eiao',.08],[165,1,1,'yaeo',.1],[225,1.07,.9,'oaeu',.1],[134,.96,1.1,'aoye',.08]][i-1];
 const BEAST={biscuit:'bark',baron:'meow',oscar:'parrot',bosun:'gull',hen1:'hen',hen2:'hen',hen3:'hen',hen4:'hen',hen5:'hen',kittens:'meow'};
 const said={};
-function syllables(who){if(said[who])return said[who];const v=V[who]||V.guest1,w=v[3],S=[];for(let i=0;i<4;i++){const a=w[i],b=w[(i+1)%4],s=(.15+.035*(i%2))/v[2],on=i%3;
+function syllables(who){if(said[who])return said[who];const v=V[who]||V.guest1,w=v[3],S=[];Y.grain(who);for(let i=0;i<4;i++){const a=w[i],b=w[(i+1)%4],s=(.15+.035*(i%2))/v[2],on=i%3;
     S.push(end(throat(s,{f:(t,u)=>v[0]*(1+.07*Math.sin(Math.PI*u)-.04*u)+(who==='robot'?0:2*Math.sin(t*34)),path:on===0?'m'+a:on===1?'w'+a+b:a+b,amp:(t,u)=>Math.min(1,t*(on===2?28:45))*Math.pow(Math.sin(Math.PI*Math.pow(u,.62)),.75),scale:v[1],breath:v[4],q:4.5}),.2,.03))}
   return said[who]=S}
 
@@ -196,7 +196,7 @@ function watch(){const t=ctx.currentTime;if(!S)return;if(S.t!==sT||(S.n&&S.n.ph!
   for(const k of['rain','sea','wheels','fire','washer','dryer','sizzle','robot'])if(!!list[k]!==!!(looped[k]&&looped[k].own)){if(list[k])loopOn(k,list[k],true);else if(looped[k]&&looped[k].own)loopOff(k)}}
 const ground=()=>{const id=S&&S.P&&S.P.id;if(id==='yacht')return'step_deck';if(id==='granny'&&S.n.y>400&&S.spec&&S.spec.n>31)return'step_snow';if(id==='train')return'step_carpet';return S.n&&S.P&&S.P.rooms&&S.P.rooms.some(r=>/nurs|bed|liv/.test(r.id)&&S.n.x>r.x&&S.n.x<r.x+r.w&&S.n.y>r.y&&S.n.y<r.y+r.h)?'step_carpet':'step_wood'};
 
-const painted=(x,name,v)=>{x.b=x.b||[];return x.b[v]||(x.b[v]=x.make(v))};
+const painted=(x,name,v)=>{x.b=x.b||[];if(!x.b[v]){Y.grain(name,v);x.b[v]=x.make(v)}return x.b[v]};
 /* the shared doing: engine e, deck d, key tr */
 function perform(e,d,tr,name,o,t){const n=X[name]?name:ALIAS[name],x=X[n];if(!x)return false;o=o||{};const g=o.v==null?1:o.v;x.i=(x.i|0)+1;
   if(x.play){x.play((k,m,at,len,v)=>e.note(d,{k,m:m+tr+(o.semi||0),t:t+at,d:len,v:clamp(v*Math.pow(g,.67),.03,1)}),{i:x.i,n:o.n==null?x.i:o.n,v2:x.i});return true}

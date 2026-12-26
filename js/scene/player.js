@@ -145,7 +145,7 @@ function caption(box,lines,mode,small){const f=small?.92:1,els=[];
 
 /* how large the picture is on this phone; the words keep their place below it */
 function measure(){const V=SN.view,cs=getComputedStyle(document.documentElement),h=V.vh,w=V.vw,small=h<600,probe=div({position:'absolute',visibility:'hidden',paddingTop:'var(--st)',paddingBottom:'var(--sb)'},document.getElementById('stage')),pc=getComputedStyle(probe),st=parseFloat(pc.paddingTop)||0,sb=parseFloat(pc.paddingBottom)||0;probe.remove();
-  const top=st+50,foot=sb+26,cap=small?112:124,ph=min(h-top-foot-cap-12,(w-28)*H/W),pw=ph*W/H,rest=h-top-foot-cap-12-ph;
+  const top=st+50,foot=sb+26,cap=small?120:124,ph=min(h-top-foot-cap-12,(w-28)*H/W),pw=ph*W/H,rest=h-top-foot-cap-12-ph;
   return{w,h,small,st,sb,foot,x:(w-pw)/2,y:top+8+rest*.42,pw,ph,cap:cap+rest*.4,q:min(2.6,pw*min(3,devicePixelRatio||1)/W)}}
 
 function build(P,n){const m=P.m,id=P.id,p=P.panels[n-1],lines=linesOf(id,n),pg={n,p,lines,T:clockOf(p,lines),el:div({position:'absolute',inset:0,overflow:'hidden',transformOrigin:'0 50%',backfaceVisibility:'hidden'})};
