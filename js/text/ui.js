@@ -137,10 +137,10 @@ SN.text({
 'ui.move.place':['Вставьте код сюда','Paste the code here'],
 'ui.move.empty':['Сначала вставьте код в эту строчку.','Paste the code into this line first.'],
 'ui.move.bad':['Код не подошёл. Проверьте, что он скопирован целиком.','That code doesn’t fit. Please check that you copied all of it.'],
-'ui.move.new':['Этот код из более новой игры. Закройте эту, откройте снова и попробуйте ещё раз.','This code is from a newer game. Close this one, open it again and have another go.'],
+'ui.move.new':['Этот код из версии поновее. Закройте игру, откройте её снова и попробуйте ещё раз.','This code is from a newer version. Close the game, open it again and have another go.'],
 'ui.move.same':['Это код этой же игры. Он пригодится на другом телефоне.','This is the code of this very game. It’s meant for your other phone.'],
 'ui.bring.title':['Заменить игру?','Replace the game?'],
-'ui.bring.from':['Придёт по коду','Coming with the code'],
+'ui.bring.from':['Приедет с кодом','Coming with the code'],
 'ui.bring.here':['Сейчас здесь','Here now'],
 'ui.bring.days':['Пройдено дней: {n}','Days finished: {n}'],
 'ui.bring.coins':['Монет: {n}','Coins: {n}'],
@@ -156,7 +156,7 @@ SN.text({
 'ui.home.share':['Нажмите «Поделиться». Не видно? Загляните под три точки.','Tap ‘Share’. Can’t see it? Look under the three dots.'],
 'ui.home.add':['Выберите: На экран «Домой».','Choose ‘Add to Home Screen’.'],
 'ui.home.code':['Игра со значка начнётся с начала, поэтому возьмите с собой код.','The game in the icon starts from the beginning, so take your code along.'],
-'ui.app':['Лучше откройте в {b}: там игра надёжнее вас запомнит.','Better in {b}: the game remembers you best there.'],
+'ui.app':['Откройте игру в {b}: там у неё память лучше.','Open the game in {b}: it has a better memory there.'],
 
 /* ---------- the card behind the moon ---------- */
 'ui.ded.title':['Для кого эта игра?','Who is this game for?'],

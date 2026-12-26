@@ -96,7 +96,7 @@ SN.text({
   ['gloria','Это Коко. Глаза мои, громкость папина.','This is Coco. My eyes, her father’s volume.','love'],
   ['max','Её слышно в космосе. Я проверял.','You can hear her in space. I’ve checked.','smile']],
 'day.d3.new':['Коко','Coco'],
-'day.d3.heart':['Коко не плачет дольше 20 секунд','No crying over 20 seconds'],
+'day.d3.heart':['Коко не плачет дольше 20 секунд','Coco never cries past 20 seconds'],
 
 'day.d4.title':['Снято!','Cut!'],
 'day.d4.open':[
@@ -242,7 +242,7 @@ SN.text({
   ['dasha','Они самые.','That’s them.','smile'],
   ['violetta','Пусть трогают.','Let them.','smile']],
 'day.d24.new':['Новоселье','Housewarming'],
-'day.d24.heart':['Сияет каждая комната','Every room shines'],
+'day.d24.heart':['Уютно в каждой комнате','Every room is cosy'],
 
 /* chapter 4 */
 'day.d25.title':['Место у окна','A Window Seat'],
@@ -263,7 +263,7 @@ SN.text({
 'day.d27.heart':['Никто не проснулся','Nobody wakes'],
 
 'day.d28.title':['Стоянка две минуты','A Two-Minute Stop'],
-'day.d28.open':[['raisa','В прошлом году один вышел тут за пирожком. Теперь он тут мэр.','Last year a man got off here for a pie. He’s the mayor now.','flat']],
+'day.d28.open':[['raisa','В прошлом году один вышел за пирожком. Теперь он тут мэр.','Last year a man got off here for a pie. He’s the mayor now.','flat']],
 'day.d28.new':['Дела на станции','Errands at the station'],
 'day.d28.heart':['Все дела за две стоянки','Every errand in two stops'],
 
@@ -513,7 +513,7 @@ SN.text({
 'scene.s24.2':[['zoya','Глория, на каблуках не считается.','Gloria, heels don’t count.']],
 'scene.s24.3':[
   ['dasha','Может, мне остаться? Ты же тут одна.','Maybe I should stay. You’re alone here.'],
-  ['zoya','Дом — это не где пироги. Дом — это где без тебя не садятся за стол.','Home isn’t where the pies are. Home is where they won’t sit down to eat without you.']],
+  ['zoya','С пирогами я и одна справлюсь. А эти без тебя за стол не садятся.','I can manage the pies. That lot won’t sit down to eat without you.']],
 'scene.s24.4':[
   ['gloria','Поехали с нами. На Новый год. Пожалуйста… Паша.','Come with us. For New Year. Please… Pasha.'],
   ['dasha','До старого Нового года. Не больше.','Just until the tree comes down. Not a day longer.']],
@@ -529,7 +529,7 @@ SN.text({
 'scene.s26.4':[
   ['tim','Это я снимать не буду.','I’m not going to photograph this.'],
   ['oscar','Снято!','Cut!']],
-'scene.s26.6':[['dasha','Расписали всю неделю, и меня в списке нет. Молодцы.','They’ve planned the whole week, and I’m not on the list. Good for them.']],
+'scene.s26.6':[['dasha','Дежурства на неделю расписали, а меня в списке нет. Молодцы.','There’s a rota for the whole week, and I’m not on it. Good for them.']],
 'scene.s26.7':[['dasha','Я на минутку.','I’ll just sit down for a minute.']],
 
 'scene.s27.1':[['dasha','Кто всё это убрал?','Who cleaned all this?']],
@@ -539,8 +539,8 @@ SN.text({
   ['dasha','Вы же теперь всё умеете сами.','But you can all manage by yourselves now.'],
   ['ruby','Умеем. Проверено.','We can. It’s been tested.']],
 'scene.s27.5':[
-  ['max','Так что ты тут больше не для уборки.','So you’re not here for the cleaning any more.'],
-  ['dasha','А для чего?','What am I here for?'],
+  ['max','Вот и не убирай больше.','So stop cleaning, then.'],
+  ['dasha','А что мне тогда делать?','What do I do instead?'],
   ['max','Ну ты чего. Ты же наша.','Don’t be silly. You’re ours.']],
 'scene.s27.6':[
   ['dasha','Барон?!','The Baron?!'],
