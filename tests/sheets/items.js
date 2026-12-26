@@ -1,0 +1,24 @@
+/* Messes, armfuls, tools, icons, bubbles: large, at game size, by day and at night, in grey. */
+(function(SN){'use strict';
+const K=SN.kit,I=SN.items;
+const sheet=(w,h,z,fn)=>{const q=SN.view.q;SN.view.q=Math.max(z,2);SN.spr.free('item/');const c=document.createElement('canvas');c.width=w*z;c.height=h*z;const x=c.getContext('2d');x.scale(z,z);fn(x);SN.view.q=q;SN.spr.free('item/');return c};
+const say=(x,t,X,Y,c='#4A1F3D',p=4)=>{x.fillStyle=c;x.font='700 '+p+'px Rubik,sans-serif';x.textAlign='center';x.fillText(t,X,Y)};
+const night=(x,X,Y,w,h,tod)=>{const L=SN.light.at(tod);x.save();x.globalCompositeOperation='multiply';x.fillStyle=L.amb;x.fillRect(X,Y,w,h);x.restore()};
+const floors=[['wood',(x,X,Y,w,h)=>K.boards(x,X,Y,w,h,{col:'#D9A066'})],['walnut',(x,X,Y,w,h)=>K.boards(x,X,Y,w,h,{col:'#B97A4E'})],['tile',(x,X,Y,w,h)=>K.tiles(x,X,Y,w,h,{col:'#EDEFE8',col2:'#CFE3DF'})],['terracotta',(x,X,Y,w,h)=>K.tiles(x,X,Y,w,h,{col:'#F1DDCB',col2:'#E3B79C'})],['carpet',(x,X,Y,w,h)=>K.carpet(x,X,Y,w,h,{col:'#E4D3DE'})]];
+const all=[];for(const k in I.kinds)I.kinds[k].forEach((n,v)=>{if(!all.some(a=>a[2]===n))all.push([k,v,n])});
+const game=['toys','ball','puddle','sand','mud','paws','dust','cable','shards','clothes','trash','jam','glass','apple'];
+SN.sheets.items=()=>{const out={};
+ out.big=sheet(400,Math.ceil(all.length/8)*44+6,4,x=>{K.boards(x,0,0,400,Math.ceil(all.length/8)*44+6,{col:'#D9A066',flat:'h'});all.forEach(([k,v,n],i)=>{const X=25+(i%8)*50,Y=34+(i/8|0)*44;I.mess(x,n,X,Y,{glint:false});say(x,n,X,Y+7,'#fff',4)})});
+ const gs=(tod,grey)=>sheet(game.length*36+10,floors.length*3*36,2.75,x=>{floors.forEach(([n,f],j)=>{f(x,0,j*108,game.length*36+10,108);game.forEach((k,i)=>{const l=I.kinds[k];for(let r=0;r<3;r++)I.mess(x,l[r%l.length],22+i*36,j*108+30+r*35,{glint:false})})});if(tod)night(x,0,0,900,900,tod);if(grey){x.save();x.globalCompositeOperation='saturation';x.fillStyle='#888';x.fillRect(0,0,900,900);x.restore()}});
+ out.rim=sheet(game.length*36+10,108,2.75,x=>{K.boards(x,0,0,900,108,{col:'#D9A066'});x.fillStyle='rgba(30,20,60,.8)';const l=[];game.forEach((k,i)=>{for(let r=0;r<2;r++)I.mess(x,I.kinds[k][r%I.kinds[k].length],22+i*36,40+r*45,{glint:false})});x.globalCompositeOperation='multiply';x.fillStyle='#4A4478';x.fillRect(0,0,900,900);x.globalCompositeOperation='source-over';game.forEach((k,i)=>{for(let r=0;r<2;r++)I.rim(x,I.kinds[k][r%I.kinds[k].length],22+i*36,40+r*45)})});
+ out.day=gs(0);out.night=gs(1);out.grey=gs(.35,1);
+ const names=[...Object.keys(I.ICONS),...Object.keys(I.O).filter(k=>!I.ICONS[k])];
+ out.icons=sheet(16*27,Math.ceil(names.length/16)*30+4,4,x=>{x.fillStyle='#FBF0DC';x.fillRect(0,0,900,900);names.forEach((n,i)=>{const X=14+(i%16)*27,Y=13+(i/16|0)*30;I.icon(x,n,X,Y,20);say(x,n,X,Y+15,'#4A1F3D',3.4)})});
+ out.icons24=sheet(16*15,Math.ceil(names.length/16)*15,1.6*2,x=>{x.fillStyle='#FBF0DC';x.fillRect(0,0,900,900);names.forEach((n,i)=>I.icon(x,n,8+(i%16)*15,8+(i/16|0)*15,14))});
+ const held=[['clothes',1],['clothes',3],['clothes',6],['clothes',10],['basket',1],['basket',4],['basket',8],['wet',3],['frozen',3],['trash',1],['trash',4],['bottle',1],['nappy',1],['food',1,['veg']],['food',2,['pasta','cheese']],['food',3,['milk','flour','berries']],['dish:soup'],['dish:macaroni'],['dish:cake'],['dish:salad'],['dish:eggs'],['dish:dumplings'],['dish:pancakes'],['plates'],['glass',2],['tea',1],['tea',2],['tea',4],['water'],['bucket'],['wood'],['apples',1],['apples',4],['apples',8],['eggs',3],['ornament',3],['jam',1],['jam',3],['suitcase'],['hen'],['scarf'],['bear'],['rug'],['cushion'],['lamp'],['flowers'],['picture'],['books'],['blanket'],['applebowl'],['drawing'],['lantern'],['candle'],['mug'],['garland'],['fuse'],['sugar'],['mous',1],['crown'],['gift']];
+ out.held=sheet(10*44,Math.ceil(held.length/10)*56,3,x=>{x.fillStyle='#E9D3C0';x.fillRect(0,0,900,900);held.forEach(([k,n=1,list],i)=>{const X=22+(i%10)*44,Y=34+(i/10|0)*56;I.held(x,{k,n,list},X,Y);x.fillStyle='rgba(74,31,61,.5)';x.fillRect(X-1,Y-.3,2,.6);say(x,k+(n>1?' '+n:''),X,Y+20)})});
+ const tn=Object.keys(I.TOOLS);out.tools=sheet(tn.length*26,60,4,x=>{x.fillStyle='#E9D3C0';x.fillRect(0,0,900,900);tn.forEach((n,i)=>{I.tool(x,n,13+i*26,24);say(x,n,13+i*26,58)})});
+ const b=[['hunger',{}],['bottle',{ring:.2}],['nappy',{ring:.5}],['cuddle',{ring:.85}],['bored',{ring:.4}],['sleep',{}],['basket',{shape:'ready'}],['pot',{shape:'ready',n:2}],['boots',{shape:'want',ring:.6}],['story',{}],['underbed',{}],['bear',{}],['scarf',{}],['water',{}],['tea',{ring:.3}],['mous1',{}],['mous3',{}],['mous5',{}],['shh',{ring:.6}],['camera',{ring:.7}],['hand',{shape:'round'}],['zzz?',{}]];
+ out.bubbles=sheet(b.length/2*42,88,4,x=>{K.wall(x,0,0,900,88,{col:'#BCDFE3',rail:0});b.forEach(([n,o],i)=>I.bubble(x,21+(i%11)*42,20+(i/11|0)*44,n,o))});
+ return out};
+})(globalThis.SN);

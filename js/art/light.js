@@ -1,0 +1,142 @@
+/* Time of day, the light map, sun shafts and lamps.
+
+   SN.light.at(tod)          the table of DESIGN 10.3, interpolated; cached, do not change the result
+   SN.light.build(S,P,clock) once a frame, before drawing: lamp levels, light map (at most 4 times a second)
+   SN.light.multiply(x,S,P)  one draw over the field
+   SN.light.glow(x,S,P,clock) shafts, dust in the sun, lamps, fire, lantern, a shining room
+   SN.light.sprite(tod)      a small canvas with one room's light, for scenes: see bottom
+
+   What a place may say (all optional):
+     rooms[].amb '#9FC8E0'   the room's ambient is multiplied by this (under water)
+     windows[].shaft 0..1    strength of the sun through it (0 = no sun), windows[].win colour of its light
+     lamps[].col, .low       colour of the glow; low:true = no glow sprite, only a pool of light
+     fire {x,y,room}         a fire that always burns, or art.fireOn(S) -> 0..1
+     art.amb(room,S,L)       -> colour that replaces the ambient of a room, or null
+     art.glow(x,S,L,clock)   extra light drawn with 'screen' (street lamps passing a train)
+   Read from the state: S.tod, S.dark (S.rooms[id].lit = 1 gives one room its lamps back), S.rain,
+   S.rooms[id].shineAt (S.now when it began to shine), S.rooms[id].lamp (0 = the children there sleep), S.phase. */
+(function(SN){'use strict';
+const K=SN.kit, lerp=SN.lerp, clamp=SN.clamp;
+/* tod, ambient, window light, its strength, sun, lamps, sky top / middle / horizon, slant of the sun, reach */
+const T=[
+ [0,  '#EBE5EC','#FFF4DC',.95,.60,0,  ['#9FD8EA','#DFF3EE','#FDEEC8'],.22,.62],
+ [.35,'#EFE8EC','#FFFBEF',.90,.35,0,  ['#8FD0EE','#CDECF4','#F4F6E6'],.10,.50],
+ [.70,'#D49A86','#FFD08A',.90,.95,.35,['#F7B98A','#FFD9A0','#FFF0C4'],.78,1],
+ [.90,'#9A7FA6','#E9A6B4',.55,.15,.85,['#5A5AA0','#B97FA8','#F2A98C'],1.0,1],
+ [1,  '#6A66A6','#9DB4EA',.35,.20,1,  ['#27306B','#4A4F94','#7A6FAE'],.42,.80]];
+const memo=new Map();
+function at(t){t=Math.round(clamp(t||0,0,1)*200)/200;let L=memo.get(t);if(L)return L;
+  let i=0;while(i<3&&t>T[i+1][0])i++;const a=T[i],b=T[i+1],k=clamp((t-a[0])/(b[0]-a[0]),0,1),m=n=>SN.mix(a[n],b[n],k),l=n=>lerp(a[n],b[n],k);
+  L={t,amb:m(1),win:m(2),winA:l(3),sun:l(4),lamp:l(5),sky:a[6].map((c,j)=>SN.mix(c,b[6][j],k)),slant:l(7),reach:l(8)};
+  /* out of doors there is no wall to keep the light away */
+  L.out=SN.mix(L.amb,SN.mix(L.win,'#ffffff',.55),lerp(.72,.2,L.lamp));
+  memo.set(t,L);return L}
+
+const hexs=(c,a)=>SN.alpha(c,a);
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.ceil(w);c.height=Math.ceil(h);return c};
+/* a round light into the map; the middle is flat so that a pool looks like a pool */
+function pool(x,X,Y,r,col,a){if(a<=.004)return;x.globalAlpha=a;x.fillStyle=K.rad(x,X,Y,r,[0,col],[.42,hexs(col,.55)],[.72,hexs(col,.18)],[1,hexs(col,0)]);x.fillRect(X-r,Y-r,2*r,2*r);x.globalAlpha=1}
+
+/* ---------- state of the current picture ---------- */
+const AREA={x:-40,y:-125,w:480,h:870}, Q=.5;
+let cur=null,map=null,key='',mapAt=-9,last=0,lv=[],shafts=[],shaftKey='',room={};
+const byId=(P,id)=>{for(const r of P.rooms)if(r.id===id)return r;return null};
+/* the rectangle a lamp or window lights; the hall and the attic are what is left */
+function box(P,o){const r=byId(P,o.room);return r?r:o.clip||(P.halls&&P.halls[o.room])||{x:o.x-64,y:o.y-60,w:128,h:166}}
+function reset(S,P){cur=S;key='';mapAt=-9;shaftKey='';lv=P.lamps.map(()=>-1);room={};for(const o of P.lamps.concat(P.windows))room[o.room]=box(P,o)}
+
+/* is this lamp allowed to burn */
+function lampOn(S,o){if(o.room==='attic')return S.phase==='bed'||S.phase==='over'?1:.9;
+  const r=S.rooms[o.room];let a=1;if(S.dark&&!(r&&r.lit))a=1-S.dark;
+  if(S.phase==='over')return 0;
+  if(r&&r.lamp===0)a=0;
+  return a}
+
+function paintMap(S,P,L,A){
+  const x=map.getContext('2d'),dark=S.dark||0,rain=S.rain||0;x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;
+  x.setTransform(Q,0,0,Q,-AREA.x*Q,-AREA.y*Q);
+  let out=L.out;if(rain)out=SN.mix(out,'#8f97b4',rain*.5);x.fillStyle=out;x.fillRect(AREA.x,AREA.y,AREA.w,AREA.h);
+  let amb=L.amb;if(rain)amb=SN.mix(amb,'#8f97b4',rain*.4);if(dark)amb=SN.mix(amb,'#575694',dark*.9);
+  const list=P.rooms.concat(P.halls?Object.values(P.halls):[]);
+  for(const r of list){if(r.out)continue;const s=S.rooms[r.id];
+    x.save();x.beginPath();x.rect(r.x-2,r.y-2,r.w+4,r.h+4);x.clip();x.globalCompositeOperation='source-over';
+    let a=P.art&&P.art.amb&&P.art.amb(r,S,L)||(dark&&s&&s.lit?L.amb:amb);x.fillStyle=a;x.fillRect(r.x-2,r.y-2,r.w+4,r.h+4);
+    if(r.amb){x.globalCompositeOperation='multiply';x.fillStyle=r.amb;x.fillRect(r.x-2,r.y-2,r.w+4,r.h+4)}
+    /* corners first, so that a lamp in a corner still wins */
+    x.globalCompositeOperation='multiply';const ca=lerp(.22,.2,L.lamp),cr=Math.min(78,r.w*.45);
+    for(const X of[r.x,r.x+r.w])for(const Y of[r.y,r.y+r.h]){x.fillStyle=K.rad(x,X,Y,cr,[0,`rgba(120,80,130,${ca})`],[1,'rgba(120,80,130,0)']);x.fillRect(r.x-2,r.y-2,r.w+4,r.h+4)}
+    x.globalCompositeOperation='screen';const fl=r.line||r.floor&&r.floor[0]-8||r.y+r.h*.46;
+    for(const w of P.windows){if(w.room!==r.id)continue;const c=w.win||L.win,p=L.winA*(1-rain*.4)*(1-dark*.6),cx=w.x+w.w/2;
+      pool(x,cx,w.y+w.h*.55,72,c,p);pool(x,cx+L.slant*46,fl+44,72,c,p*.85);pool(x,cx+L.slant*20,fl,150,c,p*.5)}
+    if(!r.floor)pool(x,r.x+r.w/2,r.y+r.h/2,Math.max(r.w,r.h)*.75,L.win,L.winA*.6*(1-L.lamp)*(1-dark));
+    /* lamplight replaces the blue of the evening, it is not added to it: that is what makes it gold */
+    x.globalCompositeOperation='source-over';P.lamps.forEach((o,i)=>{if(o.room!==r.id)return;const p=lv[i]*A,q=(o.r||96)/96;pool(x,o.x,o.y+30*q,150*q,'#F2B27E',p*.62);pool(x,o.floor[0],o.floor[1],92*q,'#FFC384',p*.85);pool(x,o.x,o.y,96*q,'#FFCB8C',p*.9)});
+    x.globalCompositeOperation='screen';P.lamps.forEach((o,i)=>{if(o.room===r.id)pool(x,o.x,o.y,50,'#FFDCA8',lv[i]*A*.9)});
+    if(P.fire&&P.fire.room===r.id){const f=fireOn(S,P)*lerp(.3,.9,Math.max(L.lamp,dark));pool(x,P.fire.x,P.fire.y,54,'#FF9A52',f);pool(x,P.fire.x,P.fire.y+34,60,'#FF9A52',f*.7)}
+    x.restore()}
+  /* the glow from doors and windows on the garden when it is dark outside */
+  if(P.porch){x.globalCompositeOperation='screen';for(const o of P.porch)pool(x,o[0],o[1],o[2],'#FFB876',L.lamp*(S.phase==='over'?.25:.75)*(1-dark))}
+  if(dark>.02){x.globalCompositeOperation='screen';pool(x,S.n.x,S.n.y-22,82,'#FFD9A0',dark);pool(x,S.n.x,S.n.y-22,46,'#FFE7BE',dark*.8)}
+  x.globalCompositeOperation='source-over'}
+const fireOn=(S,P)=>P.art&&P.art.fireOn?P.art.fireOn(S):1;
+
+/* ---------- sun ---------- */
+/* Each window has its own small picture of light: the beam in the air and four panes on the floor. */
+function paintShaft(s,P,L){const w=s.w,r=s.r,fl=r.line||r.floor&&r.floor[0]-8||r.y+r.h*.46,c=s.c,x=c.getContext('2d'),R=L.reach,sl=L.slant;
+  x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.translate(-s.x,-s.y);x.save();x.beginPath();x.rect(r.x,r.y,r.w,r.h);x.clip();
+  const n=2,pw=(w.w-1.8)/n,Y0=fl+lerp(12,20,R),ph=lerp(9,15,R),dx=y=>sl*(y-w.y-w.h*.4)*.62,kx=y=>1+(y-fl)*.0022;
+  const X=(i,y)=>w.x+w.w/2+(i-.5)*(pw+1.8)*kx(y)+dx(y);           // i: 0 or 1 = middle of a pane
+  /* beam */
+  const g=x.createLinearGradient(0,w.y,0,Y0+ph*2+6);g.addColorStop(0,hexs(L.win,.02));g.addColorStop(.18,hexs(L.win,.40));g.addColorStop(.7,hexs(L.win,.16));g.addColorStop(1,hexs(L.win,.03));x.fillStyle=g;
+  for(let i=0;i<n;i++)for(const e of[1,.82]){const a=X(i,w.y),b=X(i,Y0+ph*2+3),q=pw/2*e;x.globalAlpha=.55;x.beginPath();x.moveTo(a-q,w.y);x.lineTo(a+q,w.y);x.lineTo(b+q*1.1,Y0+ph*2+3);x.lineTo(b-q*1.1,Y0+ph*2+3);x.closePath();x.fill()}
+  /* panes, with the shadow of the bars between them */
+  for(let i=0;i<n;i++)for(let j=0;j<2;j++){const y0=Y0+j*(ph+2.4),y1=y0+ph,a=X(i,y0),b=X(i,y1);
+    for(const e of[1.1,1,.9]){const q=pw/2*e,o=(e-1)*6;x.globalAlpha=.24;x.fillStyle=L.win;x.beginPath();x.moveTo(a-q,y0-o);x.lineTo(a+q,y0-o);x.lineTo(b+q,y1+o);x.lineTo(b-q,y1+o);x.closePath();x.fill()}}
+  x.globalAlpha=1;x.restore()}
+function buildShafts(S,P,L,force){const k=''+Math.round(S.tod*50);if(k!==shaftKey){shaftKey=k;for(const s of shafts)s.old=1}
+  if(!shafts.length||shafts.P!==P){for(const s of shafts)s.c.width=0;shafts=[];shafts.P=P;
+    for(const w of P.windows){if(w.shaft===0)continue;const r=room[w.room];if(!r)continue;const X=Math.max(r.x,w.x-10),y=w.y,W=Math.min(r.x+r.w,w.x+w.w+110)-X,h=r.y+r.h-y;
+      shafts.push({w,r,x:X,y,W:Math.ceil(W),h:Math.ceil(h),c:mk(W,h),old:1})}force=1}
+  for(const s of shafts)if(s.old){paintShaft(s,P,L);s.old=0;if(!force)break}}
+
+/* ---------- once a frame ---------- */
+function build(S,P,clock=0){const first=cur!==S||S.still;if(cur!==S)reset(S,P);const L=at(S.tod),dt=first?9:clamp(clock-last,0,.2);last=clock;let k='';
+  for(let i=0;i<lv.length;i++){const o=P.lamps[i],v=lampOn(S,o)*(o.room==='attic'?Math.max(L.lamp,.0):Math.max(L.lamp,0));lv[i]=lv[i]<0||first?v:lv[i]+(v-lv[i])*Math.min(1,dt*2.4);k+=(lv[i]*20|0)+','}
+  const dark=S.dark||0;k+=Math.round(S.tod*100)+'/'+(dark*20|0)+'/'+((S.rain||0)*10|0);
+  if(P.art&&P.art.lightKey)k+=P.art.lightKey(S);for(const id in S.rooms)if(S.rooms[id].lit)k+=id;
+  if(!map){map=mk(AREA.w*Q,AREA.h*Q);key=''}
+  if(first||dark>.02||k!==key&&clock-mapAt>.24||clock<mapAt){key=k;mapAt=clock;paintMap(S,P,L,1)}
+  buildShafts(S,P,L,first)}
+function multiply(x,S,P){if(cur!==S||!map)build(S,P,last);x.globalCompositeOperation='multiply';x.imageSmoothingEnabled=true;x.drawImage(map,AREA.x,AREA.y,AREA.w,AREA.h);x.globalCompositeOperation='source-over'}
+
+const mote=()=>SN.spr('glow/mote',4,4,2,2,x=>{x.fillStyle=K.rad(x,0,0,2,[0,'#FFFDF0'],[.35,'rgba(255,248,220,.75)'],[1,'rgba(255,246,214,0)']);x.fillRect(-2,-2,4,4)},4);
+const band=()=>SN.spr('glow/band',60,20,30,10,x=>{x.fillStyle=K.lin(x,-30,0,30,0,[0,'rgba(255,244,200,0)'],[.45,'rgba(255,248,220,.55)'],[.55,'rgba(255,248,220,.55)'],[1,'rgba(255,244,200,0)']);x.fillRect(-30,-10,60,20)},1);
+const fract=v=>v-Math.floor(v);
+function glow(x,S,P,clock=0){const L=at(S.tod),dark=S.dark||0,rain=S.rain||0,sun=L.sun*(1-rain)*(1-dark);x.globalCompositeOperation='screen';
+  if(sun>.02){x.globalAlpha=Math.min(1,sun);for(const s of shafts)x.drawImage(s.c,s.x,s.y,s.W,s.h);
+    /* dust in the light: a few motes per beam, slow, twinkling */
+    if(L.lamp<.8&&!SN.render.low){const m=mote();for(let j=0;j<shafts.length;j++){const s=shafts[j],w=s.w;for(let i=0;i<5;i++){const u=fract(i*.381+j*.17+clock*.011*(1+i%3*.4)),h=fract(i*.618+j*.29),Y=w.y+w.h*.4+u*96,X=w.x+w.w*(.1+h*.8)+L.slant*(Y-w.y-w.h*.4)*.62+Math.sin(clock*.5+i*2+j)*3;
+      x.globalAlpha=sun*(.35+.35*Math.sin(clock*1.3+i*1.7+j))*Math.sin(u*3.14);SN.put(x,m,X,Y)}}}
+    x.globalAlpha=1}
+  P.lamps.forEach((o,i)=>{const v=lv[i]*(1+.03*Math.sin(clock*7.1+i*2)*Math.sin(clock*3.3+i));if(v<.02||o.low)return;const r=room[o.room];
+    x.save();x.beginPath();x.rect(r.x-2,r.y-1,r.w+4,r.h+2);x.clip();
+    x.globalAlpha=Math.min(1,.5*v);SN.put(x,K.glow(o.g||58,o.col||'#FF9A45'),o.x,o.y);x.globalAlpha=Math.min(1,.85*v);SN.put(x,K.glow(o.g?o.g*.3:16,'#FFF0C8'),o.x,o.y);x.restore()});
+  if(P.fire){const f=fireOn(S,P)*(.8+.12*Math.sin(clock*9)+.08*Math.sin(clock*14.3))*lerp(.35,.85,Math.max(L.lamp,dark));if(f>.02){x.globalAlpha=f*.6;SN.put(x,K.glow(44,'#FF8A3C'),P.fire.x,P.fire.y);x.globalAlpha=f*.7;SN.put(x,K.glow(16,'#FFE0A0'),P.fire.x,P.fire.y+1)}}
+  if(dark>.02){x.globalAlpha=dark*.45;SN.put(x,K.glow(58,'#FF9A45'),S.n.x+6*S.n.dir,S.n.y-20);x.globalAlpha=dark*.8;SN.put(x,K.glow(15,'#FFF0C8'),S.n.x+9*S.n.dir,S.n.y-18);
+    /* messes keep a thin warm rim */
+    const g=K.glow(20,'#FFB45E');for(const t of S.items){x.globalAlpha=dark*(.42+.1*Math.sin(clock*2+t.x));SN.put(x,g,t.x,t.y-5)}}
+  /* a shining room */
+  for(const r of P.rooms){const s=S.rooms[r.id];if(!s)continue;const a=(S.now==null?S.t:S.now)-s.shineAt;if(a<0||a>1.6)continue;const p=a/1.6,e=Math.sin(p*3.1416);
+    x.save();x.beginPath();x.rect(r.x,r.y,r.w,r.h);x.clip();x.globalAlpha=e*.14;x.fillStyle='#FFF0C0';x.fillRect(r.x,r.y,r.w,r.h);x.globalAlpha=e*.85;
+    x.translate(r.x-60+p*(r.w+120),r.y+r.h/2);x.rotate(.32);x.scale(1.1,r.h/10);SN.put(x,band(),0,0);x.restore()}
+  x.globalAlpha=1;if(P.art&&P.art.glow)P.art.glow(x,S,L,clock);
+  x.globalAlpha=1;x.globalCompositeOperation='source-over'}
+
+/* what the map does to a colour is undone for things that must keep it (the sky) */
+const h2=v=>(v<16?'0':'')+v.toString(16),chan=(c,i)=>parseInt(c.slice(i,i+2),16);
+const un=(c,m)=>'#'+[1,3,5].map(i=>h2(Math.min(255,Math.round(chan(c,i)*255/Math.max(1,chan(m,i)))))).join('');
+SN.light={at,build,multiply,glow,un,level:i=>lv[i]||0,
+  /* leaving a place */
+  drop(){cur=null;for(const s of shafts)s.c.width=0;shafts=[];if(map)map.width=0;map=null},
+  bytes(){let b=map?map.width*map.height*4:0;for(const s of shafts)b+=s.c.width*s.c.height*4;return b}};
+})(globalThis.SN=globalThis.SN||{});

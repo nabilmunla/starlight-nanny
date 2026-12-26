@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Sound test</title><meta name="viewport" content="width=device-width">
+<style>body{font:15px/1.5 system-ui;margin:16px;background:#fbf4ea;color:#43304a}button{margin:3px;padding:8px 11px;border:1px solid #cdb6a6;border-radius:9px;background:#fff;font:inherit}h2{font-size:17px;margin:14px 0 4px}</style>
+<p>For ears: tap anything. For machines: <code>python3 tests/audio.py</code>.</p>
+<h2>Music</h2><div id="m"></div><h2>Mood</h2><div id="o"></div><h2>Effects</h2><div id="f"></div><h2>Voices</h2><div id="v"></div><pre id="s"></pre>
+<script src="../js/core.js"></script>
+<script>/* enough of core.js to run alone */
+(function(SN){if(!SN.on){const e={};SN.on=(n,f)=>{(e[n]=e[n]||[]).push(f);return()=>{}};SN.emit=(n,d)=>(e[n]||[]).forEach(f=>f(d))}})(globalThis.SN=globalThis.SN||{});</script>
+<script src="../js/audio/synth.js"></script><script src="../js/audio/score.js"></script><script src="../js/audio/sfx.js"></script>
+<script>
+const A=SN.audio,K=A._,$=id=>document.getElementById(id);
+const put=(at,t,fn)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{A.unlock();fn()};$(at).append(b)};
+SN.score.names.forEach(n=>put('m',n,()=>A.track(n,{again:1})));
+const M=(t,o)=>put('o',t,()=>A.mood(o));M('busy',{busy:3});M('calm',{busy:0,coffee:0,tod:0,dark:0,asleep:0});M('coffee',{coffee:1});M('evening',{tod:.8});M('dark',{dark:1});for(const c of[0,.2,.4,.6,.8,1])M('cosy '+c,{cosy:c});for(const c of[1,2,3])M('asleep '+c,{asleep:c});
+let ci=0;put('f','chime',()=>A.chime(ci++));for(const k in K.X)put('f',k,()=>A.fx(k));for(const k in SN.score.M)put('f','* '+k,()=>A.fx(k));for(const k in K.V)put('v',k,()=>A.say(k,20));for(const k in K.BEAST)put('v',k,()=>A.say(k,5));
+setInterval(()=>$('s').textContent=JSON.stringify(A.stats()),500);
+
+/* ---------- for tests/audio.py ---------- */
+const b64=buf=>{const n=buf.length,a=new Int16Array(n*2),l=buf.getChannelData(0),r=buf.getChannelData(1);let pk=0,bad=0;
+  for(let i=0;i<n;i++){const x=l[i],y=r[i];if(!(isFinite(x)&&isFinite(y)))bad++;pk=Math.max(pk,Math.abs(x),Math.abs(y));a[2*i]=x*32767;a[2*i+1]=y*32767}
+  const u=new Uint8Array(a.buffer);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return{pcm:btoa(s),peak:pk,bad}};
+const spy=E=>{const v=[];for(const k of['note','shot']){const f=E[k].bind(E);E[k]=(...a)=>{const r=f(...a);if(r)v.push(r);return r}}return v};
+const crowd=v=>{const e=[];for(const x of v){e.push([x.t,1]);e.push([Math.min(x.end,1e6),-1])}e.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);let n=0,m=0;for(const x of e){n+=x[1];if(n>m)m=n}return m};
+const off=s=>new OfflineAudioContext(2,Math.round(s*44100),44100);
+/* script: [{t, mood:{}} | {t, track:'night', fade:1}] on one time line */
+async function renderTrack(name,sec,mood,script){const c=off(sec),E=K.attach(c),vs=spy(E),P=new SN.score.Player(E,{log:1});Object.assign(P.mood,mood||{});P.start(name,.05,0,{seed:'test'});
+  for(const s of script||[]){P.pump(s.t);if(s.mood)Object.assign(P.mood,s.mood);if(s.track)P.play(s.track,{fade:s.fade,at:s.t})}
+  P.pump(sec);const v=crowd(vs),dropped=E.dropped,o=b64(await c.startRendering());return Object.assign(o,{log:P.log,voices:v,notes:vs.length,dropped})}
+async function renderFx(name,n){const X=K.X[name],c=off(name==='strokes'?16:name==='chain33'?5:4),E=K.attach(c),d={g:E.fxIn,f:E.farFx,strips:{},mix:{}};
+  if(SN.score.M[name])K.motif(E,d,0,name,.05);else if(name==='chime')for(let i=0;i<8;i++)K.ring33(E,d,0,i,[2,5,9],.05+i*.4);else if(name.startsWith('say:'))K.murmur(E,name.slice(4),20,.05,0);
+  else if(X.loop)E.shot(K.painted(X,name,0),{t:.02,v:X.g,loop:true});else{X.i=(n||0)-1;K.perform(E,d,0,name,{},.05)}
+  return b64(await c.startRendering())}
+const paintTime=()=>{for(const k in SN.synth.I)for(const z of SN.synth.I[k].zones)z.d=null;return SN.synth.paintAll()};
+const seamOf=name=>{const d=K.painted(K.X[name],name,0),n=d.length;let m=0;for(let i=1;i<n;i++)m=Math.max(m,Math.abs(d[i]-d[i-1]));return Math.abs(d[0]-d[n-1])/m};
+const loopSeams=()=>{const r=[];for(const k in SN.synth.I)for(const z of SN.synth.I[k].zones){if(!z.d)SN.synth.paint(SN.synth.I[k],z);if(z.loop){const a=Math.round(z.loop[0]*32000),b=Math.round(z.loop[1]*32000);let e=0,p=0;for(let i=-60;i<0;i++){e+=(z.d[a+i]-z.d[b+i])**2;p+=z.d[b+i]**2}r.push([k,z.m,Math.sqrt(e/p)])}}return r};
+</script></html>
