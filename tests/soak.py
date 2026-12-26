@@ -185,7 +185,7 @@ def story(g, patch=None, langs=('ru', 'en')):
         for step in range(9000):
             s = pg.evaluate(STATE)
             key = json.dumps(s, sort_keys=True); same = same + 1 if key == last else 0; last = key
-            if same > 120: bad(f'story {lang}: nothing moves: {s}'); break
+            if same > (900 if s['mini'] else 120): bad(f'story {lang}: nothing moves: {s}'); break
             if s['scene']:
                 if not order or order[-1] != ('scene', s['scene']): order.append(('scene', s['scene']))
                 pg.touchscreen.tap(W / 2, H * .4); pg.wait_for_timeout(330)

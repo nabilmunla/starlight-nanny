@@ -59,7 +59,7 @@ const def={ id:'mansion',
     [250,345,'living'],[288,345,'living'],[326,346,'living'],[364,345,'living'],[260,383,'living'],[338,383,'living'],
     [32,512,'kitchen'],[70,513,'kitchen'],[108,512,'kitchen'],[146,513,'kitchen'],[91,551,'kitchen'],[129,551,'kitchen'],
     [240,506,'dining'],[370,516,'dining'],[244,554,'dining'],[282,554,'dining'],[320,554,'dining'],[358,554,'dining'],
-    [66,592,'garden'],[148,592,'garden'],[183,580,'garden'],[217,592,'garden'],[252,580,'garden'],[334,592,'garden']],
+    [66,592,'garden'],[146,592,'garden'],[183,592,'garden'],[220,592,'garden'],[257,592,'garden'],[334,592,'garden']],
   dust:[{x:118,y:80,sx:118,sy:160,room:'nursery'},{x:327,y:87,sx:327,sy:160,room:'bedroom'},
     {x:119,y:262,sx:119,sy:330,room:'bath'},{x:338,y:266,sx:338,sy:330,room:'living'},
     {x:54,y:421,sx:54,sy:497,room:'kitchen'},{x:362,y:427,sx:362,sy:496,room:'dining'}],
@@ -99,6 +99,8 @@ SN.place(def);
 /* Chapter 6: the same house and the same coordinates, in snow, with a fir tree in the armchair's corner.
    Its painting is winter.art.js; until that sets SN.places['mansion-winter'].art, the painting of `base` is used. */
 SN.place(Object.assign({},def,{id:'mansion-winter',base:'mansion',variant:'winter',
+  /* day 40: the armchair in the middle, and where the family lies down round it */
+  nap:{x:299,y:388.5,room:'living',dir:1},around:[[331,385],[264,385],[345,360],[246,364],[322,338],[272,338],[297,328],[240,341],[350,336],[236,384]],
   stations:Object.assign({},def.stations,{tree:{kind:'tree',room:'living',x:372,y:390,size:[42,68],stand:[-26,-4],hit:[0,-21,20],bub:[-4,-78]}}),
   hides:def.hides.filter(h=>h.id!=='armchair'),seats:def.seats.filter(s=>s.id!=='armchair')}));
 })(globalThis.SN=globalThis.SN||{});

@@ -13,12 +13,14 @@ const chapterOf=s=>s.ch||1,half=id=>/h$/.test(id);
 /* ================= opening and closing ================= */
 let cur=null,timers=[];
 const after=(ms,f)=>timers.push(setTimeout(f,ms));
-/* What lies under the new screen until that is there: a page or a dimmed evening does not fade while the next one of its kind
-   appears, or the bright picture behind would shine through for a moment */
+/* A page after a page, a card after a card: the new one stands there in the same frame and the old one is gone. If one faded while
+   the other appeared, the bright picture behind would shine through both for a moment. A page over anything else fades in over what is there */
 const kind=c=>c&&(/\b(full|dim)\b/.exec(c)||[])[0];
-function hide(next){for(const t of timers)clearTimeout(t);timers=[];const o=cur;cur=null;if(!o)return;const k=kind(next);o.classList.add('out');if(k==='full')o.classList.add('under');else if(k&&k===kind(o.className))o.classList.add('bare');
+function hide(next){for(const t of timers)clearTimeout(t);timers=[];const o=cur,k=kind(next);cur=null;if(!o)return;if(k&&k===kind(o.className))return bin(o);o.classList.add('out');if(k==='full')o.classList.add('under');
   for(const e of o.querySelectorAll('[id]'))e.removeAttribute('id');o.inert=true;setTimeout(()=>bin(o),SN.calm?0:k==='full'?320:210)}
 function open(name,cls){const k=kind(cls),stay=k&&cur&&k===kind(cur.className);hide(cls);cur=el('div','scr '+cls+(stay?' stay':''));cur.dataset.name=name;root.append(cur);return cur}
+/* pictures on a page: those in sight are there from the first frame, the others follow one by one */
+function gallery(p,l){const from=p.scrollTop,to=from+(p.clientHeight||900);let i=0;for(const[e,paint]of l)if(e.offsetTop<to&&e.offsetTop+e.offsetHeight>from)paint();else after(60*++i,paint)}
 /* full screens have a coloured ground that runs under everything */
 function page(name,title,ground,o){const s=open(name,'full');skin(s,ground,o||{});const t=el('div','top',s);el('h2','',t,title);const p=el('div','page',s);p.head=t;return p}
 const purse=parent=>{const p=el('div','purse',parent);skin(p,'tag');p.append(icon('coin',28));p.n=el('b','',p,d().coins);return p};
@@ -234,7 +236,7 @@ function evening(spec,r,o){const s=open('evening','dim'),c=el('div','eve'+(o.com
   if(o.photo){const e=el('div','extra rise',got);e.append(icon('photo',28));el('span','',e,T('ui.eve.photo'))}
   if(o.tea){const e=el('div','tea rise',c);e.style.animationDelay='1.7s';e.append(icon(spec.n===40?'tea':'mug',28));el('span','',e,T(o.tea))}
   const b=btn(T('ui.btn.next'),o.next,{cls:'sun',id:'bNext'});c.append(b);
-  requestAnimationFrame(()=>{if(pc.isConnected)shot(pc,spec,o)});fx('paper');
+  shot(pc,spec,o);fx('paper');
   const put=(name,on,snd,ms0)=>{const e=icon(on?name:name==='heart'?'heartOff':'starOff',46);e.style.visibility='hidden';ms.append(e);after(ms0,()=>{e.style.visibility='';if(on){e.classList.add('stamp');fx(snd)}else e.classList.add('pop')})};
   put(r.moon?'moon':'star',won,r.moon?'moon':'star',650);if(spec.heart&&spec.heart.k)put('heart',r.heart,'heart',1050);
   /* the coins run in; a tap on Next never has to wait for them */
@@ -293,7 +295,7 @@ function postcard(p,ch,o){const list=SN.days.filter(s=>chapterOf(s)===ch&&/^d\d+
   const l=el('div','legend',c);el('b','',l,T(name+'.title'));const st=info.filter(t=>!t.h&&t.m&&(t.m.s||t.m.m)).length;const e=el('span','over',l);e.append(st+'/'+n);const ic=icon('star',18);ic.style.display='inline-block';ic.style.verticalAlign='-3px';ic.style.marginLeft='3px';e.append(ic);el('p','wish',c,T(name+'.card'));return c}
 const FIRST=[0,1,11,19,25,30,37];
 function map(o){const p=page('map',T('ui.map.title'),'wall',{col:'#7FAFBE',motif:'star'});el('p','hint',foot(o.back),T('ui.map.hint'));const cards=[];let now=null;for(let ch=1;ch<=6;ch++){const c=postcard(p,ch,o);if(c.paint){cards.push(c);now=c}}
-  if(now&&now!==cards[0])p.scrollTop=Math.max(0,now.offsetTop-20);cards.reverse().forEach((c,i)=>i?after(60*i,()=>c.paint()):requestAnimationFrame(()=>c.paint()))}
+  if(now&&now!==cards[0])p.scrollTop=Math.max(0,now.offsetTop-20);gallery(p,cards.map(c=>[c,c.paint]))}
 
 /* ================= shop ================= */
 let tab='tools';
@@ -362,8 +364,8 @@ function home(o){const s=open('home','dim'),c=el('div','sheet',s);skin(c,'card')
   c.append(btn(T('ui.btn.getcode'),()=>move({icon:1,back:()=>home(o)}),{cls:'sun',id:'bGetCode'}),btn(T('ui.btn.notnow'),o.go,{cls:'plain',id:'bNotNow'}))}
 
 /* ================= an ordinary Tuesday ================= */
-function tuesday(o){const p=page('tuesday',T('day.endless.title'),'wall',{col:'#C9A08A',motif:'leaf'});foot(o.back);el('p','verse',p,T('ui.tue.where'));o.places.forEach(([place,ch],i)=>{const c=el('button','card3',p);c.type='button';c.id='tue-'+place;skin(c,'photo',{seed:i+3});const b=el('div','pic',c);b.style.aspectRatio='340 / 150';const cv=el('canvas','',b);after(40*i,()=>{const w=b.offsetWidth,q=U.dpr();cv.width=w*q;cv.height=w*150/340*q;const x=cv.getContext('2d'),F=CH[ch];x.scale(q*w/340,q*w/340);x.translate(0,150-F.H);front(x,ch,340,F.H);for(const[a,y]of F.w)pane(x,a-F.size[0]/2,y-F.size[1]/2,F.size[0],F.size[1],{lit:1,round:F.round,curtain:F.round?0:CUR[ch]})});
-    const l=el('div','legend',c);el('b','',l,T('chapter.'+ch+'.title'));el('span','over',l,T('ui.tue.best',{n:d().best[place]||0}));c.addEventListener('click',()=>{fx('button');o.go(place)})})}
+function tuesday(o){const all=[],p=page('tuesday',T('day.endless.title'),'wall',{col:'#C9A08A',motif:'leaf'});foot(o.back);el('p','verse',p,T('ui.tue.where'));o.places.forEach(([place,ch],i)=>{const c=el('button','card3',p);c.type='button';c.id='tue-'+place;skin(c,'photo',{seed:i+3});const b=el('div','pic',c);b.style.aspectRatio='340 / 150';const cv=el('canvas','',b);all.push([c,()=>{const w=b.offsetWidth,q=U.dpr();cv.width=w*q;cv.height=w*150/340*q;const x=cv.getContext('2d'),F=CH[ch];x.scale(q*w/340,q*w/340);x.translate(0,150-F.H);front(x,ch,340,F.H);for(const[a,y]of F.w)pane(x,a-F.size[0]/2,y-F.size[1]/2,F.size[0],F.size[1],{lit:1,round:F.round,curtain:F.round?0:CUR[ch]})}]);
+    const l=el('div','legend',c);el('b','',l,T('chapter.'+ch+'.title'));el('span','over',l,T('ui.tue.best',{n:d().best[place]||0}));c.addEventListener('click',()=>{fx('button');o.go(place)})});gallery(p,all)}
 
 /* something broke: say so, and offer a way on */
 function oops(go){const s=open('oops','dim'),c=el('div','sheet',s);skin(c,'card');c.append(icon('shards',64));c.lastElementChild.style.margin='0 auto';el('p','',c,T('ui.oops'));c.append(btn(T('ui.btn.ok'),go,{cls:'sun',id:'bOk'}))}
