@@ -83,20 +83,21 @@ const fireOn=(S,P)=>P.art&&P.art.fireOn?P.art.fireOn(S):1;
 /* ---------- sun ---------- */
 /* Each window has its own small picture of light: the beam in the air and four panes on the floor. */
 function paintShaft(s,P,L){const w=s.w,r=s.r,fl=r.line||r.floor&&r.floor[0]-8||r.y+r.h*.46,c=s.c,x=c.getContext('2d'),R=L.reach,sl=L.slant;
-  x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.translate(-s.x,-s.y);x.save();x.beginPath();x.rect(r.x,r.y,r.w,r.h);x.clip();
-  const n=2,pw=(w.w-1.8)/n,Y0=fl+lerp(12,20,R),ph=lerp(9,15,R),dx=y=>sl*(y-w.y-w.h*.4)*.62,kx=y=>1+(y-fl)*.0022;
+  const n=2,pw=(w.w-1.8)/n,Y0=fl+lerp(12,20,R),ph=lerp(9,15,R),Y1=Y0+ph*2+3,dx=y=>sl*(y-w.y-w.h*.4)*.62,kx=y=>1+(y-fl)*.0022;
   const X=(i,y)=>w.x+w.w/2+(i-.5)*(pw+1.8)*kx(y)+dx(y);           // i: 0 or 1 = middle of a pane
+  /* only as much canvas as the light covers */
+  s.x=Math.max(r.x,Math.floor(Math.min(X(0,w.y),X(0,Y1))-pw*.7-1));s.W=Math.min(r.x+r.w,Math.ceil(Math.max(X(1,w.y),X(1,Y1))+pw*.7+1))-s.x;s.h=Math.min(r.y+r.h,Math.ceil(Y1+3))-s.y;
+  c.width=s.W;c.height=s.h;x.translate(-s.x,-s.y);
   /* beam */
-  const g=x.createLinearGradient(0,w.y,0,Y0+ph*2+6);g.addColorStop(0,hexs(L.win,.02));g.addColorStop(.18,hexs(L.win,.40));g.addColorStop(.7,hexs(L.win,.16));g.addColorStop(1,hexs(L.win,.03));x.fillStyle=g;
-  for(let i=0;i<n;i++)for(const e of[1,.82]){const a=X(i,w.y),b=X(i,Y0+ph*2+3),q=pw/2*e;x.globalAlpha=.55;x.beginPath();x.moveTo(a-q,w.y);x.lineTo(a+q,w.y);x.lineTo(b+q*1.1,Y0+ph*2+3);x.lineTo(b-q*1.1,Y0+ph*2+3);x.closePath();x.fill()}
+  const g=x.createLinearGradient(0,w.y,0,Y1+3);g.addColorStop(0,hexs(L.win,.02));g.addColorStop(.18,hexs(L.win,.40));g.addColorStop(.7,hexs(L.win,.16));g.addColorStop(1,hexs(L.win,.03));x.fillStyle=g;
+  for(let i=0;i<n;i++)for(const e of[1,.82]){const a=X(i,w.y),b=X(i,Y1),q=pw/2*e;x.globalAlpha=.55;x.beginPath();x.moveTo(a-q,w.y);x.lineTo(a+q,w.y);x.lineTo(b+q*1.1,Y1);x.lineTo(b-q*1.1,Y1);x.closePath();x.fill()}
   /* panes, with the shadow of the bars between them */
   for(let i=0;i<n;i++)for(let j=0;j<2;j++){const y0=Y0+j*(ph+2.4),y1=y0+ph,a=X(i,y0),b=X(i,y1);
     for(const e of[1.1,1,.9]){const q=pw/2*e,o=(e-1)*6;x.globalAlpha=.24;x.fillStyle=L.win;x.beginPath();x.moveTo(a-q,y0-o);x.lineTo(a+q,y0-o);x.lineTo(b+q,y1+o);x.lineTo(b-q,y1+o);x.closePath();x.fill()}}
-  x.globalAlpha=1;x.restore()}
+  x.globalAlpha=1}
 function buildShafts(S,P,L,force){const k=''+Math.round(S.tod*50);if(k!==shaftKey){shaftKey=k;for(const s of shafts)s.old=1}
   if(!shafts.length||shafts.P!==P){for(const s of shafts)s.c.width=0;shafts=[];shafts.P=P;
-    for(const w of P.windows){if(w.shaft===0)continue;const r=room[w.room];if(!r)continue;const X=Math.max(r.x,w.x-10),y=w.y,W=Math.min(r.x+r.w,w.x+w.w+110)-X,h=r.y+r.h-y;
-      shafts.push({w,r,x:X,y,W:Math.ceil(W),h:Math.ceil(h),c:mk(W,h),old:1})}force=1}
+    for(const w of P.windows){const r=room[w.room];if(w.shaft!==0&&r)shafts.push({w,r,x:w.x,y:w.y,W:1,h:1,c:mk(1,1),old:1})}force=1}
   for(const s of shafts)if(s.old){paintShaft(s,P,L);s.old=0;if(!force)break}}
 
 /* ---------- once a frame ---------- */

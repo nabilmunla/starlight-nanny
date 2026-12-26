@@ -31,11 +31,13 @@ function tilesOf(c,q){const n=24*q,W=Math.ceil(c.width/n),H=Math.ceil(c.height/n
   s.width=0;return out}
 const empty=f=>!f||String(f).replace(/\s/g,'').length<18;
 
-function start(P){const A=artOf(P),q=SN.view.q,a=area(),o=optOf(P),[bc,bx]=sized(a,q);
+/* the big pictures are painted at the exact scale of the screen: then they are copied, not resampled */
+const scale=()=>Math.min(3,SN.view.k*SN.view.dpr);
+function start(P){const A=artOf(P),q=scale(),a=area(),o=optOf(P),[bc,bx]=sized(a,q);
   const job={P,q,a,base:bc,front:null,tiles:null,low:o.low,steps:(A.parts||[A.base]).map(f=>()=>{bx.save();f.call(A,bx,o);bx.restore()})};
   job.steps.push(()=>{if(empty(A.front))return;const[fc,fx]=sized(a,q);A.front(fx,optOf(P));job.front=fc;job.tiles=tilesOf(fc,q)});
   return job}
-const fits=(c,P)=>c&&c.P===P&&Math.abs(c.q/SN.view.q-1)<.081&&(()=>{const a=area();return a.x>=c.a.x&&a.x+a.w<=c.a.x+c.a.w})();
+const fits=(c,P)=>c&&c.P===P&&Math.abs(c.q/scale()-1)<.081&&(()=>{const a=area();return a.x>=c.a.x&&a.x+a.w<=c.a.x+c.a.w})();
 const wipe=c=>{if(!c)return;c.base.width=0;if(c.front)c.front.width=0};
 let job=null;
 function ready(P){if(fits(cur,P))return cur;if(!fits(job,P)){wipe(job);job=start(P)}while(job.steps.length)job.steps.shift()();
