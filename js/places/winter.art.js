@@ -237,7 +237,7 @@ const glassy=(x,k)=>{const I=INK,hook=y=>path(x,`M0 ${y}v-1.4`,null,'#8A6A3A',.8
   else{hook(-3.3);/* always five minutes to twelve */el(x,0,0,3.2,3.2,'#FFF6E2',I,.75);el(x,0,0,2.5,2.5,null,GOLD,.6);path(x,'M0 0V-1.9M0 0L-.9 -1.7',null,I,.6)}};
 const HANG=[[-14,-17],[1,-14],[14,-18],[-7,-27],[9,-29],[-12.4,-34],[1,-38],[-5,-46],[8,-43],[0,-53],[-3.4,-60],[4,-57]];
 const TL=[[-17,-13],[-8,-11],[7,-10.6],[18,-13.6],[-12,-23],[0,-22],[13,-24.4],[-9,-39],[6,-34.6],[-2.4,-31],[10,-50],[-7,-53],[2,-66],[4.6,-45]];
-function treeArt(x,S,st,c){const f=clamp(st.fallen||0,0,1),a=f*-1.3+(st.sway?sin(c*5)*.09*Math.abs(st.sway):sin(c*.8)*.004),own=S.m&&S.m.tree,n=own?st.n||0:clamp((partyish(S)?10:12)+(st.n||0),0,12),X=st.x,Y=st.y;
+function treeArt(x,S,st,c){const f=clamp(st.fallen||0,0,1),a=f*-1.3+(st.sway?sin(c*5)*.09*Math.abs(st.sway):sin(c*.8)*.004),own=S.m&&S.m.tree,n=clamp(own?st.n||0:(partyish(S)?10:12)+(st.n||0),0,HANG.length),X=st.x,Y=st.y;
   SN.put(x,s1('tshade',66,16,33,8,g=>contact(g,0,0,30,6,.55)),X-f*30,Y-1);
   if(f<.02)SN.put(x,s1('giftsB',58,24,29,21,g=>{gift(g,-16.6,-1.6,12,11,'#6E8FB4','#F3E3CE');gift(g,15.4,-1.4,14,9,'#C9705E','#F2CC6A')}),X,Y);
   x.save();x.translate(X-f*6,Y-f*4);x.rotate(a);
