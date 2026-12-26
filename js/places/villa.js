@@ -97,7 +97,7 @@ SN.place({ id:'villa',
   lamps:[{x:178,y:86,room:'loft',floor:[170,150],r:96},{x:230,y:66,room:'loft',floor:[250,150],r:88},
     {x:163,y:270,room:'living',floor:[150,336],r:100},{x:174,y:226,room:'living',floor:[184,356],r:92},
     {x:310,y:190,room:'kitchen',floor:[310,254],r:92},{x:385,y:292,room:'bath',floor:[340,356],r:104},
-    {x:60,y:404,room:'gallery',floor:[58,496],r:96},{x:300,y:402,room:'gallery',floor:[292,494],r:100}],
+    {x:22,y:427,room:'gallery',floor:[62,496],r:100},{x:264,y:402,room:'gallery',floor:[284,494],r:104}],
   fire:{x:38,y:292,room:'living'},
   /* the stairwell is open to the rooms; these two let the light know where the house shines on the garden */
   porch:[[234,560,62],[90,572,60],[320,572,60]] });

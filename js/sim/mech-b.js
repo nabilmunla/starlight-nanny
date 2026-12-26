@@ -72,13 +72,15 @@ const B=T.b=Object.assign({
   quiet:{k:3, all:4, drain:4, back:40, freeze:3, coffee:6, warn:70, helper:1, pet:[16,24], hush:6, call:20},
   apple:{first:2, every:5, most:9}, hen:{run:130, sp:15, claps:3}, wood:40, scrub:2,
   dough:{sec:3, each:5, helper:1.5, stay:15, rest:12, boil:8, eat:9}, hunt:40,
-  tree:{hang:.4, warn:8, loose:5}, midnight:{from:45},
+  tree:{hang:.4, warn:8, loose:5, rest:10}, midnight:{from:45},
   cat:{sec:60, push:.5, cushion:4, dasha:34, comes:66}, hour:{tip:62, mug:36, step:1.5}
 },T.b);
 T.cap.tea=T.cap.tea||[2,1];T.cap.glass=T.cap.glass||[4,1];T.cap.apple=T.cap.apple||[4,2];T.cap.jam=T.cap.jam||[2,1];T.cap.ornament=T.cap.ornament||[3,1];
 G.loads.glass=G.loads.ornament=G.loads.moustache=1;                  // still to do while they are carried
 
 /* ---------- small helpers ---------- */
+/* at bedtime there is nothing left to do with kettles and boxes; only day 20½ goes on */
+const mech=(name,def)=>{const f=def.act;if(f&&!def.nights)def.act=(S,who,th)=>S.phase==='day'?f(S,who,th):undefined;SN.mech(name,def)};
 const cfg=(S,k,d)=>{const v=(S.spec.x||{})[k];return Object.assign({},d,typeof v==='number'&&d&&d.n!=null?{n:v}:Array.isArray(v)?{list:v}:typeof v==='object'?v:null)};
 const uses=(...k)=>spec=>!!spec.x&&k.some(n=>spec.x[n]);
 const inc=(S,k,n=1)=>S.stats[k]=(S.stats[k]||0)+n;
@@ -159,7 +161,7 @@ function place(S,m,b,s,who){const c=b.carry;let i=c.to.indexOf(s.id);
   G.chore(S,s,{who,pay:2});S.cosy.have=value(S,m);E('cosy',S,{have:S.cosy.have,thing:s});G.bark(S,'cosy')}
 const canPlace=(c,s)=>!!c&&!!c.cosy&&(c.to.includes(s.id)||c.list.includes(s.v));
 
-SN.mech('cosy',{on:uses('cosy'),
+mech('cosy',{on:uses('cosy'),
   init(S){const c=cfg(S,'cosy',{n:12,before:0,peace:0,crooked:0}),P=S.P;outlines(P);
     for(const id in P.stations){const d=P.stations[id];if(d.kind==='slot'&&!S.st[id])S.st[id]={id,type:'station',k:'slot',x:d.x,y:d.y,room:d.room,state:'full',n:0,t:0,d:0,dirty:0,ring:0,bubble:null,def:SN.stationKinds.slot,v:d.v}}
     const slots=G.shuffle(S,all(S,'slot')),box=first(S,'box'),m=S.m.cosy={c,slots,box,stock:[],smell:0,fire:0,kettle:0,pt:c.peace||0,asked:0,ask:null,help:14};
@@ -221,7 +223,7 @@ function violetta(S,m,dt){let v=m.vio;
   v.carry=null;v.pose=null;v.busy=null;m.vio=null;m.help=16}
 
 /* ---------- Quiet, the vacuum cleaner ---------- creeps about; a toy on its way is swallowed, unless somebody is nice to it */
-SN.mech('robot',{on:spec=>!!spec.x&&!!(spec.x.cosy||spec.x.robot)&&(spec.cast||[]).includes('robot'),
+mech('robot',{on:spec=>!!spec.x&&!!(spec.x.cosy||spec.x.robot)&&(spec.cast||[]).includes('robot'),
   init(S){const p=G.npc(S,'robot'),d=first(S,'dock');p.own=1;if(d){p.x=d.x;p.y=d.y+6;p.room=d.room}
     S.m.robot={p,calm:5,toy:null,sniff:0,eat:0,ride:0,rest:8,wild:!!cfg(S,'robot').wild}},
   tap(S,th){const m=S.m.robot;if(th!==m.p||!m.toy)return;shy(S,m);inc(S,'praised');G.pay(S,1,th);G.bark(S,'robotShy',S.who,true);return true},
@@ -247,7 +249,7 @@ function shy(S,m){off(m);m.calm=B.robot.calm;const p=m.p,l=indoors(S).filter(r=>
 function alight(S,m){const b=G.npc(S,'baron');m.ride=0;m.rest=25;if(b){b.own=0;b.z=0;b.wait=2;b.y=m.p.y+2}}
 
 /* ---------- children in secret ---------- heels, then Violetta. One tap hides everybody in the room */
-SN.mech('secret',{on:spec=>uses('secret')(spec)&&(spec.cast||[]).includes('violetta'),
+mech('secret',{on:spec=>uses('secret')(spec)&&(spec.cast||[]).includes('violetta'),
   init(S){S.m.secret={every:cfg(S,'secret',{every:B.secret.every}).every,t:B.secret.first,st:'calm',kids:[]}},
   ready(S){return S.m.secret.st==='calm'},
   evening(S){out(S,S.m.secret)},
@@ -275,7 +277,7 @@ const thirsty=S=>S.npc.filter(p=>p.need==='tea');
 const sink=S=>first(S,'sink','dish','washtub');
 function want(S,m,p){G.need(S,p,'tea','tea');p.pose='sit';p.late=0;p.hands=0}
 function sitDown(S,p,s){p.sits=s;p.busy='guest';p.look=s.dir||1;G.send(S,p,s,p.x===s.x&&p.y===s.y?0:52)}
-SN.mech('tea',{on:(spec,S)=>uses('tea','guests')(spec)&&!!S&&!!G.st(S,'kettle'),
+mech('tea',{on:(spec,S)=>uses('tea','guests')(spec)&&!!S&&!!G.st(S,'kettle'),
   init(S){const x=S.spec.x,m=S.m.tea={ask:0,glass:[],vis:[],come:[],pt:0,door:null};
     if(x.tea){const c=cfg(S,'tea',{n:7,first:B.tea.first,every:B.tea.every}),who=c.who||[1,2,3,4,5,6,7].map(i=>'guest'+i);m.c=c;m.t=c.first;m.riders=[];
       for(const w of who){const s=G.pick(S,seats(S));if(!s)break;const p=G.npc(S,w)||G.person(S,w,s);p.x=s.x;p.y=s.y;p.room=s.room;p.dir=s.dir||1;sitDown(S,p,s);p.path=[];p.pose='sit';m.riders.push(p)}
@@ -327,15 +329,15 @@ function leave(S,p){p.instant=0;p.bubble=null;p.ring=0;p.gs='bye';p.need=null;p.
 /* ================= 7.20 STOPS =================
    40 s on the way, 14 s at a station. The platform is only there while the train stands; nobody is left behind. */
 const seatsOut=S=>first(S,'door');
-const bigBin=s=>s.k==='platbin'||(s.k==='bin'&&s.room==='platform'), bins=S=>all(S,'bin').filter(s=>!bigBin(s));
-SN.mech('stops',{on:uses('stops'),
+const bigBin=s=>s.k==='platbin'||(s.k==='bin'&&s.room==='platform'), bins=S=>S.m.stops.far?all(S,'bin').filter(s=>!bigBin(s)):[];   // only where there is a big one to empty them into
+mech('stops',{on:uses('stops'),
   init(S){const c=cfg(S,'stops',{run:B.stop.run,stay:B.stop.stay,first:B.stop.first}),base=S.only;
-    S.m.stops={c,on:0,t:c.first,slide:0,speed:1,count:0};S.only=(base||S.P.rooms.map(r=>r.id)).filter(r=>r!=='platform')},
+    S.m.stops={c,on:0,t:c.first,slide:0,speed:1,count:0,far:Object.values(S.st).some(bigBin)};S.only=(base||S.P.rooms.map(r=>r.id)).filter(r=>r!=='platform')},
   left(S){let n=0;for(const s of bins(S))n-=s.n||0;return n},                                              // what is in the bin is done
   hurry(S){const m=S.m.stops;if(m.on||!waiting(S))return false;m.t=Math.min(m.t,B.stop.warn+.05);return true},
   step(S,dt){const m=S.m.stops;m.slide=SN.clamp(m.slide+(m.on?dt:-dt)/1.2,0,1);m.speed=SN.clamp(m.speed+(m.on?-dt:dt)/1.6,0,1);
     if(S.phase!=='day')return;const C=S.n.carry;
-    if(!m.on&&C&&(C.k==='trash'||C.k==='bag')&&bins(S).every(s=>s.n>=B.stop.bin))m.t=Math.min(m.t,8);        // no hands stay tied for long
+    if(!m.on&&C&&(C.k==='trash'||C.k==='bag')&&bins(S).length&&bins(S).every(s=>s.n>=B.stop.bin))m.t=Math.min(m.t,8);        // no hands stay tied for long
     const was=m.t;m.t-=m.on?dt:dt*S.fast;
     if(!m.on){if(was>B.stop.warn&&m.t<=B.stop.warn){E('whistle',S,{in:B.stop.warn});G.bark(S,'stop','raisa')}
       if(m.t<=0){m.on=1;m.t=m.c.stay;m.count++;inc(S,'stops');E('stop',S,{on:true});loosen(S)}return}
@@ -348,7 +350,7 @@ SN.mech('stops',{on:uses('stops'),
     m.on=0;m.t=m.c.run;E('stop',S,{on:false});loosen(S)},
   act(S,who,th){const m=S.m.stops,b=hand(S,who),C=b.carry,cap=B.stop.bin;
     if(th.type!=='station')return;
-    if(th.k==='bin'&&!bigBin(th)){const n=th.n||0;
+    if(th.k==='bin'&&m.far&&!bigBin(th)){const n=th.n||0;
       if(C&&C.k==='trash')return n>=cap?'binfull':[.3,()=>{const c=b.carry;if(!c)return;const k=Math.min(c.n,cap-th.n);if(k<=0)return;th.n+=k;c.n-=k;if(!c.n)drop(S,b,th);else c.list.length=c.n;G.chore(S,th,{who,n:k,pay:2*k})},'kneel'];
       if(C&&C.k==='bag')return m.on?'full':[.3,()=>{const c=drop(S,b,th);th.n=Math.min(cap,(th.n||0)+c.n)},'kneel'];
       if(C)return'full';if(!n)return'nothing';if(!m.on&&m.t>B.stop.warn+2)return'station';          // the bag may be ready when the train stops
@@ -365,7 +367,7 @@ const loosen=S=>{if(S.m.moustaches)S.m.moustaches.loose=.6};
 const ERR={rubbish:'trash',pies:'pies',water:'bucket',rex:'train'};
 const tick=(S,k)=>{const e=S.m.errands.l.find(e=>e.k===k);if(e)e.done=1};
 const errand=(S,k)=>S.m.errands.l.find(e=>e.k===k&&!e.done);
-SN.mech('errands',{on:(spec,S)=>uses('errands')(spec)&&uses('stops')(spec)&&!!SN.mechs.stops&&!!S&&!!G.st(S,'kiosk'),
+mech('errands',{on:(spec,S)=>uses('errands')(spec)&&uses('stops')(spec)&&!!SN.mechs.stops&&!!S&&!!G.st(S,'kiosk'),
   init(S){const c=cfg(S,'errands',{list:['rubbish','pies','water','rex']}),can={rubbish:bins(S).length&&Object.values(S.st).some(bigBin),pies:1,water:G.st(S,'kettle'),rex:G.npc(S,'rex')};
     S.m.errands={l:c.list.filter(k=>can[k]).map(k=>({k,done:0})),miss:0,seen:0,rex:null};if(errand(S,'rubbish'))bins(S)[0].n=4},
   left:S=>S.m.errands.l.filter(e=>!e.done).length,
@@ -386,7 +388,7 @@ SN.mech('errands',{on:(spec,S)=>uses('errands')(spec)&&uses('stops')(spec)&&!!SN
 
 /* ================= 7.21 MOUSTACHES ================= five shapes; the bare lip shows the shape it misses */
 const WEAR=['gloria','rex','max','ruby','coco'];
-SN.mech('moustaches',{on:spec=>uses('moustaches')(spec)&&WEAR.some(w=>(spec.cast||[]).includes(w)),
+mech('moustaches',{on:spec=>uses('moustaches')(spec)&&WEAR.some(w=>(spec.cast||[]).includes(w)),
   init(S){WEAR.forEach((w,i)=>{const p=G.npc(S,w);if(p)p.moustache=i+1});S.m.moustaches={n:cfg(S,'moustaches',{n:8}).n,t:B.mous.first,loose:0}},
   left:S=>S.m.moustaches.n, later:S=>S.m.moustaches.n,
   hurry(S){const m=S.m.moustaches;return m.n>0&&fall(S,m)},
@@ -406,7 +408,7 @@ function fall(S,m,who){const l=S.npc.filter(p=>p.moustache&&WEAR.includes(p.who)
    S.noise 0..100. At 100 the sleeper stirs, and everybody is a piece of furniture for three seconds. */
 const LOUD={dish:12,sink:12,table:12,stove:6,kiosk:3,bin:5,platbin:5,washtub:6,woodpile:7,fire:6};
 const loud=(th)=>th.noise!=null?th.noise:th.type==='item'?th.k==='toys'&&th.v===0?7:(SN.itemKinds[th.k]||{}).noise||3:th.type==='station'?LOUD[th.k]||3:2;
-SN.mech('quiet',{on:uses('quiet','hour'),
+mech('quiet',{on:uses('quiet','hour'),
   init(S){const c=cfg(S,'quiet'),m=S.m.quiet={freeze:0,warned:0,t:B.quiet.pet[0],pet:null,n:0};S.noise=0;
     S.on.push({name:'still',step(S){if(frozen(S))for(const p of S.npc)if(p.fz){p.anim='freeze';p.mv=0;p.face='o'}}});     // asked last: whatever others made of them
     for(const w of c.asleep||[]){const p=G.npc(S,w),s=p&&G.pick(S,seats(S));if(!s)continue;p.asleep=1;p.own=1;p.x=s.x;p.y=s.y;p.room=s.room;p.dir=s.dir||1;p.sits=s;p.path=[];p.anim='doze';p.face='sleep';m.sleepers=(m.sleepers||[]).concat(p)}},
@@ -433,7 +435,7 @@ function stir(S,m){m.freeze=B.quiet.freeze;m.n++;S.noise=100;inc(S,'woke');hushe
 function thaw(S,m){m.freeze=0;S.noise=B.quiet.back;m.warned=0;for(const p of[...S.npc,S.n])if(p.fz){p.anim=p.fz.anim;p.pace=p.fz.pace;if(p!==S.n){p.own=p.fz.own;p.face=p.fz.face;p.wait=Math.max(p.wait,.6)}p.fz=null}}
 
 /* ---------- day 29 ---------- Gloria takes the scarf to Coco herself. Nobody has to tap anything */
-SN.mech('gloriascarf',{on:uses('gloriaScarf'),
+mech('gloriascarf',{on:uses('gloriaScarf'),
   init(S){S.m.gscarf={st:0,t:0}},
   step(S,dt){const m=S.m.gscarf,g=G.npc(S,'gloria'),c=G.npc(S,'coco');if(S.phase!=='bed'||!g||!c||m.st>3)return;
     if(!m.st){if(c.wish!=='scarf')return;const t=S.pops.find(p=>p.k==='scarf');if(!t)return;m.st=1;m.t=1.2;m.th=t;g.need=null;g.bubble=null;g.busy='scarf';g.pose=null;g.seat=null;g.path=[];return}
@@ -449,7 +451,7 @@ SN.mech('gloriascarf',{on:uses('gloriaScarf'),
 const pantry=S=>first(S,'basket','fridge','sugar','jars','stove');
 const onlyFruit=C=>!!C&&C.k==='food'&&C.list.length>0&&C.list.every(k=>k==='apple'||k==='egg');
 const recipeWants=S=>{const r=G.recipe&&S.m.cook&&G.recipe(S);return r&&r.state==='need'?r.need.filter(n=>n.got<2).map(n=>n.k):[]};
-SN.mech('apples',{on:uses('apples','hens'),
+mech('apples',{on:uses('apples','hens'),
   init(S){const n=(S.spec.x||{}).apples?cfg(S,'apples',{n:12}).n:0,y=S.P.rooms.find(r=>r.out&&r.id!=='platform');
     S.m.apples={n,t:B.apple.first,trees:S.P.trees||(y?[.2,.5,.8].map(k=>({x:y.x+y.w*k,y:y.floor[0],room:y.id})):[{x:S.n.x,y:S.n.y}])};
     for(let i=0;i<Math.min(4,n);i++)windfall(S,S.m.apples)},
@@ -464,7 +466,7 @@ SN.mech('apples',{on:uses('apples','hens'),
 function windfall(S,m){const t=G.pick(S,m.trees),i=item(S,'apple',{near:t,room:t.room});if(!i)return false;m.n--;i.fell=S.now;return true}
 
 /* ---------- hens ---------- wander wherever they like; each clap sends one a good way home. need 'bed' = it belongs elsewhere */
-SN.mech('hens',{on:(spec,S)=>uses('hens')(spec)&&!!S&&!!G.st(S,'coop'),
+mech('hens',{on:(spec,S)=>uses('hens')(spec)&&!!S&&!!G.st(S,'coop'),
   init(S){const n=Math.min(5,cfg(S,'hens',{n:5}).n),l=indoors(S),m=S.m.hens={n,home:0,l:[]};
     for(let i=0;i<n;i++){const p=G.npc(S,'hen'+(i+1))||G.person(S,'hen'+(i+1),W.anywhere(S,l[i%l.length].id));p.own=1;p.need='bed';p.claps=0;p.wait=S.rnd()*4;p.hen=1;m.l.push(p)}},
   left(S){const m=S.m.hens;return m.l.length*2-(G.st(S,'coop').n||0)},
@@ -487,7 +489,7 @@ SN.mech('hens',{on:(spec,S)=>uses('hens')(spec)&&!!S&&!!G.st(S,'coop'),
 
 /* ---------- well and washtub ---------- where there is a washtub and no washing machine. The wet basket goes to mech-a's line */
 const dirtyClothes=(S,tub)=>tub.n>0||S.items.some(i=>i.k==='clothes')||[S.n,...S.npc].some(p=>holds(p,'clothes'));
-SN.mech('washtub',{on:(spec,S)=>!!S&&!!G.st(S,'washtub')&&!G.st(S,'washer'),
+mech('washtub',{on:(spec,S)=>!!S&&!!G.st(S,'washtub')&&!G.st(S,'washer'),
   init(S){const s=G.st(S,'washtub');s.water=0;s.n=0;S.m.washtub={}},
   step(S){const s=G.st(S,'washtub'),w=G.st(S,'well');if(S.phase!=='day'){s.bubble=null;if(w)w.bubble=null;return}
     if(!S.m.tea||s!==sink(S))s.bubble=s.n&&s.water&&!S.n.carry?'wet':null;if(w)w.bubble=s.n&&!s.water&&!S.n.carry?'bucket':null},
@@ -508,7 +510,7 @@ function lumber(S,m,dt,s){const p=G.npc(S,'rex'),w=G.st(S,'woodpile');if(!p||!(S
   const on=S.phase==='day'&&m.t/m.d<.45&&(G.isFree(p)||p.busy==='play')&&(p.log||!p.instant&&(!p.bubble||p.bubble==='hand'));if(on){p.log=1;p.instant=1;p.offer=0;p.bubble='wood'}else if(p.log)unlog(p)}
 const unlog=p=>{p.log=0;p.instant=0;if(p.bubble==='wood')p.bubble=null};
 const HATS=['knit','ushanka','cone','chef','crown','beanie','santa'];
-SN.mech('fire',{on:(spec,S)=>uses('fire')(spec)&&!!S&&!!G.st(S,'fire')&&!!G.st(S,'woodpile'),
+mech('fire',{on:(spec,S)=>uses('fire')(spec)&&!!S&&!!G.st(S,'fire')&&!!G.st(S,'woodpile'),
   init(S){const d=cfg(S,'fire',{sec:B.wood}).sec*S.slow,s=G.st(S,'fire');S.m.fire={d,t:d,cold:0,hats:0};s.state='lit';s.burn=1;S.stats.fireout=0},
   step(S,dt){const m=S.m.fire,s=G.st(S,'fire'),day=S.phase==='day';if(day&&m.t>0){m.t=Math.max(0,m.t-dt);if(!m.t){s.state='out';m.hats=1;inc(S,'fireout');E('burn',S,{thing:s,fire:1});
         S.npc.forEach((p,i)=>{if(!p.hat&&!p.hen&&!/^(baron|biscuit|oscar|robot)$/.test(p.who)){p.hat=HATS[i%HATS.length];if(G.isFree(p)&&!p.path.length){p.pose='shiver';p.wait=3}}});S.n.hat=S.n.hat||'knit';G.bark(S,'cold',null,true)}}
@@ -518,13 +520,13 @@ SN.mech('fire',{on:(spec,S)=>uses('fire')(spec)&&!!S&&!!G.st(S,'fire')&&!!G.st(S
   act(S,who,th){const m=S.m.fire,b=hand(S,who),C=b.carry;
     if(th.k==='woodpile')return C?'full':m.t/m.d<.6?[.5,()=>take(S,b,th,{k:'wood'}),'kneel']:'later';
     if(th.k==='fire')return C&&C.k==='wood'?[.5,()=>{drop(S,b,th);m.t=m.d;th.state='lit';G.chore(S,th,{who,pay:3});},'kneel']:C?C.stiff?undefined:'full':m.t/m.d<.6?'needwood':'nothing'}});
-SN.mech('snow',{on:uses('snow'),init(S){S.snow=0;S.m.snow={on:0}},
+mech('snow',{on:uses('snow'),init(S){S.snow=0;S.m.snow={on:0}},
   step(S,dt){const m=S.m.snow;if(!m.on&&S.total&&S.left<=S.total*.55){m.on=1;E('snow',S);G.bark(S,'snow',null,true)}if(m.on)S.snow=Math.min(1,S.snow+dt/50)}});
 
 /* ================= 7.18 MANY HANDS AT ONE TABLE =================
    need -> make (24 parts) -> tray -> stove -> table -> plates. While they make, one tap on anybody calls him to the table. */
 const COOKS=['gloria','rex','max','ruby','tim','violetta','zoya','captain'];
-SN.mech('dumplings',{on:(spec,S)=>uses('dumplings')(spec)&&!!S&&!!G.st(S,'table')&&!!G.st(S,'stove'),
+mech('dumplings',{on:(spec,S)=>uses('dumplings')(spec)&&!!S&&!!G.st(S,'table')&&!!G.st(S,'stove'),
   init(S){S.m.dumplings={st:'need',parts:cfg(S,'dumplings',{n:24}).n,got:[],row:[]};G.st(S,'table').bubble='flour'},
   left(S){const m=S.m.dumplings,i=['need','make','tray','carry','boil','serve','eat','plates','wash','done'].indexOf(m.st);return i>8?0:(i<1?1:0)+(i<2?m.parts:0)+(i<6?1:0)+1},
   evening(S){for(const p of S.npc)if(p.busy==='table'||p.busy==='feast'){p.busy=null;p.pose=null}free1(S)},
@@ -544,15 +546,16 @@ SN.mech('dumplings',{on:(spec,S)=>uses('dumplings')(spec)&&!!S&&!!G.st(S,'table'
     const B1={need:'flour',make:'dumpling',tray:'dumplings',plates:'plates'}[m.st];if(B1||!(S.m.cook&&S.m.cook.cur))t.bubble=S.n.carry&&S.n.carry.k==='dinner'?'dumplings':B1||null},
   act(S,who,th){const m=S.m.dumplings,b=hand(S,who),C=b.carry,t=G.st(S,'table'),s=G.st(S,'stove'),d=first(S,'dish','sink');if(th.type!=='station'||m.st==='done'||(C&&/^(pies|jar)$/.test(C.k)))return;
     /* another meal of the day has the table or the hands: the kitchen goes first */
-    if(C&&(C.k==='dinner'&&C.recipe!=='dumplings'||C.k==='plates'&&!C.big)||th===t&&S.m.cook&&S.m.cook.cur&&!/^(eat|plates)$/.test(m.st)&&/^(eat|candles|plates)$/.test(t.state))return;
+    if(C&&(C.k==='dinner'&&C.recipe!=='dumplings'||C.k==='plates'&&!C.big)||th===t&&!(m.st==='need'&&C&&C.k==='food'&&C.list.some(k=>k==='flour'||k==='filling'))&&S.m.cook&&S.m.cook.cur&&!/^(eat|plates)$/.test(m.st)&&/^(eat|candles|plates)$/.test(t.state))return;
     if(th===t&&C&&C.k==='dumplings'&&s.state!=='idle')return[.3,()=>{drop(S,b,th);m.st='tray'},'pour'];
     if(m.st==='need'){const from={flour:first(S,'cupboard','sideboard','sugar','fridge')||s,filling:first(S,'fridge','cellar','cupboard')||s},miss=['flour','filling'].filter(k=>!m.got.includes(k)&&!(C&&C.list&&C.list.includes(k)));
       if(th===t){const has=C&&C.k==='food'&&C.list.filter(k=>from[k]);return has&&has.length?[.5,()=>{const c=drop(S,b,th);for(const k of c.list)if(from[k]&&!m.got.includes(k))m.got.push(k);if(m.got.length>1){m.st='make';E('machine',S,{st:t,state:'run'})}},'pour']:C?'full':'needfood'}
+      if(th===s&&C&&C.k==='food'&&C.list.some(k=>from[k])&&!C.list.some(k=>recipeWants(S).includes(k)))return'later';   // the stove would only throw it away
       const l=miss.filter(k=>from[k]===th);if(l.length)return C&&C.k!=='food'?'full':[.5,()=>{const c=b.carry||(b.carry={k:'food',n:0,list:[]});c.list.push(...l);c.n+=l.length;E('pick',S,{carry:c,thing:th})},'kneel'];return}
     if(th===t&&m.st==='make')return C?'full':m.parts>0?[B.dough.sec,()=>part(S,m,t,who,B.dough.each),'stir']:'wait';
     if(th===t&&m.st==='tray')return C?'full':[.4,()=>{m.st='carry';take(S,b,th,{k:'dumplings'})},'kneel'];
     if(th===s&&C&&C.k==='dumplings')return s.state!=='idle'?'busy':[.5,()=>{drop(S,b,th);m.st='boil';s.recipe='dumplings';G.run(S,s,B.dough.boil*(1-T.cook*levels(S,'cook')))},'pour'];
-    if(th===s&&m.st==='boil')return s.state==='run'?'wait':C?'full':[.3,()=>{s.state='idle';s.bubble=null;m.st='serve';take(S,b,th,{k:'dinner',recipe:'dumplings'})},'kneel'];
+    if(th===s&&m.st==='boil')return s.state==='run'?'wait':C?C.k==='food'?[.3,()=>{drop(S,b,th)},'pour']:'full':[.3,()=>{s.state='idle';s.bubble=null;m.st='serve';take(S,b,th,{k:'dinner',recipe:'dumplings'})},'kneel'];
     if(th===t&&m.st==='serve'&&C&&C.recipe==='dumplings')return[.6,()=>{drop(S,b,th);m.st='eat';m.t=B.dough.eat;t.state='eat';t.recipe='dumplings';E('serve',S,{recipe:'dumplings'});G.chore(S,t,{who,pay:5});feast(S,t)},'pour'];
     if(th===t&&m.st==='eat')return'later';
     if(th===t&&m.st==='plates')return C?'full':[.5,()=>{t.state='idle';t.bubble=null;m.st='wash';if(d)take(S,b,th,{k:'plates',big:1});else{m.st='done';G.chore(S,t,{who,pay:5})}},'kneel'];
@@ -563,7 +566,7 @@ function free1(S){for(const p of S.npc)if(p.call)uncall(p)}
 function feast(S,t){const l=S.P.stations[t.id].eat||[[-34,1,1],[34,1,-1],[-17,-3,1],[17,-3,-1],[-48,3,1],[48,3,-1]];let i=0;E('eat',S);for(const p of S.npc)if(COOKS.includes(p.who)&&(G.isFree(p)||p.busy==='play'||p.busy==='table')&&i<l.length){const e=l[i++];p.busy='feast';G.send(S,p,{x:t.x+e[0],y:t.y+e[1]},100)}G.bark(S,'eat')}
 
 /* ================= DAY 35: THINGS IN PLAIN SIGHT ================= after 40 s without a find, one of them glows */
-SN.mech('hunt',{on:uses('hunt'),
+mech('hunt',{on:uses('hunt'),
   init(S){const c=cfg(S,'hunt',{n:6}),l=c.things||c.list||['crown','branch','curtain','bell','lantern','wings'],n=Math.min(c.n,l.length)||l.length,m=S.m.hunt={l:[],t:0};
     walls(S,S.P.hunt,n).slice(0,n).forEach((p,i)=>m.l.push(pop(S,l[i],p,{hunt:1,z:p.sy!=null?p.sy-9:undefined})))},
   left:S=>S.m.hunt.l.filter(t=>!t.found).length,
@@ -572,7 +575,7 @@ SN.mech('hunt',{on:uses('hunt'),
 
 /* ================= DAY 36: PACKING ================= two of their own things in every bag */
 const OWN={rex:['hat','coat'],gloria:['gown','flowers'],max:['car','shoe'],ruby:['books','drawing'],coco:['bear','duck'],violetta:['lamp','branch'],tim:['picture','book']};
-SN.mech('pack',{on:uses('pack'),
+mech('pack',{on:uses('pack'),
   init(S){const v=S.spec.x.pack,own=typeof v==='object'?v:OWN,who=Object.keys(own).filter(w=>typeof v==='object'||G.npc(S,w)),m=S.m.pack={bags:[]},d=first(S,'door')||S.n,r=W.def(S.P,d.room)||indoors(S)[0];
     who.forEach((w,i)=>{const p=(S.P.bags||[])[i]||{x:SN.clamp(r.x+26+i*34%(r.w-52),r.x+16,r.x+r.w-16),y:r.floor[1]-2,room:r.id};m.bags.push(pop(S,'suitcase',p,{own:w,n:0,max:own[w].length}))});
     for(const w of who)for(const k of own[w]){const i=item(S,'thing',{v:k});if(i)i.own=w;else m.bags.find(b=>b.own===w).max--}},
@@ -584,7 +587,7 @@ SN.mech('pack',{on:uses('pack'),
     if(th.k!=='suitcase'||!th.own)return;return C&&C.own===th.own?[.4,()=>{drop(S,b,th);th.n++;G.chore(S,th,{who,pay:3})},'kneel']:C&&C.own?'notmine':C?'full':'nothing'}});
 
 /* ================= DAY 38: THIRTEEN JARS ================= twelve find a shelf. The thirteenth goes to the dressing table: it is a cream now */
-SN.mech('jars',{on:uses('jars'),
+mech('jars',{on:uses('jars'),
   init(S){const n=cfg(S,'jars',{n:13}).n,l=all(S,'sideboard','shelf','cupboard','jars','vaseshelf','fridge').slice(0,4),odd=first(S,'vanity','tub'),p=S.P.crate||spotBy(S,first(S,'doormat','door')||S.n,(indoors(S).find(r=>/dining|kitchen/.test(r.id))||{}).id);
     const m=S.m.jars={left:n,l,cap:{}};if(!l.length){m.left=0;return}const main=odd&&n>1?n-1:n;l.forEach((s,i)=>m.cap[s.id]=Math.floor(main/l.length)+(i<main%l.length?1:0));if(odd&&n>1){m.cap[odd.id]=1;m.odd=odd}
     m.crate=pop(S,'jam',p,{jars:1})},
@@ -596,7 +599,7 @@ SN.mech('jars',{on:uses('jars'),
     if(C&&C.shelf&&m.cap[th.id]!=null)return m.cap[th.id]>0?[.5,()=>{const k=Math.min(b.carry.n,m.cap[th.id]);m.cap[th.id]-=k;th.jars=(th.jars||0)+k;b.carry.n-=k;if(!b.carry.n)drop(S,b,th);G.chore(S,th,{who,n:k,pay:2*k})},'wipe']:'later'}});
 
 /* ================= 7.25 THE TREE ================= twelve ornaments, one cat */
-SN.mech('tree',{on:(spec,S)=>uses('tree')(spec)&&!!S&&!!G.st(S,'tree'),
+mech('tree',{on:(spec,S)=>uses('tree')(spec)&&!!S&&!!G.st(S,'tree'),
   init(S){const c=cfg(S,'tree',{n:12,climbs:2}),t=G.st(S,'tree'),r=W.def(S.P,t.room),p=S.P.crate&&S.P.crate.room===t.room?S.P.crate:spotBy(S,{x:t.x-60,y:t.y},r&&r.id);
     S.m.tree={n:c.n,box:c.n,hung:0,climbs:Array.from({length:c.climbs},(_,i)=>Math.round(c.n*(i+1)/(c.climbs+1))+(i?1:0)),st:'up',crate:pop(S,'gift',p,{orn:1})};S.stats.treefall=0},
   left(S){const m=S.m.tree;return m.box+(m.st==='down'?1:0)-(G.st(S,'tree').n||0)},
@@ -605,7 +608,8 @@ SN.mech('tree',{on:(spec,S)=>uses('tree')(spec)&&!!S&&!!G.st(S,'tree'),
   tap(S,th){const m=S.m.tree;if(m.st!=='sway'||(th!==m.cat&&th.k!=='tree'))return;m.st='up';down(S,m);G.pay(S,2,G.st(S,'tree'));inc(S,'treesaved');E('tree',S,{state:'saved'});G.bark(S,'vaseSaved','baron',true);return true},
   step(S,dt){const m=S.m.tree,t=G.st(S,'tree');if(S.phase!=='day'||frozen(S))return;
     t.bubble=m.st==='down'?'tree':m.st==='sway'?'cat':S.n.carry&&S.n.carry.k==='ornament'?'ornament':null;m.crate.bubble=m.box>0&&!S.n.carry&&m.st!=='down'?'ornament':null;m.crate.free=m.box?0:1;
-    if(m.st==='up'&&m.climbs.length&&m.hung>=m.climbs[0]){const p=G.npc(S,'baron');if(!p){m.climbs.shift();return}if(!G.isFree(p))return;m.climbs.shift();m.cat=p;m.st='come';p.busy='tree';p.pose=null;p.seat=null;G.send(S,p,G.stand(S,p,t),130);G.bark(S,'treeWarn','baron',true)}
+    m.rest=Math.max(0,(m.rest||0)-dt);
+    if(m.st==='up'&&!m.rest&&m.climbs.length&&m.hung>=m.climbs[0]){const p=G.npc(S,'baron');if(!p){m.climbs.shift();return}if(!G.isFree(p))return;m.climbs.shift();m.cat=p;m.st='come';p.busy='tree';p.pose=null;p.seat=null;G.send(S,p,G.stand(S,p,t),130);G.bark(S,'treeWarn','baron',true)}
     else if(m.st==='come'&&!m.cat.path.length){const p=m.cat;m.st='sway';m.t=0;p.own=1;p.x=t.x;p.y=t.y;p.z=t.y+.4;p.anim='climb';p.instant=1;p.bubble='cat';t.instant=1;E('tree',S,{state:'sway'});G.bark(S,'treeWarn',S.who,true)}
     else if(m.st==='sway'){const p=m.cat,d=B.tree.warn*S.slow;m.t+=dt;const k=m.t/d;t.sway=.4+k*.8;p.ring=t.ring=Math.min(1,k);p.y=t.y-46*Math.min(1,k*1.5);p.anim='climb';
       if(k>=1){m.st='fall';m.t=0;down(S,m);inc(S,'treefall');E('tree',S,{state:'fall'});G.bark(S,'treeFall',null,true)}}
@@ -618,11 +622,11 @@ SN.mech('tree',{on:(spec,S)=>uses('tree')(spec)&&!!S&&!!G.st(S,'tree'),
     if(m.st==='down')return[1.1,()=>{if(m.st!=='down')return;m.st='rise';G.chore(S,th,{who,pay:3})},'hug'];
     if(m.st==='fall'||m.st==='rise')return'busy';
     return C&&C.k==='ornament'?[B.tree.hang*C.n,()=>{const c=b.carry;if(!c||m.st==='down'||m.st==='fall')return;drop(S,b,th);m.hung+=c.n;th.n=m.hung;E('tree',S,{state:'hang'});G.chore(S,th,{who,n:c.n,pay:2*c.n})},'hang']:C?'full':m.box?'box':'nothing'}});
-function down(S,m){const p=m.cat,t=G.st(S,'tree');m.cat=null;t.instant=0;t.sway=0;t.ring=0;t.bubble=null;if(!p)return;if(p.own){const q=G.stand(S,p,t);p.x=q.x;p.y=q.y;p.own=0}
+function down(S,m){const p=m.cat,t=G.st(S,'tree');m.cat=null;m.rest=B.tree.rest;t.instant=0;t.sway=0;t.ring=0;t.bubble=null;if(!p)return;if(p.own){const q=G.stand(S,p,t);p.x=q.x;p.y=q.y;p.own=0}
   p.z=0;p.instant=0;p.bubble=null;p.ring=0;p.busy=null;p.pose=null;p.mood='flat';p.wait=.1;const l=indoors(S).filter(r=>r.id!==t.room);if(l.length)G.send(S,p,W.anywhere(S,G.pick(S,l).id),90)}
 
 /* ================= DAY 39: THE CLOCK ON THE WALL ================= at twelve it is New Year, ready or not */
-SN.mech('midnight',{on:uses('midnight'),
+mech('midnight',{on:uses('midnight'),
   init(S){const c=cfg(S,'midnight',{from:B.midnight.from,sec:Math.round((S.spec.star||240)*1.1)});S.m.midnight={c,min:c.from,whole:c.from,told:0,struck:0};S.stats.midnight=0},
   ready(S){const m=S.m.midnight;if(!m.struck)S.stats.midnight=1;return true},
   evening(S){S.m.midnight.min=0},
@@ -635,7 +639,7 @@ SN.mech('midnight',{on:uses('midnight'),
 
 /* ================= DAY 8½: YOU ARE THE CAT ================= */
 const KNICK=['mug','book','picture','flowers','candle','glass','hat','applebowl','books','lamp'];
-SN.mech('cat',{on:uses('cat'),
+mech('cat',{on:uses('cat'),
   init(S){const c=cfg(S,'cat',{sec:B.cat.sec,n:10}),m=S.m.cat={c,l:[],cushion:0,stay:2,i:0};S.who='baron';for(const w of['baron','dasha'])if(G.npc(S,w))S.npc.splice(S.npc.indexOf(G.npc(S,w)),1);
     walls(S,S.P.shelves,c.n).slice(0,c.n).forEach((p,i)=>{const s=p.sx!=null?p:Object.assign({},p,{sx:p.x,sy:p.y,y:p.y-26});m.l.push(pop(S,s.k||KNICK[i%KNICK.length],s,{shelf:1,z:s.sy-8}))});
     /* she starts her round at the far end */
@@ -659,7 +663,7 @@ const mid=r=>({x:r.x+r.w/2,y:(r.floor[0]+r.floor[1])/2+6,room:r.id});
 /* ================= DAY 20½: YOU ARE GLORIA ================= a remark for every chore; the porridge; the scarf */
 const REMARK={mud:0,sand:0,confetti:0,puddle:1,tub:1,clothes:2,washer:2,toys:3,ball:3,cable:3,dust:3,vanity:3,bed:4,stove:5,trash:6,bin:6,dish:7,table:7,fridge:7};
 const say=(S,key,i)=>{S.said=S.now;S.spoke=S.who;S.idle=0;E('bark',S,{who:S.who,key,i,npc:S.n,room:W.room(S.P,S.n.x,S.n.y)})};
-SN.mech('heels',{on:uses('heels'),
+mech('heels',{on:uses('heels'),nights:1,
   init(S){const m=S.m.heels={said:-9,used:{},burnt:0,again:0,tries:0,scarf:0,done:0};S.who='gloria';for(const w of['gloria','dasha'])if(G.npc(S,w))S.npc.splice(S.npc.indexOf(G.npc(S,w)),1);
     const l=(S.P.seats||[]).filter(s=>W.open(S,s.room)&&(W.def(S.P,s.room)||{}).out===false),s=l.find(s=>/nurs|kids/.test(s.room))||l.find(s=>/bed/.test(s.room))||l[0],r=s&&W.def(S.P,s.room);
     const p=s?{x:s.x,y:s.y-13,room:s.room,sx:s.x,sy:SN.clamp(s.y+8,r.floor[0],r.floor[1])}:spotBy(S,S.n);m.th=pop(S,'scarf',p,{glow:1,free:1,shawl:1,z:s?s.y+.3:undefined})},
@@ -694,7 +698,7 @@ const JOB={toys:[.9,'kneel',4,null,['max','biscuit','ruby']],ball:[.7,'kneel',3,
 const PERSONAL=[['shoes',.35],['apron',.55],['coat',.72],['blanket',.9]];
 const IDLERS={coco:1,oscar:1,baron:1,robot:1,dasha:1};
 const jobOf=(th,m)=>m&&m.stage==='kettle'&&th===m.k?JOB.kettle:JOB[th.k]||[1,'wipe',3];
-SN.mech('hour',{on:uses('hour'),
+mech('hour',{on:uses('hour'),
   init(S){const P=S.P,seat=(P.seats||[]).find(s=>s.id==='armchair')||(P.seats||[]).find(s=>s.room==='living')||{x:P.rug[0],y:P.rug[1],dir:1},nap=P.nap||seat;
     S.who='family';const n=S.n;n.x=nap.x;n.y=nap.y;n.hidden=1;
     let d=G.npc(S,'dasha');if(!d)d=G.person(S,'dasha',{x:nap.x,y:nap.y});d.x=nap.x;d.y=nap.y;d.room=nap.room||W.room(P,nap.x,nap.y);d.dir=nap.dir||1;d.own=d.asleep=1;d.offer=1;d.anim='doze';d.face='sleep';d.path=[];
@@ -776,7 +780,7 @@ function finish(S,m){m.stage='over';S.star=1;for(const o of S.on)if(o.evening&&o
 G.finger=(S,x,y)=>{S.finger=x==null?null:{x,y}};
 
 /* ================= VILLA: LIGHTS OUT ================= nobody to put to bed. She goes round and turns off the lamps herself */
-SN.mech('lampsout',{on:spec=>spec.place==='villa'&&!spec.bed&&!(spec.x&&(spec.x.cat||spec.x.hour||spec.x.heels)),
+mech('lampsout',{on:spec=>spec.place==='villa'&&!spec.bed&&!(spec.x&&(spec.x.cat||spec.x.hour||spec.x.heels)),
   bedtime(S){const l=indoors(S).map(mid),o=[];let at=S.n;while(l.length){l.sort((a,b)=>W.dist(S.P,at,a)-W.dist(S.P,at,b));at=l.shift();o.push(at)}S.m.lampsout={l:o,t:0}},
   night:S=>S.m.lampsout&&S.m.lampsout.l.length?false:undefined,
   work(S,dt){const m=S.m.lampsout,n=S.n;if(!m||S.phase!=='bed'||!m.l.length)return;const to=m.l[0];S.q.length=0;

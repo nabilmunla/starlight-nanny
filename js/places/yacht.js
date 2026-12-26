@@ -10,15 +10,15 @@
    (tub, shelf, activity, coffee) stands further out; messes lie nearer to the middle than to the hull. Rooms are entered at the height of their middle.
    From the deck one also leaves by the gangway on the left (`g0`, just off the picture). */
 (function(SN){'use strict';
-const SEA='#A9D0E6';
+const SEA='#CBE4F0';
 SN.place({ id:'yacht', water:336,
   rooms:[
     {id:'deck',x:16,y:64,w:368,h:132,line:124,floor:[130,190],out:true},
     {id:'saloon',x:30,y:200,w:156,h:130,line:262,floor:[272,324],out:false},
     {id:'galley',x:214,y:200,w:156,h:130,line:262,floor:[272,324],out:false},
     {id:'kids',x:40,y:334,w:146,h:130,line:396,floor:[406,458],out:false,amb:SEA},
-    {id:'star',x:214,y:334,w:146,h:130,line:396,floor:[406,458],out:false,amb:SEA},
-    {id:'hold',x:64,y:468,w:272,h:112,line:524,floor:[534,574],out:false,amb:'#97C3E0'}],
+    {id:'star',x:214,y:334,w:146,h:130,line:396,floor:[406,458],out:false,amb:'#E0EAF2'},
+    {id:'hold',x:64,y:468,w:272,h:112,line:524,floor:[534,574],out:false,amb:'#B4D8EE'}],
   nodes:{g0:[-18,154],g1:[26,154],l0:[200,162],l1:[200,300],l2:[200,430],l3:[200,556]},
   links:[['g0','g1'],['g1','l0'],['l0','l1'],['l1','l2'],['l2','l3','ladder']],
   doors:[{room:'deck',at:[200,162],node:'l0'},{room:'deck',at:[28,154],node:'g1'},
@@ -64,7 +64,7 @@ SN.place({ id:'yacht', water:336,
     [236,426,'star'],[272,426,'star'],[308,426,'star'],[344,426,'star'],[254,458,'star'],[290,458,'star'],
     [113,574,'hold'],[142,552,'hold'],[171,574,'hold'],[229,574,'hold'],[261,557,'hold'],[294,574,'hold'],[321,549,'hold']],
   dust:[{x:80,y:213,sx:80,sy:282,room:'saloon'},{x:340,y:213,sx:336,sy:282,room:'galley'},
-    {x:161,y:347,sx:161,sy:416,room:'kids'},{x:256,y:349,sx:256,sy:416,room:'star'},{x:206,y:483,sx:206,sy:544,room:'hold'}],
+    {x:161,y:347,sx:161,sy:416,room:'kids'},{x:256,y:349,sx:256,sy:416,room:'star'},{x:233,y:485,sx:226,sy:546,room:'hold'}],
   /* snorkels: a wet face rises behind the rail, whose upper edge is y 113; the deck hose is by the mast */
   hedge:[{x:44,y:113,sx:56,sy:140},{x:183,y:113,sx:183,sy:140},{x:218,y:113,sx:216,sy:140},{x:346,y:113,sx:340,sy:142}],
   hose:{x:200,y:126},
@@ -87,15 +87,16 @@ SN.place({ id:'yacht', water:336,
   vase:{x:162,y:245,room:'saloon',cat:[142,273]},
   slots:{lamp:[126,234],geran:[296,235],mug:[92,234],garland:[36,207,144],catbed:[128,276],radio:[59,212],cuckoo:[142,232]},
   start:[200,170], entry:[-18,154], rug:[318,184],            // Gloria faints into the deckchair, without looking
-  /* portholes: the holes in the painting. No sun gets through those under water */
-  windows:[{x:87,y:209,w:20,h:20,room:'saloon'},{x:115,y:209,w:20,h:20,room:'saloon'},{x:285,y:208,w:22,h:22,room:'galley'},
-    {x:105,y:350,w:26,h:26,room:'kids',win:'#A6E2F2',shaft:0},{x:293,y:343,w:22,h:22,room:'star',win:'#A6E2F2',shaft:0},
-    {x:76,y:482,w:27,h:27,room:'hold',win:'#8AD2EA',shaft:0},{x:292,y:482,w:27,h:27,room:'hold',win:'#8AD2EA',shaft:0}],
-  lamps:[{x:146,y:222,room:'saloon',floor:[126,306],r:86,g:42},{x:318,y:218,room:'galley',floor:[300,306],r:86,g:42},
+  /* portholes: the holes in the painting. The round spots of sun on the floor are painted in
+     yacht.art.js; none gets through those under water */
+  windows:[{x:82,y:208,w:21,h:21,room:'saloon',shaft:0},{x:110,y:208,w:21,h:21,room:'saloon',shaft:0},{x:285,y:208,w:22,h:22,room:'galley',shaft:0},
+    {x:105,y:350,w:26,h:26,room:'kids',win:'#BFEAF6',shaft:0},{x:293,y:343,w:22,h:22,room:'star',win:'#BFEAF6',shaft:0},
+    {x:76,y:482,w:27,h:27,room:'hold',win:'#A2DEF2',shaft:0},{x:292,y:482,w:27,h:27,room:'hold',win:'#A2DEF2',shaft:0}],
+  lamps:[{x:142,y:222,room:'saloon',floor:[126,306],r:86,g:42},{x:318,y:218,room:'galley',floor:[300,306],r:86,g:42},
     {x:101,y:353,room:'kids',floor:[108,436],r:86,g:40},{x:275,y:361,room:'star',floor:[282,436],r:86,g:40},
     {x:140,y:484,room:'hold',floor:[140,556],r:80,g:38},{x:271,y:484,room:'hold',floor:[264,556],r:80,g:38},
     {x:200,y:210,room:'shaft',floor:[200,300],r:60,g:24},{x:200,y:343,room:'shaft',floor:[200,430],r:60,g:24}],
   halls:{shaft:{id:'shaft',x:186,y:200,w:28,h:268,line:262}},
-  porch:[[278,150,86],[120,150,70],[30,150,52],[366,160,52],[200,150,60]],
+  porch:[[262,146,112],[120,150,70],[30,150,52],[366,160,52],[200,150,60]],
   reach:[30,582] });
 })(globalThis.SN=globalThis.SN||{});

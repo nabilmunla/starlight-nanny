@@ -13,7 +13,7 @@
 (function(SN){'use strict';
 SN.place({ id:'granny',
   rooms:[
-    {id:'attic',x:72,y:8,w:256,h:102,line:64,floor:[74,108],out:false},
+    {id:'attic',x:72,y:13,w:256,h:97,line:64,floor:[74,108],out:false},
     {id:'parlour',x:4,y:114,w:166,h:156,line:190,floor:[202,266],out:false},
     {id:'kitchen',x:202,y:114,w:194,h:156,line:190,floor:[202,266],out:false},
     {id:'veranda',x:4,y:274,w:166,h:126,line:334,floor:[344,396],out:false},
@@ -89,18 +89,18 @@ SN.place({ id:'granny',
   vase:{x:147,y:167,room:'parlour',cat:[127,205.5]},
   slots:{lamp:[108,152],geran:[352,154],mug:[108,226],garland:[8,120,158],catbed:[232,113],radio:[320,145],cuckoo:[76,132]},
   start:[186,446], entry:[200,602], rug:[92,264],
-  trees:[{x:32,y:540,room:'yard'},{x:374,y:584,room:'yard'}],
+  trees:[{x:28,y:554,room:'yard'},{x:374,y:584,room:'yard'}],
   hunt:[{x:92,y:62,sx:94,sy:88,room:'attic'},{x:112,y:151,sx:112,sy:215,room:'parlour'},{x:317,y:145,sx:317,sy:217,room:'kitchen'},
     {x:67,y:310,sx:67,sy:356,room:'veranda'},{x:366,y:316,sx:366,sy:356,room:'cellar'},{x:262,y:423,sx:262,sy:450,room:'yard'},
     {x:124,y:410,sx:138,sy:492,room:'yard'},{x:348,y:528,sx:348,sy:592,room:'yard'}],
   bags:[{x:112,y:393,room:'veranda'},{x:78,y:394,room:'veranda'},{x:146,y:393,room:'veranda'},{x:62,y:371,room:'veranda'},{x:96,y:370,room:'veranda'},{x:130,y:371,room:'veranda'},{x:46,y:394,room:'veranda'}],
-  windows:[{x:178,y:12,w:24,h:28,room:'attic'},{x:131,y:122,w:32,h:38,room:'parlour'},{x:340,y:121,w:40,h:33,room:'kitchen'},
+  windows:[{x:178,y:14,w:24,h:27,room:'attic'},{x:131,y:122,w:32,h:38,room:'parlour'},{x:340,y:121,w:40,h:33,room:'kitchen'},
     {x:10,y:281,w:36,h:36,room:'veranda'},{x:52,y:281,w:36,h:36,room:'veranda'},{x:94,y:281,w:34,h:36,room:'veranda'},
     {x:356,y:279,w:22,h:10,room:'cellar'}],
   lamps:[{x:190,y:49,room:'attic',floor:[190,96],r:84,g:34},{x:96,y:135,room:'parlour',floor:[92,250],r:108,g:54},
-    {x:321,y:126,room:'kitchen',floor:[306,252],r:100},{x:88,y:290,room:'veranda',floor:[88,384],r:88,g:40},
+    {x:263,y:128,room:'kitchen',floor:[290,250],r:112},{x:91,y:293,room:'veranda',floor:[90,382],r:94,g:40},
     {x:300,y:292,room:'cellar',floor:[298,386],r:96,g:40},{x:186,y:136,room:'hall',floor:[186,250],r:60,g:26},{x:186,y:292,room:'hall',floor:[186,390],r:60,g:26}],
   fire:{x:276,y:188,room:'kitchen'},
   halls:{hall:{id:'hall',x:170,y:110,w:32,h:294,line:110}},
-  porch:[[186,440,72],[60,432,54],[320,428,54]] });
+  porch:[[186,452,96],[60,436,84],[310,436,84],[200,606,56]] });
 })(globalThis.SN=globalThis.SN||{});

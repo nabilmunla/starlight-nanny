@@ -117,7 +117,8 @@ button:focus{outline:0}button:focus-visible,input:focus-visible{outline:3px soli
 .got{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px}.got:empty{display:none}
 .extra{display:flex;gap:6px;align-items:center;justify-content:center;font:700 15px/1.2 var(--text);color:#FFF3D8;text-shadow:0 1px 3px rgba(43,16,48,.7)}
 
-@media (max-height:640px){.eve .shot{flex-basis:128px}.eve.full .shot{flex-basis:84px;min-height:64px}.eve.full{gap:6px}.eve.full .pin{font-size:18px;padding:10px 24px 8px 14px;margin:-2px 0}.eve.full .tea{font-size:19px}.eve.full .marks{min-height:56px;padding:4px 14px 6px}.eve.full .btn.sun{min-height:50px}.eve.full .got{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px}.got:empty{display:none}
+@media (max-height:640px){.eve .shot{flex-basis:128px}}
+@media (max-height:720px){.eve.full .shot{flex-basis:84px;min-height:64px}.eve.full{gap:6px}.eve.full .pin{font-size:18px;padding:10px 24px 8px 14px;margin:-2px 0}.eve.full .tea{font-size:19px}.eve.full .marks{min-height:56px;padding:4px 14px 6px}.eve.full .btn.sun{min-height:50px}.eve.full .got{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px}.got:empty{display:none}
 .extra{font-size:14px}.eve.full .news{padding:6px 14px 7px}}
 /* ---------- Dasha's room ---------- */
 .room{padding:0!important;justify-content:space-between!important;align-items:stretch!important}

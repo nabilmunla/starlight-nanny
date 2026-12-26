@@ -80,7 +80,7 @@ def main():
             say(pg.evaluate("!document.getElementById('hand').hidden&&!!document.getElementById('note')"), 'nobody shows what to do')
             r = pg.evaluate(ROW); say(bool(r), 'day 1 has no three messes together')
             if r: stroke(r); n = pg.evaluate('SN.flow.S.q.length'); say(n >= 3, f'a stroke over three messes queued {n}')
-            n = pg.evaluate('SN.flow.S.q.length'); pg.tap('.ticket:not([hidden]):not(.first)'); say(pg.evaluate('SN.flow.S.q.length') == n - 1, 'a tap in the bottom bar did not take the job off the list')
+            pg.evaluate("SN.test.off=0;SN.on('unqueue',()=>SN.test.off++);0"); pg.tap('.ticket:not([hidden]):not(.first)'); say(pg.evaluate('SN.test.off') == 1, 'a tap in the bottom bar did not take the job off the list')
             pg.tap('#bPause'); shown(pg, 'pause'); t0 = pg.evaluate('SN.flow.S.t'); pg.tap('#set-clock'); pg.wait_for_timeout(400); say(pg.evaluate('SN.flow.S.relaxed&&SN.save.d.relaxed') is True, 'the clock cannot be switched off')
             pg.tap('#set-clock'); pg.wait_for_timeout(400); say(pg.evaluate('SN.flow.S.relaxed') is False, 'the clock cannot be switched on again')
             pg.tap('#bHelp'); shown(pg, 'tips'); say(pg.evaluate("document.querySelectorAll('.tip').length") >= 5, 'no tips in the pause'); pg.tap('#bBack'); shown(pg, 'pause')

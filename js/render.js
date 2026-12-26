@@ -73,30 +73,37 @@ const list=[], zed=[];let n=0;
 function push(t,z){let i=n++;while(i>0&&zed[i-1]>z){zed[i]=zed[i-1];list[i]=list[i-1];i--}zed[i]=z;list[i]=t}
 const mood={},iopt={},bopt={},copt={},outfit={kerchief:'dots',hat:null,moustache:null,coat:null},look=[0,0];
 const tools={mop:'mop',dust:'duster',wipe:'cloth',stir:'spoon',sweep:'broom'};
-function person(x,S,t,clock){if(SN.stations.inBed&&SN.stations.inBed(S,t))return;const who=t.who||S.who,job=t.job,o=copt;o.k=1;o.dir=t.dir||1;o.anim=t.anim||'idle';o.ph=t.ph||0;o.clock=clock;
+/* everything cast.js wants to know about somebody, in one reused object; returns the name */
+function ask(S,t,clock){const who=t.who||S.who,job=t.job,o=copt;o.k=1;o.dir=t.dir||1;o.anim=t.anim||'idle';o.ph=t.ph||0;o.clock=clock;
   o.p=job?Math.min(1,job.t/job.sec):t.p==null?0:t.p;o.face=t.face||'smile';o.look=null;
   const at=job?job.thing:t.to||(S.q[0]&&t===S.n?S.q[0]:null);if(at&&at.x!=null){const dx=at.x-t.x,dy=at.y-t.y-10,m=Math.hypot(dx,dy)||1;look[0]=dx/m;look[1]=dy/m;o.look=look}
   o.hold=t.carry||t.hold||null;o.tool=job&&tools[t.anim]||t.tool||null;o.shadow=true;o.lean=S.tilt||0;
   const f=t.outfit;outfit.kerchief=f&&f.kerchief||(SN.save&&SN.save.d&&SN.save.d.kerchief)||'dots';outfit.hat=t.hat||f&&f.hat||null;outfit.moustache=t.moustache||f&&f.moustache||null;outfit.coat=t.coat||f&&f.coat||null;o.outfit=outfit;
-  o.wear=t.wear||null;const me=t===S.n;
-  if(LIE[o.anim]||!SN.light.on||SN.render.low>0&&!me){puppet(x,who,t.x,t.y,o);return}lit(x,S,who,t.x,t.y,o,me)}
+  o.wear=t.wear||null;return who}
+const inBed=(S,t)=>SN.stations.inBed&&SN.stations.inBed(S,t);
+function person(x,S,t,clock){if(inBed(S,t))return;const who=ask(S,t,clock);puppet(x,who,t.x,t.y,copt)}
 function puppet(x,who,X,Y,o){if(animal[who]&&SN.animals&&SN.animals.draw)SN.animals.draw(x,who,X,Y,o);else SN.cast.draw(x,who,X,Y,o)}
 /* Somebody with light on the side the light comes from, and round the one the player leads a thin cream line.
-   The puppet goes onto a canvas of its own first; its outline moved aside and cut out of itself leaves the lit edge. */
-const LIE={sleep:1,faint:1,tantrum:1,inbed:1},BX={l:42,r:42,t:92,b:13};let pc=null,sc=null,ec=null;
+   All puppets go onto one sheet first, a cell each, and are read back from it only once: a canvas that is painted and
+   read in turns is copied by the browser every time. The outline, moved aside and cut out of itself, leaves the lit edge. */
+const LIE={sleep:1,faint:1,tantrum:1,inbed:1},BX={l:42,r:42,t:92,b:13},COLS=4,MANY=12;
+let sheet=null,edge=null,rim=null,CW=0,CH=0,used=0;const slot=[],PX=[],PY=[],DX=[],GO1=[],LA=[],SB=[],COL=[];
 const shade=()=>SN.spr('render/shade',44,16,22,8,x=>K.contact(x,0,0,20,6.6,.5));
-function lit(x,S,who,X,Y,o,me){const M=x.getTransform(),q=Math.hypot(M.a,M.b),W=Math.ceil((BX.l+BX.r)*q),Hh=Math.ceil((BX.t+BX.b)*q),L=SN.light.on(S,X,Y);
-  if(!pc){pc=canvas(W,Hh);sc=canvas(W,Hh);ec=canvas(W/2,Hh/2)}
-  if(pc.width!==W||pc.height!==Hh){pc.width=sc.width=W;pc.height=sc.height=Hh;ec.width=Math.ceil(W/2);ec.height=Math.ceil(Hh/2)}
-  const px=Math.round(M.a*X+M.c*Y+M.e-BX.l*q),py=Math.round(M.b*X+M.d*Y+M.f-BX.t*q),g=pc.getContext('2d');
-  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.clearRect(0,0,W,Hh);g.setTransform(M.a,M.b,M.c,M.d,M.e-px,M.f-py);o.shadow=false;puppet(g,who,X,Y,o);
-  const k=animal[who]?.8:H(who)<30?.62:.92;SN.put(x,shade(),X,Y,{sx:k,sy:k});
-  x.save();x.setTransform(1,0,0,1,px,py);
-  if(me){const h=sc.getContext('2d');h.globalCompositeOperation='copy';h.drawImage(pc,0,0);h.globalCompositeOperation='source-in';h.fillStyle='#FFF6E0';h.fillRect(0,0,W,Hh);const d=1.15*q;for(let i=0;i<8;i++)x.drawImage(sc,Math.cos(i*.7854)*d,Math.sin(i*.7854)*d)}
-  x.drawImage(pc,0,0);
-  if(L.a>.05){const e=ec.getContext('2d'),w=ec.width,h=ec.height,d=q*.5;e.globalCompositeOperation='copy';e.drawImage(pc,0,0,w,h);e.globalCompositeOperation='source-in';e.fillStyle=L.sun>.3?'#FFF6D8':L.col;e.fillRect(0,0,w,h);
-    e.globalCompositeOperation='destination-out';e.drawImage(pc,-L.dx*(1.5+L.sun*1.3)*d,(1.1+L.sun*.5)*d,w,h);x.globalAlpha=Math.min(.95,L.a*.72);x.drawImage(ec,0,0,W,Hh)}
-  x.restore()}
+function actors(x,S,clock){used=0;const M=x.getTransform(),q=Math.hypot(M.a,M.b);for(let i=0;i<n;i++){const t=list[i],me=t===S.n;slot[i]=-1;if(t.paint||!me&&t.type!=='npc'||used>=MANY||!SN.light.on||SN.render.low>0&&!me||LIE[t.anim]||inBed(S,t))continue;slot[i]=used++}
+  if(!used)return;const W=Math.ceil((BX.l+BX.r)*q/2)*2,h=Math.ceil((BX.t+BX.b)*q/2)*2,rows=Math.ceil(used/COLS);
+  if(!sheet){sheet=canvas(1,1);edge=canvas(1,1);rim=canvas(1,1)}
+  if(CW!==W||CH!==h||sheet.height<rows*h){CW=W;CH=h;const r=Math.max(2,rows);sheet.width=W*COLS;sheet.height=h*r;edge.width=W*COLS/2;edge.height=h*r/2;rim.width=W;rim.height=h}
+  const g=sheet.getContext('2d'),e=edge.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,sheet.width,rows*h);
+  for(let i=0;i<n;i++){const k=slot[i];if(k<0)continue;const t=list[i],cx=k%COLS*W,cy=(k/COLS|0)*h;PX[k]=Math.round(M.a*t.x+M.c*t.y+M.e-BX.l*q);PY[k]=Math.round(M.b*t.x+M.d*t.y+M.f-BX.t*q);
+    const who=ask(S,t,clock);copt.shadow=false;g.setTransform(M.a,M.b,M.c,M.d,M.e-PX[k]+cx,M.f-PY[k]+cy);puppet(g,who,t.x,t.y,copt);
+    const L=SN.light.on(S,t.x,t.y);DX[k]=L.dx;LA[k]=Math.min(.95,L.a*.72);SB[k]=L.sun;COL[k]=L.sun>.3?'#FFF6D8':L.col}
+  e.globalCompositeOperation='copy';e.drawImage(sheet,0,0,edge.width,edge.height);const d=q/2,w2=W/2,h2=h/2;
+  for(let i=0;i<n;i++){const k=slot[i];if(k<0)continue;const cx=k%COLS*W,cy=(k/COLS|0)*h;e.globalCompositeOperation='source-atop';e.fillStyle=COL[k];e.fillRect(cx/2,cy/2,w2,h2);
+    e.globalCompositeOperation='destination-out';e.drawImage(sheet,cx,cy,W,h,cx/2-DX[k]*(1.5+SB[k]*1.3)*d,cy/2+(1.1+SB[k]*.5)*d,w2,h2);
+    if(list[i]===S.n){const f=rim.getContext('2d');f.globalCompositeOperation='copy';f.drawImage(sheet,cx,cy,W,h,0,0,W,h);f.globalCompositeOperation='source-in';f.fillStyle='#FFF6E0';f.fillRect(0,0,W,h);GO1[0]=1.15*q}}}
+function actor(x,S,t,k){const who=t.who||S.who,z=animal[who]?.8:H(who)<30?.62:.92,W=CW,h=CH,cx=k%COLS*W,cy=(k/COLS|0)*h,X=PX[k],Y=PY[k];SN.put(x,shade(),t.x,t.y,{sx:z,sy:z});x.save();x.setTransform(1,0,0,1,0,0);
+  if(t===S.n)for(let i=0;i<8;i++)x.drawImage(rim,X+Math.cos(i*.7854)*GO1[0],Y+Math.sin(i*.7854)*GO1[0]);
+  x.drawImage(sheet,cx,cy,W,h,X,Y,W,h);if(LA[k]>.04){x.globalAlpha=LA[k];x.drawImage(edge,cx/2,cy/2,W/2,h/2,X,Y,W,h)}x.restore()}
 /* standing scenery is copied pixel on pixel too */
 let direct=null;
 function still(x,c,t){let p=c.props[t.id];const q=c.q;if(!p){const w=canvas(Math.ceil(t.w*q),Math.ceil(t.h*q)),g=w.getContext('2d');g.scale(q,q);g.translate(t.ax,t.ay);t.paint(g);p=c.props[t.id]=w}
@@ -148,7 +155,7 @@ function field(x,S,clock,P,A){n=0;for(const t of S.items)if(flat(t))thing(x,S,t,
   for(const id in S.st){const st=S.st[id],d=P.stations[id];push(st,d&&d.z||st.y)}
   for(const t of S.items)if(!flat(t))push(t,t.z||t.y);for(const t of S.npc)if(!t.hidden)push(t,t.z||t.y+.1);for(const t of S.pops||[])push(t,t.z||t.y);if(!S.n.hidden)push(S.n,S.n.z||S.n.y+.15);
   if(A.props)for(const t of A.props)if(!t.when||t.when(S))push(t,t.z||t.y);
-  for(let i=0;i<n;i++)thing(x,S,list[i],clock,P)}
+  actors(x,S,clock);for(let i=0;i<n;i++)if(slot[i]>=0)actor(x,S,list[i],slot[i]);else thing(x,S,list[i],clock,P)}
 /* The bars lie over the picture. Where there is air above the house, the picture moves up until the garden
    (y 612) clears the bottom bar; the first floor (y 52) never goes under the top bar. main.js sets
    SN.view.oy when the size changes and reads it for taps, so moving it here moves both. */
@@ -178,5 +185,5 @@ function picture(id,r,q,o={}){let P=SN.places[id];if(o.variant&&SN.places[id+'-'
 SN.stations.sleepers=true;
 SN.render={BAR,frame,prepare,picture,low:0,
   drop(){if(cur)leave(cur.P);wipe(cur);wipe(job);cur=job=null},
-  bytes(){let b=SN.light.bytes?SN.light.bytes():0;for(const c of[cur,job])if(c){b+=c.base.width*c.base.height*4;if(c.twin)b+=c.twin.width*c.twin.height*4;if(c.front)b+=c.front.width*c.front.height*4;for(const k in c.props)b+=c.props[k].width*c.props[k].height*4}const A=cur&&cur.P.art;return b+(A&&A.bytes?A.bytes():0)}};
+  bytes(){let b=SN.light.bytes?SN.light.bytes():0;if(sheet)b+=(sheet.width*sheet.height+edge.width*edge.height+rim.width*rim.height)*4;for(const c of[cur,job])if(c){b+=c.base.width*c.base.height*4;if(c.twin)b+=c.twin.width*c.twin.height*4;if(c.front)b+=c.front.width*c.front.height*4;for(const k in c.props)b+=c.props[k].width*c.props[k].height*4}const A=cur&&cur.P.art;return b+(A&&A.bytes?A.bytes():0)}};
 })(globalThis.SN=globalThis.SN||{});

@@ -9,7 +9,7 @@ const R0=s=>SN.rng('yacht'+s), WL=P.water, HZ=92;
 const dot=(x,X,Y,r,c)=>{x.fillStyle=c;x.beginPath();x.arc(X,Y,r,0,TAU);x.fill()};
 const star=(x,X,Y,r,c,s,lw=.5)=>{let d='';for(let k=0;k<10;k++){const a=k*.6283-1.5708,q=k%2?r*.46:r;d+=(k?'L':'M')+(X+cos(a)*q).toFixed(2)+' '+(Y+sin(a)*q).toFixed(2)}return path(x,d+'z',c,s,lw)};
 const at=(x,X,Y,r,k,f)=>{x.save();x.translate(X,Y);if(r)x.rotate(r);if(k!==1)x.scale(k,k);f(x);x.restore()};
-const CREAM='#F6ECD9',NAVY='#2E4A78',TEAK='#C98F56',CORAL='#E57A64',BRASS='#D9A441',WHITE='#F7F1E6',RED='#B9564E';
+const CREAM='#FBEFD6',NAVY='#2E4A78',TEAK='#C98F56',CORAL='#E57A64',BRASS='#D9A441',WHITE='#F7F1E6',RED='#B9564E';
 const atSea=S=>!!(S&&S.spec&&(S.spec.n===17||S.spec.x&&S.spec.x.sea));
 const wood=(x,X,Y,w,h,r,c,o)=>shape(x,rd(X,Y,w,h,r),X,Y,w,h,{col:c,lw:.6,tex:g=>K.fibres(g,X,Y,w,h,R0('w'+X+Y),w>=h?'h':'v',.12),...o});
 
@@ -29,9 +29,13 @@ function hull(x){const R=R0('hull');
     for(let i=0;i<70;i++){const s=i%2,y=WL+5+R()*R()*230,X=s?346+R()*34-(y-WL)*.12:12+R()*24+(y-WL)*.14;if(R()<.6)path(x,`M${X} ${WL+2+R()*6}q${R()*4-2} ${4+R()*5} ${R()*2-1} ${8+R()*8}`,null,al(R()<.5?'#5E9A7A':'#3E7E72',.6),1.1);else{el(x,X,y,1.6,1.3,'#D9CFC6','rgba(70,40,70,.5)',.4);dot(x,X,y,.5,'#6E5A78')}}
     x.fillStyle=lin(x,0,170,0,600,[0,'rgba(58,18,56,0)'],[.7,'rgba(58,18,56,.04)'],[1,'rgba(30,20,70,.35)']);x.fillRect(-10,170,430,440);grain(x,-4,170,410,430,.5)});
   path(x,HULL,null,'#5E4668',1.1);
+  /* fenders on the harbour side; on the other an anchor rope. The anchor is needed indoors, so: a flat iron */
+  for(const[X,y,h]of[[13,238,30],[19,284,26]]){path(x,`M${X} 204V${y}`,null,'#8E6A4E',1.5);path(x,`M${X-.3} 204V${y}`,null,'#E3C48E',.7);contact(x,X+2,y+h*.6,8,h*.55,.22);shape(x,rd(X-4.6,y,9.2,h,4.6),X-4.6,y,9.2,h,{col:'#F3EDE2',side:true,lw:.7});for(const q of[.24,.66]){x.fillStyle=lin(x,X-4,0,X+4,0,[0,lt(NAVY,.3)],[1,dk(NAVY,.2)]);x.fillRect(X-4.4,y+h*q,8.8,2.6)}}
+  path(x,'M391 206Q392 340 380 450T374 548',null,'#6E4E44',2.2);path(x,'M390.7 206Q391.7 340 379.7 450T373.7 548',null,'#D9B98A',1.2);
+  at(x,374,558,.12,1,g=>{path(g,'M-6 -4q0 -7 7 -7t7 6',null,'#5E3A34',3);path(g,'M-6 -4q0 -7 7 -7t7 6',null,'#A8744E',1.6);shape(g,'M-12 6Q-11 -4 2 -5H11V6z',-12,-5,23,11,{col:'#6E7A8E',lw:.8});K.metal(g,-13,5.4,24.6,2.6,{col:'#A9B6C4',dir:'v',r:.8,lw:.4})});
   /* rudder and screw */
-  for(const[d,X,Y,w,h]of[['M22 486h13q6 40 13 88h-26z',20,486,28,90]])shape(x,d,X,Y,w,h,{col:'#8E4E58',side:true,lw:.8});
-  for(const y of[498,528,558])K.metal(x,30+(y-498)*.16,y,16,3,{col:BRASS,dir:'v',r:1,lw:.4});
+  for(const[d,X,Y,w,h]of[['M6 492h11q3 40 7 84h-17q-3 -40 -1 -84z',4,492,20,86]])shape(x,d,X,Y,w,h,{col:'#8E4E58',side:true,lw:.8});
+  for(const y of[502,566])K.metal(x,14,y,32+(y-502)*.14,3,{col:'#7E8A98',dir:'v',r:1,lw:.4});K.metal(x,33,530,18,4.4,{col:BRASS,dir:'v',r:1,lw:.4});
   /* the cut itself: the thickness of the planks round the rooms, like the crust of a loaf */
   for(const r of P.rooms)if(!r.out){const g=4.2;shape(x,rd(r.x-g,r.y-1,r.w+2*g,r.h+3,3),r.x-g,r.y-1,r.w+2*g,r.h+4,{col:'#C08A58',lw:.7,light:.2,dark:.26,tex:t=>{K.fibres(t,r.x-g,r.y-1,g,r.h+3,R0('c'+r.id),'v',.18);K.fibres(t,r.x+r.w,r.y-1,g,r.h+3,R0('d'+r.id),'v',.18);
       for(let y=r.y+7;y<r.y+r.h;y+=13)for(const X of[r.x-2.2,r.x+r.w+2.2]){dot(t,X+.2,y+.4,1.1,'rgba(58,18,56,.4)');dot(t,X,y,.9,'#F0CE8A')}}})}}
@@ -51,21 +55,24 @@ function shaft(x){
   /* the walls beside the steps, floor by floor */
   for(const[a,b,c]of[[200,280,'#EADBC2'],[330,410,'#C4DCE2']]){K.boards(x,186,a,28,b-a,{flat:'v',n:5,col:c,rnd:R0('sw'+a)})}
   for(const[a,b,c]of[[262,333,TEAK],[396,470,'#B98A62']]){K.boards(x,182,a,36,b-a,{col:c,n:4,vp:120,rnd:R0('sf'+a)});x.fillStyle=lin(x,0,a,0,a+10,[0,'rgba(58,18,56,.35)'],[1,'rgba(58,18,56,0)']);x.fillRect(182,a,36,10)}
-  steps(x,196,282);steps(x,326,412,{n:9});
+  steps(x,174,282,{n:13});hatch(x);steps(x,319,412,{n:10});
   /* landings: a hatch in each floor with a brass edge */
-  for(const y of[320,452]){x.fillStyle='rgba(58,18,56,.45)';x.fillRect(186,y,28,14);K.metal(x,185,y-1.6,30,2,{col:BRASS,dir:'v',r:.8,lw:.4});if(y<400)steps2(x,y);}
+  for(const y of[319,447])K.metal(x,184.6,y-1.6,30.8,2.2,{col:BRASS,dir:'v',r:.8,lw:.4});
   /* the ladder into the hold */
-  x.fillStyle=lin(x,0,452,0,536,[0,'#2E3E62'],[.4,'#4A6488'],[1,'rgba(74,100,136,0)']);x.fillRect(187,453,26,40);ladder(x,447,539);
+  x.fillStyle=lin(x,0,452,0,536,[0,'#2E3E62'],[.4,'#4A6488'],[1,'rgba(74,100,136,0)']);x.fillRect(187,448,26,88);ladder(x,447,539);
   /* newel lamps and rails at the foot of the steps */
   for(const[y,c]of[[286,BRASS],[416,BRASS]])for(const s of[-1,1]){const a=200+s*14.6;contact(x,a,y+3,3,1.3,.4);wood(x,a-1.5,y-27,3,30,.8,'#9A6644',{side:true});el(x,a,y-28.6,2,2,rad(x,a-.6,y-29.4,2.8,[0,'#FFF3C8'],[.5,c],[1,'#9A6A2C']),'#8A5A2A',.5)}}
-function steps2(x,y){for(let i=0;i<2;i++){x.fillStyle=lin(x,0,y+i*6,0,y+6+i*6,[0,lt(TEAK,.1)],[.5,dk(TEAK,.12)],[1,dk(TEAK,.4)]);x.fillRect(188,y+i*6+.6,24,5.4)}x.fillStyle=lin(x,0,y,0,y+13,[0,'rgba(58,18,56,.1)'],[1,'rgba(58,18,56,.5)']);x.fillRect(186,y,28,14)}
+/* where the steps come out on deck: a low frame, and two brass rails to hold on to */
+function hatch(x){soft(x,'M183 172H217V193M183 172V193','#3a1238',4,.4);x.fillStyle=lin(x,0,174,0,190,[0,'rgba(40,14,50,.62)'],[1,'rgba(40,14,50,0)']);x.fillRect(187,174,26,16);
+  for(const X of[181.4,214])wood(x,X,170,4.6,23.4,1,'#D9A874',{side:true,lw:.7});wood(x,181.4,168.6,37.2,5,1.2,'#E3B684',{lw:.7});
+  for(const s of[-1,1]){const a=200+s*16.4;path(x,`M${a} 191V170Q${a} 158 ${a-s*1} 150`,null,'#7E5424',2.6);path(x,`M${a} 191V170Q${a} 158 ${a-s*1} 150`,null,BRASS,1.6);path(x,`M${a-.4} 190V170Q${a-.4} 158 ${a-s*1-.4} 150`,null,'#FFF0BE',.5);el(x,a-s*1,149,2,2,rad(x,a-s-.6,148.3,2.8,[0,'#FFF3C8'],[.5,BRASS],[1,'#9A6A2C']),'#7E5424',.5)}}
 function ladder(x,a,b){soft(x,`M191 ${a+4}V${b}M209 ${a+4}V${b}`,'#24183e',3,.3);for(let y=a+7;y<b-3;y+=7.6){soft(x,`M191 ${y+2}H209`,'#24183e',1.6,.35);wood(x,190.4,y-1.3,19.2,3,1.1,'#D9B27E',{lw:.5})}
   for(const X of[188.6,208.2])wood(x,X,a,3.4,b-a,1.2,'#C2905E',{side:true,lw:.6})}
 
 /* ================= rooms ================= */
 const planks=(x,r,c,o={})=>{const h=r.line-r.y;K.boards(x,r.x,r.y,r.w,h,{flat:'v',n:Math.round(r.w/7.6),col:c,rnd:R0(r.id+'w')});
   /* boards of a painted wall: far quieter than a floor */
-  x.fillStyle=al(c,.42);x.fillRect(r.x,r.y,r.w,h);if(o.top){x.fillStyle=o.top;x.fillRect(r.x,r.y,r.w,7);x.fillStyle='rgba(255,250,235,.6)';x.fillRect(r.x,r.y+7,r.w,.6)}
+  x.fillStyle=al(c,.62);x.fillRect(r.x,r.y,r.w,h);if(o.top){x.fillStyle=o.top;x.fillRect(r.x,r.y,r.w,7);x.fillStyle='rgba(255,250,235,.6)';x.fillRect(r.x,r.y+7,r.w,.6)}
   x.fillStyle=lin(x,0,r.y,0,r.y+13,[0,'rgba(58,18,56,.36)'],[1,'rgba(58,18,56,0)']);x.fillRect(r.x,r.y,r.w,13);
   x.fillStyle=lin(x,r.x,0,r.x+r.w,0,[0,'rgba(58,18,56,.2)'],[.1,'rgba(58,18,56,0)'],[.9,'rgba(58,18,56,0)'],[1,'rgba(58,18,56,.2)']);x.fillRect(r.x,r.y,r.w,h)};
 const skirt=(x,r,c)=>{x.fillStyle=lin(x,0,r.line-4.4,0,r.line,[0,lt(c,.3)],[1,dk(c,.16)]);x.fillRect(r.x,r.line-4.4,r.w,4.4);x.fillStyle=al(dk(c,.6),.35);x.fillRect(r.x,r.line-4.8,r.w,.5)};
@@ -86,8 +93,6 @@ function saloon(x){const r=room('saloon');planks(x,r,CREAM,{top:'#7F97BC'});
   fl(x,r,'boards',{col:TEAK});K.carpet(x,84,284,88,38,{kind:'oval',col:'#5B78A4',col2:'#F0DFC4',rnd:R0('srug')});
   for(const w of wins('saloon'))port(x,w);
   piano(x,111,270);
-  /* the captain's diploma, and a photograph of the second Gloria going down with all her lights on */
-  K.frame(x,144,207,17,12.4,{col:'#A8744E',rnd:R0('g2'),pic:(x,X,Y,w,h)=>{x.fillStyle=lin(x,0,Y,0,Y+h,[0,'#5E6AA0'],[.55,'#E9A98C'],[.56,'#3F7F9A'],[1,'#2A5A7E']);x.fillRect(X,Y,w,h);at(x,X+w*.5,Y+h*.56,-.5,1,g=>{path(g,'M-4.6 -1h8.6l2 -1.4 -1.4 3.6h-7.6z','#FFFDF4','#6E4A58',.35);path(g,'M-.4 -1v-4.4',null,'#6E4A58',.5);for(let i=0;i<5;i++)dot(g,-3.4+i*1.6,-2-(i%2)*.8,.42,'#FFE08A')});x.fillStyle='rgba(42,90,126,.75)';x.fillRect(X,Y+h*.62,w,h*.4);path(x,`M${X} ${Y+h*.62}q${w*.25} -1 ${w*.5} 0t${w*.5} 0`,null,'rgba(255,255,255,.8)',.4)}});
   knees(x,r,'#C08A58');beamOver(x,r)}
 /* an upright piano. It has been nailed down, by somebody who does not play */
 function piano(x,cx,B){const c='#8E5A48',w=46,X=cx-w/2,T=B-34;contact(x,cx,B+1,30,4.4,.55);
@@ -103,7 +108,7 @@ function piano(x,cx,B){const c='#8E5A48',w=46,X=cx-w/2,T=B-34;contact(x,cx,B+1,3
 /* ---------- galley ---------- */
 function galley(x){const r=room('galley');planks(x,r,'#F3E4C8',{top:'#E2A08C'});
   K.tiles(x,r.x,232,r.w,r.line-232,{flat:true,size:6.6,col:'#DDEBE6',col2:'#C5DDDC',rnd:R0('gt')});x.fillStyle='rgba(60,60,90,.25)';x.fillRect(r.x,231.6,r.w,.7);skirt(x,r,'#E9DCC4');
-  fl(x,r,'tiles',{col:'#EFE4D0',col2:'#B7CBD4',size:15.6,gloss:.35});
+  fl(x,r,'tiles',{col:'#EFE4D0',col2:'#CBD6D4',size:15.6,gloss:.35});
   for(const w of wins('galley'))port(x,w);
   /* copper hood */
   K.metal(x,256,203,13,5,{copper:true,r:0,lw:.5});K.metal(x,246,207,34,10,{copper:true,d:'M256 207h13l10 7v3H246v-3z',lw:.6});
@@ -119,7 +124,7 @@ function galley(x){const r=room('galley');planks(x,r,'#F3E4C8',{top:'#E2A08C'});
   K.carpet(x,246,281,48,8,{kind:'rug',col:'#B9705E',col2:'#F0DFC4',rnd:R0('grug')})}
 
 /* ---------- children's cabin ---------- */
-function kids(x){const r=room('kids');planks(x,r,'#D3EAEC',{top:'#F0B9A2'});skirt(x,r,'#EADFCB');fl(x,r,'boards',{col:'#D2A476'});
+function kids(x){const r=room('kids');planks(x,r,'#CDEBEE',{top:'#F0A890'});skirt(x,r,'#EADFCB');fl(x,r,'boards',{col:'#A3CBCF'});
   /* the rug is a lifebuoy; the Captain chose it */
   buoyRug(x,122,440,44,16);
   for(const w of wins('kids'))port(x,w);
@@ -143,7 +148,7 @@ const buoyRug=(x,cx,cy,a,b)=>{contact(x,cx,cy+1.4,a*1.06,b*1.1,.32);el(x,cx,cy,a
 /* round the world: out of the harbour, round the pier, round the pier, round the pier, home for lunch */
 function chart(x,X,Y,w,h){soft(x,rd(X+1,Y+2,w,h,1),'#3a1238',2.4,.24);x.save();x.translate(X+w/2,Y+h/2);x.rotate(.03);x.translate(-w/2,-h/2);rr(x,0,0,w,h,.6,lin(x,0,0,w,h,[0,'#FBF0D6'],[1,'#E9D3AC']),'#B08A5E',.5);
   path(x,`M0 0h${w}v3Q${w*.8} 6.6 ${w*.64} 4T${w*.34} 5T0 7z`,'#B9CF9C','#8AA672',.4);path(x,`M${w*.46} 4.4v5.6h3v-5.6z`,'#C99A6C','#7E5138',.4);
-  for(const[a,b,o]of[[6.4,4,0],[8,5,.3],[9.6,6,.6]]){x.setLineDash([1.2,1]);path(x,`M${w*.46+1.5-a} ${9.4}a${a} ${b} 0 1 0 ${a*2} 0`,null,'#D9545E',.6);x.setLineDash([])}
+  for(const[a,b,o]of[[6.4,4,0],[8,5,.3],[9.6,6,.6]]){x.setLineDash([1.3,.9]);path(x,`M${w*.46+1.5-a} 8.4a${a} ${b+.6} 0 1 0 ${a*2} 0`,null,'#C9404E',.75);x.setLineDash([])}
   path(x,`M${w*.2} 12.6l1.6 1.6m0 -1.6l-1.6 1.6`,null,'#D9545E',.7);at(x,w*.85,h*.7,0,1,g=>{el(g,0,0,2.9,2.9,null,'#8A6A4A',.4);path(g,'M0 -3.6L.8 0L0 3.6L-.8 0z','#5E7AA6');path(g,'M-3.6 0L0 -.7L3.6 0L0 .7z','#C99A6C')});
   for(const[a,b]of[[1.4,1.4],[w-1.4,1.4]])dot(x,a,b,.8,'#D9545E');x.restore()}
 
@@ -152,7 +157,7 @@ const suitcase=(x,X,Y,w,h,c,o={})=>{path(x,`M${X+w*.38} ${Y+.6}q0 -2.8 ${w*.12} 
   for(const q of[.18,.76]){x.fillStyle=al(dk(c,.5),.65);x.fillRect(X+w*q,Y,1.8,h);x.fillStyle=BRASS;x.fillRect(X+w*q-.1,Y+h*.4,2,1.6)}if(o.tag!==0){x.save();x.translate(X+w*.5,Y+h*.52);x.rotate(o.tag||.1);rr(x,-2.6,-1.7,5.2,3.4,.4,'#FFF6E6',dk(c,.4),.35);x.restore()}};
 function starRoom(x){const r=room('star');
   K.wall(x,r.x,r.y,r.w,r.line-r.y,{col:'#F2D2CC',col2:'#FBEDE2',motif:'damask',rail:16,rnd:R0('sw'),step:[14,12]});x.fillStyle='#D9A877';x.fillRect(r.x,r.y,r.w,5);x.fillStyle=lin(x,0,r.y,0,r.y+13,[0,'rgba(58,18,56,.3)'],[1,'rgba(58,18,56,0)']);x.fillRect(r.x,r.y,r.w,13);
-  fl(x,r,'carpet',{col:'#E8D3D2'});K.carpet(x,236,427,96,32,{kind:'oval',col:'#D3879A',col2:'#F9E6D2',rnd:R0('strug')});
+  fl(x,r,'carpet',{col:'#F0D3CC'});K.carpet(x,236,427,96,32,{kind:'oval',col:'#D3879A',col2:'#F9E6D2',rnd:R0('strug')});
   for(const w of wins('star'))port(x,w);
   /* three of the nine suitcases live under the porthole; nobody has ever seen them open */
   contact(x,304,404,15,3.4,.5);suitcase(x,293.4,391.4,20,12.6,'#8C6BA8',{tag:-.1});suitcase(x,294.6,380.8,17,10.4,'#D98A6A',{dots:1});suitcase(x,296.4,372.4,13.4,8.4,'#5E93A8',{tag:.14});
@@ -176,7 +181,7 @@ function hold(x){const r=room('hold'),R=R0('hold'),c='#8FAFC4';
   /* a gauge that has settled on "well..." */
   el(x,146.6,492,4.6,4.6,rad(x,145,490,6,[0,'#FFFDF4'],[1,'#E3D9C6']),BRASS,1.2);path(x,'M143.6 493.4a3.2 3.2 0 0 1 6 0',null,'#D9657F',.7);path(x,'M146.6 492.6l2 -2',null,'#5B2744',.7);
   x.fillStyle=lin(x,0,r.y,0,r.y+14,[0,'rgba(30,14,60,.45)'],[1,'rgba(30,14,60,0)']);x.fillRect(r.x,r.y,r.w,14);
-  fl(x,r,'boards',{col:'#A98768',n:17,vp:120});
+  fl(x,r,'boards',{col:'#7F9FB2',n:17,vp:120});
   /* a net with corks along the skirting, a barrel, a coil of rope */
   contact(x,306,538,15,3.6,.5);const b='M296 536Q292 524 296 513H316Q320 524 316 536Q306 538.6 296 536z';shape(x,b,293,512,26,26,{col:'#A9744E',side:true,lw:.8,tex:g=>{for(let i=1;i<6;i++)path(g,`M${294+i*4} 512v26`,null,'rgba(70,30,30,.35)',.6);K.fibres(g,293,512,26,26,R0('brl'),'v',.14)}});for(const y of[517,530])K.metal(x,293.6,y,24.8,2.4,{col:'#7E8A98',dir:'v',r:.6,lw:.4});el(x,306,513,10,2.4,lin(x,296,0,316,0,[0,'#D9A877'],[1,'#A8744E']),'#6E4634',.6);
   /* "Macaroni. Emergency." */
@@ -203,11 +208,15 @@ function deck(x){const R=R0('deck');
   const word=(s,X,f,c)=>{x.font=f;x.fillStyle='rgba(20,10,40,.6)';x.fillText(s,X+.4,198.2);x.fillStyle=c;x.fillText(s,X,197.6)};
   word(en?'GLORIA III':'ГЛОРИЯ III',292,'700 6.6px Lobster,Georgia,serif','#FFDF9C');for(const s of[-1,1])star(x,292+s*30,197.4,2.1,'#FFDF9C');
   word(en?'home port: the Port':'порт приписки: Порт',108,'500 4.9px Rubik,Arial,sans-serif','#D9E4F4');
+  /* Ruby's hopscotch: it goes from one to three and then into the sea, which she has marked */
+  x.save();x.globalAlpha=.5;for(let i=0;i<5;i++){const a=98+i*15,q=i%2;for(const k of q?[0,1]:[.5])path(x,`M${a+(1-k)*3} ${171+k*8}h13l-1.6 7.4h-13z`,null,'#FFF9EC',.8)}path(x,'M176 170q3 3 0 6t0 6t0 6',null,'#BFE4EE',1);x.restore();
+  /* a rope coiled by someone with time on his hands */
+  contact(x,224,128,11,3,.4);for(let i=0;i<4;i++){el(x,224,126.6-i*2,9.6-i*1.1,3,null,dk('#E3C48E',.4),2.5);el(x,224,126.3-i*2,9.6-i*1.1,3,null,'#E3C48E',1.6)}
   mast(x)}
 function bulwark(x){
   /* side pieces are seen from inside */
-  for(const d of['M14 112L1 170V193L14 126z','M385 112L399 168V193L385 126z'])shape(x,d,d[1]==='1'?1:385,112,14,82,{col:'#E9DDCA',lw:.7,side:true});
-  shape(x,'M14 113H385V126H14z',14,113,371,13,{col:'#F3E9D8',lw:.7,light:.4,dark:.2});for(let q=22;q<384;q+=15)path(x,`M${q} 116v9.4`,null,'rgba(90,60,90,.2)',.5);
+  for(const d of['M14 112L1 170V193L14 126z','M385 112L399 168V193L385 126z'])shape(x,d,d[1]==='1'?1:385,112,14,82,{col:'#F0E4D2',lw:.7,side:true,dark:.14});
+  shape(x,'M14 113H385V126H14z',14,113,371,13,{col:'#FFF8EA',lw:.7,light:.5,dark:.1,grain:.25,line:'#A08E90'});for(let q=22;q<384;q+=15)path(x,`M${q} 116v9.4`,null,'rgba(90,60,90,.2)',.5);
   /* scuppers, and a blue line along the boards */
   x.fillStyle='#7F97BC';x.fillRect(14.4,121.4,370,1.5);for(let q=52;q<380;q+=44)rr(x,q,123.4,8,1.8,.8,'#6E6078');
   soft(x,'M14 127H385','#3a1238',3,.34);
@@ -222,7 +231,7 @@ function mast(x){
   for(const s of[-1,1]){const T=[200+s*2,-64];for(const q of[30,38,46])path(x,`M${T[0]} ${T[1]}L${200+s*q} 112`,null,'rgba(122,92,82,.75)',.7);for(let i=2;i<24;i++){const t=i/24,Y=SN.lerp(-64,112,t);path(x,`M${200+s*(2+28*t)} ${Y}q${s*8*t} 1.4 ${s*16*t} 0`,null,'rgba(122,92,82,.6)',.55)}}
   contact(x,200,128,9,2.6,.5);wood(x,196.4,-130,7.2,258,2,'#C48E58',{side:true,lw:.8});for(const y of[-30,56,104])K.metal(x,195.6,y,8.8,3.4,{col:BRASS,r:.8,lw:.45});
   /* the boom with the sail rolled up on it. It has been rolled up since the ship was bought */
-  wood(x,203,59,141,4.6,2,'#B98250',{lw:.7});shape(x,'M206 58Q208 48.6 220 49.4Q240 48 262 50Q300 49 330 52Q341 53 342 58.6z',206,48,136,11,{col:'#F3E8D2',lw:.7,dark:.2});inside(x,'M206 58Q208 48.6 220 49.4Q240 48 262 50Q300 49 330 52Q341 53 342 58.6z',()=>{soft(x,'M208 55Q260 52 340 56.6','#8E7AA0',2,.4);soft(x,'M212 52.4Q260 50 336 54','#ffffff',1.4,.6)});
+  wood(x,203,59,141,4.6,2,'#B98250',{lw:.7});shape(x,'M206 58Q208 48.6 220 49.4Q240 48 262 50Q300 49 330 52Q341 53 342 58.6z',206,48,136,11,{col:'#FFF6E2',lw:.7,dark:.12,line:'#A08A80'});inside(x,'M206 58Q208 48.6 220 49.4Q240 48 262 50Q300 49 330 52Q341 53 342 58.6z',()=>{soft(x,'M208 55Q260 52 340 56.6','#8E7AA0',2,.4);soft(x,'M212 52.4Q260 50 336 54','#ffffff',1.4,.6)});
   for(const X of[222,254,286,316]){path(x,`M${X-1} 49.6q-2 6 .6 12.6`,null,'#8E6A4E',1.6);path(x,`M${X-1.2} 49.6q-2 6 .6 12.6`,null,'#E3C48E',.7)}
   path(x,'M343 59L372 111M340 58L203 -40',null,'rgba(122,92,82,.8)',.7);
   /* lines for flags and lamps */
@@ -231,15 +240,22 @@ function mast(x){
   /* the awning over the table */
   const X=228,W=106,T=64;for(const q of[X+2,X+W-2])path(x,`M${q} ${T+4}L${q+(q<280?-7:7)} 111`,null,'#9A6E4E',1),0;
   K.cloth(x,X,T,W,15,{col:'#E08A74',col2:'#FFF6E6',pattern:'stripe',step:6.2,hem:'wave',flare:5,folds:6,lw:.7,line:'#9A4E48',rnd:R0('aw')});
+  /* the lantern dinner is eaten by */
+  path(x,'M216 63v6',null,'#7E5A2A',.9);K.lamp(x,210.6,68,10.8,16,{kind:'lantern',shadow:false,col2:BRASS});
   /* deck hose on its hook */
   el(x,200,119,5.4,4.6,null,'#4E8A74',2);el(x,200,119,3,2.6,null,'#6FAE92',1.4);
   /* ship's bell */
   path(x,'M344 62v5',null,'#7E5A2A',.9);shape(x,'M340 73q1.4 -1 1.4 -4q0 -2.6 2.6 -2.6t2.6 2.6q0 3 1.4 4z',340,66,8,7,{col:BRASS,side:true,lw:.6});dot(x,344,73.8,.9,'#8A5A2A')}
 
 /* ================= what people can walk behind ================= */
+const chair=(x,X,k)=>{const w='#B98250',c=k===1?'#D98A78':'#6E8FBC';for(const s of[-1,1]){path(x,`M${X-s*6} 0L${X+s*6.4} -15`,null,dk(w,.45),2.4);path(x,`M${X-s*6} 0L${X+s*6.4} -15`,null,w,1.4);wood(x,X+s*7-.9,-31,1.8,17,.6,w,{side:true,lw:.5})}
+  shape(x,rd(X-7.4,-31,14.8,8,1),X-7.4,-31,14.8,8,{col:c,lw:.6});stitch(x,`M${X-6.4} -24.4h12.8`,'rgba(255,246,230,.6)',.45);if(k===2)star(x,X,-27,2.8,'#FFE19A','#8A5A2A',.35);shape(x,rd(X-7.6,-16,15.2,3,1.2),X-7.6,-16,15.2,3,{col:lt(c,.1),lw:.6})};
 const props=[
   {id:'gangway',x:-10,y:131,w:64,h:48,ax:32,ay:18,when:S=>!atSea(S),paint(x){soft(x,'M-26 26L24 26','#1a2a4a',4,.3);shape(x,'M-34 12L30 14L27 30L-34 28z',-34,12,64,18,{col:'#BE8C5C',lw:.8});for(let i=0;i<10;i++)path(x,`M${-32+i*6.4} 12.4L${-32.6+i*6.4} 28.6`,null,'rgba(74,40,50,.4)',.7);
     for(const y of[12,29])for(const q of[-28,-6,16]){wood(x,q-1,y-15,2,16,.6,'#8E5F48',{side:true})}for(const y of[-2,15])path(x,`M-34 ${y}q8 4 7 1M-27 ${y+.6}q11 5 22 0q11 5 22 0`,null,'#E3C48E',1.1)}},
+  /* folding chairs. The one with the star is taken, also when it is empty */
+  {id:'chairs',x:278,y:132.6,w:84,h:38,ax:42,ay:34,paint(x){for(const[q,k]of[[-32,0],[-11,1],[11,0],[32,2]]){contact(x,q,1,9,2.2,.35);chair(x,q,k)}}},
+  {id:'chairL',x:228,y:147.6,w:26,h:38,ax:13,ay:34,paint(x){contact(x,0,1,9,2.4,.4);chair(x,0,0)}},{id:'chairR',x:328,y:147.6,w:26,h:38,ax:13,ay:34,paint(x){contact(x,0,1,9,2.4,.4);chair(x,0,0)}},
   /* the lifeboat. Provisions: one tin, opened */
   {id:'lifeboat',x:44,y:188,w:64,h:44,ax:32,ay:38,paint(x){const c='#D98068';contact(x,0,.6,29,4,.5);for(const s of[-1,1])shape(x,`M${s*13} -6L${s*18} .4H${s*8}z`,s<0?-18:8,-6,10,7,{col:'#8E5F48',lw:.6});
     shape(x,'M-27 -20Q0 -14 28 -21Q25 -5 12 -3.4H-11Q-24 -5 -27 -20z',-27,-21,55,18,{col:c,lw:.9});path(x,'M-25.6 -15Q0 -9.6 26 -15.6',null,'#FBF1E2',2);const d='M-27 -20Q-14 -29 2 -29Q18 -29 28 -21Q0 -14 -27 -20z',p=shape(x,d,-27,-29,55,14,{col:'#EADFCB',lw:.8});inside(x,p,()=>folds(x,[[-13,-28,-16,-16,2.6],[2,-29,2,-15,2.6],[15,-28,18,-17,2.6]],'#C9BBA8',.6));
@@ -269,3 +285,182 @@ const props=[
 function front(x){
   /* ends of the cut floors: a lit brass edge at the lip of every deck */
   for(const r of P.rooms)if(!r.out){const y=r.y+r.h;wood(x,r.x-3,y-1,r.w+6,4,1.2,'#B07A4C',{lw:.6});x.fillStyle='rgba(255,236,196,.55)';x.fillRect(r.x-2,y-.8,r.w+4,.7)}}
+
+/* ================= sky, sea and what lies at the bottom ================= */
+const SQ=1.5,A0={x:-40,y:-125,w:480,h:870};let skyC=null,winC=null,skyKey='',cells=null;
+const cv=(w,h)=>{const c=document.createElement('canvas');c.width=Math.ceil(w);c.height=Math.ceil(h);return c};
+/* the colour of a far thing at this hour, before the light map is undone */
+function hour(L,rain){const g=Math.max(0,1-Math.abs(L.t-.72)/.24),n=L.lamp;return(c,wet=0)=>{c=mix(c,L.sky[1],.2*(1-wet));c=mix(c,wet?'#6E8E8E':'#D9955E',g*(wet?.28:.4));c=mix(c,wet?'#0E2350':'#2A3568',n*(wet?.66:.7));return rain?mix(c,'#6A7690',rain*.45):c}}
+const TOWN=[];
+const cloud=(x,X,Y,k,c1,c2)=>{for(const[a,b,r]of[[-14,2,7],[-6,-3,9],[4,-5,10],[13,0,8],[20,3,5.6]])el(x,X+a*k,Y+b*k,r*k,r*k*.72,lin(x,0,Y-10*k,0,Y+9*k,[0,c1],[1,c2]))};
+const seaCols=(L,T)=>{const g=Math.max(0,1-Math.abs(L.t-.72)/.26);return[mix(T('#A9DCE0'),'#FFC888',g*.92),mix(T('#5DB7C6'),'#E8A07E',g*.82),mix(T('#3A9DB4'),'#3A8C9E',g*.9)]},deepCols=(T)=>[T('#4FAFC8',1),T('#2C7CA2',1),T('#174E78',1),T('#123F63',1)];
+function paintSky(L,rain,sea){const x=skyC.getContext('2d'),T=hour(L,rain),un=c=>SN.light.un(c,rain?mix(L.out,'#8f97b4',rain*.5):L.out),u=(c,w)=>un(T(c,w)),R=R0('sky');x.setTransform(SQ,0,0,SQ,-A0.x*SQ,-A0.y*SQ);
+  const eve=Math.max(0,1-Math.abs(L.t-.74)/.24),SK=[mix(L.sky[0],'#CF7E86',eve*.62),mix(L.sky[1],'#F7A87C',eve*.5),mix(L.sky[2],'#FFD596',eve*.6)],sk=i=>un(rain?mix(SK[i],L.lamp>.5?'#2A3050':'#8E9AB0',rain*.7):SK[i]);
+  x.fillStyle=lin(x,0,-125,0,HZ,[0,sk(0)],[.55,sk(1)],[1,sk(2)]);x.fillRect(A0.x,A0.y,A0.w,HZ+126);
+  const clear=1-rain;
+  if(L.lamp>.3&&clear>.2){x.globalAlpha=(L.lamp-.3)*1.4*clear;for(let i=0;i<110;i++)dot(x,-40+R()*480,-125+R()*195,.3+R()*.7,'#FFF9E0');x.globalAlpha=1}
+  const sx=L.lamp>.5?70:330-L.t*250,sy=L.lamp>.5?-8:-40+Math.pow(Math.abs(L.t-.3)*1.7,2)*150;
+  if(L.lamp>.5){x.globalAlpha=(L.lamp-.5)*2*clear;x.fillStyle=rad(x,sx,sy,48,[0,'rgba(255,246,216,.42)'],[1,'rgba(255,246,216,0)']);x.fillRect(sx-50,sy-50,100,100);dot(x,sx,sy,12,'#FFF6D8');dot(x,sx-4,sy-3,2.6,'rgba(200,190,190,.35)');dot(x,sx+4,sy+4,1.8,'rgba(200,190,190,.35)');x.globalAlpha=1}
+  else{x.globalAlpha=clear;x.fillStyle=rad(x,sx,sy,90,[0,al(lt(L.win,.2),.9)],[.2,al(L.win,.55)],[1,al(L.win,0)]);x.fillRect(sx-90,sy-90,180,180);dot(x,sx,sy,10,'#FFFBEA');
+    /* thin evening clouds, lit from below */
+    const g=Math.max(0,1-Math.abs(L.t-.72)/.26);if(g>.05){x.globalAlpha=clear*g*.8;for(let i=0;i<11;i++){const X=-30+R()*460,Y=-70+i*13+R()*6,w=40+R()*70;for(const[q,c]of[[0,'#E98A7E'],[1.6,'#FFD69A']])el(x,X,Y+q,w,1.6+R()*1.6,al(un(c),.34))}}x.globalAlpha=1}
+  /* the sea, from the horizon to the cut */
+  const sc=seaCols(L,c=>T(c)).map(un);x.fillStyle=lin(x,0,HZ,0,WL,[0,sc[0]],[.12,sc[1]],[1,sc[2]]);x.fillRect(A0.x,HZ,A0.w,WL-HZ+4);
+  /* light on the water under the sun or the moon */
+  x.globalAlpha=(L.lamp>.5?.6:.85)*clear;for(let i=0;i<46;i++){const f=R(),y=HZ+2+f*f*240,w=(3+f*22)*(R()*.7+.4);el(x,sx+(R()-.5)*(26+f*70),y,w,.35+f*1.1,al(L.lamp>.5?'#FFF3D0':lt(L.win,.35),.75-.35*f))}x.globalAlpha=1;
+  for(let i=0;i<190;i++){const f=Math.pow(R(),1.5),y=HZ+1.5+f*(WL-HZ),w=3+f*17,X=-40+R()*480;path(x,`M${X} ${y}q${w*.3} ${-f*2.4-.3} ${w*.6} 0t${w*.5} .3`,null,R()<.6?al('#ffffff',.18+.22*(1-f)):al(u('#1E6E8E'),.3),.4+f*.8)}
+  TOWN.length=0;if(!sea){ /* home port: a small town that has been waving goodbye for a month */
+    const h=(p,c,b)=>path(x,p,lin(x,0,HZ-30,0,HZ,[0,u(lt(c,.2))],[1,u(c)]),b?al(u(dk(c,.4)),.5):null,.4);
+    h(`M-40 ${HZ}V62Q-10 50 24 60T84 70T128 ${HZ}z`,'#9CC0A4');h(`M284 ${HZ}Q316 72 350 76T440 60V${HZ}z`,'#A5C4B4');h(`M330 ${HZ}Q372 80 440 74V${HZ}z`,'#86B096');
+    const cs=['#F3DCC0','#EFC4B0','#F6EAD6','#D9C3D6','#F0D49C'];for(let i=0;i<17;i++){const X=-38+i*9.2+R()*3,w=7+R()*4,H=8+R()*10,y=HZ-(i%3===1?5:1),c=cs[R()*5|0];x.fillStyle=u(c);x.fillRect(X,y-H,w,H);path(x,`M${X-1} ${y-H}l${w/2+1} -4.4 ${w/2+1} 4.4z`,u(R()<.7?'#C9705A':'#7E8EA8'));for(let q=0;q<3;q++){const a=X+1.4+(q%2)*(w-4.4),b=y-H+2+(q>>1)*4;x.fillStyle=u('#8E8FA8');x.fillRect(a,b,1.5,2.1);if(R()<.7)TOWN.push(a,b)}}
+    /* lighthouse on the end of the pier: the whole world, as far as the Captain is concerned */
+    x.fillStyle=u('#B9A89E');x.fillRect(118,HZ-3,48,4);x.fillStyle=u('#EBDCC9');x.fillRect(118,HZ-3.4,48,1);path(x,`M154 ${HZ-3}l1.6 -26h5l1.6 26z`,u('#F6EEE0'));for(const q of[7,16])path(x,`M${154.6+q*.06} ${HZ-3-q}h${7-q*.1}v-4.4h${-6.8+q*.1}z`,u('#D9705E'));x.fillStyle=u('#5E5A70');x.fillRect(155.4,HZ-34,5.4,5);x.fillStyle=L.lamp>.3?un('#FFF0B4'):u('#F6E7B4');x.fillRect(156.2,HZ-33.4,3.8,3.8);path(x,`M154.6 ${HZ-34}l3.5 -3.6 3.5 3.6z`,u('#D9705E'))}
+  /* somebody who does sail */
+  for(const[X,k,c]of[[362,.9,'#F6EEE0'],[392,.55,'#E9A08E'],[20,.5,'#F6EEE0']])at(x,X,HZ+3+k*3,0,k,g=>{path(g,'M-6 0h12l-2 3h-8z',u('#8E5A50'));path(g,'M0 -1V-15q7 6 6 14z',u(c));path(g,'M-1 -1V-12q-5 6 -5 11z',u(mix(c,'#C9B9D0',.3)))});
+  /* the pier the gangway stands on */
+  if(!sea){x.fillStyle=lin(x,-40,0,-3,0,[0,u('#A8968E')],[1,u('#8E7C80')]);x.fillRect(-40,158,37,WL+120);x.fillStyle=u('#D2C0AE');x.fillRect(-40,155,38,4);for(let i=0;i<22;i++)path(x,`M-40 ${168+i*13}H-3M${-34+(i%2)*14} ${168+i*13}v13`,null,al(u('#5E4C5A'),.4),.7);path(x,'M-17 155v-9q-3 -3 1 -3.4h7q4 .4 1 3.4v9z',u('#5E6478'))}
+  /* below: lit from above, darker with every fathom */
+  const dc=deepCols(u);x.fillStyle=lin(x,0,WL,0,745,[0,dc[0]],[.2,dc[1]],[.62,dc[2]],[1,dc[3]]);x.fillRect(A0.x,WL,A0.w,412);
+  for(let i=0;i<9;i++){const X=-30+R()*500,w=10+R()*22;for(const e of[1.5,1.25,1,.75,.5,.25]){const v=w*e;path(x,`M${X-v/2} ${WL}h${v}l${-70+(w-v)*.2} 260h${-v*1.7}z`,lin(x,0,WL,0,WL+260,[0,'rgba(220,255,250,'+(.042*(1-L.lamp*.6))+')'],[1,'rgba(220,255,250,0)']))}}
+  bottom(x,u,L)}
+/* the first Gloria, and the second, which sank beautifully */
+function bottom(x,u,L){const R=R0('bot');
+  path(x,'M-40 745V640Q20 622 92 634T230 628T352 636T440 624V745z',lin(x,0,622,0,700,[0,u('#B9C4A0',1)],[.2,u('#8FB0A0',1)],[1,u('#4E7E8A',1)]));
+  for(let i=0;i<120;i++){const X=-40+R()*480,Y=642+R()*90;el(x,X,Y,1+R()*2.4,.5+R()*.6,al(R()<.5?u('#D9E4C4',1):u('#2E5E72',1),.4))}
+  /* number one: went down like a brick, standing on her nose */
+  at(x,88,642,-1.15,1,g=>{path(g,'M-22 -9h44q-3 14 -12 15h-22q-8 -2 -10 -15z',u('#7E6A6E',1),al('#1E2E4E',.6),.8);for(let i=0;i<3;i++)el(g,-8+i*8,-2,1.8,1.8,u('#2E4A66',1));path(g,'M-4 -9v-12M-4 -19l9 4',null,u('#6E5A5E',1),1.4);path(g,'M6 -9v-7h9v7',null,u('#7E6A6E',1),1.4)});
+  /* number two: on an even keel, garlanded, and somebody has put a shell on the bow */
+  at(x,300,634,.05,1.12,g=>{path(g,'M-34 -8Q0 -4 38 -11Q32 6 22 8H-24Q-32 4 -34 -8z',u('#C9B7B8',1),al('#1E2E4E',.55),.8);path(g,'M-32 -3Q0 0 35 -5',null,u('#D98A7E',1),1.6);for(let i=0;i<4;i++){el(g,-19+i*12,2,2.3,2.3,u('#2E4A66',1),u('#D9B064',1),.8)}path(g,'M-15 -7v-10h24v9',u('#B9A9B4',1),al('#1E2E4E',.5),.7);path(g,'M0 -17V-34M0 -32Q-20 -24 -32 -9M0 -32Q20 -26 36 -11',null,u('#8E7E8A',1),.9);
+    for(const s of[-1,1])for(let i=1;i<6;i++){const t=i/6,X=s*34*t,Y=-32+22*t+4*3*t*(1-t);dot(g,X,Y+1,1.1,u(i%2?'#F0C070':'#E9907E',1))}star(g,33,-12,2.6,u('#F0C8A0',1))});
+  /* weed, small corals, a star that needs no award */
+  const weed=(X,Y,h,c)=>{for(let i=0;i<4;i++){const a=X+i*3.4-5,H=h*(.6+((i*7)%5)*.1);path(x,`M${a} ${Y}q${i%2?4:-4} ${-H*.3} 0 ${-H*.5}t${i%2?-3:3} ${-H*.5}`,null,u(c,1),1.9);path(x,`M${a-.4} ${Y}q${i%2?4:-4} ${-H*.3} 0 ${-H*.5}t${i%2?-3:3} ${-H*.5}`,null,al('#D9FFE0',.2),.5)}};
+  const cor=(X,Y,s,c)=>{for(let i=0;i<5;i++){const a=-1.57+(i-2)*.36;path(x,`M${X} ${Y}Q${X+cos(a)*s*.3} ${Y+sin(a)*s*.7} ${X+cos(a)*s} ${Y+sin(a)*s}m${-cos(a)*s*.35} ${-sin(a)*s*.35}l${s*.14} ${-s*.3}`,null,u(c,1),1.7)}};
+  weed(36,640,34,'#3F8E7A');weed(142,640,26,'#4E9E7E');weed(212,634,30,'#3F8E7A');weed(366,640,36,'#4E9E7E');weed(-24,644,40,'#3F8E7A');weed(422,630,40,'#3F8E7A');weed(256,636,18,'#5EA886');
+  cor(170,641,10,'#C97A80');cor(226,636,8,'#B98AB4');cor(18,640,9,'#CF9A6A');cor(388,637,10,'#C97A80');star(x,196,642,3.4,u('#E9A070',1));
+  /* the far water swallows it all a little */
+  x.fillStyle=lin(x,0,600,0,745,[0,al(u('#1E5E86',1),0)],[.25,al(u('#1E5E86',1),.24)],[1,al(u('#123F63',1),.55)]);x.fillRect(-40,600,480,145)}
+
+/* one porthole's view; the light map of its room is undone */
+function view(x,w,L,rain,sea){const T=hour(L,rain),r=room(w.room),wet=!!r.amb,c0=w.win||L.win;let lit=mix(L.amb,c0,Math.min(1,L.winA*.85));if(wet)lit=mix(mix(r.amb,L.amb,.4),c0,L.winA*.8);lit=mix(lit,'#FFCB90',L.lamp*.62);const un=c=>SN.light.un(c,lit),u=(c,q)=>un(T(c,q)),R=R0('v'+w.x),X=w.x-1,Y=w.y-1,W=w.w+2,H=w.h+2;x.save();x.beginPath();x.rect(X,Y,W,H);x.clip();
+  if(wet){const d=Math.min(1,(w.y-WL)/300),dc=deepCols(u);x.fillStyle=lin(x,0,Y,0,Y+H,[0,mix(dc[0],dc[1],.2+d)],[1,mix(dc[1],dc[2],.25+d*.6)]);x.fillRect(X,Y,W,H);
+    for(let i=0;i<3;i++){const a=X+R()*W;path(x,`M${a} ${Y}h${3+R()*4}l-9 ${H}h-6z`,'rgba(225,255,250,.18)')}
+    for(let i=0;i<5;i++){const a=X+W*(.06+R()*.88),h=H*(.2+R()*.28);path(x,`M${a} ${Y+H}q${R()*4-2} ${-h*.5} ${R()*3-1.5} ${-h}`,null,u(i%2?'#4E9A84':'#3A7E78',1),1.6)}}
+  else{const hz=Y+H*.56;x.fillStyle=lin(x,0,Y,0,hz,[0,un(L.sky[0])],[1,un(L.sky[2])]);x.fillRect(X,Y,W,H);if(L.lamp<.5){x.globalAlpha=.8;cloud(x,X+W*(.2+R()*.6),Y+H*.28,.26,un('#ffffff'),un(L.sky[1]));x.globalAlpha=1}else for(let i=0;i<7;i++)dot(x,X+R()*W,Y+R()*H*.5,.35,'#FFF9E0');
+    const s=seaCols(L,c=>T(c)).map(un);x.fillStyle=lin(x,0,hz,0,Y+H,[0,s[0]],[.3,s[1]],[1,s[2]]);x.fillRect(X,hz,W,H);for(let i=0;i<9;i++){const y=hz+1+R()*H*.4;path(x,`M${X+R()*W} ${y}h${2+R()*4}`,null,'rgba(255,255,255,.5)',.45)}
+    if(w.x<100&&!sea){path(x,`M${X+W*.5} ${hz}l.8 -8h2.6l.8 8z`,u('#F6EEE0'));x.fillStyle=u('#D9705E');x.fillRect(X+W*.5+.7,hz-5,2.9,2)}
+    if(w.x>280)at(x,X+W*.62,hz+1.4,0,.45,g=>{path(g,'M-6 0h12l-2 3h-8z',u('#8E5A50'));path(g,'M0 -1V-14q7 6 6 13z',u('#F6EEE0'))})}
+  x.restore()}
+
+const s1=(k,w,h,ax,ay,f,q)=>SN.spr('yacht/'+k,w,h,ax,ay,f,q);
+const O={k:1,dir:1,anim:'idle',clock:0},fishAt=(x,who,X,Y,k,dir,clock,anim)=>{O.k=k;O.dir=dir;O.clock=clock;O.anim=anim||'idle';SN.animals.draw(x,who,X,Y,O)};
+/* who swims by: y, speed, size, start. They pass behind the ship, so they look in at every porthole on their way */
+const SWIM=[['fish1',365,13,.62,0],['fish2',497,-17,.6,120],['fish3',430,-11,.6,260],['fish4',560,9,.7,330],['fish3',612,15,.55,60],['fish2',359,-9,.5,420]];
+/* the one who stays and judges: it chooses a porthole, comes close, looks, goes away */
+const LOOK=[[118,365],[305,496],[304,355],[90,496]];
+const crest=()=>s1('crest',100,16,0,8,g=>{let d='M0 9V0';for(let i=0;i<4;i++)d+='q6.25 -5 12.5 -1.6t12.5 1.6';path(g,d+'V9z',lin(g,0,-4,0,9,[0,'rgba(236,255,252,.85)'],[.3,'rgba(150,222,230,.5)'],[1,'rgba(90,180,205,0)']));d='M0 0';for(let i=0;i<4;i++)d+='q6.25 -5 12.5 -1.6t12.5 1.6';path(g,d,null,'rgba(255,255,255,.95)',1.1)},2);
+const glint=()=>s1('glint',160,46,0,0,g=>{const R=R0('gl');for(let i=0;i<34;i++){const f=R(),X=4+R()*146,w=2+f*7;path(g,`M${X} ${2+f*41}q${w*.5} ${-.6-f} ${w} 0`,null,`rgba(255,255,255,${.3+R()*.4})`,.4+f*.6)}},1.6);
+const bub=()=>s1('bub',7,7,3.5,3.5,g=>{el(g,0,0,2.6,2.6,rad(g,-.8,-.9,3.4,[0,'rgba(255,255,255,.5)'],[.6,'rgba(210,245,250,.12)'],[1,'rgba(225,252,255,.7)']),'rgba(235,255,255,.8)',.4);dot(g,-1,-1.1,.6,'#fff')});
+function sky(x,S,L,clock=0){const rain=Math.round((S.rain||0)*5)/5,sea=atSea(S),k=Math.round(L.t*60)+'/'+rain+sea;
+  if(!skyC){skyC=cv(A0.w*SQ,A0.h*SQ);skyKey='';let X=0,H=0;cells=P.windows.map(w=>{const c={w,X};X+=Math.ceil((w.w+2)*2.6)+2;H=Math.max(H,w.h+2);return c});winC=cv(X,H*2.6)}
+  if(k!==skyKey){skyKey=k;paintSky(L,rain,sea);const g=winC.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,winC.width,winC.height);for(const c of cells){g.setTransform(2.6,0,0,2.6,c.X-(c.w.x-1)*2.6,-(c.w.y-1)*2.6);view(g,c.w,L,rain,sea)}}
+  /* before a swell it is the horizon that leans */
+  const h=S.m&&S.m.swell&&!S.calm?S.m.swell.horizon||0:0;if(h){x.save();x.translate(200,200);x.rotate(-h*.022);x.scale(1.05,1.05);x.translate(-200,-200)}
+  x.drawImage(skyC,A0.x,A0.y,A0.w,A0.h);
+  const cl=s1('cloud',70,34,34,18,g=>cloud(g,0,0,1.2,'#FFFFFF','#EEF3F8'),1.5);x.globalAlpha=(.85-.6*L.lamp)*(1-rain*.5);for(let i=0;i<4;i++)SN.put(x,cl,((clock*(1.3+i*.3)+i*151+40)%560)-80,-84+i*34,{sx:.6+i%3*.24,sy:.55+i%3*.2});
+  const gl=glint(),ga=(.75-.35*L.lamp)*(1-rain*.4);x.globalAlpha=ga;for(let i=0;i<3;i++)for(let j=0;j<4;j++)SN.put(x,gl,-60+j*160*(.75+i*.2)+sin(clock*.35+i*2+j)*7,HZ+3+i*i*22+i*16,{sx:.75+i*.2,sy:.5+i*.55,a:.6+.4*sin(clock*.8+i*2.1+j*1.7)});x.globalAlpha=1;
+  if(h)x.restore();
+  for(const c of cells)x.drawImage(winC,c.X,0,(c.w.w+2)*2.6,(c.w.h+2)*2.6,c.w.x-1,c.w.y-1,c.w.w+2,c.w.h+2);
+  /* fish */
+  for(let i=0;i<(SN.render.low?3:6);i++){const f=SWIM[i],q=((clock*Math.abs(f[2])+f[4]*1.4)%680)-140;fishAt(x,f[0],f[2]>0?q:400-q,f[1]+sin(clock*.6+i)*3,f[3],f[2],clock)}
+  const T=17,n=Math.floor(clock/T)%LOOK.length,u=clock%T/T,s=u<.18?SN.ease.out(u/.18):u>.8?1-SN.ease.io((u-.8)/.2):1,p=LOOK[n];if(s>0)fishAt(x,'fish4',p[0]+(n%2?-3:3)+(n%2?-32:32)*(1-s)*(u>.5?-1:1),p[1]+1+(1-s)*4,.98,n%2?1:-1,clock*.6);
+  /* bubbles from under the keel and past the glass */
+  const b=bub();for(let i=0;i<9;i++){const v=(clock*(.05+i%3*.014)+i*.37)%1,X=[24,366,118,305,90,304,30,372,16][i]+sin(clock*1.6+i*2)*3,z=.5+i%3*.3;SN.put(x,b,X,WL+290-v*286,{sx:z,sy:z,a:Math.min(1,(1-v)*6,v*8)})}
+  /* the surface, seen from the side, a little up and a little down */
+  const w=crest(),y=WL+sin(clock*.9)*1.3;for(let i=0;i<6;i++){SN.put(x,w,-150+i*100+(clock*7)%100,y-1.6,{sy:.8,a:.55});SN.put(x,w,-140+i*100-(clock*5)%100+50,y+1)}}
+
+/* ================= small living things (at most 12) ================= */
+const FLAG=[['#E58A74','#FFF6E6',0],['#5E7FB0','#FFF6E6',1],['#F0CE74','#5E7FB0',2],['#FFF6E6','#E58A74',1],['#7FB0A8','#FFF6E6',3],['#5E7FB0','#F0CE74',0],['#FFF6E6','#5E7FB0',2],['#E58A74','#F0CE74',3]];
+const flag=i=>s1('flag'+i%8,13,14,6.5,1,g=>{const[a,b,k]=FLAG[i%8],d='M-5 0h10l-.6 10.6h-8.8z';path(g,d,lin(g,0,0,0,11,[0,lt(a,.2)],[1,dk(a,.1)]));inside(g,d,()=>{g.fillStyle=b;if(k===0)g.fillRect(-1.6,0,3.2,12);else if(k===1)g.fillRect(-6,3.6,12,3.6);else if(k===2)dot(g,0,5.2,2.5,b);else{path(g,'M-5 0L5 10.6V0z',b)}g.fillStyle='rgba(58,18,56,.16)';g.fillRect(-6,0,12,1.4)});path(g,d,null,dk(a,.35),.45)});
+const lampS=()=>s1('pend',22,30,11,1,g=>{K.lamp(g,-8.4,0,16.8,22,{kind:'pendant',col:'#7F9CC4',col2:BRASS})});
+const panS=i=>s1('pan'+i,14,24,7,1,g=>{const r=[4.2,3.4,2.8][i];path(g,`M0 0v${r*1.5}`,null,'#8E5A3C',1);const cy=r*2.4;el(g,0,cy,r,r,rad(g,-r*.35,cy-r*.4,r*1.7,[0,'#F6C9A0'],[.4,'#CE8458'],[1,'#8E4A2C']),'#7A3E28',.6);el(g,0,cy,r*.7,r*.7,null,'rgba(110,50,30,.4)',.5);path(g,`M${-r*.6} ${cy-r*.2}q${r*.2} ${-r*.5} ${r*.7} ${-r*.5}`,null,'rgba(255,246,225,.8)',.8)});
+const toy=(x,X,Y,k)=>SN.put(x,s1('bear',12,14,6,13,g=>{const q=(a,b,r,s=r)=>el(g,a,b,r,s,rad(g,a-r*.35,b-r*.4,r*1.6,[0,'#E9C294'],[.6,'#C99667'],[1,'#9A6847']),'#7E5138',.6);q(-2.7,-9.4,1.4);q(2.7,-9.4,1.4);q(0,-3,3.2);q(0,-7.4,3.6,3.3);el(g,0,-6.4,1.6,1.2,'#F6E3C6');for(const s of[-1.4,1.4])dot(g,s,-8,.5,'#4A2A38');dot(g,0,-6.8,.5,'#4A2A38')}),X,Y,{sx:k,sy:k});
+function live(x,S,clock){const low=SN.render.low,t=S.tilt||0,rk=(a,s)=>sin(clock*s)*a+t*.3;
+  /* 1 flags, 2 the sea against the hull, 3 lamps, 4 pans, 5 the hammock, 6 the screw */
+  {const[a,b,s]=RIG.flags;for(let i=0;i<9;i++){const p=(i+.6)/9.4,X=SN.lerp(a[0],b[0],p),Y=SN.lerp(a[1],b[1],p)+4*s*p*(1-p);SN.put(x,flag(i),X,Y,{rot:.16*sin(clock*2.1+i*.9)+(S.rain||0)*.2,sx:1-.12*Math.abs(sin(clock*1.7+i))})}}
+  {const w=crest(),y=WL+sin(clock*.9)*1.3;x.save();x.beginPath();x.rect(-40,WL-10,56,24);x.rect(377,WL-10,63,24);x.clip();SN.put(x,w,-86+(clock*6)%50,y+.4);SN.put(x,w,350-(clock*6)%50,y+.4);SN.put(x,w,400-(clock*6)%50,y+.4);x.restore()}
+  SN.put(x,lampS(),146,203,{rot:rk(.05,.9)});SN.put(x,lampS(),318,203,{rot:rk(.05,.9)});
+  for(let i=0;i<3;i++)SN.put(x,panS(i),349+i*7.4,206.4,{rot:rk(.09,1.1+i*.13)});
+  if(!low){toy(x,115+rk(4,.9),349+Math.abs(sin(clock*.9))*.3,.72);toy(x,125+rk(4,.9),348.4,.6)}
+  const go=atSea(S)?9:.7;SN.put(x,s1('screw',12,42,6,21,g=>{for(const s of[-1,1])shape(g,`M0 0Q${s*5} ${s*8} 0 ${s*18}Q${-s*5} ${s*8} 0 0z`,-5,s<0?-18:0,10,18,{col:BRASS,lw:.7});el(g,0,0,2.6,3.4,BRASS,'#8A5A2A',.6)}),33,532,{sy:.25+.75*Math.abs(cos(clock*go)),sx:1});
+  if(S.rain>.02)wetDeck(x,S);
+  waterlight(x,S,clock)}
+/* sun through a round window makes a round spot; under water it makes a net that never keeps still. Behind people */
+const spot=g1=>s1('sun'+g1,60,30,30,15,g=>{const c=g1?'255,196,104':'255,236,184';for(const[e,a]of[[1.1,.12],[1.03,.2],[.97,.42]])el(g,0,0,15.4*e,6.6*e,`rgba(${c},${a})`);g.save();g.globalCompositeOperation='destination-out';g.fillStyle='rgba(0,0,0,.6)';g.fillRect(-.8,-8,1.6,16);g.fillRect(-17,-.5,34,1);g.restore()},2.4);
+const ray=()=>s1('ray',60,100,30,4,g=>{for(const e of[1,.75])path(g,`M${-9*e} 0h${18*e}L${17*e} 84h${-34*e}z`,lin(g,0,0,0,84,[0,'rgba(255,246,222,.05)'],[.2,'rgba(255,246,222,.24)'],[1,'rgba(255,246,222,.05)']))},1);
+const AIR=['saloon','galley'].flatMap(wins);
+function waterlight(x,S,clock){const L=SN.light.at(S.tod),dk1=1-(S.dark||0),day=(1-L.lamp*.72)*(1-(S.dark||0)*.5),sun=L.sun*(1-(S.rain||0))*dk1;x.globalCompositeOperation='screen';
+  if(sun>.03)for(const w of AIR){const r=room(w.room),cx=w.x+w.w/2,cy=w.y+w.h/2,Y=r.line+27,X=cx+L.slant*(Y-cy)*.62;if(X>r.x+r.w-12)continue;x.globalAlpha=Math.min(1,sun*1.05);SN.put(x,spot(L.t>.5?1:0),X,Y,{sx:1+L.slant*.3});if(!SN.render.low){x.globalAlpha=sun*.24;SN.put(x,ray(),cx,cy,{rot:-Math.atan(L.slant*.62)})}}
+  x.globalAlpha=1;const n=net(),b=beam();for(const r of dim){x.save();x.beginPath();x.rect(r.x,r.y,r.w,r.h);x.clip();const cx=r.x+r.w/2,cy=r.y+r.h/2,k=r.id==='hold'?1.3:1;
+    SN.put(x,n,cx+sin(clock*.31+r.x)*9,cy+cos(clock*.23+r.x)*6,{a:.3*k*day});if(!SN.render.low)SN.put(x,n,cx-sin(clock*.27+r.x)*10,cy+sin(clock*.19)*7,{sx:-1,a:.2*k*day});
+    for(const w of wins(r.id))SN.put(x,b,w.x+w.w/2,w.y+w.h*.5,{a:(.42+.08*sin(clock*.7+w.x))*(.3+.7*day),rot:.05*sin(clock*.4)});x.restore()}
+  x.globalAlpha=1;x.globalCompositeOperation='source-over'}
+const wetDeck=(x,S)=>{const s=s1('wet',400,70,0,0,g=>{inside(g,'M14 2H385L399 69H1z',()=>{const R=R0('wet');for(let i=0;i<40;i++){const X=R()*400,Y=6+R()*60,w=8+R()*26;el(g,X,Y,w,w*.09,'rgba(220,236,250,.4)')}g.fillStyle='rgba(60,70,120,.16)';g.fillRect(0,0,400,70)})},1.4);SN.put(x,s,0,124,{a:Math.min(1,S.rain*1.2)})};
+
+/* ================= light of its own ================= */
+const net=()=>s1('net',320,170,160,85,g=>{const s=17,pt=(i,j)=>{const q=SN.rng(i*71+j*977+5);return[-160+i*s+(q()-.5)*s*1.1,-85+j*s*.66+(q()-.5)*s*.6]},R=R0('net');for(let j=0;j<17;j++)for(let i=-1;i<21;i++){const a=pt(i,j);for(const b of[pt(i+1,j),(i+j)&1?pt(i,j+1):null])if(b){const mx=(a[0]+b[0])/2+(R()-.5)*6,my=(a[1]+b[1])/2+(R()-.5)*4;for(const[l,p]of[[4,.12],[1.9,.25],[.8,.6]])path(g,`M${a[0]} ${a[1]}Q${mx} ${my} ${b[0]} ${b[1]}`,null,`rgba(196,246,255,${p})`,l)}}},1.1);
+const beam=()=>s1('beam',90,110,45,8,g=>{for(const e of[1,.8,.6])path(g,`M${-9*e} 0h${18*e}L${34*e} 96Q0 ${96+10*e} ${-34*e} 96z`,lin(g,0,0,0,102,[0,'rgba(150,226,245,.26)'],[.6,'rgba(130,214,240,.1)'],[1,'rgba(130,214,240,0)']))},1);
+const dim=['kids','star','hold'].map(room);
+function glow(x,S,L,clock){if(S.phase==='over'&&L.lamp>.9){const m=.5;x.globalAlpha=m}const day=1-L.lamp*.72,dark=1-(S.dark||0)*.5;
+  /* lamps under water burn by day too */
+  for(let i=2;i<6;i++){const o=P.lamps[i],q=(1-L.lamp)*dark*(S.rooms[o.room]&&S.rooms[o.room].lamp===0?0:1);if(q>.05){x.globalAlpha=q*.34;SN.put(x,K.glow(40,'#FFA85A'),o.x,o.y);x.globalAlpha=q*.6;SN.put(x,K.glow(13,'#FFF0C8'),o.x,o.y)}}
+  if(!SN.render.low){const n=net();for(const r of dim){x.save();x.beginPath();x.rect(r.x,r.y,r.w,r.h);x.clip();SN.put(x,n,r.x+r.w/2-sin(clock*.27+r.x)*10,r.y+r.h/2+sin(clock*.19)*7,{sx:-1,a:.05*day*dark});x.restore()}}
+  /* bulbs along the rigging: one of them has its own rhythm */
+  const v=L.lamp*(S.phase==='over'?.25:1)*(1-(S.dark||0));if(v>.05){const g=K.glow(15,'#FFB45E'),c=K.glow(4,'#FFF3CF');for(const k of['bulbR','bulbL']){const[p,q,s]=RIG[k];for(let i=1;i<9;i++){const t=i/9,X=SN.lerp(p[0],q[0],t),Y=SN.lerp(p[1],q[1],t)+4*s*t*(1-t)+3.6,f=k==='bulbR'&&i===6?.45+.55*(sin(clock*13)*sin(clock*3.1)>-.3?1:0):1;x.globalAlpha=v*f*.8;SN.put(x,g,X,Y);x.globalAlpha=v*f;SN.put(x,c,X,Y)}}
+    /* the town goes to bed late; the lighthouse is always turning: somebody is expected */
+    if(!atSea(S)){x.globalAlpha=v*.9;x.fillStyle='#FFC870';for(let i=0;i<TOWN.length;i+=2)x.fillRect(TOWN[i],TOWN[i+1],1.5,2.1);const o=K.glow(26,'#FFB45E');x.globalAlpha=v*.9;SN.put(x,o,216,79);SN.put(x,K.glow(7,'#FFF0C8'),216,79);x.globalAlpha=v*.7;SN.put(x,K.glow(20,'#FFE3A0'),158,HZ-31.4,{sx:.35+.9*Math.pow(Math.abs(sin(clock*.6)),6),sy:.5+.4*Math.pow(Math.abs(sin(clock*.6)),6)})}}
+  x.globalAlpha=1}
+
+/* never lit: rain, over the open deck and the sea only */
+const drops=()=>s1('rain',120,120,0,0,g=>{const R=R0('rain');for(let i=0;i<44;i++){const X=R()*116+4,Y=R()*104,l=5+R()*7;path(g,`M${X} ${Y}l${-l*.22} ${l}`,null,`rgba(222,236,250,${.35+R()*.4})`,.55+R()*.35)}},1.5);
+function over(x,S,clock){const r=S.rain||0;if(r<.3)return;const d=drops(),a=Math.min(1,(r-.28)*1.6)*.8,o=(clock*300)%120,p=(clock*66)%120;x.save();x.beginPath();x.rect(-40,-125,480,317);x.rect(-40,190,42,146);x.rect(398,190,42,146);x.clip();for(let i=-1;i<5;i++)for(let j=-2;j<4;j++)SN.put(x,d,-40+i*120+120-p,-125+j*120+o,{a});x.restore()}
+
+/* ================= stations of its own ================= */
+/* a berth: mattress, pillow, quilt; whoever sleeps there looks out over the edge of the board */
+const BER={bedR:['#C7A2DC','dot','#FFF1F6'],bedM:['#6A9ED0','check','#F6FAFF']},I2='#5E3A48';
+const berth=(id,k)=>s1('berth/'+id+k,72,46,36,38,g=>{const[c,pat,pil]=BER[id];
+  if(k==='b'||k==='d'){rr(g,-24,-10.6,48,6,2,lin(g,0,-11,0,-4,[0,'#FFFDF8'],[1,'#D9CDE2']),I2,.7);
+    if(k==='b'){shape(g,'M-23 -11Q-24.6 -20 -20 -20.4H-5Q-1 -20 -2.6 -11Q-12 -9 -23 -11z',-24,-21,23,12,{col:pil,line:I2,lw:.9,dark:.14});soft(g,'M-17 -14q5 2.4 10 0','#7d6da8',1.6,.35)}
+    else{at(g,-15,-15,-.5,1,q=>shape(q,rd(-9,-5,18,10,4),-9,-5,18,10,{col:pil,line:I2,lw:1,dark:.14}));
+      /* a quilt that has been a tent, a volcano and a sail */
+      const d='M-10 -7Q-12 -17 -3 -17Q0 -25 9 -21Q18 -25 21 -16Q28 -13 25 -6Q28 3 20 4Q12 8 6 2Q-4 6 -8 0Q-14 -2 -10 -7z',p=shape(g,d,-13,-25,41,32,{col:c,line:K.INK,lw:1.3});inside(g,p,()=>{if(pat==='check')for(let i=0;i<9;i++){g.fillStyle='rgba(255,250,240,.28)';g.fillRect(-14+i*8,-26,4,40);g.fillRect(-14,-26+i*8,44,4)}else for(let i=0;i<40;i++)dot(g,-13+(i%8)*5.4+(i>>3)%2*2.7,-24+(i>>3)*6,1.05,'rgba(255,250,240,.85)');folds(g,[[-2,-16,-6,2,3],[9,-20,7,2,3.2],[19,-17,21,2,3]],c,.75)});
+      at(g,-19,-6,.3,1,q=>{shape(q,'M-4 0Q-4.6 -4 -1 -4.4L3 -8Q6 -8 5.4 -4.6L6 0z',-5,-8,11,8,{col:id==='bedM'?'#5E9E6A':'#D9A86A',line:K.INK,lw:1});dot(q,3.6,-5.8,.6,K.INK)})}}
+  else{const d='M-11 -13Q-10 -18.6 2 -18.4T25 -14V-4H-10z',p=shape(g,d,-11,-19,36,15,{col:c,line:I2,lw:.9,dark:.24});inside(g,p,()=>{if(pat==='check')for(let i=0;i<7;i++){g.fillStyle='rgba(255,250,240,.24)';g.fillRect(-12+i*6.4,-20,3.2,18);g.fillRect(-12,-20+i*6.4,40,3.2)}else for(let i=0;i<32;i++)dot(g,-10+(i%8)*4.8+(i>>3)%2*2.4,-17+(i>>3)*4,.9,'rgba(255,250,240,.85)');folds(g,[[0,-18,-2,-4,2.4],[11,-18,10,-4,2.4],[20,-16,21,-4,2.2]],c,.5)});path(g,'M-11 -13.4Q-12.6 -8 -10.6 -4',null,I2,4.4);path(g,'M-11 -13.4Q-12.6 -8 -10.6 -4',null,pil,3)}});
+const board=()=>s1('berth/lip',66,16,33,12,g=>{wood(g,-28,-7.4,56,8.4,2,'#D9A874',{line:I2,lw:.9});for(const s of[-1,1])star(g,s*22,-3.2,2,'#F6E3B4');stitch(g,'M-16 -3.2h32','rgba(90,40,40,.35)',.6)});
+const curt=()=>s1('berth/cur',18,34,4,2,g=>{shape(g,'M-1 0h9Q8 10 4 17Q6 22 4 27H-1z',-1,0,9,27,{col:'#E08A74',lw:.6});for(const q of[1.4,4])soft(g,`M${q} 1Q${q+.6} 10 ${q*.6} 26`,'#8E3A3A',1,.4);rr(g,-1.6,15.6,6.4,2,1,BRASS,'#8A5A2A',.35)});
+const HEAD={k:.8,dir:1,anim:'inbed',ph:0,p:0,face:'sleep',look:null,hold:null,tool:null,shadow:false,clock:0};
+function bed(x,S,st,clock){if(!BER[st.id])return false;const X=st.x+1,Y=st.y;
+  if(st.dirty){SN.put(x,berth(st.id,'d'),X,Y-3);SN.put(x,board(),X,Y);SN.put(x,curt(),X+31,Y-28,{sx:-1});return}
+  SN.put(x,berth(st.id,'b'),X,Y-3);const p=st.who&&S.npc&&S.npc.find(p=>(p.id===st.who||p.who===st.who)&&(p.bed===st.id||p.asleep));
+  if(p&&SN.stations.sleepers){HEAD.clock=clock;HEAD.face=p.asleep?'sleep':p.face||'tired';SN.cast.draw(x,p.who,X-12,Y-9.6,HEAD)}
+  SN.put(x,berth(st.id,'q'),X,Y-3,{sy:p?1+.014*sin(clock*1.5):1});SN.put(x,board(),X,Y);SN.put(x,curt(),X-29,Y-28);SN.put(x,curt(),X+31,Y-28,{sx:-1})}
+
+/* the ship's bookcase: a brass rail along every row, because books here travel */
+const caseS=()=>s1('case',50,68,25,63,g=>{const L1='#7A4A3C';K.shelf(g,-20,-58,40,58,{rows:3,shadow:true,col:'#B98056',line:L1,lw:1,rnd:R0('cs')});for(let i=0;i<3;i++){const y=-58+2.4+(i+1)*18.53-6;K.metal(g,-18,y,36,1.4,{col:BRASS,dir:'v',r:.6,lw:.4});for(const q of[-12,0,12])K.metal(g,q-.6,y,1.2,5,{col:BRASS,r:.3,line:0})}
+  /* a bottle with a ship in it; the ship is Gloria the First, and there is water inside */
+  shape(g,rd(-20.8,-60,41.6,4,1.2),-20.8,-60,41.6,4,{col:'#CB9264',line:L1,lw:.9})});
+const each=id=>x=>({saloon,galley,kids,star:starRoom,hold})[id](x);
+const parts=[hull,each('saloon'),each('galley'),each('kids'),each('star'),each('hold'),deck,shaft,shipLamps];
+/* lamps that do not swing: a night light by the berths, two caged ones in the hold, small ones by the steps */
+function shipLamps(x){K.lamp(x,96.6,343,9.4,15,{kind:'lantern',shadow:false,col2:BRASS});for(const X of[140,271]){const y=479;K.metal(x,X-3.4,y-1,6.8,2.6,{col:'#7E8A98',r:.8,lw:.4});rr(x,X-3,y+1.4,6,8,[1,1,3,3],rad(x,X,y+5,6,[0,'#FFFDF0'],[1,'#F2C98A']),'#8A6A4A',.5);for(const q of[-1.4,1.4])path(x,`M${X+q} ${y+1.4}v7.6`,null,'#6E7A88',.6);path(x,`M${X-3} ${y+4.6}h6`,null,'#6E7A88',.6)}
+  for(const y of[203,336])K.lamp(x,195.6,y,8.8,12,{kind:'lantern',shadow:false,col2:BRASS})}
+
+SN.places.yacht.art={parts,props,sky,live,glow,front,over,station:{bed,shelf(x,S,st){SN.put(x,caseS(),st.x,st.y)}},
+  base(x,opt){for(const f of parts){x.save();f(x,opt);x.restore()}},
+  drop(){if(skyC){skyC.width=winC.width=0;skyC=winC=null}},bytes(){return skyC?(skyC.width*skyC.height+winC.width*winC.height)*4:0}};
+/* Jokes in the scenery. The board on the hull: "home port: the Port". The Captain has two lifebuoys more than
+   regulations ask, swimming sleeves on the wheel, a sail nobody has unrolled. The piano is nailed down and the
+   hammer lies on it. Gloria II, which sank beautifully, lies under the keel in
+   her garlands, Gloria I beside her on her nose. Round the world on the children's map: three times round the pier.
+   The galley's menu is three waves and a line. Nine suitcases. The anchor holds coats, so a flat iron does its work. "Macaroni" in a barrel.
+   One fish comes to a porthole and judges. */
+})(globalThis.SN=globalThis.SN||{});

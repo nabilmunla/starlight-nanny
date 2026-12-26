@@ -5,7 +5,7 @@
    Both versions share their geometry: same windows, same furniture in the same places, other cloth.
 
    What was not in the base picture before: the staircase (it passes through four rooms) and all furniture with a
-   cold and a warm look are sprites. There is no front picture: that memory pays for the second base.
+   cold and a warm look are sprites. There is no front picture: that memory pays for the other two.
    Lamps of a cold room are small and blue: lightKey() sets that in P.lamps before the light map is painted.
    Jokes hidden in the scenery are listed at the bottom. */
 (function(SN){'use strict';
@@ -68,16 +68,16 @@ function terrace(x){const G='#C8D2DC';
 const ST={x:234,top:150,bot:470,n:46,da:.44,r:16.4};
 function stair(x,w){const n=ST.n,dy=(ST.bot-ST.top)/n,c=w?'#C99564':'#DCE3EB',ed=w?OAK2:'#8D99AB',A=i=>i*ST.da+.9,pt=(i,r)=>[ST.x+cos(A(i))*r,ST.bot-i*dy+sin(A(i))*r*.32],back=i=>sin(A(i))<0;
   /* holes in three floors for it to pass through */
-  for(const y of[170,380]){x.fillStyle=lin(x,0,y,0,y+4.4,[0,'rgba(48,34,66,.75)'],[1,'rgba(48,34,66,.45)']);x.fillRect(ST.x-16,y,32,4.4)}
-  el(x,ST.x,157,18.4,7.6,w?'#8A5A3A':'#9AA6B8');el(x,ST.x,157.6,17,6.6,lin(x,0,150,0,165,[0,'#3E3452'],[1,'#6A6484']));path(x,`M${ST.x-17} 158v12.4h34v-12.4q-2 6.6 -17 6.6t-17 -6.6z`,lin(x,0,158,0,171,[0,'#6A6484'],[1,'#4E4668']));
+  for(const y of[170,380]){x.fillStyle=lin(x,0,y,0,y+4.4,[0,'rgba(48,34,66,.6)'],[1,'rgba(48,34,66,.3)']);x.fillRect(ST.x-14,y,28,4.4)}
+  el(x,ST.x,157,18.4,7.6,w?'#8A5A3A':'#9AA6B8');el(x,ST.x,157.6,17,6.6,lin(x,0,150,0,165,[0,'#3E3452'],[1,'#6A6484']));path(x,`M${ST.x-17} 157.6a17 6.6 0 0 0 34 0q-3 4.4 -17 4.4t-17 -4.4z`,w?'#B98658':'#D3DBE5');
   /* the wedge of a step, and its thickness */
   const tread=i=>{const[a,b]=pt(i-.62,ST.r),[p,q]=pt(i+.62,ST.r),[m,k]=pt(i,ST.r*1.06),y=ST.bot-i*dy,s=sin(A(i))*.5+.5,f=mix(dk(c,.2),lt(c,.24),s);
     path(x,`M${a} ${b}Q${m} ${k} ${p} ${q}v2.6Q${m} ${k+2.6} ${a} ${b+2.6}z`,dk(c,back(i)?.42:.3));if(back(i))path(x,`M${ST.x} ${y+2}L${a} ${b+2.4}L${p} ${q+2.4}z`,dk(c,.4));
     path(x,`M${ST.x} ${y}L${a} ${b}Q${m} ${k} ${p} ${q}z`,f,al(dk(c,.5),.55),.35);path(x,`M${a} ${b}Q${m} ${k} ${p} ${q}`,null,w?'rgba(255,232,192,.7)':'rgba(255,255,255,.9)',.55)};
-  const rail=front=>{let d='';for(let i=0;i<n;i++){if(back(i)===front)continue;const[a,b]=pt(i,ST.r+.4),[p,q]=pt(i+1,ST.r+.4);if(i%2===0)path(x,`M${a} ${b}V${b-17}`,null,al(ed,front?.8:.5),.5);d+=`M${a} ${b-17}L${p} ${q-17}`}path(x,d,null,front?dk(ed,.1):mix(ed,c,.4),1.8);if(front){x.save();x.translate(0,-.5);path(x,d,null,w?'rgba(255,230,190,.65)':'rgba(255,255,255,.85)',.55);x.restore()}};
-  contact(x,ST.x,ST.bot+3,22,5,.45);rail(false);for(let i=n;i>=0;i--)if(back(i))tread(i);
+  const rail=front=>{let d='';for(let i=0;i<n;i++){if(back(i)===front)continue;const[a,b]=pt(i,ST.r+.4),[p,q]=pt(i+1,ST.r+.4);if(b-17<143)continue;if(i%2===0)path(x,`M${a} ${b}V${b-17}`,null,al(ed,front?.8:.5),.5);d+=`M${a} ${b-17}L${p} ${q-17}`}path(x,d,null,front?dk(ed,.1):mix(ed,c,.4),1.8);if(front){x.save();x.translate(0,-.5);path(x,d,null,w?'rgba(255,230,190,.65)':'rgba(255,255,255,.85)',.55);x.restore()}};
+  const N=n-2;contact(x,ST.x,ST.bot+3,22,5,.45);rail(false);for(let i=N;i>=0;i--)if(back(i))tread(i);
   K.metal(x,ST.x-2.2,ST.top-16,4.4,ST.bot-ST.top+18,{col:w?'#EADCC4':'#CBD4DF',r:1,lw:.5,dull:true});
-  for(let i=0;i<=n;i++)if(!back(i))tread(i);rail(true);E(x,ST.x,ST.top-17,3,3,w?MUST:'#EEF2F6',{lw:.5});
+  for(let i=0;i<=N;i++)if(!back(i))tread(i);rail(true);E(x,ST.x,ST.top-17,3,3,w?MUST:'#EEF2F6',{lw:.5});
   if(w){/* somebody has wound a garland of leaves round the rail */
     const R=R0('gar');for(let i=0;i<n*4;i++){if(back(i/4))continue;const[a,b]=pt(i/4,ST.r+.6);if(R()<.8)K.leaf(x,a,b-16.6,3.8+R()*2,2.8,{rot:R()*TAU,col:mix(['#D98A3A','#B9502F','#8FA05A'][R()*3|0],'#E9B860',R()*.4),lw:.3})}}}
 
@@ -222,7 +222,7 @@ function gallery(x,w){const r=room('gallery'),[wi]=wins('gallery');
   if(w){K.carpet(x,250,478,126,26,{kind:'rug',col:'#A9543C',col2:'#F0D7AE',rnd:R0('gr')});
     /* boots, by the door, in order of size */
     for(const[a,k,c]of[[152,1,'#6E8F78'],[158,.8,MUST],[163.4,.62,'#C9504A']])boot(x,a,469,k,c);umbrella(x,392,468)}
-  pendant(x,300,384,404,w,1);if(!w){/* another line of light on the left */}pendant(x,60,384,389,w,.01)}
+  pendant(x,264,384,404,w,1)}
 const heart=(x,X,Y,r,c)=>path(x,`M${X} ${Y+r}C${X-r*2} ${Y-r*.4} ${X-r*.8} ${Y-r*1.5} ${X} ${Y-r*.4}C${X+r*.8} ${Y-r*1.5} ${X+r*2} ${Y-r*.4} ${X} ${Y+r}z`,c);
 function boot(x,X,Y,k,c){x.save();x.translate(X,Y);x.scale(k,k);contact(x,0,0,5,1.4,.35);shape(x,'M-3 -11h5v6q4 .4 4 4.4h-9z',-3,-11,9,11,{col:c,lw:.6});path(x,'M-3.4 -.2h9.8',null,dk(c,.5),1);x.restore()}
 function umbrella(x,X,Y){path(x,`M${X-1} ${Y}L${X-3} ${Y-30}q-.4 -4 -3.4 -3`,null,OAK2,1.4);path(x,`M${X-1} ${Y-2}L${X-6} ${Y-20}L${X-1.6} ${Y-26}L${X+1} ${Y-20}z`,'#5F8F93',dk('#5F8F93',.45),.5)}
@@ -245,8 +245,8 @@ function tree(x,X,Y,s,R,o={}){const c=o.col||LEAVES[0],tr='#6A4A44';if(o.trunk!=
 function behind(x){const R=R0('trees');
   tree(x,18,176,86,R,{col:'#D07A38',leaf:1.5});tree(x,-34,178,62,R,{col:'#B9502F',leaf:1.4});tree(x,428,180,92,R,{col:'#CB6C34',leaf:1.6})}
 /* beside the house */
-function beside(x,o){const a=o&&o.area,R=R0('side');for(const[X,w]of[[-46,46],[400,46]]){if(a&&(X<0?a.x>-5:a.x+a.w<405))continue;x.save();x.beginPath();x.rect(X,176,w,350);x.clip();
-    x.fillStyle=lin(x,0,176,0,526,[0,'#A9A06A'],[1,'#8C9660']);x.fillRect(X,176,w,350);for(let i=0;i<6;i++)tree(x,X+w/2+(i%2?9:-9),250+i*56,44,R,{col:LEAVES[i%5],leaf:1.6});
+function beside(x,o){const a=o&&o.area,R=R0('side');for(const[X,w]of[[-46,46],[400,46]]){if(a&&(X<0?a.x>-5:a.x+a.w<405))continue;x.save();x.beginPath();x.rect(X,20,w,506);x.clip();
+    x.fillStyle=lin(x,0,176,0,526,[0,'#A9A06A'],[1,'#8C9660']);x.fillRect(X,196,w,330);for(let i=0;i<7;i++)tree(x,X+w/2+(i%2?9:-9),206+i*54,46,R,{col:LEAVES[i%5],leaf:1.6});
     x.fillStyle=X<0?lin(x,-16,0,0,0,[0,'rgba(58,18,56,0)'],[1,'rgba(58,18,56,.35)']):lin(x,400,0,416,0,[0,'rgba(58,18,56,.35)'],[1,'rgba(58,18,56,0)']);x.fillRect(X,176,w,350);x.restore()}}
 const LAWN=[69,165,331];
 function garden(x){const R=R0('gard');
@@ -267,6 +267,7 @@ function garden(x){const R=R0('gard');
   B(x,-44,672,488,8,.6,'#E0E4E8',{light:.5,lw:.5,line:'#98A2B0'});K.grass(x,-40,680,480,68,{col:'#9FA56E',rnd:R0('gr2')});
   /* white wall with a white gate; the bell has been disconnected */
   for(const[a,b]of[[-44,206],[262,444]]){contact(x,(a+b)/2,716,(b-a)*.52,4,.35);B(x,a,692,b-a,24,.6,'#DDE2E8',{light:.35,dark:.16,lw:.6,line:'#98A2B0'})}for(const a of[203,257]){B(x,a,684,8,33,.6,'#E6EAEF',{side:true,lw:.6,line:'#98A2B0'})}
+  for(let i=0;i<6;i++){x.fillStyle='#C9D0D8';x.fillRect(213+i*7.2,692,1.8,22)}for(const y of[691,712])B(x,211,y,46,2.4,.6,'#E6EAEF',{lw:.4,line:'#98A2B0'});
   x.fillStyle=lin(x,0,680,0,746,[0,'rgba(58,18,56,0)'],[1,'rgba(58,18,56,.25)']);x.fillRect(-40,716,480,30);
   for(let i=0;i<46;i++){const a=-40+R()*480,b=R()<.5?528+R()*24:682+R()*60;leafy(x,a,b,1.6+R(),LEAVES[R()*5|0],R()*6)}}
 const leafy=(x,X,Y,s,c,rot)=>{x.save();x.translate(X,Y);x.rotate(rot);path(x,`M${-s} 0Q${-s*.2} ${-s*.9} ${s} 0Q${-s*.2} ${s*.8} ${-s} 0z`,c,dk(c,.35),.3);x.restore()};
@@ -281,28 +282,32 @@ const paint=(x,id,w)=>{const r=room(id);x.save();x.beginPath();x.rect(r.x,r.y,r.
 /* the warm house: a picture of its own, cut to the walls. px = where it lies in the base picture, in pixels */
 const HOUSE={x:0,y:40,w:400,h:484};let WARM=null;
 const cv=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c};
+const free=()=>{if(WARM)WARM.c.width=WARM.mix.width=0;WARM=null};
 const warmPart=id=>(x,o)=>{const a=o&&o.area,t=x.getTransform();if(!a||t.b)return;const q=t.a;
-  if(id===IDS[0]){if(WARM)WARM.c.width=0;const sx=Math.round((HOUSE.x-a.x)*q),sy=Math.round((HOUSE.y-a.y)*q);WARM={c:cv(HOUSE.w*q+1,HOUSE.h*q+1),q,a:{x:a.x,y:a.y},sx,sy}}
+  if(id===IDS[0]){free();const sx=Math.round((HOUSE.x-a.x)*q),sy=Math.round((HOUSE.y-a.y)*q);WARM={c:cv(HOUSE.w*q+1,HOUSE.h*q+1),mix:cv(HOUSE.w*q+1,HOUSE.h*q+1),base:x.canvas,at:{},q,a:{x:a.x,y:a.y},sx,sy}}
   if(!WARM||WARM.q!==q)return;const g=WARM.c.getContext('2d');g.setTransform(q,0,0,q,-a.x*q-WARM.sx,-a.y*q-WARM.sy);paint(g,id,1)};
 const cold=[behind,beside,roofs,terrace,shell,...IDS.map(id=>x=>paint(x,id,0)),garden];
 const parts=[...cold,...IDS.map(warmPart)];
 
 /* ---------- warmth spreads ---------- from this x, over the room */
-const FROM={loft:178,living:38,kitchen:296,bath:311,gallery:130}, SOFT=.75;
+const FROM={loft:178,living:38,kitchen:296,bath:311,gallery:130}, SOFT=.75, FAR={};for(const id of IDS){const r=room(id);FAR[id]=Math.max(FROM[id]-r.x,r.x+r.w-FROM[id])}
 const share=(w,u)=>{const t=SN.clamp((w*(1+SOFT)-u)/SOFT,0,1);return t*t*(3-2*t)};
-/* c = warm picture whose pixel 0,0 lies at ox,oy of the target; q = pixels per unit; ux,uy = the world at pixel 0,0 */
-function lay(x,S,c,ox,oy,q,ux,uy){x.save();x.setTransform(1,0,0,1,ox,oy);
-  for(const id of IDS){const w=warmth(S,id);if(w<=.004)continue;const r=room(id),X0=Math.max(0,Math.round((r.x-ux)*q)),X1=Math.min(c.width,Math.round((r.x+r.w-ux)*q)),Y0=Math.max(0,Math.round((r.y-uy)*q)),Y1=Math.min(c.height,Math.round((r.y+r.h-uy)*q));if(X1<=X0||Y1<=Y0)continue;
-    if(w>=.996){x.globalAlpha=1;x.drawImage(c,X0,Y0,X1-X0,Y1-Y0,X0,Y0,X1-X0,Y1-Y0);continue}
-    const f=FROM[id],far=Math.max(f-r.x,r.x+r.w-f),st=Math.max(2,Math.round(3*q));let from=X0,was=-1;
-    for(let X=X0;X<=X1;X+=st){const a=X>=X1?-2:Math.round(share(w,Math.abs((X+st/2)/q+ux-f)/far)*64)/64;if(a!==was){if(was>0){x.globalAlpha=was;x.drawImage(c,from,Y0,X-from,Y1-Y0,from,Y0,X-from,Y1-Y0)}from=X;was=a}}
-    if(was>0){x.globalAlpha=was;x.drawImage(c,from,Y0,X1-from,Y1-Y0,from,Y0,X1-from,Y1-Y0)}}
-  x.globalAlpha=1;x.restore()}
-function warmLayer(x,S){const V=SN.view,t=x.getTransform();
-  if(S.id==='still'){if(!IDS.some(id=>warmth(S,id)>.004))return;const c=cv(x.canvas.width,x.canvas.height),g=c.getContext('2d');g.setTransform(t);const q=t.a;for(const id of IDS)if(warmth(S,id)>.004)paint(g,id,1);lay(x,S,c,0,0,q,-t.e/q,-t.f/q);c.width=0;return}
-  if(!WARM||!WARM.c.width)return;const s=V.k*V.dpr;
-  if(!t.b&&Math.abs(t.a-WARM.q)<.002)lay(x,S,WARM.c,Math.round(V.ox*V.dpr+WARM.a.x*s)+WARM.sx,Math.round(V.oy*V.dpr+WARM.a.y*s)+WARM.sy,WARM.q,WARM.a.x+WARM.sx/WARM.q,WARM.a.y+WARM.sy/WARM.q);
-  else for(const id of IDS){const w=warmth(S,id),r=room(id),q=WARM.q;if(w<.01)continue;x.globalAlpha=w;x.drawImage(WARM.c,(r.x-WARM.a.x)*q-WARM.sx,(r.y-WARM.a.y)*q-WARM.sy,r.w*q,r.h*q,r.x,r.y,r.w,r.h);x.globalAlpha=1}}
+/* the pixels of a room in a picture whose first pixel is the point ux,uy of the world */
+const cut=[0,0,0,0],px=(id,q,ux,uy,c)=>{const r=room(id);cut[0]=Math.max(0,Math.round((r.x-ux)*q));cut[1]=Math.max(0,Math.round((r.y-uy)*q));cut[2]=Math.min(c.width,Math.round((r.x+r.w-ux)*q))-cut[0];cut[3]=Math.min(c.height,Math.round((r.y+r.h-uy)*q))-cut[1];return cut[2]>0&&cut[3]>0};
+/* lays the warm picture c over what is in x (both the same pixels), as far as w says */
+function lay(x,id,w,c,q,ux,uy){if(!px(id,q,ux,uy,c))return;const[X0,Y0,W,H]=cut,X1=X0+W,f=FROM[id],far=FAR[id],st=Math.max(2,Math.round(3*q));let from=X0,was=-1;
+  for(let X=X0;;X+=st){const a=X>=X1?-2:Math.round(share(w,Math.abs((X+st/2)/q+ux-f)/far)*64)/64;if(a!==was){const e=Math.min(X,X1);if(was>0){x.globalAlpha=was;x.drawImage(c,from,Y0,e-from,H,from,Y0,e-from,H)}from=X;was=a}if(X>=X1)break}
+  x.globalAlpha=1}
+/* The mixture of both is kept in a third picture and made anew, room by room, only while a room is changing:
+   blending big pictures sixty times a second is what a slow phone cannot do, copying them is. */
+function warmLayer(x,S){const t=x.getTransform();
+  if(S.id==='still'){if(!IDS.some(id=>warmth(S,id)>.004))return;const c=cv(x.canvas.width,x.canvas.height),g=c.getContext('2d'),q=t.a;g.setTransform(t);x.save();x.setTransform(1,0,0,1,0,0);for(const id of IDS){const w=warmth(S,id);if(w>.004){paint(g,id,1);lay(x,id,w,c,q,-t.e/q,-t.f/q)}}x.restore();c.width=0;return}
+  const A=WARM;if(!A||!A.c.width||!A.base.width)return;const V=SN.view,s=V.k*V.dpr,q=A.q,ux=A.a.x+A.sx/q,uy=A.a.y+A.sy/q,g=A.mix.getContext('2d'),flat=!t.b&&Math.abs(t.a-q)<.002;
+  if(flat){x.save();x.setTransform(1,0,0,1,Math.round(V.ox*V.dpr+A.a.x*s)+A.sx,Math.round(V.oy*V.dpr+A.a.y*s)+A.sy)}
+  for(const id of IDS){const w=Math.round(warmth(S,id)*60)/60;if(w<=0||!px(id,q,ux,uy,A.c))continue;const X=cut[0],Y=cut[1],W=cut[2],H=cut[3];
+    if(A.at[id]!==w){A.at[id]=w;g.clearRect(X,Y,W,H);g.drawImage(A.base,X+A.sx,Y+A.sy,W,H,X,Y,W,H);lay(g,id,w,A.c,q,ux,uy)}
+    if(flat)x.drawImage(A.mix,X,Y,W,H,X,Y,W,H);else x.drawImage(A.mix,X,Y,W,H,X/q+ux,Y/q+uy,W/q,H/q)}
+  if(flat)x.restore()}
 
 /* ================= sky and what lies outside ================= */
 const SQ=1.6,SKY={x:-40,y:-125,w:480,h:305};let skyC=null,winC=null,skyKey='',cells=null;
@@ -312,7 +317,7 @@ const blobTree=(x,X,Y,s,c,u,T,R)=>{const k=u(T(c)),d=u(T(dk(c,.28))),l=u(T(lt(c,
 function paintSky(L,w){const x=skyC.getContext('2d'),T=land(L),u=c=>SN.light.un(c,L.out),C=skyOf(L,w),R=R0('hills');x.setTransform(SQ,0,0,SQ,-SKY.x*SQ,-SKY.y*SQ);
   x.fillStyle=lin(x,0,SKY.y,0,120,[0,u(C[0])],[.6,u(C[1])],[1,u(C[2])]);x.fillRect(SKY.x,SKY.y,SKY.w,SKY.h);
   if(L.lamp>.3){const q=R0('stars');x.globalAlpha=(L.lamp-.3)*1.4;for(let i=0;i<80;i++)dot(x,-40+q()*480,-125+q()*170,.3+q()*.7,'#FFF9E0');x.globalAlpha=1}
-  if(L.lamp>.5){x.globalAlpha=(L.lamp-.5)*2;x.fillStyle=rad(x,76,-60,44,[0,'rgba(255,246,216,.4)'],[1,'rgba(255,246,216,0)']);x.fillRect(30,-106,92,92);dot(x,76,-60,11,'#FFF6D8');dot(x,72,-63,2.4,'rgba(200,190,190,.35)');dot(x,79,-56,1.7,'rgba(200,190,190,.35)');x.globalAlpha=1}
+  if(L.lamp>.5){x.globalAlpha=(L.lamp-.5)*2;x.fillStyle=rad(x,322,4,44,[0,'rgba(255,246,216,.4)'],[1,'rgba(255,246,216,0)']);x.fillRect(276,-42,92,92);dot(x,322,4,9,'#FFF6D8');dot(x,319,1.6,2,'rgba(200,190,190,.35)');dot(x,325,7,1.4,'rgba(200,190,190,.35)');x.globalAlpha=1}
   else{const sx=60+L.t*280,sy=-60+Math.pow(Math.abs(L.t-.35)*1.6,2)*80,a=.4+.6*Math.max(w,L.t);x.globalAlpha=a;x.fillStyle=rad(x,sx,sy,64,[0,al(lt(L.win,.2),.85)],[.2,al(L.win,.5)],[1,al(L.win,0)]);x.fillRect(sx-64,sy-64,128,128);dot(x,sx,sy,8,'#FFFBEA');x.globalAlpha=1}
   /* the hill it stands on, and others */
   for(const[y,c,s,h]of[[8,'#A9B4B0',.017,9],[24,'#A89E6E',.027,8],[46,'#B08A50',.038,7]]){x.beginPath();x.moveTo(-40,190);const f=q=>y+sin(q*s+y)*h;for(let q=-40;q<=440;q+=6)x.lineTo(q,f(q));x.lineTo(440,190);x.closePath();x.fillStyle=u(T(c));x.fill();
@@ -335,7 +340,8 @@ function sky(x,S,L,clock=0){const w=Math.round(whole(S)*4)/4,k=Math.round(L.t*80
 /* ================= furniture with a cold and a warm look ================= */
 const s1=(k,w,h,ax,ay,f)=>SN.spr('villa/'+k,w,h,ax,ay,f);
 const OA={a:1};
-const two=(x,S,st,key,w,h,ax,ay,f)=>{const k=warmth(S,st.room),e=k*k*(3-2*k);if(e<.995)SN.put(x,s1(key+'0',w,h,ax,ay,g=>f(g,0)),st.x,st.y);if(e>.005){OA.a=e;SN.put(x,s1(key+'1',w,h,ax,ay,g=>f(g,1)),st.x,st.y,OA)}};
+const here=(S,id,X)=>share(warmth(S,id),Math.abs(X-FROM[id])/FAR[id]);     // how far the warmth has come at X
+const two=(x,S,st,key,w,h,ax,ay,f)=>{const e=here(S,st.room,st.x);if(e<.995)SN.put(x,s1(key+'0',w,h,ax,ay,g=>f(g,0)),st.x,st.y);if(e>.005){OA.a=e;SN.put(x,s1(key+'1',w,h,ax,ay,g=>f(g,1)),st.x,st.y,OA)}};
 const INK2='#6B4058', INKC='#6E7890', ln=w=>w?INK2:INKC;
 /* one pillow, exactly in the middle */
 function bed(x,w,d){const L=ln(w);contact(x,0,.6,35,5,.5);
@@ -386,11 +392,11 @@ const station={
   bed:(x,S,st)=>two(x,S,st,st.dirty?'bedD':'bed',72,64,36,55,(g,w)=>bed(g,w,st.dirty)),
   wardrobe:(x,S,st)=>two(x,S,st,'wardrobe',56,86,28,78,wardrobe),
   fridge:(x,S,st)=>st.open?false:two(x,S,st,'fridge',36,60,18,54,fridge),
-  stove:facade('stove',29),kettle:facade('kettle',32),dish:facade('dish',34),slot,
+  stove:facade('stove',29),kettle:facade('kettle',28),dish:facade('dish',38),slot,
   door:(x,S,st)=>two(x,S,st,st.open||st.state==='open'?'doorO':'door',50,74,28,67,(g,w)=>door(g,w,st.open||st.state==='open')),
   /* laid for nobody. As soon as somebody eats, or the room thaws, the usual table with its cloth */
-  table(x,S,st){if(warmth(S,'living')>.42||st.recipe||st.state&&st.state!=='idle')return false;SN.put(x,s1('table',78,40,39,34,g=>{contact(g,0,.6,33,4.6,.45);shape(g,'M-3 -20h6l1.4 17q8 .4 9 3.4h-26.8q1 -3 9 -3.4z',-13,-20,26,21,{col:'#D3DBE5',side:true,lw:.9,line:INKC});el(g,0,-20.6,31,6.4,'#B9C4D2',INKC,.9);el(g,0,-22.4,31,6.4,lin(g,-31,0,31,0,[0,'#FFFFFF'],[.4,'#EEF2F7'],[1,'#D3DCE7']),INKC,.95);path(g,'M-18 -23.4q8 -3 20 -3',null,'rgba(255,255,255,.95)',1.2);for(const q of[-14,14]){el(g,q,-22.6,6.4,1.7,'#FFFFFF','#A9B5C4',.45)}}),st.x,st.y)},
-  fireplace(x,S,st,c){two(x,S,st,'hearth',72,52,36,46,hearth);const f=burning(S);if(!f)return;const w=warmth(S,'living')>.5,Y=st.y-(w?6:9),g=flame(),n=w?3:5;for(let i=0;i<n;i++)SN.put(x,g,st.x+(i-(n-1)/2)*(w?8:8.4),Y,{sx:(w?1:.6)*(1+.12*sin(c*8+i*2))*(i%2?-1:1),sy:(w?(i===1?1.7:1.2):.8)*(1+.14*sin(c*11+i*1.7)),rot:.07*sin(c*6+i)})}};
+  table(x,S,st){if(here(S,'living',st.x)>.5||st.recipe||st.state&&st.state!=='idle')return false;SN.put(x,s1('table',78,40,39,34,g=>{contact(g,0,.6,33,4.6,.45);shape(g,'M-3 -20h6l1.4 17q8 .4 9 3.4h-26.8q1 -3 9 -3.4z',-13,-20,26,21,{col:'#D3DBE5',side:true,lw:.9,line:INKC});el(g,0,-20.6,31,6.4,'#B9C4D2',INKC,.9);el(g,0,-22.4,31,6.4,lin(g,-31,0,31,0,[0,'#FFFFFF'],[.4,'#EEF2F7'],[1,'#D3DCE7']),INKC,.95);path(g,'M-18 -23.4q8 -3 20 -3',null,'rgba(255,255,255,.95)',1.2);for(const q of[-14,14]){el(g,q,-22.6,6.4,1.7,'#FFFFFF','#A9B5C4',.45)}}),st.x,st.y)},
+  fireplace(x,S,st,c){two(x,S,st,'hearth',72,52,36,46,hearth);const f=burning(S);if(!f)return;const w=here(S,'living',38)>.5,Y=st.y-(w?6:9),g=flame(),n=w?3:5;for(let i=0;i<n;i++)SN.put(x,g,st.x+(i-(n-1)/2)*(w?8:8.4),Y,{sx:(w?1:.6)*(1+.12*sin(c*8+i*2))*(i%2?-1:1),sy:(w?(i===1?1.7:1.2):.8)*(1+.14*sin(c*11+i*1.7)),rot:.07*sin(c*6+i)})}};
 
 /* ================= hedge: squared with a ruler ================= */
 const props=[];
@@ -421,19 +427,20 @@ function live(x,S,clock){warmLayer(x,S);const low=SN.render.low,W=whole(S),L=SN.
 
 /* ================= light ================= */
 /* The base lamp values of the layout are kept here; lightKey() runs before the light map is painted */
-const LAMPS=P.lamps.map(o=>({r:o.r,slot:o.x===178&&o.room==='loft'?'cosy_lamp1':o.x===163?'cosy_lamp2':null})), q5=v=>Math.round(v*5)/5;
+const LAMPS=P.lamps.map(o=>({r:o.r,x:o.x,y:o.floor[1],slot:o.x===178?'cosy_lamp1':o.x===163?'cosy_lamp2':o.x===22?'cosy_lamp3':null})), q5=v=>Math.round(v*5)/5;
 const lampThere=(S,id,room)=>{const s=S.st&&S.st[id];return s?s.state!=='empty':S.id==='still'&&warmth(S,room)>.9};
-function lightKey(S){let k='w';for(const id of IDS)k+=Math.round(warmth(S,id)*20)+',';P.lamps.forEach((o,i)=>{const b=LAMPS[i],w=q5(warmth(S,o.room)),on=!b.slot||lampThere(S,b.slot,o.room);o.r=on?b.r*(.34+.74*w):8;o.low=!on;o.col=mix('#9DB8E6','#FF9A45',w);o.g=on?24+w*26:8;k+=on?1:0});return k}
+function lightKey(S){let k='w';for(const id of IDS)k+=Math.round(warmth(S,id)*20)+',';P.lamps.forEach((o,i)=>{const b=LAMPS[i],w=q5(warmth(S,o.room)),on=w>.1&&(!b.slot||lampThere(S,b.slot,o.room));o.x=on?b.x:-900;o.r=on?b.r*(.42+.66*w):8;
+    /* the pool on the floor sinks through it when the room is cold */o.floor[1]=b.y+(1-w)*(1-w)*170+(on?0:300);o.low=!on;o.col=mix('#9DB8E6','#FF9A45',w);o.g=on?24+w*26:8;k+=on?1:0});return k}
 /* a cold room is lit evenly, from nowhere, in blue: you see everything and want to sit nowhere */
 const memo=new Map();
 function amb(r,S,L){if(r.out)return null;const w=Math.round(warmth(S,r.id)*20)/20,s=S.rooms[r.id],dark=s&&s.lit?0:Math.round((S.dark||0)*20)/20,rain=Math.round((S.rain||0)*10)/10,k=L.t+'/'+w+'/'+dark+'/'+rain;let c=memo.get(k);if(c)return c;
-  const cool=mix(mix(L.amb,'#E9F0FB',.62),'#9FB1DA',L.lamp*.62),warm=mix(L.amb,'#FFEFD9',.4*(1-L.lamp)+.08);c=mix(cool,warm,w);if(rain)c=mix(c,'#8f97b4',rain*.4);if(dark)c=mix(c,'#575694',dark*.9);if(memo.size>600)memo.clear();memo.set(k,c);return c}
+  const cool=mix(mix(L.amb,'#E9F0FB',.62),'#9FB1DA',L.lamp*.62),warm=mix(L.amb,L.lamp>.5?'#D9A08C':'#FFEFD9',L.lamp>.5?.26*(L.lamp-.5)*2:.4*(1-L.lamp*2));c=mix(cool,warm,w);if(rain)c=mix(c,'#8f97b4',rain*.4);if(dark)c=mix(c,'#575694',dark*.9);if(memo.size>600)memo.clear();memo.set(k,c);return c}
 const BU={loft:string(null,GAR.loft,9),living:string(null,GAR.living,7),gallery:string(null,GAR.gallery,8)};
 function glow(x,S,L,clock){if(S.phase==='over')return;const lamp=L.lamp*(1-(S.dark||0));
-  if(lamp>.05){const g=K.glow(7,'#FFB45E'),o=K.glow(30,'#FF9A45'),c=K.glow(12,'#FFF0C8');
-    for(const id in BU){const w=warmth(S,id);if(w<.05||S.rooms[id].lamp===0)continue;const f=FROM[id],r=room(id),far=Math.max(f-r.x,r.x+r.w-f);BU[id].forEach((p,i)=>{const a=lamp*share(w,Math.abs(p[0]-f)/far)*(.75+.2*sin(clock*2+i*1.7));if(a<.03)return;x.globalAlpha=a;SN.put(x,g,p[0],p[1]+2.8)})}
-    /* the lamp in the corner of the gallery has no pool of its own in the layout */
-    if(lampThere(S,'cosy_lamp3','gallery')){x.globalAlpha=lamp*.6;SN.put(x,o,22,428);x.globalAlpha=lamp*.8;SN.put(x,c,22,428)}
+  if(lamp>.05){const g=K.glow(7,'#FFB45E');
+    for(const id in BU){const w=warmth(S,id);if(w<.05||S.rooms[id].lamp===0)continue;const f=FROM[id],far=FAR[id];BU[id].forEach((p,i)=>{const a=lamp*share(w,Math.abs(p[0]-f)/far)*(.75+.2*sin(clock*2+i*1.7));if(a<.03)return;x.globalAlpha=a;SN.put(x,g,p[0],p[1]+2.8)})}
+    /* a cold lamp gives light and nothing else */
+    LAMPS.forEach((b,i)=>{const o=P.lamps[i],w=warmth(S,o.room);if(w>.1||S.rooms[o.room].lamp===0||b.slot&&!lampThere(S,b.slot,o.room))return;x.globalAlpha=lamp*.55;SN.put(x,K.glow(42,'#A9C8FF'),b.x,o.y);x.globalAlpha=lamp*.8;SN.put(x,K.glow(12,'#F4F9FF'),b.x,o.y)});
     /* lights in the lawn, and in the water under them */
     const q=K.glow(17,'#FFC774');x.globalAlpha=lamp*.85;for(const a of LAWN){SN.put(x,q,a,539);SN.put(x,q,a,618)}
     const W=whole(S);if(W>.1){x.globalAlpha=lamp*W*.5;const m=K.glow(34,'#FFB45E');for(const a of[60,130,320])SN.put(x,m,a,632,{sx:.8,sy:.5+.03*sin(clock+a)})}
@@ -442,6 +449,6 @@ function glow(x,S,L,clock){if(S.phase==='over')return;const lamp=L.lamp*(1-(S.da
 SN.places.villa.art={parts,props,sky,live,glow,amb,lightKey,station,
   base(x,opt){for(const f of cold){x.save();f(x,opt);x.restore()}},
   fireOn:burning,
-  drop(){if(skyC){skyC.width=winC.width=0;skyC=winC=null}if(WARM){WARM.c.width=0;WARM=null}},
-  bytes(){return(skyC?(skyC.width*skyC.height+winC.width*winC.height)*4:0)+(WARM?WARM.c.width*WARM.c.height*4:0)}};
+  drop(){if(skyC){skyC.width=winC.width=0;skyC=winC=null}free()},
+  bytes(){return(skyC?(skyC.width*skyC.height+winC.width*winC.height)*4:0)+(WARM?WARM.c.width*WARM.c.height*8:0)}};
 })(globalThis.SN=globalThis.SN||{});

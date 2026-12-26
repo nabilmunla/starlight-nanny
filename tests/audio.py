@@ -3,7 +3,7 @@
 
 python3 tests/audio.py                everything, table and verdict, pictures to /home/claude/t/audio
 python3 tests/audio.py mansion yacht  only these pieces (no effects)
-python3 tests/audio.py --fx           only the effects
+python3 tests/audio.py --fx           only the effects and the live page
 """
 import base64, functools, http.server, json, os, sys, threading
 import numpy as np
@@ -212,7 +212,7 @@ def main():
             for n in pg.evaluate("Object.keys(K.X).filter(k=>K.X[k].loop)"):
                 s = pg.evaluate('n=>seamOf(n)', n)
                 check(s <= 1.01, f'loop {n}: seam {s:.2f}')
-        if not args and not only_fx:
+        if not args:
             live(b, url)
         check(not errs, f'page errors {errs[:3]}')
         b.close()

@@ -115,7 +115,7 @@ D.vanity=[42,62,x=>vanity(x,0)];D['vanity/dirty']=[42,62,x=>vanity(x,1)];
 const ward=(x,open)=>{const c='#C98A58';contact(x,0,.6,26,4,.5);for(const s of[-1,1])E(x,s*16,-2.4,3,2.6,dk(c,.2));S(x,'M-22 -59Q0 -68 22 -59V-56H-22z',-22,-66,44,10,lt(c,.12),{tex:g=>fibres(g,-22,-66,44,10,SN.rng(2),'h',.1)});Wd(x,-21,-57,42,53,1.6,c);F(x,B.heart(0,-59.6,2.4),'#F7D9A8');
   if(!open){for(const s of[-1,1]){const X=s<0?-18.6:1;K.inset(x,X,-53,17.6,24,{col:c,r:8});K.inset(x,X,-26.4,17.6,17,{col:c,r:1.6});knob(x,s*2.8,-28,1.5)}L(x,'M0 -55.6V-6',line(c),1)}
   else{R(x,-17,-53.4,34,46,1,'#6B3E30',{under:0,light:0,rim:0});L(x,'M-16 -49H16','#E8C07A',1.5);const g=['#F45F8A','#3E8EDB','#FFC936','#7FB77A','#8A5CC0'];g.forEach((k,i)=>{const X=-12+i*6,h=24+(i*7%9);L(x,`M${X} -49V-47`,'#E8C07A',.8);S(x,`M${X-1.6} -47H${X+1.6}L${X+4.4} -44.6L${X+3.8} ${-47+h}Q${X} ${-46+h} ${X-3.8} ${-47+h}L${X-4.4} -44.6z`,X-4,-47,8,h,k,{under:.1,lw:.8})});R(x,-14,-14,13,6,1,'#D9A25E',{under:0,lw:.7});E(x,8,-10.4,5.4,2.6,'#F2D08A',{under:0,lw:.7});
-    for(const s of[-1,1]){S(x,`M${s*21} -57L${s*28} -55V-3L${s*21} -5z`,s<0?-28:21,-57,7,54,lt(c,.06));knob(x,s*26.4,-30,1.3)}}
+    for(const s of[-1,1]){S(x,`M${s*20.4} -57L${s*24.4} -55.4V-3L${s*20.4} -5z`,s<0?-24.4:20.4,-57,4,54,lt(c,.06));knob(x,s*23.2,-30,1)}}
   };
 D['wardrobe/top']=[40,30,x=>{use(x,'suitcase',8,2,.62);E(x,-9,0,6,3.2,'#F0B8C6',{lw:.8});R(x,-13.4,-4.4,8.8,4.6,1.6,'#F0B8C6',{lw:.8,under:0});R(x,-13.6,-1,9.2,1.8,.4,'#7B5AA6',{lw:.5,under:0})}];
 D.wardrobe=[48,70,x=>ward(x,0)];D['wardrobe/open']=[60,70,x=>ward(x,1)];
@@ -355,7 +355,7 @@ const one=(k,o={})=>{const s=o.look||o.state||'idle',st={id:o.id||k,type:'statio
 
 /* where a jar stands on each piece: height above the foot, first and next place */
 const TOP={sideboard:[31,-21,8],shelf:[60,-14,9],cupboard:[63,-13,9],fridge:[61,-9,9],vaseshelf:[28,-12,24],vanity:[27,14,0],jars:[60,-18,12],tub:[27,27,0]};
-const jarsOn=(x,S,st,d)=>{const t=TOP[st.k];if(!t)return;const z=d&&d.size,n=size[st.k],k=z&&n&&!FREE[st.k]?clamp(WIDE[st.k]?z[0]/n[0]:min(z[0]/n[0],z[1]/n[1]),.55,1.6):1,low=st.k==='shelf'&&z&&z[1]<34;
+const jarsOn=(x,S,st,d)=>{const t=TOP[st.k];if(!t)return;const z=d&&d.size,n=size[st.k],k=z&&n&&!FREE[st.k]?clamp(WIDE[st.k]?z[0]/n[0]:min(z[0]/n[0],z[1]/n[1]),.55,1.6):1,low=st.k==='shelf'&&!!d&&(d.z>d.y+20||z&&z[1]<34); // a board on the wall: its things stand at y
   for(let i=0;i<min(5,st.jars);i++)put(x,'jar'+(i*3)%4,st.x+(low?-12+i*7:(t[1]+(i%4)*t[2])*k),st.y-(low?0:t[0]*k)-(i>3?11:0),.72)};
 SN.stations={size,states,one,painted:V,sleepers:false,
   draw(x,S,st,clock=0){SN.stations.body(x,S,st,clock);if(st.jars>0)jarsOn(x,S,st,S.P&&S.P.stations&&S.P.stations[st.id])},

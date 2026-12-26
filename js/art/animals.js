@@ -75,7 +75,7 @@ for(let i=1;i<5;i++)Object.assign(Q['kitten'+i],{H:18,k:.52,w:.9,big:1.28,face:'
 const P={};
 function quad(x,who,X,Y,o){const R=Q[who],t=o.t!=null?o.t:o.clock!=null?o.clock:now(),tt=t+off(who),k=(o.k||1)*(R.k||1),dir=o.dir<0?-1:1,wear=o.wear||NONE,M=x.getTransform(),q=tierOf(hypot(M.a,M.b)*k),ph=(o.ph||0)/(R.k||1),an=o.anim||'idle',g=(key,w,h,ax,ay,f)=>part(who,q,key,w,h,ax,ay,f);
   const c=ph*1.15,moving=an==='walk'||an==='run',s=sin(c),kit=!!R.big;
-  let mode='stand',by=0,rot=0,hx=0,hy=0,hr=0,eyes=o.face==='shut'?'shut':'open',mo='shut',tail=.12*sin(tt*1.6),sy=1+.012*sin(tt*2.3),bx=0,jump=0;const lg=[0,0,0,0],ly=[0,0,0,0];
+  let mode='stand',by=0,rot=0,hx=0,hy=0,hr=0,eyes=o.face==='shut'?'shut':'open',mo='shut',tail=.12*sin(tt*1.6),up=0,sy=1+.012*sin(tt*2.3),bx=0,jump=0;const lg=[0,0,0,0],ly=[0,0,0,0];
   if(an==='walk'||an==='run'){const run=an==='run',len=44/1.15*(run?.3:.42)*1,d=run?.3:.42,O=run?[0,.12,.5,.62]:[0,.5,.75,.25];for(let i=0;i<4;i++){const u=((c/TAU+O[i])%1+1)%1;if(u<d)lg[i]=len*(.5-u/d);else{const v=(u-d)/(1-d);lg[i]=len*(sm(v)-.5);ly[i]=-(run?4.4:3)*sin(v*PI)}}
     by=-(run?2.4:.8)*abs(cos(c));rot=(run?.09:.025)*sin(2*c);hy=.8*sin(2*c+1);hr=.04*sin(2*c);tail=R.wag?.35*sin(tt*13):-.2+.1*sin(c);mo=R.wag?'open':'shut'}
   else if(an==='sit'||an==='idle'&&(o.sit||!R.wag&&!kit)){mode='sit';hr=.05*sin(tt*.8);tail=R.wag?.3*sin(tt*12):.1*sin(tt*1.3)}
@@ -84,7 +84,7 @@ function quad(x,who,X,Y,o){const R=Q[who],t=o.t!=null?o.t:o.clock!=null?o.clock:
   else if(an==='push'){mode='sit';const u=o.p?sm(min(1,o.p*1.2)):.5+.5*sin(tt*2.4);bx=.6*u;hr=.03;P.reach=u;eyes='open'}
   else if(an==='jump'){const u=o.p||(tt*.9)%1;jump=-24*4*u*(1-u);rot=-.5+1*u;for(let i=0;i<4;i++)lg[i]=(i<2?5:-5)*sin(u*PI);tail=-.6+.9*u;mo=R.wag?'open':'shut';eyes=R.wag?'joy':'round'}
   /* up a tree or a curtain, all claws */
-  else if(an==='climb'){const w=sin(tt*9);rot=-1.15+.04*w;jump=-4;hr=.5;lg[0]=5+2*w;lg[1]=5-2*w;lg[2]=-2-2*w;lg[3]=-2+2*w;tail=.7*sin(tt*3);eyes='wide'}
+  else if(an==='climb'){const w=sin(tt*9);up=-1.2+.05*w;hr=1;lg[0]=5+2*w;lg[1]=5-2*w;lg[2]=-2-2*w;lg[3]=-2+2*w;tail=.7*sin(tt*3);eyes='wide'}
   else if(an==='shake'){const w=sin(tt*34);rot=.05*w;hr=.3*w;hy=.4;eyes='shut';tail=.5*w;bx=.8*w}
   else if(an==='eat'){hy=12+.8*abs(sin(tt*9));hx=2.6;hr=.42;rot=.12;by=1;eyes='shut';tail=R.wag?.3*sin(tt*14):.1*sin(tt*2)}
   else if(an==='freeze'){if(R.wag){jump=-7;rot=-.25;for(let i=0;i<4;i++)lg[i]=i<2?6:-6;mo='open'}eyes='wide';tail=-.4}
@@ -101,7 +101,7 @@ function quad(x,who,X,Y,o){const R=Q[who],t=o.t!=null?o.t:o.clock!=null?o.clock:
     if(wear.sock)put(x,part('tool',q,'sock',18,18,8,5,sock),1.4,5.4,.3,1,1);
     if(wear.hat&&HAT[wear.hat])put(x,part('tool',q,'hat'+wear.hat,54,48,24,34,HAT[wear.hat]),0,-2.4,0,.74,.74);x.restore()};
   const neck=(nx,ny)=>{const col=wear.scarf||(R.wag?'#2FA9AE':0);if(wear.bow){const b=wear.bow===true?'#D8344F':wear.bow;put(x,part('tool',q,'nbow'+b,18,12,9,6,z=>bowtie(z,b)),nx+1,ny+1.4,0,1,1)}else if(col)put(x,part('tool',q,'collar'+col,26,18,13,6,z=>collar(z,col,!wear.scarf)),nx,ny,0,1,1)};
-  if(mode==='stand'){x.translate(0,jump);const dy=ly;
+  if(mode==='stand'){x.translate(0,jump);if(up){x.translate(3,-11);x.rotate(up);x.translate(0,9)}const dy=ly;
     for(const i of[1,3]){put(x,g(i===1?'pB':'pBb',18,18,7,4,i===1?R.pawF:R.pawB),(i===1?R.front:R.back)+2.2+lg[i],-R.leg+dy[i]+.0,-lg[i]*.02,1,1)}
     x.save();x.translate(0,by-R.hip);x.rotate(rot);x.scale(1,sy);x.translate(0,R.hip);put(x,g('tail',34,36,20,26,R.tail),R.tx+1.4,R.ty,tail,1,1);SN.put(x,g('body',36,30,18,24,R.body),0,0);x.restore();
     for(const i of[0,2])put(x,g(i===0?'pF':'pFb',18,18,7,4,i===0?R.pawF:R.pawB),(i===0?R.front:R.back)-1.6+lg[i],-R.leg+dy[i],-lg[i]*.02,1,1);
