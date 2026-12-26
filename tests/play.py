@@ -9,6 +9,9 @@
                                    stage, buttons at least 48 px (44 in the bars), letters at least 14 px;
                                    on the smallest once more with letters 5% wider, because the web fonts are blocked here
   python3 tests/play.py old        saves of version 1: the welcome card and both ways on
+  python3 tests/play.py move       the game goes to another phone by its code and back; refusals; no clipboard; the Home Screen card
+                                   (once, only in Safari on an iPhone); the line in a messenger's browser; day 40 ends with s27,
+                                   the credits, then the paper; the gauge lies in the bottom bar, the chain over her head
 No error may appear on the page."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import shots
@@ -36,12 +39,12 @@ CHECK = '''()=>{for(const a of document.getAnimations())try{a.finish()}catch(e){
   const txt=document.body.innerText.match(/<[a-z]+\\.[\\w.]+>/g);if(txt)bad.push('no words for '+txt.join());return[...new Set(bad)]}'''
 
 def main():
-    want = sys.argv[1:] or ['days', 'screens', 'old']
+    want = sys.argv[1:] or ['days', 'screens', 'old', 'move']
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox', '--disable-background-networking', '--disable-component-update'])
         url = shots.serve()
-        def page(name, size=(390, 664), save=None, q=''):
-            c = b.new_context(viewport={'width': size[0], 'height': size[1]}, device_scale_factor=2 if size[0] < 1000 else 1, has_touch=True, locale='ru-RU'); pg = c.new_page()
+        def page(name, size=(390, 664), save=None, q='', ua=None):
+            c = b.new_context(viewport={'width': size[0], 'height': size[1]}, device_scale_factor=2 if size[0] < 1000 else 1, has_touch=True, locale='ru-RU', **({'user_agent': ua} if ua else {})); pg = c.new_page()
             pg.on('pageerror', lambda e: errs.append(f'{name}: {e}'))
             pg.on('console', lambda m: errs.append(f'{name}: {m.text}') if m.type == 'error' and 'ERR_FAILED' not in m.text else None)
             pg.route('**/fonts.g*/**', lambda r: r.abort()); pg.goto(url + q); ready(pg)
@@ -101,7 +104,7 @@ def main():
             errs.extend('days: ' + e for e in pg.evaluate('SN.test.errors')); c.close()
 
         if 'screens' in want:
-            what = [('title', {}), ('clock', {}), ('old', {}), ('ded', {}), ('card', {'day': 'd1'}), ('card', {'day': 'd4', 'relaxed': True}), ('evening', {'day': 'd5', 'result': {'find': 'programme', 'disguise': 'palm'}}), ('evening', {'day': 'd1'}), ('pause', {}), ('settings', {}), ('tips', {}), ('room', {}), ('map', {}), ('shop', {'tab': 'tools'}), ('shop', {'tab': 'home'}), ('shop', {'tab': 'kerchiefs'})] + [('album', {'tab': t}) for t in ('photos', 'finds', 'papers', 'masks')] + [('look', {}), ('tuesday', {})]
+            what = [('title', {}), ('clock', {}), ('old', {}), ('ded', {}), ('card', {'day': 'd1'}), ('card', {'day': 'd4', 'relaxed': True}), ('evening', {'day': 'd5', 'result': {'find': 'programme', 'disguise': 'palm'}}), ('evening', {'day': 'd1'}), ('pause', {}), ('settings', {}), ('tips', {}), ('room', {}), ('map', {}), ('shop', {'tab': 'tools'}), ('shop', {'tab': 'home'}), ('shop', {'tab': 'kerchiefs'})] + [('album', {'tab': t}) for t in ('photos', 'finds', 'papers', 'masks')] + [('look', {}), ('tuesday', {}), ('week', {'mods': ['cats', 'hens']}), ('week', {'place': 'train', 'mods': ['hush', 'tea']}), ('code', {}), ('home', {}), ('move', {}), ('move', {'icon': 1}), ('bring', {}), ('moved', {}), ('moved', {'undone': 1}), ('title', {'app': 1})]
             n = 0
             for size in SIZES:
                 for lang in 'ru', 'en':
@@ -110,7 +113,7 @@ def main():
                     for wide in (False, True) if size[0] == 375 else (False,):
                         if wide: pg.add_style_tag(content='body *{letter-spacing:.05em!important}')
                         for name, a in what:
-                            pg.evaluate('SN.test.unlockAll(40);SN.save.d.home={sewing:1,radio:1};SN.save.d.ded="Для той, кто всё это читает вслух по вечерам";SN.words.complaint.d5=52;0')
+                            pg.evaluate('SN.test.unlockAll(40);SN.save.d.home={sewing:1,radio:1};SN.save.d.ded="Для той, кто всё это читает вслух по вечерам";SN.words.complaint.d5=52;SN.save.bring(SN.save.d);SN.env.app=false;0')
                             pg.evaluate('([n,a])=>{SN.test.screen(n,a)}', [name, {**a, 'lang': lang}]); pg.wait_for_timeout(450 if name == 'evening' else 250); n += 1
                             for e in pg.evaluate(CHECK): errs.append(f"{size[0]}x{size[1]} {lang}{' wide' if wide else ''} {name} {a.get('tab', a.get('day', ''))}: {e}")
                     # the bars with everything on them
@@ -130,6 +133,51 @@ def main():
                     say(pg.evaluate('localStorage["starlight-nanny"]') == v1['starlight-nanny'], 'version 1 save was changed')
                 errs.extend('old: ' + e for e in pg.evaluate('SN.test.errors')); c.close()
             print('play: old saves')
+        if 'move' in want:
+            text = lambda pg, sel: pg.evaluate("s=>{const e=document.querySelector(s);return e?e.textContent.replace(/[\u00a0\u2060]/g,' ').trim():null}", sel)
+            # an old phone with twelve days behind it
+            c, pg = page('move from'); pg.evaluate("SN.test.unlockAll(12);SN.save.d.coins=345;SN.save.d.relaxed=true;SN.save.d.ded='Для Нади';SN.save.write()"); pg.reload(); ready(pg)
+            say(not pg.evaluate("!!document.getElementById('bCode')"), 'the title offers a code to somebody who plays already')
+            pg.tap('#bPlay'); shown(pg, 'room'); pg.tap('#bSet'); shown(pg, 'settings'); pg.tap('#bMove'); shown(pg, 'move')
+            pg.evaluate("Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:t=>{window.CLIP=t;return Promise.resolve()}}})"); pg.tap('#bCopy'); pg.wait_for_timeout(200)
+            code = pg.evaluate('window.CLIP'); say(code and 20 < len(code) < 110 and text(pg, '#bCopy') == 'Скопировано', f'copying: {code}')
+            pg.evaluate("Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:()=>Promise.reject(new Error('no'))}});document.execCommand=()=>false"); pg.tap('#bCopy'); pg.wait_for_timeout(200)
+            say('выделен' in (text(pg, '.sheet>.small') or ''), 'without a clipboard nobody says what to do'); say(pg.evaluate("(()=>{const t=document.getElementById('mvOut');return t.selectionEnd-t.selectionStart===t.value.length&&t.value===window.CLIP})()"), 'the code is not selected')
+            pg.fill('#mvIn', code); pg.tap('#bBring'); pg.wait_for_timeout(200); say('этой же игры' in (text(pg, '#mvSay') or ''), 'the own code is not recognised'); errs.extend('move from: ' + e for e in pg.evaluate('SN.test.errors')); c.close()
+            # a new phone: from the title, first with half a code
+            c, pg = page('move to'); pg.tap('#bCode'); shown(pg, 'move'); say(not pg.evaluate("!!document.getElementById('mvOut')"), 'a code of nothing')
+            pg.tap('#bBring'); pg.wait_for_timeout(150); say('Сначала' in (text(pg, '.sheet .no') or ''), 'an empty line is not refused')
+            pg.fill('#mvIn', code[:-3]); pg.tap('#bBring'); pg.wait_for_timeout(150); say('не подошёл' in (text(pg, '.sheet .no') or '') and pg.evaluate('SN.save.d.done') == 0, 'half a code is not refused')
+            pg.fill('#mvIn', 'Вот: ' + code + ' '); pg.tap('#bBring'); shown(pg, 'moved'); pg.tap('#bOk'); shown(pg, 'room'); pg.reload(); ready(pg); d = pg.evaluate('SN.save.d')
+            say(d['done'] == 12 and d['coins'] == 345 and d['relaxed'] is True and d['ded'] == 'Для Нади', f'what came: {d["done"]} days, {d["coins"]} coins')
+            # a phone with a game of its own: asked first, and the old game comes back once
+            pg.evaluate("SN.save.d.done=3;SN.save.d.coins=7;SN.save.write()"); pg.reload(); ready(pg); pg.tap('#bPlay'); shown(pg, 'room'); pg.tap('#bSet'); shown(pg, 'settings'); pg.tap('#bMove'); shown(pg, 'move'); say(not pg.evaluate("!!document.getElementById('bUndo')"), 'something to undo already')
+            pg.fill('#mvIn', code); pg.tap('#bBring'); shown(pg, 'bring'); pg.tap('#bLeave'); shown(pg, 'move'); say(pg.evaluate('SN.save.d.coins') == 7, 'no was taken for yes')
+            pg.fill('#mvIn', code); pg.tap('#bBring'); shown(pg, 'bring'); pg.tap('#bReplace'); shown(pg, 'moved'); say(pg.evaluate('SN.save.d.coins') == 345, 'the game was not replaced'); pg.tap('#bOk'); shown(pg, 'room')
+            pg.reload(); ready(pg); pg.tap('#bPlay'); shown(pg, 'room'); pg.tap('#bSet'); shown(pg, 'settings'); pg.tap('#bMove'); shown(pg, 'move'); pg.tap('#bUndo'); pg.wait_for_timeout(350); say(pg.evaluate('SN.save.d.coins') == 345, 'undone by one tap'); pg.tap('#bUndo'); shown(pg, 'moved')
+            say(pg.evaluate('[SN.save.d.done,SN.save.d.coins,!!SN.save.kept()]') == [3, 7, False], 'the old game did not come back once'); errs.extend('move to: ' + e for e in pg.evaluate('SN.test.errors')); c.close()
+            # the end of a day on an iPhone in Safari, and elsewhere
+            over = "()=>{const S=SN.flow.S;SN.emit('over',{S,result:Object.assign(SN.sim.result(S),{star:1,heart:1,coins:40,bonus:40,time:80})})}"
+            IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) '; SAFARI = IOS + 'Version/18.5 Mobile/15E148 Safari/604.1'
+            def end_day(pg, day):
+                pg.evaluate("d=>{for(const k in SN.scenes)if(k!=='s27')SN.save.d.seen[k]=1;SN.flow.card(d)}", day); shown(pg, 'card'); pg.wait_for_timeout(900); pg.tap('#bGo'); pg.wait_for_function("SN.flow.mode==='play'"); pg.evaluate(over)
+            for name, ua, card in ('Safari', SAFARI, True), ('Chrome on an iPhone', IOS + 'CriOS/137.0 Mobile/15E148 Safari/604.1', False), ('a computer', None, False):
+                c, pg = page(name, ua=ua); pg.evaluate("window.ASKED=0;try{navigator.storage.persist=()=>{ASKED++;return Promise.reject(new Error('no'))}}catch(e){}"); say(not pg.evaluate("!!document.querySelector('.note2')"), name + ' is taken for a messenger')
+                for day in 'd1', 'd2':
+                    end_day(pg, day); shown(pg, 'evening'); pg.tap('#bNext')
+                    if card and day == 'd1':
+                        if shown(pg, 'home'): pg.tap('#bGetCode'); shown(pg, 'move'); pg.tap('#bBack'); shown(pg, 'home'); pg.tap('#bNotNow')
+                    shown(pg, 'room')
+                say(pg.evaluate('ASKED') == 1, f'{name}: storage was asked for {pg.evaluate("ASKED")} times'); say(bool(pg.evaluate("SN.save.d.seen['x-home']")) == card, name + ': the Home Screen card'); errs.extend(name + ': ' + e for e in pg.evaluate('SN.test.errors')); c.close()
+            for name, ua in ('Instagram', IOS + 'Mobile/15E148 Instagram 380.0'), ('Facebook', IOS + 'Mobile/15E148 [FBAN/FBIOS;FBAV/500.0]'), ('a bare webview', IOS + 'Mobile/15E148'), ('WhatsApp on Android', 'Mozilla/5.0 (Linux; Android 14; Pixel; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/130.0 Mobile Safari/537.36 WhatsApp/2.24'):
+                c, pg = page(name, ua=ua); say(('Chrome' if 'Android' in name else 'Safari') in (text(pg, '.note2') or ''), name + ' is not noticed'); c.close()
+            # day 40: the last scene, the credits, the paper
+            c, pg = page('day 40'); pg.evaluate("SN.test.unlockAll(39);SN.save.d.relaxed=false"); end_day(pg, 'd40'); pg.wait_for_timeout(1500)
+            say(pg.evaluate("SN.scene.id") == 's27' and not pg.evaluate("SN.screens.open") and pg.evaluate("JSON.parse(localStorage['starlight-nanny-2']).done") == 40, 'day 40 does not end with s27'); pg.tap('#bSkip'); pg.wait_for_selector('#credits'); say(not pg.evaluate("SN.screens.open"), 'the paper comes before the credits'); pg.wait_for_timeout(900); pg.tap('#bSkipCredits')
+            shown(pg, 'evening'); say('горячий' in (text(pg, '.tea') or ''), 'no hot tea'); pg.wait_for_timeout(700); pg.tap('#bNext'); shown(pg, 'room'); say(pg.evaluate('SN.save.d.flags.end') == 1, 'the story is not marked as finished')
+            # the bars and the badge
+            pg.evaluate("SN.test.still('d20',{t:40,seed:2,hud:1});SN.flow.S.chain.n=5;SN.hud.update(SN.flow.S,0)"); q = pg.evaluate("(()=>{const r=s=>document.querySelector(s).getBoundingClientRect(),S=SN.flow.S,V=SN.view;return[r('#gauge').top>=r('#bottom').top-1,r('#gauge').right<=r('#hGoal').left+1,r('#hQueue').right<=r('#gauge').left+1,r('#chain').bottom<=r('#stage').top+V.oy+(S.n.y-SN.cast.H('dasha'))*V.k+3]})()")
+            say(all(q), f'the gauge in the bar, the chain over her head: {q}'); errs.extend('day 40: ' + e for e in pg.evaluate('SN.test.errors')); c.close(); print('play: moving house, the Home Screen, day 40')
         b.close()
     if errs: sys.exit('play: FAILED\n  ' + '\n  '.join(dict.fromkeys(errs)))
     print('play: ok')
