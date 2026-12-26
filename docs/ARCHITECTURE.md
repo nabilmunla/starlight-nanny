@@ -37,6 +37,7 @@ Plain files, no build step, no libraries. Classic scripts sharing one global, `S
 | `js/sim/bedtime.js` | S | Evening, wishes, scarf | B1 |
 | `js/sim/mech-a.js` | S | Photographers, disguises, vase, pets, inspection, on air, swell, gull, line and rain, helpers, dark, decorations | C1 |
 | `js/sim/mech-b.js` | S | Cosiness, robot, Peace, tea and guests, stops, moustaches, quiet, yard, hens, water, fire, big table, hunt, tree, half-days, day 40 | C2 |
+| `js/sim/mech-c.js` | S | Mutiny and hide and seek (day 15) | D4 |
 | `js/places/<id>.js` | S | Layout of one place | B2, C4, C5, D1, D2 |
 | `js/places/<id>.art.js` | | Its paintings | same |
 | `js/places/winter.art.js` | | New Year version of the mansion | E2 |

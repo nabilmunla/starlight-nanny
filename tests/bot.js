@@ -26,7 +26,7 @@ function play(SN,spec,o={}){const G=SN.sim,T=SN.tune,think=o.think||1.2,seed=o.s
     if(S.m.disguise&&S.m.disguise.state==='here'){if(palm==null)palm=S.now+3+R()*13;if(S.now>palm&&!S.q.includes(S.m.disguise.npc)&&S.q.length<3){palm=S.now+4;return touch(S.m.disguise.npc)?1:0}}
     return 0};
   const near=l=>{const a=S.q[S.q.length-1]||S.n;return l.length?l.reduce((x,y)=>Math.hypot(y.x-a.x,y.y-a.y)<Math.hypot(x.x-a.x,x.y-a.y)?y:x):null};
-  const quiet=th=>{if(!S.m.quiet||S.m.hour)return true;const d=th.type==='item'?(SN.itemKinds[th.k]||{}).noise||3:th.k==='dish'||th.k==='sink'?12:4;return S.noise+d*T.b.quiet.k<94||S.noise<30};
+  const quiet=th=>{if(!S.m.quiet||S.m.hour)return true;const d=th.type==='item'?(SN.itemKinds[th.k]||{}).noise||3:th.k==='dish'||th.k==='sink'?12:4;return S.noise+d*T.b.quiet.k<76||S.noise<20};
   const decide=()=>{const p=people();if(p)return p;const h=G.hint(S);if(!h||!quiet(h))return false;
     /* one tap on an outline, or on a thirsty man, is the whole errand */
     if(S.phase==='day'&&!S.n.carry&&S.m.cosy&&h===S.m.cosy.box){const l=S.m.cosy.slots.filter(s=>s.state==='empty'&&S.m.cosy.stock.includes(s.id)&&!S.q.includes(s)),t=near(l);if(t&&touch(t))return true}

@@ -1,6 +1,7 @@
-/* The mechanics, a few cases each. The cases are in two files, one per writer:
+/* The mechanics, a few cases each. The cases are in three files, one per writer:
      tests/mech.a.js   js/sim/mech-a.js   names 'a.<mechanic>: ...'
      tests/mech.b.js   js/sim/mech-b.js   names 'b.<mechanic>: ...'
+     tests/mech.c.js   js/sim/mech-c.js   names 'c.<mechanic>: ...', and the quick hands of the engine
    Each is   module.exports=h=>{const{test,eq,ok,day,...}=h; test('a.vase: saved',()=>{...})}
    and gets the tools below. A file that does not exist yet is skipped.
      node tests/mech.js [part of a name]
@@ -47,7 +48,7 @@ const h={SN,G,T,W,P,test,eq,ok,near,day,run,until,put,tapOn,tapBubble,rest,keep,
 module.exports=h;
 
 if(require.main===module){
-  for(const f of['mech.a.js','mech.b.js'])if(fs.existsSync(path.join(__dirname,f)))require('./'+f)(h);else console.log('-- '+f+': not there yet');
+  for(const f of['mech.a.js','mech.b.js','mech.c.js'])if(fs.existsSync(path.join(__dirname,f)))require('./'+f)(h);else console.log('-- '+f+': not there yet');
   const want=process.argv[2]||'';let bad=0,n=0;
   for(const[name,fn]of cases){if(!name.includes(want))continue;n++;SN.errors.length=0;try{fn();if(SN.errors.length)throw Error(SN.errors[0])}catch(e){bad++;console.error('FAIL '+name+'\n     '+(want?e.stack:e.message))}}
   if(bad){console.error(`mech: FAILED, ${bad} of ${n}`);process.exit(1)}

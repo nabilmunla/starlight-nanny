@@ -17,7 +17,7 @@
    S.fast    above 1 while the player can do nothing but wait: machines and eaters hurry
    S.goal    {k,n,max,have,ok}: at least n, or with max (or n 0) at most n of S.stats[k]
 
-   EXTRA EVENTS beside the list: spawn{thing,by}, wait{thing}, pay{n,thing}, horn, knock{npc}, goal, find{id,thing}
+   EXTRA EVENTS beside the list: spawn{thing,by}, wait{thing}, sweep{thing} (picked up in passing, after its chore or pick), pay{n,thing}, horn, knock{npc}, goal, find{id,thing}
    Icons used in bubbles: wet basket bottle nappy cuddle boots bored tantrum plates candles stir sleep water story
    under bear scarf, and the name of the recipe.
 

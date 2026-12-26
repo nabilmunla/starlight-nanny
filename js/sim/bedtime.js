@@ -50,7 +50,7 @@ SN.mech('bed',{
       if(p.going&&!p.path.length){const s=S.st[p.cot];p.going=0;p.lies=1;p.bed=p.cot;if(s){p.x=s.x;p.y=s.y;p.room=s.room;s.who=p.id}p.busy='bed';p.pose='sit';p.t=.5}
       else if(p.lies&&p.t>0&&(p.t-=dt)<=0)next(S,p);
       if(p.wish==='scarf'&&!p.bubble&&(p.hint-=dt)<=0)p.bubble='scarf'}       // only if nobody noticed it
-    if(m.lullaby&&kids(S).every(p=>p.ready)){m.lullaby=false;m.sing=1;G.show(S,'mini','lullaby',r=>{S.stats.lullaby=r&&r.score;m.sing=.4},{notes:16})}
+    if(m.lullaby&&kids(S).every(p=>p.ready)){m.lullaby=false;m.sing=1;G.show(S,'mini','lullaby',r=>{S.stats.lullaby=r&&r.score;S.stats.sung=r&&r.score>=.5?1:0;m.sing=.4},{notes:16})}
     else if(m.sing>0&&(m.sing-=dt)<=0){const p=kids(S).find(p=>p.ready&&!p.asleep);if(p){sleep(S,p);m.sing=.9}}},
   /* asked for water: she goes for it by herself and comes back */
   tap(S,th){if(S.phase!=='bed'||th.wish!=='water'||held(S,'water')||S.n.carry||S.q.includes(th))return;const s=water(S);

@@ -13,7 +13,7 @@ function needs(d){const s=new Set(),st=d.start||{},sp=d.spawn||{},k=(sp.kinds||[
   if(n.bored)s.add('activity');if(n.pets)s.add('bowl');if(d.coffee)s.add('coffee');if((d.meals||[]).length)s.add('stove').add('table').add('fridge').add('dish');
   if(d.vase)s.add('vaseshelf');if(d.bed&&d.bed.scarf)s.add('vanity');if((d.cast||[]).includes('oscar'))s.add('perch');return s}
 /* outdoors and on trains some things have another name */
-const SAME={washer:['washer','washtub'],dryer:['dryer','line'],bed:['bed','bunk','crib'],dish:['dish','sink'],fridge:['fridge','cellar','basket'],bin:['bin'],wardrobe:['wardrobe','trunk','chest'],stove:['stove','oven','kettle']};
+const SAME={washer:['washer','washtub'],dryer:['dryer','line'],bed:['bed','bunk','crib'],dish:['dish','sink'],fridge:['fridge','cellar','basket'],bin:['bin'],wardrobe:['wardrobe','trunk','chest'],stove:['stove','oven','kettle'],doormat:['doormat','door']};
 let failed=0;
 for(const id in SN.places){if(id[0]==='_'||only&&id!==only)continue;const P=SN.places[id],bad=[],say=t=>bad.push(t);
   const R={};for(const r of P.rooms)R[r.id]=r;const inside=(r,x,y,m=0)=>r&&x>=r.x-m&&x<=r.x+r.w+m&&y>=r.y-m&&y<=r.y+r.h+m;
