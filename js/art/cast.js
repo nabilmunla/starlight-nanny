@@ -254,7 +254,7 @@ RIG.gloria={H:65,sitx:3.4,hip:-14,neck:-33.6,hc:-11.3,sh:[5.9,-31],arm:[7.8,6.8]
 
 /* ----- Rex: a tall rectangle that sees everything through a frame ----- */
 const HR='#6A4632';
-RIG.rex={H:69,hip:-19.5,neck:-38.4,hc:-11.4,sh:[8.7,-35.4],arm:[9,8],leg:[8.6,8.2],hx:4.3,st:4.7,ankle:2.8,w:1.15,mega:1,face:'smile',gait:{m:1.04,duty:.43,lift:5,bob:1.8,lean:.05,sw:6.4},
+RIG.rex={H:69,hip:-19.5,neck:-38.4,hc:-11.4,sh:[8.7,-35.4],arm:[9,8],leg:[8.6,8.2],hx:4.3,st:4.7,ankle:2.8,w:1.15,mega:1,face:'smile',gait:{m:1.06,duty:.42,lift:5.4,bob:1.8,lean:.05,sw:6.4},
   E:{w:2.15,h:3,gap:4.7,y:.6,iris:'#6B4A2A',brow:'#4E3020',bw:2.7,bt:1.7,arch:1,by0:1.5,my:7.6,ny:-3.6,blush:2.8,
     tache(x,k){const u=k==='joy'||k==='shout'?-.7:0;x.save();x.translate(0,-1.5+u);hair(x,'M0 -1C-1.6 -2.8 -5 -2.6 -6.6 -.6C-7.6 .8 -9.2 .8 -10 -.8C-10.6 2.2 -8.4 4 -5.6 3.6C-3 3.4 -1.2 2.4 0 1C1.2 2.4 3 3.4 5.6 3.6C8.4 4 10.6 2.2 10 -.8C9.2 .8 7.6 .8 6.6 -.6C5 -2.6 1.6 -2.8 0 -1z',[-10,-2.6,20,6.6],'#5A3826',{lw:.95,light:['M-1.6 -1Q-4.6 -1.6 -6.4 .6','M1.8 -1Q4.4 -1.4 6 0']});x.restore()}},hat:[0,-2.4,1.02],
   arm1:ARM({col:'#FFFDF6',shut:1,r:3.5,q:3.1,w:2.3,bare:1,cuff:'#FFFDF6',hand:1.1}),leg1:TR('#6A4A3A',{r:4,q:3.4,w:3.2,cuff:'#7C5A48'}),shoe:(x,a,o)=>(o.shoes===0?SHOE.flat('#E4475D',{sole:'#E4475D'}):SHOE.oxford('#4A2E2A'))(x,a),vkey:o=>o.shoes===0?'n':'',
@@ -333,7 +333,7 @@ Object.assign(RIG.coco,{
 
 /* ----- Tim: long, thin, bent at the top, with a hedge in his hair ----- */
 const ivy=(x,X,Y,r,a,c='#5AA85C')=>{x.save();x.translate(X,Y);x.rotate(a);x.scale(r/3,r/3);S(x,'M0 2.6C-1 1.8 -3 2.6 -3.4 1C-3.4 -.2 -2.6 -.6 -2.4 -1.4C-2.4 -2.4 -1 -2.6 0 -3.8C1 -2.6 2.4 -2.4 2.4 -1.4C2.6 -.6 3.4 -.2 3.4 1C3 2.6 1 1.8 0 2.6z',[-3.4,-3.8,6.8,6.4],c,{lw:.95*3/r});L(x,'M0 2.6V-2M0 1L-1.8 0M0 1L1.8 0',lt(c,.6),.5);x.restore()};
-RIG.tim={H:69,hip:-21,neck:-39,nx:2.6,hc:-11,sh:[5.7,-36],arm:[9.8,8.8],leg:[9.5,9],hx:3.1,st:3.8,ankle:2.6,w:.95,face:'smile',gait:{m:1,duty:.44,lift:5.6,bob:1.7,lean:.07,sw:5},
+RIG.tim={H:69,hip:-21,neck:-39,nx:2.6,hc:-11,sh:[5.7,-36],arm:[9.8,8.8],leg:[9.5,9],hx:3.1,st:3.8,ankle:2.6,w:.95,face:'smile',gait:{m:1.04,duty:.42,lift:6,bob:1.7,lean:.07,sw:5},
   E:{w:2.35,h:3.35,gap:4.75,y:1.5,iris:'#5F8F4E',brow:'#5E4028',bw:2.2,bt:1.25,arch:1.2,by0:1.7,my:7.3,blush:3},hat:[0,-2.6,1.04],
   arm1:ARM({col:'#6E8B5A',r:2.8,q:2.6,w:2.2,cuff:'#5C7749',hand:1.04}),leg1:TR('#5B5470',{r:2.7,q:2.5,w:2.4}),shoe:SHOE.boot('#8A5A3C',{h:3.4}),
   idle(P,t){const s=sin(t*.8);P.ax=-1.4;P.ay=10.4;P.ah='g';P.bx=3.4;P.by=10.2;P.bh='g';P.lean=.05+.015*s;P.hr=.09+.02*s;P.hy=.6;P.gx=-.4;P.fx=.4},
@@ -371,7 +371,7 @@ RIG.violetta={H:63,sitx:2.6,hip:-16,neck:-36.4,hc:-11.4,sh:[5.7,-34],arm:[8.4,7.
     S(x,'M-5.6 -26.2Q0 -24.6 5.6 -26.2L5.7 -24.2Q0 -22.6 -5.7 -24.2z',[-5.7,-26.2,11.4,3.6],'#C9CEDC',{lw:.85});
     for(const s of[-1,1])S(x,`M${s*3} -2.6Q${s*6} -4.6 ${s*8.6} -3`,[0,-4,8,2],VP,{lw:.01,line:0})},
   /* the collar comes over the shoulders, wider than its owner */
-  yoke(x){soft(x,'M-13 -29Q-6 -25.6 0 -24.6Q6 -25.6 13 -29','#2a1240',2.6,.4);for(const s of[-1,1]){S(x,`M${s*.1} -25.6C${s*1} -30 ${s*2} -34 ${s*2.6} -38.6C${s*8} -38 ${s*13} -39.4 ${s*18} -42.4C${s*17.4} -36.4 ${s*14.6} -30.6 ${s*11.4} -27.2C${s*7.6} -28 ${s*3.6} -27.4 ${s*.1} -25.6z`,[s>0?0:-18,-42,18,17],'#FFFDFA',{lw:1.05,dark:.2,tex(){soft(x,`M${s*3} -36.4Q${s*9} -36 ${s*13.4} -38.4`,'#A996CC',2,.6);soft(x,`M${s*3} -31Q${s*9} -31.6 ${s*13} -35`,'#C9B8E0',1.4,.45)}});K.stitch(x,`M${s*1.4} -27.2Q${s*6} -29.2 ${s*11} -28.4Q${s*14.8} -32.6 ${s*16.6} -39.4`,'#8E5AC8',.45)}bead(x,0,-26.6,1.7,'#B24F9A')},
+  yoke(x){soft(x,'M-6 -26.4Q0 -24.4 6 -26.4','#2a1240',2.6,.4);for(const s of[-1,1]){S(x,`M${s*.1} -25.6C${s*1} -30 ${s*2} -34 ${s*2.6} -38.6C${s*8} -38 ${s*13} -39.4 ${s*18} -42.4C${s*17.4} -36.4 ${s*14.6} -30.6 ${s*11.4} -27.2C${s*7.6} -28 ${s*3.6} -27.4 ${s*.1} -25.6z`,[s>0?0:-18,-42,18,17],'#FFFDFA',{lw:1.05,dark:.2,tex(){soft(x,`M${s*3} -36.4Q${s*9} -36 ${s*13.4} -38.4`,'#A996CC',2,.6);soft(x,`M${s*3} -31Q${s*9} -31.6 ${s*13} -35`,'#C9B8E0',1.4,.45)}});K.stitch(x,`M${s*1.4} -27.2Q${s*6} -29.2 ${s*11} -28.4Q${s*14.8} -32.6 ${s*16.6} -39.4`,'#8E5AC8',.45)}bead(x,0,-26.6,1.7,'#B24F9A')},
   hback(x){hair(x,'M-12.4 -6C-14.6 0 -14.4 4 -13 8.4L-6 7L6 7L13 8.4C14.4 4 14.6 0 12.4 -6z',[-14.6,-6,29.2,14.6],HV,{hot:'#8E6AD8'})},
   head(x){face(x,SKULL,{l:'#fff6ee',m:'#ffe4d2',d:'#efbfae',line:INK});
     for(const s of[-1,1]){hair(x,`M${s*9} -5C${s*12} -2 ${s*13.4} 3 ${s*12.4} 9C${s*10} 8.4 ${s*8.8} 6.6 ${s*9} 4C${s*9.2} 1.6 ${s*8.4} -2 ${s*9} -5z`,[s>0?8:-14,-5,6,17],HV,{lw:1,hot:'#8E6AD8'});el(x,s*10.4,9.6,1.1,1.9,rad(x,s*10.4-.4,9,2,[0,'#fff'],[1,'#B9C6D2']),INK,.7)}
@@ -613,7 +613,7 @@ RIG.guest3=base({H:60,neck:-31,hip:-13.6,nx:1.6,sh:[7.2,-28.4],leg:[5.6,5.6],w:1
   body(x){neck(x,-32,3);suit(x,'#7A6A4E',{w:8.4,m:8.6,h:9.4,y0:-30,ym:-20,y1:-11.6},()=>{for(let i=-2;i<3;i++)L(x,`M${i*3.6} -31V-9`,'rgba(255,235,200,.2)',.6);for(const y of[-26,-21,-16])L(x,`M-10 ${y}H10`,'rgba(58,18,56,.25)',.7)});L(x,'M0 -30V-11',dk('#7A6A4E',.5),.8);btn(x,[[1.6,-24],[1.6,-18.6],[1.6,-14]],'#C9B08A',.9)},
   head(x){face(x);beard(x,'#EDE6EA',4);HAT.ushanka(x)},hat:[0,-3,1]});
 /* 4 the singing teacher: a tower of hair, one hand on her heart */
-RIG.guest4=base({H:71,hip:-17,neck:-36.4,leg:15.4,sh:[5.7,-33.8],hx:2.6,st:3,sitx:3,leg1:calf({r:2}),shoe:SHOE.pump('#5B3A8C'),arm1:ARM({col:'#2F8F86',r:2.8,q:2.6,cuff:'#F3E3C8'}),E:{iris:'#8A5A3C',lash:2,brow:'#6E3A4A',lip:'#C93A57'},gait:{m:1.16,duty:.38,lift:4.8,bob:1.2,lean:-.02,sw:3},
+RIG.guest4=base({H:75,hip:-17,neck:-36.4,leg:15.4,sh:[5.7,-33.8],hx:2.6,st:3,sitx:3,leg1:calf({r:2}),shoe:SHOE.pump('#5B3A8C'),arm1:ARM({col:'#2F8F86',r:2.8,q:2.6,cuff:'#F3E3C8'}),E:{iris:'#8A5A3C',lash:2,brow:'#6E3A4A',lip:'#C93A57'},gait:{m:1.16,duty:.38,lift:4.8,bob:1.2,lean:-.02,sw:3},
   idle(P,t){const s=sin(t*1.3);P.ax=8.4;P.ay=-2+s;P.ah='o';P.bx=5.4;P.by=4.4;P.bh='r';P.hr=-.06+.05*s;P.mouth=s>0?'talk':null;P.eyes=s>.5?'closed':null},
   body(x){suit(x,'#2F8F86',{w:6.8,m:5.2,h:9.6,y0:-35.4,ym:-25,y1:-4.4},()=>{path(x,'M-10 -7Q0 -4 10 -7',null,'#F2C14E',1)});neck(x,-37,2.3);S(x,'M-6.6 -35.4C-3 -33 3 -33 6.6 -35.4C9.4 -32 8 -27.6 5.4 -27L0 -29.4L-5.4 -27C-8 -27.6 -9.4 -32 -6.6 -35.4z',[-8.6,-35.4,17.2,9],'#F3E3C8',{lw:.95});for(let i=0;i<9;i++){const a=-1+i*.25;bead(x,sin(a)*5,-36.4+cos(a)*6.2,1.05,i%2?'#D8344F':'#F2C14E')}},
   head(x){hair(x,'M-7 -11C-10 -17 -8.6 -23.6 -3.6 -25.6C1 -28 7 -26 8.4 -21C9.6 -17 8.4 -13 7 -11z',[-9.4,-26.6,18.6,16],'#7A3E58',{hot:'#F58FB4',lw:1.05,dark:['M-7 -14Q0 -17 8 -14.4','M-7.6 -18Q0 -21 8.4 -18.6','M-6 -22Q0 -24.6 7 -22.4'],light:['M-6.6 -16Q0 -19 7.4 -16.6','M-6.4 -20Q0 -23 7 -20.6']});ear(x,-11,2,-1);ear(x,10.8,2,1);for(const s of[-1,1])S(x,`M${s*12.4} 4.4l1.6 4h-3.2z`,[s*12.4-1.6,4.4,3.2,4],'#F2C14E',{lw:.7});face(x);
@@ -641,7 +641,7 @@ RIG.guest7=base({H:66,hip:-15,leg:14,sh:[6.2,-31.6],hx:3,st:3.4,leg1:calf({col:'
 Object.assign(TOOL,{
   bigcam:[34,24,14,12,x=>{S(x,K.rd(-11,-9,18,11,2),[-11,-9,18,11],'#4A5262',{});S(x,K.rd(7,-7,6.4,7,1),[7,-7,6.4,7],'#5E6880',{lw:1});el(x,13.4,-3.4,1.8,3.4,rad(x,13,-5,5,[0,'#9FD8EA'],[1,'#2E4A78']),INK,.9);S(x,K.rd(-9,-12.6,12,3.4,1.4),[-9,-12.6,12,3.4],'#36304A',{lw:.95});rr(x,-9,-7,7,5,.8,'#8ED0D6',INK,.7);bead(x,4,-6.6,1.1,'#FF4A4A');pole(x,1,6,2,'#36304A')}],
   letter:[14,12,5,8,x=>{x.rotate(-.12);S(x,K.rd(-4,-6.6,11,7.6,.8),[-4,-6.6,11,7.6],'#FFFDF4',{lw:.95});L(x,'M-3.6 -6L1.5 -2L6.6 -6',alpha(INK,.7),.7);bead(x,1.5,-1.6,1,'#D8344F')}],
-  cane:[12,32,6,5,x=>{L(x,'M-3.4 -.4C-3.4 -4 2 -4 1 0L1 21',INK,3);L(x,'M-3.4 -.4C-3.4 -4 2 -4 1 0L1 21','#A8683E',1.6)}],
+  cane:[12,32,6,5,x=>{x.scale(1,.84);L(x,'M-3.4 -.4C-3.4 -4 2 -4 1 0L1 21',INK,3);L(x,'M-3.4 -.4C-3.4 -4 2 -4 1 0L1 21','#A8683E',1.6)}],
   chess:[22,14,11,4,x=>{S(x,'M-9 0H8L10.4 5H-7z',[-9,0,19.4,5],'#C98350',{lw:1});for(let i=0;i<6;i++)for(let r=0;r<2;r++)if((i+r)%2){F(x,`M${-7.6+i*2.5+r*.9} ${.7+r*1.8}h2.4l.8 1.7h-2.4z`,'#FFF6E6')}for(const[a,c]of[[-4,'#FFF6E6'],[1,'#3A3550'],[5,'#FFF6E6']]){S(x,`M${a-1.4} 1.6L${a-.6} -1.6H${a+.6}L${a+1.4} 1.6z`,[a-1.4,-1.6,2.8,3.2],c,{lw:.75});el(x,a,-2.4,1.1,1.1,c,INK,.75)}}],
   accordion:[22,18,11,8,x=>{S(x,'M-8 -5.6L8 -5.6L8 6.4L-8 6.4z',[-8,-5.6,16,12],'#F2D9B0',{lw:1,tex(){for(let i=-7;i<8;i+=2)L(x,`M${i} -6V7`,i%4?'#C9577C':'rgba(58,18,56,.4)',.9)}})}],
   accL:[12,20,6,10,x=>{S(x,K.rd(-3.4,-7.4,6,15,1.6),[-3.4,-7.4,6,15],'#2FA9AE',{lw:1});for(let i=0;i<4;i++)for(let r=0;r<2;r++)el(x,-1.4+r*2.2,-4.4+i*2.9,.6,.6,'#FFF6E6')}],
@@ -841,11 +841,22 @@ function mop(x,R,tier,hip){const u=R.u,hx=R.sh[0]+P.ax*u+1,hy=R.sh[1]+P.ay*u+2,c
   const qx=fx,qy=-hip,lx=qx*ca+qy*sa,ly=-qx*sa+qy*ca+R.hip;put(x,part('tool',tier,'mop',30,52,15,45,PROP.mop[4]),lx,ly-1.6,a,1,1)}
 
 for(const w in RIG){const R=RIG[w];R.u=R.u||(R.arm[0]+R.arm[1])/13.8;R.lu=R.lu||-R.hip/12;R.off=(SN.hash(w)%1000)/300}
-SN.cast={rig:RIG,anims:Object.keys(ANIM),faces:Object.keys(FACE),kerchiefs:Object.keys(KER),hats:Object.keys(HAT),
+/* SN.cast.draw(x, who, X, Y, o): X,Y = the floor under the feet.
+     anim   one of SN.cast.anims; an unknown one stands idle. Without p the one-off ones (faint, bow, salute) run by themselves.
+     ph     angle that grows by 1 every 7 units walked;  p  0..1 of a one-off;  t or clock  seconds
+     dir    1 | -1;  k  size;  face  one of SN.cast.faces;  talk:true  the mouth moves;  look [dx,dy]
+     hold   what is carried (drawn by SN.items.held);  tool  one of SN.cast.tools
+     sit:true  sits while doing anything;  drink:true  with anim 'tea': nobody interrupts;  steam:true
+     lean   -1..1 when the ship heels;  shadow:false;  id  needed only when one `who` is on stage twice
+     outfit kerchief (dots daisies stripes cherries stars sky gold), hat (SN.cast.hats), moustache 1..5, coat (Dasha: true or
+            a colour; Gloria: 'evening'), scarf (Gloria), shoes:0 (Rex in socks), wet (Tim), disguise (Violetta)
+   anim 'inbed': only the head on a pillow; X,Y is the edge of the blanket. 'sleep' lies on the floor, 'doze' sits.
+   SN.cast.disguise(x, name, X, Y, {eyes:0..1, anim:'idle'|'run'|'sneeze', p, ph, dir, k}) */
+SN.cast={rig:RIG,anims:Object.keys(ANIM),faces:Object.keys(FACE),kerchiefs:Object.keys(KER),hats:Object.keys(HAT),tools:[...Object.keys(TOOL),...Object.keys(PROP)],
   H:who=>(RIG[who]||RIG.dasha).H, draw,
   /* a bust, filling the canvas. o: face, k, outfit, dir, look */
-  portrait(cv,who,o={}){const x=cv.getContext('2d'),R=RIG[who]||RIG.dasha,h=cv.height,k=(o.k||1)*h/46;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,h);x.imageSmoothingQuality='high';
-    draw(x,who,cv.width/2,h*.5-(R.neck+R.hc-1)*k,{anim:'idle',shadow:false,t:1,...o,k})},
+  portrait(cv,who,o={}){const x=cv.getContext('2d'),R=RIG[who]||RIG.dasha,h=cv.height,tall=min(1,56/(R.H+(R.neck+R.hc)+34)),z=(R.hs||1)*(R.k||1),k=(o.k||1)*h/46/Math.pow(z,.8)*tall;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,h);x.imageSmoothingQuality='high';
+    draw(x,who,cv.width/2,h*(.5+(1-tall)*.55)-(R.neck+R.hc-1)*(R.k||1)*k,{anim:'idle',shadow:false,t:1,...o,k})},
   disguise, disguises:Object.keys(DIS),
   /* for animals.js */
   brush:{S,L,F,skin,hair,bead,star,heart,puffs,flower,hand,part,put,tool,tierOf,shadow,eye,HAT,TACHE,TOOL,PROP,now,sm,INK,LW},

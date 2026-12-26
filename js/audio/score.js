@@ -198,7 +198,7 @@ piece('villa',{place:1,bpm:88,beats:4,key:'C',swing:.55,tr:-5,
   bar(c){const p=c.pass%3,id=c.T.form[c.k],w=Math.floor(clamp(c.m.cosy,0,1)*5+.001),cold=w<1;
     c.hit('tick',w<4?[[0,1,0],[1,.55,1],[2,.85,0],[3,.55,1]]:[[0,.6,0],[2,.5,1]],cold?.62:.42,'tick');
     if(cold){ /* one chord, and a tune that dares only its first four notes */
-      if(c.i%2===0)for(const[m,v]of[[52,.5],[59,.46],[66,.36],[67,.4]])c.add('pad',m,0,8.3,v*(c.i%4?.85:1),'comp');
+      if(c.i%2===0)for(const[m,v]of[[52,.43],[59,.4],[66,.32],[67,.35]])c.add('pad',m,0,8.3,v*(c.i%4?.85:1),'comp');
       if(c.m.sing&&c.i%4===0){c.add('vibes',76,0,2,.5,'mel');c.add('vibes',74,1.5,1,.4,'mel');c.add('vibes',76,2,1.5,.46,'mel');c.add('vibes',71,3,3,.44,'mel')}
       if(c.i%4===2)c.add('vibes',[83,78,79,76][(c.k+c.pass)%4],[1,2.5,2,1.5][(c.k*3+c.pass)%4],3,.34,'fill');
       if(c.i%4===3&&(c.k+c.pass)%2)c.add('vibes',[79,71][c.pass%2],2,2,.3,'fill');return}

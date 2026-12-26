@@ -28,6 +28,7 @@ h3{font:900 17px/1.2 var(--text)}
 .hand{font:600 21px/1.12 var(--hand)}
 .small{font-size:14px;line-height:1.28;color:var(--ink2)}
 .c{text-align:center}
+.sheet>.small{text-wrap:balance}
 
 /* ---------- buttons ---------- */
 button,input{font:inherit;color:inherit;border:0;margin:0;background:none;border-radius:0;-webkit-appearance:none;appearance:none}
@@ -42,6 +43,7 @@ button:focus{outline:0}button:focus-visible,input:focus-visible{outline:3px soli
 .btn:active,.btn.down{transform:translateY(2px) scale(.985);box-shadow:inset 0 2px 5px rgba(120,60,20,.4),0 0 0 1.5px var(--ink)}
 .btn[disabled]{filter:saturate(.35) opacity(.62);pointer-events:none}
 .round{width:52px;height:52px;min-height:52px;padding:0;border-radius:50%}
+.row .btn.plain{padding:4px 0 6px;font-size:15px;white-space:nowrap}
 .row{display:flex;gap:10px;align-items:stretch}.row>.btn{flex:1 1 0;min-width:0;padding-left:8px;padding-right:8px}
 
 /* ---------- screens ---------- */
@@ -73,7 +75,7 @@ button:focus{outline:0}button:focus-visible,input:focus-visible{outline:3px soli
 #moon.held::after{box-shadow:0 0 34px 26px rgba(255,240,190,.75);transition:box-shadow 3s ease-in}
 
 /* ---------- how shall we play ---------- */
-.choice{position:relative;isolation:isolate;display:flex;align-items:center;gap:12px;text-align:left;width:100%;min-height:92px;padding:12px 14px 14px;border-radius:18px}
+.choice{justify-content:flex-start;position:relative;isolation:isolate;display:flex;align-items:center;gap:12px;text-align:left;width:100%;min-height:92px;padding:12px 14px 14px;border-radius:18px}
 .choice b{display:block;font:900 19px/1.15 var(--text);margin-bottom:3px}
 .choice .small{color:inherit;opacity:.85}
 
@@ -89,7 +91,7 @@ button:focus{outline:0}button:focus-visible,input:focus-visible{outline:3px soli
 .novel{position:relative;isolation:isolate;display:flex;align-items:center;gap:10px;text-align:left;padding:8px 12px 9px 8px}
 .novel p{font-size:15px;line-height:1.25;flex:1;min-width:0;text-wrap:pretty}.novel b{color:var(--rose)}
 .aims{display:flex;gap:8px;justify-content:center;text-align:left}
-.aims>div{flex:1 1 0;display:flex;gap:7px;align-items:center;font:700 14px/1.18 var(--text);min-width:0}
+.aims>div{position:relative;flex:1 1 auto;display:flex;gap:7px;align-items:center;font:700 14px/1.18 var(--text);min-width:0}
 .aims p{text-wrap:balance;min-width:0}
 .sheet.day{gap:11px}
 
@@ -108,7 +110,7 @@ button:focus{outline:0}button:focus-visible,input:focus-visible{outline:3px soli
 .marks .t{flex:1;min-width:0;font:700 14px/1.22 var(--text)}
 .marks .n{flex:none;display:flex;align-items:center;gap:4px;font:900 24px/1 var(--text)}
 .stamp{animation:stamp .42s cubic-bezier(.3,1.4,.5,1) both}@keyframes stamp{from{transform:scale(2.6) rotate(-24deg);opacity:0}}
-.tea{font:600 22px/1.05 var(--hand);display:flex;gap:6px;align-items:center;justify-content:center;color:#FFF3D8;text-shadow:0 1px 3px rgba(43,16,48,.7);text-align:left}
+.tea span{text-wrap:balance}.tea{font:600 22px/1.05 var(--hand);display:flex;gap:6px;align-items:center;justify-content:center;color:#FFF3D8;text-shadow:0 1px 3px rgba(43,16,48,.7);text-align:left}
 .pin{position:relative;isolation:isolate;align-self:center;width:94%;padding:13px 16px 12px;font:600 20px/1.06 var(--hand);text-align:left;transform:rotate(-1.3deg);animation:pin .5s cubic-bezier(.3,1.3,.5,1) both}
 @keyframes pin{from{transform:translateY(-40px) rotate(6deg);opacity:0}}
 .extra{display:flex;gap:6px;align-items:center;justify-content:center;font:700 15px/1.2 var(--text);color:#FFF3D8;text-shadow:0 1px 3px rgba(43,16,48,.7)}
@@ -132,6 +134,8 @@ button:focus{outline:0}button:focus-visible,input:focus-visible{outline:3px soli
 .top h2{font-size:30px;color:#FFF3D2;text-shadow:0 2px 0 var(--ink),0 3px 8px rgba(43,16,48,.6);text-align:left}
 .foot2{position:relative;isolation:isolate;display:flex;gap:8px;padding:12px 12px calc(10px + var(--sb));z-index:2}
 .foot2 .btn{flex:1 1 0;min-width:0;padding:6px 4px 8px;min-height:50px;font-size:15px}
+.foot2.four4 .btn:not(.back){font-size:14px;padding:6px 0 8px;letter-spacing:-.2px}
+.foot2 .hint{flex:1;align-self:center;font:700 14px/1.25 var(--text);color:#FFF3D8;text-shadow:0 1px 2px var(--ink);text-wrap:balance}
 .foot2 .btn.back{flex:0 0 54px}
 .card3{position:relative;isolation:isolate;margin:12px auto 18px;width:100%;max-width:356px;padding:10px 10px 11px}
 .card3 .pic{position:relative;width:100%;border-radius:4px;overflow:hidden}
@@ -144,7 +148,7 @@ button:focus{outline:0}button:focus-visible,input:focus-visible{outline:3px soli
 .card3 .legend{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:9px 6px 0}
 .card3 .legend b{font:400 24px/1 var(--head);color:var(--rose)}
 .card3 .wish{padding:4px 6px 0;font:600 20px/1.06 var(--hand);text-wrap:pretty}
-.card3.locked{min-height:104px;display:flex;align-items:center;gap:14px;padding:16px 18px;opacity:.86}
+.card3.locked{min-height:84px;margin-bottom:12px;display:flex;align-items:center;gap:14px;padding:16px 18px;opacity:.86}
 .item{position:relative;isolation:isolate;display:flex;align-items:center;gap:10px;padding:11px 12px 12px 10px;margin:0 auto 9px;max-width:360px;min-height:84px}
 .item .w{flex:1;min-width:0;text-align:left}
 .item h3{text-wrap:balance}
@@ -222,7 +226,7 @@ button:focus{outline:0}button:focus-visible,input:focus-visible{outline:3px soli
 #refuse>div{background:linear-gradient(#FFF1F4,#FFDCE4)}#refuse>div::after{background:#FFDCE4}
 .bye>div{animation:gone .22s both!important}
 #chain{display:flex;align-items:center;gap:1px;font:900 15px/1 var(--text);color:#fff}
-#chain>div{position:relative;display:flex;align-items:center;gap:1px;height:26px;padding:0 9px 0 4px;border-radius:13px 4px 13px 13px;background:linear-gradient(#FF86A8,#E2457A);box-shadow:0 0 0 1.5px #fff,0 0 0 2.8px var(--ink)}
+#chain>div{position:relative;display:flex;align-items:center;gap:0;height:24px;padding:0 8px 0 3px;border-radius:12px 12px 12px 3px;background:linear-gradient(#FF86A8,#E2457A);box-shadow:0 0 0 1.5px #fff,0 0 0 2.8px var(--ink)}
 #chain.big>div{background:linear-gradient(#FFDC6E,#F4A21E);color:var(--ink)}
 #hand{width:58px;height:58px;margin:-6px 0 0 -24px;z-index:3}
 #hand canvas{animation:poke 1.05s ease-in-out infinite;transform-origin:42% 100%;filter:drop-shadow(0 3px 2px rgba(43,16,48,.45))}
@@ -241,3 +245,4 @@ button:focus{outline:0}button:focus-visible,input:focus-visible{outline:3px soli
 /* the smallest phone */
 @media (max-height:600px){.sheet{padding:20px 18px 15px;gap:9px}.sheet.day{gap:8px}h2{font-size:29px}.say .face{width:56px;height:56px}.says.many .face{width:44px;height:44px}.says{gap:6px}.sheet .btn.sun{min-height:54px}.news{padding:9px 14px 9px;gap:5px}.news h2{font-size:18px}.mast{font-size:24px}.eve{gap:7px}.marks{padding:7px 14px 8px;min-height:64px}.drawer{gap:9px;padding-top:13px}.nav .btn{min-height:64px;padding:4px 2px 7px}.opts{gap:8px}.opt{min-height:54px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}#hand::before{opacity:1;transform:scale(1)}}
+#over{position:absolute;inset:0;pointer-events:none;overflow:hidden}

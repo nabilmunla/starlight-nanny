@@ -54,11 +54,13 @@ function held(f,o){ // o: L loop s, A attack part s, tabs [soft,bright], reeds [
     let k=Math.round((f*(r.mul||1)*Math.pow(2,(r.c||0)/1200)-f0*(r.mul||1))*L); const fr=f0*(r.mul||1)+k/L;
     const inc=fr/SR*M, vh=o.vib?vOff+(ri&&nr>2?Math.round((ri%2?.5:-.5)*L)/L:0):0, D=o.vib?fr*(Math.pow(2,o.vib.cents/1200)-1)/(TAU*vh)*M:0, vi=vh/SR*TN;
     let p=((ri*.31+.17)%1)*M, vp=(ri*.23%1)*TN; const vf=o.vib?o.vib.from*SR:0, a=r.a;
-    for(let i=0;i<n;i++){
-      let q=p; if(D){let e=(i-vf)/(.2*SR);e=e<0?0:e>1?1:e;q+=D*e*SIN[(vp+i*vi)&(TN-1)]+M}
-      const j=q|0,u=q-j,z=j&(M-1),b=full[z]+(full[z+1]-full[z])*u;
-      let y=b; if(i<A0&&soft!==full){const s=soft[z]+(soft[z+1]-soft[z])*u;let m=i/(o.att*1.8*SR);m=m>1?1:m*m;y=s+(b-s)*m}
-      out[i]+=y*a; p+=inc; if(p>=M)p-=M}
+    /* vibrato bends the phase; it is worked out every 32 samples and drawn straight between */
+    const bend=i=>{let e=(i-vf)/(.2*SR);e=e<0?0:e>1?1:e;return D*e*SIN[(vp+i*vi)&(TN-1)]};let w0=D?bend(0):0;p+=w0+M;
+    for(let s0=0;s0<n;s0+=32){const s1=Math.min(n,s0+32),w1=D?bend(s1):0,st=inc+(w1-w0)/(s1-s0);w0=w1;const mixing=s0<A0&&soft!==full;
+      for(let i=s0;i<s1;i++){const j=p|0,u=p-j,z=j&(M-1);let y=full[z]+(full[z+1]-full[z])*u;
+        if(mixing){const s=soft[z]+(soft[z+1]-soft[z])*u;let m=i/(o.att*1.8*SR);m=m>1?1:m*m;y=s+(y-s)*m}
+        out[i]+=y*a;p+=st}
+      if(p>=4*M)p-=2*M}
   });
   if(o.air){const g=o.air,LN=Math.round(L*SR),b=new F(LN*2),s=noiseAt();for(let i=0;i<LN;i++)b[i]=b[i+LN]=NOISE[(s+i)&(NN-1)];
     const e=bp(b,o.airF||2200,.8);for(let i=0;i<n;i++)out[i]+=e[LN+((i-A0)%LN+LN)%LN]*g*(1+1.5*Math.exp(-i/(.05*SR)))}
@@ -178,9 +180,9 @@ class Engine{
     /* music: tone (evening) -> duck (voices) -> switch. effects: switch */
     this.tone=LP(16000);this.duck=G(1);this.mus=G(1);this.fxOn=G(1);
     const air=ctx.createBiquadFilter(),low=ctx.createBiquadFilter();air.type='highshelf';air.frequency.value=1700;air.gain.value=5;low.type='lowshelf';low.frequency.value=130;low.gain.value=-2.5;this.tone.connect(air);air.connect(low);low.connect(this.duck);this.duck.connect(this.mus);this.mus.connect(sum);this.fxOn.connect(sum);
-    this.fxIn=G(2.1);const fxTop=LP(6500);this.fxIn.connect(fxTop);fxTop.connect(this.fxOn);
+    this.fxIn=G(2.5);const fxTop=LP(6500);this.fxIn.connect(fxTop);fxTop.connect(this.fxOn);
     const rev=ctx.createConvolver();rev.normalize=false;rev.buffer=room(ctx);const back=G(1);rev.connect(back);back.connect(sum);
-    this.farMus=G(.62);this.farFx=G(.55);this.farTone=LP(5200);this.farMusOn=G(1);this.farFxOn=G(1);
+    this.farMus=G(.62);this.farFx=G(.4);this.farTone=LP(5200);this.farMusOn=G(1);this.farFxOn=G(1);
     this.farMus.connect(this.farTone);this.farTone.connect(this.farMusOn);this.farMusOn.connect(rev);this.farFx.connect(this.farFxOn);this.farFxOn.connect(rev);
     this.G=G;this.LP=LP}
   buffer(z,q){let b=this.bufs.get(z);if(!b){if(!z.d)paint(q,z);b=this.ctx.createBuffer(1,z.d.length,SR);b.getChannelData(0).set(z.d);this.bufs.set(z,b)}return b}

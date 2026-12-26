@@ -108,7 +108,8 @@ function field(x,S,clock,P,A){n=0;
    (y 612) clears the bottom bar; the first floor (y 52) never goes under the top bar. main.js sets
    SN.view.oy when the size changes and reads it for taps, so moving it here moves both. */
 const BAR={top:48,bottom:52,garden:612,roof:52};
-function settle(x){const V=SN.view;if(V.settled===V.oy)return;const old=V.oy,want=V.vh-BAR.bottom-BAR.garden*V.k,low=BAR.top-BAR.roof*V.k;V.oy=Math.min(old,Math.max(want,low));V.settled=V.oy;if(V.oy!==old)x.translate(0,(V.oy-old)/V.k)}
+function settle(x){const V=SN.view;if(V.top!=null||V.settled===V.oy)return;   // V.top: main.js has already placed the picture between its bars
+  const old=V.oy,want=V.vh-BAR.bottom-BAR.garden*V.k,low=BAR.top-BAR.roof*V.k;V.oy=Math.min(old,Math.max(want,low));V.settled=V.oy;if(V.oy!==old)x.translate(0,(V.oy-old)/V.k)}
 function frame(x,S,clock=0){settle(x);const P=S.P,A=artOf(P),c=ready(P),L=SN.light.at(S.tod);if(!S.still)watch();
   SN.light.build(S,P,clock);
   const t=S.tilt||0;c.tilted=t;if(t){x.save();x.translate(200,310);x.rotate(t*(S.calm?.005:.028));x.scale(1+Math.abs(t)*.03,1+Math.abs(t)*.03);x.translate(-200,-310)}

@@ -288,8 +288,8 @@ function street(x){const R=R0('street');
 
 /* beside the house: seen on short wide phones */
 function beside(x,o){const R=R0('beside'),a=o&&o.area;for(const[X,w]of[[-46,46],[400,46]]){if(a&&(X<0?a.x>-5:a.x+a.w<405))continue;x.save();x.beginPath();x.rect(X,30,w,540);x.clip();
-    x.fillStyle=lin(x,0,60,0,570,[0,al('#8FB386',0)],[.1,'#8FB386'],[1,'#6F9A5C']);x.fillRect(X,30,w,540);
-    for(let i=0;i<11;i++){const Y=74+i*48;K.bush(x,X-6+R()*8,Y,w+4,64+R()*8,{col:mix('#8DB283','#6A9658',i/10),flowers:X<0&&i<4||R()<.25?'#F3D3DA':0,line:0,step:9,rnd:R0('bs'+X+i)})}
+    x.fillStyle=lin(x,0,30,0,570,[0,al('#9CC0A0',0)],[.045,'#9CC0A0'],[.14,'#8FB386'],[1,'#6F9A5C']);x.fillRect(X,30,w,540);
+    for(let i=0;i<11;i++){const Y=58+i*48;K.bush(x,X-6+R()*8,Y,w+4,64+R()*8,{col:mix('#8DB283','#6A9658',i/10),flowers:X<0&&i<4||R()<.25?'#F3D3DA':0,line:0,step:9,rnd:R0('bs'+X+i)})}
     x.fillStyle=X<0?lin(x,-16,0,0,0,[0,'rgba(58,18,56,0)'],[1,'rgba(58,18,56,.35)']):lin(x,400,0,416,0,[0,'rgba(58,18,56,.35)'],[1,'rgba(58,18,56,0)']);x.fillRect(X,56,w,520);x.restore()}}
 
 /* ================= pictures ================= */

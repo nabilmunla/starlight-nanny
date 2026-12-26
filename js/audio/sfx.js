@@ -160,7 +160,7 @@ function syllables(who){if(said[who])return said[who];const v=V[who]||V.guest1,w
 /* ---------- the live machine ---------- */
 let ctx=null,E=null,PL=null,deck=null,timer=0,dead=false,want=null,wantO=null,sound={music:1,fx:1},setBy=0,S=null,sT=0,sAt=0,act=0,given={},givenAt=0,chosen=null,finaleN=0,recent=[],clockAt={},stepPh=0,looped={},ambient=null;
 const nowS=()=>ctx?ctx.currentTime:0, on=()=>!!(ctx&&E&&ctx.state==='running');
-const MUSIC=.52; /* music sits about 8 dB under the effects */
+const MUSIC=.44; /* music sits about 8 dB under the effects */
 const PREP=['box','guitar','bass','celesta','strings','clarinet','piano','pizz','swish','tap','vibes','accordion','pad','balalaika','block','bassoon','brass','shaker','sleigh','tick','thump','drum'];
 
 function attach(context,o){ // also used by the tests with an offline context
@@ -176,12 +176,12 @@ function unlock(){if(dead)return;
       const b=ctx.createBufferSource();b.buffer=ctx.createBuffer(1,1,22050);b.connect(ctx.destination);b.start(0);
       timer=setInterval(tick,60);Y.prepare(PREP);for(const k in X)if(X[k].make)for(let v=0;v<(X[k].make1?1:3);v++)Y.job(()=>painted(X[k],k,v))}
     if(ctx.state!=='running'&&!(globalThis.document&&document.hidden)){const p=ctx.resume();if(p&&p.catch)p.catch(()=>{})}
-    if(want&&PL.name==='none'&&!PL.cur){const w=want;want=null;PL.play(w,wantO||{})}}
+    if(want&&PL.name==='none'&&!PL.cur){const w=want;want=null;PL.play(w,Object.assign({at:ctx.currentTime+.3},wantO))}}
   catch(e){dead=true;ctx=null;E=null;PL=null;if(timer)clearInterval(timer);timer=0}}
 
 /* what the state says, unless the game has just said otherwise */
 function sense(){const m=PL.mood;if(S){const kids=S.npc?S.npc.filter(p=>p.k==='max'||p.k==='ruby'||p.k==='coco'||p.who==='max'||p.who==='ruby'||p.who==='coco'):[];
-    m.tod=S.tod||0;m.dark=S.dark||0;m.cosy=S.cosy||null;m.coffee=S.n&&S.n.boost>0?1:0;m.busy=S.npc?S.npc.filter(p=>p.need).length:0;m.asleep=S.phase==='bed'||S.phase==='over'?kids.filter(p=>p.asleep).length:0;
+    m.tod=S.tod||0;m.dark=S.dark||0;m.cosy=S.cosy||null;m.coffee=S.n&&S.n.boost>0?1:0;m.busy=S.npc?S.npc.filter(p=>p.need&&p.need!=='bed'&&p.need!=='wish').length:0;m.asleep=S.phase==='bed'||S.phase==='over'?kids.filter(p=>p.asleep).length:0;
     m.idle=S.phase==='day'&&PL.cur&&PL.cur.T.place&&ctx.currentTime-act>8?1:0}else m.idle=0;
   if(!S||ctx.currentTime-givenAt<2.5)Object.assign(m,given)}
 
@@ -234,7 +234,7 @@ SN.audio={unlock,
 
 /* ---------- listening to the game ---------- */
 const hear=(name,fn)=>{if(SN.on)SN.on(name,d=>{if(d&&d.S){if(d.S!==S)return;act=nowS()}if(on())fn(d||{})})};
-const HAND={toys:'pick',ball:'pick',puddle:'mop',sand:'sweep',mud:'mop',dust:'duster',cable:'fabric',shards:'sweep',bed:'blanket',vanity:'duster',tub:'water',bowl:'pour',perch:'pour',washer:'fabric',dryer:'fabric',wardrobe:'fabric',line:'fabric',bin:'drop',warmer:'bottle',coffee:'coffee',stove:'plate',dishwasher:'plate',sink:'water',kettle:'pour',well:'water',washtub:'water',fridge:'cup',cupboard:'cup',fuse:'lightoff',hedge:'hose',woodpile:'drop'};
+const HAND={toys:'pick',ball:'pick',puddle:'mop',sand:'sweep',mud:'mop',dust:'duster',cable:'fabric',shards:'sweep',bed:'blanket',vanity:'duster',tub:'water',bowl:'pour',perch:'pour',washer:'fabric',dryer:'fabric',wardrobe:'fabric',bin:'drop',warmer:'bottle',coffee:'coffee',stove:'plate',dishwasher:'plate',sink:'water',kettle:'pour',well:'water',washtub:'water',fridge:'cup',cupboard:'cup',fuse:'lightoff',hedge:'hose',woodpile:'drop',dish:'plate',sugar:'pour',shelf:'paper',seat:'blanket',fire:'drop',fireplace:'drop',kiosk:'coin',crib:'blanket',box:'pick',rug:'fabric',line:'fabric',lantern:'shutter'};
 const MUSICOF=s=>{const id=s.P&&s.P.id;return id==='mansion'&&s.spec&&((s.spec.n|0)>=37||s.spec.ch===6)?'winter':id in SN.score.T?id:null};
 if(SN.on){
   SN.on('begin',d=>{S=d&&d.S||null;given={};givenAt=0;chosen=null;looped.halt=false;act=nowS();for(const k in looped)if(looped[k]&&looped[k].own)loopOff(k)});
@@ -245,12 +245,13 @@ if(SN.on){
   hear('chore',d=>{if(d.note==null||d.note<0)fx('drop',{v:.5});else{const n=typeof d.note==='number'?d.note:S.chain?S.chain.n-1:0;chime(n)}if(d.coins>=4)fx('coin',{v:.8})});
   hear('chain',d=>{if(d.n===8)fx('chain8');if(d.n===16)fx('chain16')});hear('chainfull',()=>fx('chain33'));
   hear('pick',d=>fx(d.carry&&d.carry.k==='clothes'?'fabric':d.carry&&d.carry.k==='trash'?'paper':'pick'));hear('drop',()=>fx('drop'));hear('shine',()=>fx('sparkle'));
-  hear('need',d=>{const w=d.npc&&(d.npc.who||d.npc.k);if(w==='coco')fx(d.kind==='bottle'?'cryhungry':'cry',{pan:side(d.npc)});else if(BEAST[w])fx(BEAST[w],{pan:side(d.npc),v:.8});else say(w,8)});
+  hear('need',d=>{const w=d.npc&&(d.npc.who||d.npc.k);if(d.kind==='bed'||d.kind==='wish')return;if(d.npc&&d.npc.type==='station')fx('cup');else if(w==='coco')fx(d.kind==='bottle'?'cryhungry':'cry',{pan:side(d.npc)});else if(BEAST[w])fx(BEAST[w],{pan:side(d.npc),v:.8});else if(V[w])say(w,8)});
+  hear('knock',()=>fx('thud'));hear('horn',()=>fx('horn'));hear('goal',()=>fx('win',{v:.7}));
   hear('soothed',d=>{const w=d.npc&&(d.npc.who||d.npc.k);fx(w==='coco'?'babylaugh':w==='max'||w==='ruby'?'giggle':w==='baron'?'purr':BEAST[w]||'heart',{pan:side(d.npc)})});
   hear('tantrum',d=>fx('tantrum',{pan:side(d.npc)}));
   hear('machine',d=>{const k=d.st&&d.st.k||'',s=String(d.state),done=/done|ready|full|dry/.test(s);if(done)fx(/^wash/.test(k)?'washerbell':/^dry|line/.test(k)?'dryerbell':/warm/.test(k)?'bottle':/coffee/.test(k)?'coffee':/kettle|samovar/.test(k)?'kettle':'stoveready',{pan:side(d.st)});else if(/warm|coffee/.test(k)&&/run|on/.test(s))fx('water',{v:.6})});
   hear('burn',()=>fx('burn'));hear('serve',()=>fx('plate'));hear('eat',()=>fx('cup'));
-  hear('vase',d=>fx(d.state==='broken'?'crash':d.state==='saved'?'meow':'nudge'));hear('feet',d=>fx(d.ok===false?'drop':'feet'));
+  hear('vase',d=>fx(d.state==='broken'?'crash':d.state==='saved'?'meow':'nudge'));hear('feet',d=>fx(d.self?'fabric':d.ok===false?'drop':'feet'));
   hear('pap',d=>{const s=String(d.state);fx(/flash|miss|shot/.test(s)?'flash':/wet|hit|soak/.test(s)?'hose':'fabric')});
   hear('disguise',d=>fx(/found|hit|gone|caught/.test(String(d.state))?'sneeze':/miss/.test(String(d.state))?'pick':'disguise'));
   hear('swell',()=>fx('stoveready',{semi:-5}));hear('gull',d=>fx('gull',{v:/gone|shoo/.test(String(d.state))?.6:1}));hear('rain',d=>{if(d.on)fx('thunder',{v:.7})});
@@ -261,7 +262,7 @@ if(SN.on){
   hear('hen',d=>fx(d.home?'win':'hen'));hear('helper',d=>{if(/salute|start|go/.test(String(d.state)))say(d.who,8)});hear('find',()=>fx('sparkle'));
   hear('bark',d=>say(d.who,d.text||(d.key&&SN.has&&SN.has(d.key)?16:14)));hear('faint',()=>{fx('fabric');fx('gloria')});
   SN.on('evening',d=>{if(d&&d.S&&d.S!==S)return;if(PL&&PL.name!=='none'||want){chosen='night';SN.audio.track('night')}});
-  hear('wish',()=>fx('button',{v:.8}));hear('asleep',d=>{fx('lightoff');if(d.left)fx('yawn',{v:.6})});
+  hear('wish',d=>fx(d.done?'heart':'button',{v:.7}));hear('asleep',d=>{fx('lightoff');if(d.left)fx('yawn',{v:.6})});
   SN.on('over',d=>{if(d&&d.S&&d.S!==S)return;if(PL&&PL.name==='night')SN.audio.track('none',{fade:1.8})});
 }
 if(globalThis.document&&document.addEventListener){

@@ -34,9 +34,10 @@ const keep=S=>put(S,'toys',360,606);
 const refused=()=>got('refuse').map(d=>d.why);
 /* everything that can be tapped from afar right now */
 const instants=S=>[...S.npc,...S.pops,...Object.values(S.st)].filter(t=>t.instant);
-/* a simple player: does what hint() says and, unless o.blind, taps what can be tapped from afar */
+/* a simple player: does what hint() says and, unless o.blind, taps what can be tapped from afar.
+   o.skip(thing) -> true: never touches it. o.each(S): called every step, before it */
 function play(S,think=.6,max=900,o={}){let w=0;for(let t=0;t<max&&S.phase!=='over';t+=.05){w-=.05;
-    if(w<=0&&S.q.length<2){const i=o.blind?null:instants(S)[0],h=i?null:G.hint(S);if(i){tapOn(S,i);w=think}else if(h){G.queue(S,h);w=think}}
+    if(w<=0&&S.q.length<2){const i=o.blind?null:instants(S).filter(t=>!o.skip||!o.skip(t))[0],h=i?null:G.hint(S,o.skip&&[...S.npc,...S.pops,...S.items,...Object.values(S.st)].filter(o.skip));if(i){tapOn(S,i);w=think}else if(h){G.queue(S,h);w=think}}
     if(o.each)o.each(S);G.step(S,.05)}
   return S}
 /* left never rises, unless S.extra says why */

@@ -140,7 +140,7 @@ const BIRD={
       nk(x,'M-6 5.4C-7.4 -.6 -5.6 -6.4 0 -6.6C5.6 -6.6 7 -2.4 6.2 1.4C5.8 3.4 6 4.2 6.2 5','L4.4 7L2.6 5.6L.6 7.6L-1.6 5.8L-4 7.4z',[-7,-6.6,14,14],'#4FAE5B');el(x,1.8,-.4,3.6,3.7,'#FFFDF4');el(x,-1.6,3,1.8,1.2,'rgba(240,90,90,.4)');
       S(x,'M4.6 -2.8C8.4 -3.6 10.6 -.4 9.4 4C8.6 3 7.4 2.2 5 2z',[4.6,-3.4,6,7.4],'#4A4258',{lw:.95});L(x,'M6 -1.6Q7.8 -1.8 8.6 0','rgba(255,255,255,.6)',.6)},
     jaw(x){S(x,'M0 0Q2.6 -.4 3.6 .8Q2.4 2.8 .2 2.4z',[0,-.4,3.6,3],'#5E5470',{lw:.8})},jx:5,jy:2.4,eye:[2.2,-.6,0,1.5]},
-  bosun:{H:34,nc:'#FFFFFF',nr:5.6,k:1.05,leg:6.4,lc:'#F2A03C',lx:[-1.4,3],hx:7,hy:-22.4,wx:-2,wy:-13.4,tx:-10,ty:-11,w:.8,talks:1,sway:1,
+  bosun:{H:34,peck:.5,nc:'#FFFFFF',nr:5.6,k:1.05,leg:6.4,lc:'#F2A03C',lx:[-1.4,3],hx:7,hy:-22.4,wx:-2,wy:-13.4,tx:-10,ty:-11,w:.8,talks:1,sway:1,
     tail(x){S(x,'M4 -3L-6.4 -2.4L-5 0L-7 2L3.4 3z',[-7,-3,11,6],'#3A3A50',{lw:1})},
     body(x){S(x,'M-11.4 -12C-10 -7 -5 -5 1 -5.2C8 -5.4 11 -10 10.6 -15.4C10.4 -19 10.6 -21 11 -22.6L3 -22.6C2.6 -18 0 -16.4 -4 -15.6C-7 -15 -10 -14 -11.4 -12z',[-11.4,-22.6,22.4,17.6],'#FFFFFF',{dark:.2})},
     wing(x){S(x,'M7 -3C3 -5.4 -4 -4.4 -8 -1C-11 1.4 -14 2 -15 3.6C-10 5.6 -2 5.4 3 3C6 1.4 8 -.6 7 -3z',[-15,-5,22,10.4],'#B4BFD0',{lw:1.05});F(x,'M-15 3.6C-12 2.2 -10.4 1.4 -8.6 -.4L-5.6 4.4C-9 5 -12 4.8 -15 3.6z','#3A3A50');L(x,'M-5 1.6Q0 2.6 4 0',alpha('#5B6480',.7),.6)},
@@ -153,7 +153,7 @@ function bird(x,who,X,Y,o){const R=BIRD[who],t=o.t!=null?o.t:o.clock!=null?o.clo
   const c=ph*1.6,go=an==='walk'||an==='run',s=sin(c);let up=0,rot=0,hx=0,hy=0,hr=0,wing=0,wsy=1,eyes='open',open=0,sy=1+.014*sin(tt*2.6),sit=0;const f=[0,0],fy=[0,0];
   if(go){const d=.5,len=44/1.6*d;for(const i of[0,1]){const u=((c/TAU+i*.5)%1+1)%1;if(u<d)f[i]=len*(.5-u/d);else{const v=(u-d)/(1-d);f[i]=len*(sm(v)-.5);fy[i]=-2.6*sin(v*PI)}}up=-.8*abs(cos(c));const j=((c/PI)%1+1)%1;hx=2.6*(j<.3?j/.3:1-(j-.3)/.7)-1;if(R.sway)rot=.07*s;if(an==='run'){wing=.8+.6*sin(tt*30);rot+=.16;up-=1}}
   else if(an==='fly'||an==='jump'||an==='shake'){wing=an==='shake'?.5+.5*sin(tt*30):1.5+.9*sin(tt*16);up=an==='shake'?0:-6-2.4*sin(tt*16+1);rot=R.upright?-.1:-.12;if(an!=='shake'){f[0]=f[1]=-2;fy[0]=fy[1]=-3-6}if(an==='jump'){const u=o.p||(tt%1);up=-22*4*u*(1-u);fy[0]=fy[1]=up}open=1}
-  else if(an==='eat'||an==='push'){const j=abs(sin(tt*7));hx=1+2*j;hy=1.5+1.5*j;hr=.12;rot=R.upright?1.15:.8+.12*j}
+  else if(an==='eat'||an==='push'){const j=abs(sin(tt*7));hx=1+2*j;hy=1.5+1.5*j;hr=.12;rot=R.upright?1.15:(R.peck||.8)+.12*j}
   else if(an==='sleep'){sit=1;hy=3;hx=-3;hr=.2;eyes='shut';sy=1+.03*sin(tt*1.6)}
   else if(an==='sit'){sit=1}
   else if(an==='talk'){open=.5+.5*sin(tt*20);hr=.12*sin(tt*7);hy=-abs(sin(tt*7));wing=.2*abs(sin(tt*7))}

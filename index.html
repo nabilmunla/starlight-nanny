@@ -5,69 +5,76 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Starlight Nanny</title>
 <meta name="description" content="Звёздная няня / Starlight Nanny: a cosy time-management game for phones, in Russian and English.">
-<meta name="theme-color" content="#4A1F3D">
+<meta name="theme-color" content="#2B1730">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-title" content="Starlight Nanny">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Lobster&family=Rubik:wght@500;700;900&display=swap">
-<link rel="stylesheet" href="css/style.css?v=200">
+<link rel="stylesheet" href="css/style.css?v=201">
 </head>
 <body>
 <div id="stage">
-<canvas id="g" aria-label="Game"></canvas>
-<div id="top" class="bar" hidden><span id="hLeft"></span><span id="hCoins"></span><button id="bPause" aria-label="Pause">II</button></div>
-<div id="bottom" class="bar" hidden><span id="hHand"></span><span id="hQueue"></span></div>
+<canvas id="g" role="img"></canvas>
+<canvas id="v" width="1" height="1"></canvas>
+<div id="over" hidden></div>
+<div id="top" hidden><button id="bPause" type="button"></button></div>
+<div id="bottom" hidden></div>
 <div id="screen"></div>
 </div>
+<div id="turn"></div>
 <!-- Order: core, save, data, text, rules (data-sim files also run in Node, see tests/load.js), layouts, brushes, art, paintings, frame, sound, scenes, interface, main. -->
-<script src="js/core.js?v=200" data-sim></script>
-<script src="js/save.js?v=200" data-sim></script>
-<script src="js/data/tune.js?v=200" data-sim></script>
-<script src="js/data/days.js?v=200" data-sim></script>
-<script src="js/data/shop.js?v=200" data-sim></script>
-<script src="js/text/story.js?v=200" data-sim></script>
-<script src="js/text/chatter.js?v=200" data-sim></script>
-<script src="js/text/ui.js?v=200" data-sim></script>
-<script src="js/sim/world.js?v=200" data-sim></script>
-<script src="js/sim/engine.js?v=200" data-sim></script>
-<script src="js/sim/chores.js?v=200" data-sim></script>
-<script src="js/sim/family.js?v=200" data-sim></script>
-<script src="js/sim/cook.js?v=200" data-sim></script>
-<script src="js/sim/bedtime.js?v=200" data-sim></script>
-<script src="js/sim/mech-a.js?v=200" data-sim></script>
-<script src="js/sim/mech-b.js?v=200" data-sim></script>
-<script src="js/places/mansion.js?v=200" data-sim></script>
-<script src="js/places/yacht.js?v=200" data-sim></script>
-<script src="js/places/villa.js?v=200" data-sim></script>
-<script src="js/places/train.js?v=200" data-sim></script>
-<script src="js/places/granny.js?v=200" data-sim></script>
-<script src="js/art/kit.js?v=200"></script>
-<script src="js/art/light.js?v=200"></script>
-<script src="js/art/cast.js?v=200"></script>
-<script src="js/art/animals.js?v=200"></script>
-<script src="js/art/stations.js?v=200"></script>
-<script src="js/art/items.js?v=200"></script>
-<script src="js/art/home.js?v=200"></script>
-<script src="js/places/mansion.art.js?v=200"></script>
-<script src="js/places/winter.art.js?v=200"></script>
-<script src="js/places/yacht.art.js?v=200"></script>
-<script src="js/places/villa.art.js?v=200"></script>
-<script src="js/places/train.art.js?v=200"></script>
-<script src="js/places/granny.art.js?v=200"></script>
-<script src="js/render.js?v=200"></script>
-<script src="js/fx.js?v=200"></script>
-<script src="js/audio/synth.js?v=200"></script>
-<script src="js/audio/score.js?v=200"></script>
-<script src="js/audio/sfx.js?v=200"></script>
-<script src="js/scene/player.js?v=200"></script>
-<script src="js/scene/part1.js?v=200"></script>
-<script src="js/scene/part2.js?v=200"></script>
-<script src="js/minis.js?v=200"></script>
-<script src="js/ui/hud.js?v=200"></script>
-<script src="js/ui/screens.js?v=200"></script>
-<script src="js/main.js?v=200"></script>
+<script src="js/core.js?v=201" data-sim></script>
+<script src="js/save.js?v=201" data-sim></script>
+<script src="js/data/tune.js?v=201" data-sim></script>
+<script src="js/data/days.js?v=201" data-sim></script>
+<script src="js/data/shop.js?v=201" data-sim></script>
+<script src="js/text/story.js?v=201" data-sim></script>
+<script src="js/text/chatter.js?v=201" data-sim></script>
+<script src="js/text/ui.js?v=201" data-sim></script>
+<script src="js/sim/world.js?v=201" data-sim></script>
+<script src="js/sim/engine.js?v=201" data-sim></script>
+<script src="js/sim/chores.js?v=201" data-sim></script>
+<script src="js/sim/family.js?v=201" data-sim></script>
+<script src="js/sim/cook.js?v=201" data-sim></script>
+<script src="js/sim/bedtime.js?v=201" data-sim></script>
+<script src="js/sim/mech-a.js?v=201" data-sim></script>
+<script src="js/sim/mech-b.js?v=201" data-sim></script>
+<script src="js/places/mansion.js?v=201" data-sim></script>
+<script src="js/places/yacht.js?v=201" data-sim></script>
+<script src="js/places/villa.js?v=201" data-sim></script>
+<script src="js/places/train.js?v=201" data-sim></script>
+<script src="js/places/granny.js?v=201" data-sim></script>
+<script src="js/art/kit.js?v=201"></script>
+<script src="js/art/light.js?v=201"></script>
+<script src="js/art/cast.js?v=201"></script>
+<script src="js/art/animals.js?v=201"></script>
+<script src="js/art/stations.js?v=201"></script>
+<script src="js/art/items.js?v=201"></script>
+<script src="js/art/home.js?v=201"></script>
+<script src="js/places/mansion.art.js?v=201"></script>
+<script src="js/places/winter.art.js?v=201"></script>
+<script src="js/places/yacht.art.js?v=201"></script>
+<script src="js/places/villa.art.js?v=201"></script>
+<script src="js/places/train.art.js?v=201"></script>
+<script src="js/places/granny.art.js?v=201"></script>
+<script src="js/render.js?v=201"></script>
+<script src="js/fx.js?v=201"></script>
+<script src="js/audio/synth.js?v=201"></script>
+<script src="js/audio/score.js?v=201"></script>
+<script src="js/audio/sfx.js?v=201"></script>
+<script src="js/scene/player.js?v=201"></script>
+<script src="js/scene/part1.js?v=201"></script>
+<script src="js/scene/part2.js?v=201"></script>
+<script src="js/minis.js?v=201"></script>
+<script src="js/ui/hud.js?v=201"></script>
+<script src="js/ui/screens.js?v=201"></script>
+<script src="js/main.js?v=201"></script>
 </body>
 </html>
