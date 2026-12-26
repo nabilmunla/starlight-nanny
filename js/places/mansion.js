@@ -23,8 +23,8 @@ const def={ id:'mansion',
     {room:'garden',at:[200,584],node:'g'}],
   stations:{
     /* nursery */
-    bedM:{kind:'bed',room:'nursery',x:27,y:150,size:[36,64],stand:[0,9],hit:[0,-22,19],bub:[0,-72]},
-    bedR:{kind:'bed',room:'nursery',x:107,y:150,size:[36,64],stand:[0,9],hit:[0,-22,19],bub:[0,-72]},
+    bedM:{kind:'bed',room:'nursery',x:27,y:150,size:[37,49],stand:[0,9],hit:[0,-20,19],bub:[0,-60]},
+    bedR:{kind:'bed',room:'nursery',x:107,y:150,size:[37,49],stand:[0,9],hit:[0,-20,19],bub:[0,-60]},
     crib:{kind:'crib',room:'nursery',x:150,y:150,size:[38,42],stand:[0,9],hit:[0,-20,18],bub:[0,-58]},
     activity:{kind:'activity',room:'nursery',x:24,y:214,size:[38,46],stand:[25,0],hit:[0,-20,17],bub:[2,-64]},
     /* bedroom */
@@ -38,10 +38,10 @@ const def={ id:'mansion',
     /* living room; the shelf hangs over the sofa */
     perch:{kind:'perch',room:'living',x:242,y:320,size:[30,50],stand:[12,9],hit:[0,-34,16],bub:[0,-66]},
     shelf:{kind:'shelf',room:'living',x:292,y:263,z:318.2,size:[42,62],stand:[0,66],hit:[0,-7,17],bub:[0,-34]},
-    vaseshelf:{kind:'vaseshelf',room:'living',x:377,y:316,size:[38,56],stand:[-4,12],hit:[0,-24,18],bub:[0,-66]},
+    vaseshelf:{kind:'vaseshelf',room:'living',x:377,y:316,size:[36,49],stand:[-4,12],hit:[0,-24,18],bub:[0,-66]},
     /* kitchen: each is a piece of one long counter, the painting fills the gaps */
     fridge:{kind:'fridge',room:'kitchen',x:20,y:484,size:[31,63],stand:[5,12],hit:[0,-32,18],bub:[1,-72]},
-    stove:{kind:'stove',room:'kitchen',x:54,y:484,size:[38,47],stand:[0,12],hit:[0,-22,17],bub:[0,-58]},
+    stove:{kind:'stove',room:'kitchen',x:54,y:484,size:[36,42],stand:[0,12],hit:[0,-22,17],bub:[0,-58]},
     warmer:{kind:'warmer',room:'kitchen',x:86,y:484,size:[24,46],stand:[0,12],hit:[0,-26,15],bub:[0,-58]},
     coffee:{kind:'coffee',room:'kitchen',x:117,y:484,size:[26,53],stand:[0,12],hit:[0,-28,15],bub:[0,-64]},
     dish:{kind:'dish',room:'kitchen',x:152,y:484,size:[40,46],stand:[0,12],hit:[0,-20,18],bub:[0,-58]},
@@ -78,7 +78,7 @@ const def={ id:'mansion',
     {id:'table',x:302,y:524,room:'dining',tell:'feet'},{id:'counter',x:110,y:486,room:'kitchen',tell:'giggle'}],
   disguise:{palm:{x:242,y:488,room:'dining'},light:{x:250,y:152,room:'bedroom'},lamp:{x:250,y:152,room:'bedroom'},snowman:{x:162,y:594,room:'garden'}},
   cosy:[],
-  vase:{x:377,y:288,room:'living',cat:[356,316]},
+  vase:{x:377,y:291,room:'living',cat:[359,317.5]},
   slots:{lamp:[381,448],geran:[32,266],mug:[101,453],garland:[8,62,166],catbed:[338,328],radio:[20,421],cuckoo:[325,424]},
   start:[200,540], entry:[200,604], rug:[309,352],
   /* the holes in the painting; light falls in through them */

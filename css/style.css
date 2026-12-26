@@ -53,7 +53,7 @@ button:focus{outline:0}button:focus-visible,input:focus-visible{outline:3px soli
 .scr.out{animation:gone .2s ease both;pointer-events:none}
 @keyframes fade{from{opacity:0}}@keyframes gone{to{opacity:0}}
 .sheet{position:relative;isolation:isolate;width:100%;max-width:352px;padding:26px 20px 20px;display:flex;flex-direction:column;gap:12px;text-align:center;transform-origin:50% -30px;animation:hang .62s cubic-bezier(.25,1.2,.45,1) both}
-@keyframes hang{0%{transform:translateY(-46px) rotate(-3.2deg);opacity:0}45%{transform:none;transform:rotate(1.5deg);opacity:1}72%{transform:rotate(-.6deg)}100%{transform:none}}
+@keyframes hang{0%{transform:translateY(-46px) rotate(-3.2deg);opacity:0}45%{transform:rotate(1.5deg);opacity:1}72%{transform:rotate(-.6deg)}100%{transform:none}}
 .out .sheet{animation:drop .2s ease-in both}@keyframes drop{to{transform:translateY(26px) rotate(1.4deg)}}
 .pop{animation:pop .45s var(--spring) both}@keyframes pop{from{transform:scale(.4);opacity:0}}
 .rise{animation:rise .5s cubic-bezier(.2,.9,.3,1) both}@keyframes rise{from{transform:translateY(24px);opacity:0}}

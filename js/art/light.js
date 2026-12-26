@@ -112,7 +112,6 @@ function build(S,P,clock=0){const first=cur!==S||S.still;if(cur!==S)reset(S,P);c
 function multiply(x,S,P){if(cur!==S||!map)build(S,P,last);x.globalCompositeOperation='multiply';x.imageSmoothingEnabled=true;x.drawImage(map,AREA.x,AREA.y,AREA.w,AREA.h);x.globalCompositeOperation='source-over'}
 
 const mote=()=>SN.spr('glow/mote',4,4,2,2,x=>{x.fillStyle=K.rad(x,0,0,2,[0,'#FFFDF0'],[.35,'rgba(255,248,220,.75)'],[1,'rgba(255,246,214,0)']);x.fillRect(-2,-2,4,4)},4);
-const band=()=>SN.spr('glow/band',60,20,30,10,x=>{x.fillStyle=K.lin(x,-30,0,30,0,[0,'rgba(255,244,200,0)'],[.45,'rgba(255,248,220,.55)'],[.55,'rgba(255,248,220,.55)'],[1,'rgba(255,244,200,0)']);x.fillRect(-30,-10,60,20)},1);
 const fract=v=>v-Math.floor(v);
 function glow(x,S,P,clock=0){const L=at(S.tod),dark=S.dark||0,rain=S.rain||0,sun=L.sun*(1-rain)*(1-dark);x.globalCompositeOperation='screen';
   if(sun>.02){x.globalAlpha=Math.min(1,sun);for(const s of shafts)x.drawImage(s.c,s.x,s.y,s.W,s.h);
@@ -124,13 +123,10 @@ function glow(x,S,P,clock=0){const L=at(S.tod),dark=S.dark||0,rain=S.rain||0,sun
     x.save();x.beginPath();x.rect(r.x-2,r.y-1,r.w+4,r.h+2);x.clip();
     x.globalAlpha=Math.min(1,.52*v);SN.put(x,K.glow(o.g||48,o.col||'#FF9A45'),o.x,o.y);x.globalAlpha=Math.min(1,.85*v);SN.put(x,K.glow(o.g?o.g*.3:16,'#FFF0C8'),o.x,o.y);x.restore()});
   if(P.fire){const f=fireOn(S,P)*(.8+.12*Math.sin(clock*9)+.08*Math.sin(clock*14.3))*lerp(.35,.85,Math.max(L.lamp,dark));if(f>.02){x.globalAlpha=f*.6;SN.put(x,K.glow(44,'#FF8A3C'),P.fire.x,P.fire.y);x.globalAlpha=f*.7;SN.put(x,K.glow(16,'#FFE0A0'),P.fire.x,P.fire.y+1)}}
-  if(dark>.02){x.globalAlpha=dark*.45;SN.put(x,K.glow(58,'#FF9A45'),S.n.x+6*S.n.dir,S.n.y-20);x.globalAlpha=dark*.8;SN.put(x,K.glow(15,'#FFF0C8'),S.n.x+9*S.n.dir,S.n.y-18);
-    /* messes keep a thin warm rim */
-    const g=K.glow(20,'#FFB45E');for(const t of S.items){x.globalAlpha=dark*(.42+.1*Math.sin(clock*2+t.x));SN.put(x,g,t.x,t.y-5)}}
-  /* a shining room */
+  if(dark>.02){x.globalAlpha=dark*.45;SN.put(x,K.glow(58,'#FF9A45'),S.n.x+6*S.n.dir,S.n.y-20);x.globalAlpha=dark*.8;SN.put(x,K.glow(15,'#FFF0C8'),S.n.x+9*S.n.dir,S.n.y-18);}   // the warm rim of messes in the dark is drawn by fx.js
+  /* a shining room grows lighter for a moment; the band that crosses it belongs to fx.js */
   for(const r of P.rooms){const s=S.rooms[r.id];if(!s)continue;const a=(S.now==null?S.t:S.now)-s.shineAt;if(a<0||a>1.6)continue;const p=a/1.6,e=Math.sin(p*3.1416);
-    x.save();x.beginPath();x.rect(r.x,r.y,r.w,r.h);x.clip();x.globalAlpha=e*.14;x.fillStyle='#FFF0C0';x.fillRect(r.x,r.y,r.w,r.h);x.globalAlpha=e*.85;
-    x.translate(r.x-60+p*(r.w+120),r.y+r.h/2);x.rotate(.32);x.scale(1.1,r.h/10);SN.put(x,band(),0,0);x.restore()}
+    x.save();x.beginPath();x.rect(r.x,r.y,r.w,r.h);x.clip();x.globalAlpha=e*.14;x.fillStyle='#FFF0C0';x.fillRect(r.x,r.y,r.w,r.h);x.restore()}
   x.globalAlpha=1;if(P.art&&P.art.glow)P.art.glow(x,S,L,clock);
   x.globalAlpha=1;x.globalCompositeOperation='source-over'}
 

@@ -127,7 +127,9 @@ function pass(x,added){for(let i=0;i<MAX;i++){const p=POOL[i];if(!p.on||p.t<0||p
     if(p.fly){const e=SN.ease.io(u);X=p.x0+(p.tx-p.x0)*e+sin(u*9+p.ph)*4;Y=p.y0+(p.ty-p.y0)*e-sin(u*3.1416)*20;k*=1-.35*u}else if(p.sway)X+=sin(p.t*2.4+p.ph)*p.sway*min(1,p.t);
     const pop=p.t<.22?SN.ease.back(p.t/.22):1;o1.sx=k*pop*(p.spin?Math.abs(cos(p.t*7))*.8+.2:1);o1.sy=k*pop;o1.rot=p.rot;o1.a=p.a*min(1,p.t/.12)*min(1,(1-u)*2.6);SN.put(x,spr(p.s),X,Y,o1)}}
 /* light that the night must not swallow: things that glow, and the warm edge of messes when the lights are out */
-function lights(x,S){for(const t of S.pops)if(t.glow)SN.items.aura(x,t,time);if(!(S.dark>.15))return;ro.a=min(1,S.dark*1.3)*(.78+.12*sin(time*2.4));for(const t of S.items){ro.v=t.v;SN.items.rim(x,t.k,t.x,t.y,ro)}}
+function lights(x,S){for(const t of S.pops)if(t.glow)SN.items.aura(x,t,time);if(!(S.dark>.15))return;const al=min(1,S.dark*1.3)*(.78+.12*sin(time*2.4));for(const t of S.items){ro.v=t.v;ro.a=over(S.n,t)||S.npc.some(p=>over(p,t))?al*.2:al;SN.items.rim(x,t.k,t.x,t.y,ro)}}
+/* somebody stands in front of it */
+const over=(p,t)=>!p.hidden&&p.y>t.y&&p.y-t.y<46&&Math.abs(p.x-t.x)<17;
 const ro={v:0,a:1};
 function draw(x){if(cur&&SN.fx.lights&&x.canvas.id==='g'&&cur.phase!=='over')lights(x,cur);
   if(bands.length||live){x.save();x.globalCompositeOperation='lighter';

@@ -411,7 +411,7 @@ const PAP=n=>H['p'+n]||(H['p'+n]=SN.spr('item/pap/'+n,40,40,20,38,x=>{IW=1.2;con
   const y=tim&&!s?-8:-17;R(x,-7.6,y-5,15.2,9.6,1.8,'#3E4657',{under:0});R(x,-3,y-7,6,2.6,.8,'#5E6B80',{under:0,lw:IW*.8});E(x,0,y-.2,4,4,'#A9DDEB',{under:0});E(x,0,y-.2,1.9,1.9,'#2E3A58',{lw:IW*.5,under:0});F(x,el(5.4,y-3,1),'#E9334E');W(x,`M-1.8 ${y-1.6}q.6 -1.2 1.8 -1.4`,.9,1);
   for(const q of[-1,1])E(x,q*8,y+.6,2.3,2.6,'#FFDCC0',{under:0,lw:IW*.9})}));
 const pap=(x,S,t,clock)=>{const up=t.up==null?1:SN.clamp(t.up,0,1),s=S&&S.P&&S.P.rooms.some(r=>r.id==='deck'),k=(t.who==='tim'?'tim':t.v|0)+(s?'/s':'/');if(up<=0)return;
-  const e=SN.ease.out(up);x.save();x.beginPath();x.rect(t.x-24,t.y-64,48,64);x.clip();SN.put(x,PAP(k),t.x+Math.sin(clock*2.2+t.x)*.8,t.y+8-e*28,opt(1,1,Math.sin(clock*1.7+t.x)*.04,1));x.restore()};
+  const e=SN.ease.out(up);x.save();x.beginPath();x.rect(t.x-24,t.y-64,48,64);x.clip();SN.put(x,PAP(k),t.x+Math.sin(clock*2.2+t.x)*.8,t.y+8-e*20,opt(1,1,Math.sin(clock*1.7+t.x)*.04,1));x.restore()};
 const P0={};                                                         // one reusable option object: nothing is made per frame
 const opt=(sx,sy,rot,a)=>{P0.sx=sx;P0.sy=sy;P0.rot=rot;P0.a=a;return P0};
 SN.items={O,ICONS:I,TOOLS:T,brush:{el,S,E,R,L,F,W,rope,star,heart,at,use,eyes,blush,steam,dots,bars,cube,wheel,sock,rocket,carryBasket,paw2,ink(v){if(v)IW=v;return IW}},
@@ -427,7 +427,7 @@ SN.items={O,ICONS:I,TOOLS:T,brush:{el,S,E,R,L,F,W,rope,star,heart,at,use,eyes,bl
     if(t.who){SN.cast.draw(x,t.who,t.x,t.y,t);return}
     SN.put(x,messSprite(vname(t.k,t.v)),t.x,t.y-Math.abs(Math.sin(clock*1.6))*1.2)},
   /* its light, which must not be dimmed by the night: fx.js draws it last */
-  aura(x,t,clock){const g=.55+.2*Math.sin(clock*3.1);x.save();x.globalCompositeOperation='lighter';SN.put(x,K.glow(26,'#FFB85A'),t.x,t.y-9,opt(1,1,0,g));x.restore();
+  aura(x,t,clock){const g=.3+.12*Math.sin(clock*3.1);x.save();x.globalCompositeOperation='lighter';SN.put(x,K.glow(26,'#FFB85A'),t.x,t.y-9,opt(1,1,0,g));x.restore();
     for(let i=0;i<3;i++){const u=(clock*.45+i/3)%1,a=i*2.1+t.x,z=Math.sin(u*3.1416)*.7;SN.put(x,glint(),t.x+Math.cos(a)*13,t.y-6-u*16,opt(z,z,u,Math.min(1,z*1.5)))}},
   rim(x,k,X,Y,o={}){SN.put(x,rimSprite(vname(k,o.v)),X,Y,o.a==null||o.a===1?undefined:opt(1,1,0,o.a))},
   size(k,v){return O[vname(k,v)]},
