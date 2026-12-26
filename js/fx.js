@@ -188,5 +188,4 @@ on('shove',({thing:t})=>t&&add('puff',t.x,t.y,{n:4,k:.8}));
 on('inspect',({ok,npc:p})=>{if(p&&ok)add('star',p.x,near(p))});
 on('guest',({state,npc:p})=>{if(p&&(state==='tea'||state==='gossip'))add('heart',p.x,near(p))});
 on('stir',({S,level})=>{if(level<100)return;const p=S.npc.find(q=>q.who==='dasha'&&q.asleep)||S.npc.find(q=>q.asleep);if(p)add('bang',p.x,p.y-H1(p.who)*.7)});
-on('refuse',({S,why})=>word(SN.t('say.'+why),S.n.x,S.n.y-H1(S.who)-10));
 })(globalThis.SN=globalThis.SN||{});
