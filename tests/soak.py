@@ -379,7 +379,7 @@ def reloads(g):
         # the scene after an earlier day, if it was never seen, comes first; then the room. (Nothing may lie open when the next day begins)
         click(pg, '#bPlay', tag); wait(pg, "SN.screens.open==='room'||SN.scene.id", tag)
         if pg.evaluate('SN.scene.id'):
-            if not pg.evaluate("SN.days.some(s=>s.scene&&s.scene.post===SN.scene.id&&s.n<=SN.save.d.done)"): bad(f'{tag}: {pg.evaluate("SN.scene.id")} is not owed')
+            if not pg.evaluate("SN.days.some(s=>s.scene&&s.scene.post===SN.scene.id&&Math.floor(s.n)<=SN.save.d.done)"): bad(f'{tag}: {pg.evaluate("SN.scene.id")} is not owed')
             click(pg, '#bSkip', tag); wait(pg, "SN.screens.open==='room'&&!document.getElementById('scene')", tag)
     # in a scene before a day: shown again
     pg.evaluate("SN.test.unlockAll(40);const d=SN.save.d;d.done=10;d.relaxed=false;d.seen={room:1};SN.save.write();SN.flow.begin('d11')"); pg.wait_for_timeout(900); n += 1
@@ -392,7 +392,7 @@ def reloads(g):
     for day, sid, num in (('d3', 's02', 3), ('d40', 's27', 40)):
         tag = f'reload in {sid}, after day {num}'; pg.reload(); ready(pg)
         if not open_day(pg, day, tag): continue
-        if num == 40: pg.evaluate("SN.sim.result&&SN.emit('over',{S:SN.flow.S,result:SN.sim.result(SN.flow.S)})")   # the finale comes before the paper, and __drive would skip it
+        if num == 40: pg.evaluate("async()=>{await __drive({until:5});SN.emit('over',{S:SN.flow.S,result:SN.sim.result(SN.flow.S)})}")   # the finale comes before the paper, and __drive would skip it
         else: pg.evaluate('o=>__drive(o)', {}); wait(pg, "!!document.getElementById('bNext')", tag); pg.wait_for_timeout(300); click(pg, '#bNext', tag)
         if not wait(pg, f"SN.scene.id==='{sid}'", tag): continue
         pg.wait_for_timeout(600); n += 1

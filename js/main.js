@@ -165,7 +165,7 @@ const flow=SN.flow={
     if(d.flags.v1&&d.done){B.old({n:Math.min(40,d.done+1),first(){d.done=0;d.flags.v1=0;SN.save.write();flow.enter()},on(){d.flags.v1=0;SN.save.write();flow.enter()}});return}
     if(d.relaxed==null){B.clock(v=>{d.relaxed=v;SN.save.write();flow.enter()});return}
     /* the page was closed between a day and the scene after it: the scene is still owed, the latest one first (the finale). t: played here, not in version 1 */
-    const l=SN.days.filter(s=>s.scene&&s.scene.post&&!d.seen[s.scene.post]&&(main(s)?s.n<=d.done:d.half[s.id])&&(d.days[s.id]||{}).t).sort((a,b)=>b.n-a.n)[0];if(l){scene(l.scene.post,()=>{if(l.n===40){D().flags.end=1;SN.save.write()}flow.room()});return}
+    const l=SN.days.filter(s=>s.scene&&s.scene.post&&!d.seen[s.scene.post]&&Math.floor(s.n)<=d.done&&(d.days[s.id]||{}).t).sort((a,b)=>b.n-a.n)[0];if(l){scene(l.scene.post,()=>{if(l.n===40){D().flags.end=1;SN.save.write()}flow.room()});return}
     if(d.done||Object.keys(d.days).length&&d.seen.room)flow.room();else flow.begin('d1')},
   room(){mode='room';newer();const d=D(),n=next();awake(false);SN.hud.show(false);if(back!=='room')melt(()=>{back='room'});if(SN.audio.stats().track!=='title')SN.audio.track(radio('title'),{fade:1});
     const ch=B.FIRST.filter((f,i)=>i&&d.done>=f-1).length,count=['finds','photos','tricks'].reduce((s,k)=>s+Object.keys(d[k]).length,0),h=[['d8h',8],['d20h',20]].find(([id,n])=>d.done>=n&&!d.half[id]&&DAY(id)),first=!d.seen.room,post=!first&&ch>(d.seen.map||1),told=d.seen.gift|0,gift=!first&&GIFTS[told]&&d.done>=GIFTS[told][0]&&'gift.'+GIFTS[told][1];
