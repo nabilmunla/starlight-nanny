@@ -69,7 +69,7 @@ const B=T.b=Object.assign({
   mous:{first:8, every:13},
   /* DESIGN 7.22 has the proportions; k makes a chore every few seconds matter: plates one after the other wake
      anybody, picking up socks between them does not. all = the same with a whole family about */
-  quiet:{k:3, all:4, drain:4, back:40, freeze:3, coffee:6, warn:70, helper:1, pet:[16,24], hush:6, call:20},
+  quiet:{k:2, all:4, drain:4, back:40, freeze:3, coffee:6, warn:70, helper:1, pet:[16,24], hush:6, call:20},
   apple:{first:2, every:5, most:9}, hen:{run:130, sp:15, claps:3}, wood:40, scrub:2,
   dough:{sec:3, each:5, helper:1.5, stay:15, rest:12, boil:8, eat:9}, hunt:40,
   tree:{hang:.4, warn:8, loose:5, rest:10}, midnight:{from:45},

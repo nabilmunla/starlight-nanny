@@ -11,7 +11,7 @@ const M=SN.places.mansion,A=M.art,P=SN.places['mansion-winter'];if(!A||!P)return
 const R0=s=>SN.rng('winter'+s), part=n=>A.parts.find(f=>f.name===n), room=id=>P.rooms.find(r=>r.id===id), win=id=>P.windows.find(w=>w.room===id);
 const dot=(x,X,Y,r,c)=>{x.fillStyle=c;x.beginPath();x.arc(X,Y,r,0,TAU);x.fill()};
 const starD=(X,Y,r,q=.46)=>{let d='';for(let k=0;k<10;k++){const a=k*.6283-1.5708,z=k%2?r*q:r;d+=(k?'L':'M')+(X+cos(a)*z).toFixed(2)+' '+(Y+sin(a)*z).toFixed(2)}return d+'z'};
-const s1=(n,w,h,ax,ay,f)=>SN.spr('mansion-winter/'+n,w,h,ax,ay,f);
+const s1=(n,w,h,ax,ay,f,q)=>SN.spr('mansion-winter/'+n,w,h,ax,ay,f,q);
 const cv=(w,h)=>{const c=document.createElement('canvas');c.width=Math.ceil(w);c.height=Math.ceil(h);return c};
 const FIR='#2F6B52', SNOW='#E6EDF8', SHADE='#A3B2DA', GOLD='#E2B45C', RED='#B8414F', INK='#4A1F3D';
 
@@ -192,7 +192,9 @@ function roofX(x){const f=part('roof');f&&f(x);const R=R0('roof');
 
 /* ================= pictures ================= */
 const both=(n,extra)=>{const f=part(n);return(x,o)=>{x.save();f(x,o);x.restore();x.save();extra(x,o);x.restore()}};
-const parts=[besideX,both('shell',hallX),both('nursery',nurseryX),both('bedroom',bedroomX),both('bath',bathX),both('living',livingX),both('kitchen',kitchenX),both('dining',diningX),lawnX(-40,240),lawnX(200,240),trunkX,gardenX,streetX,roofX];
+/* room and trimmings are separate steps, so that no step is long while a scene is playing */
+const pair=(n,extra)=>[part(n),extra];
+const parts=[besideX,...pair('shell',hallX),...pair('nursery',nurseryX),...pair('bedroom',bedroomX),...pair('bath',bathX),...pair('living',livingX),...pair('kitchen',kitchenX),...pair('dining',diningX),lawnX(-40,240),lawnX(200,240),trunkX,gardenX,streetX,roofX];
 /* lamps, ferns and the stool hang and stand where they did; blossom and roses (at the edges) are cut off */
 const cut=x=>{x.beginPath();x.rect(4,112,382,452);x.clip()};
 function front(x,o){x.save();cut(x);A.front(x,o);x.restore();cherryX(x)}
@@ -301,9 +303,13 @@ function live(x,S,clock){if(seen!==S){seen=S;view_=Object.create(S)}view_.clockH
 /* ================= light of many small lamps ================= */
 const FW=[[70,-72,'#FFB45E'],[318,-84,'#7FD0F0'],[132,-98,'#FF8FA6'],[268,-60,'#B8F09A'],[24,-40,'#FFE08A'],[378,-46,'#E9A0FF']];
 const burst=(c,k)=>SN.spr('mansion-winter/fw'+k,92,92,46,46,g=>{const R=R0('fw'+k);for(let i=0;i<64;i++){const a=R()*TAU,r=44*Math.pow(R(),.38),X=cos(a)*r,Y=sin(a)*r;path(g,`M${X*.72} ${Y*.72-1}L${X} ${Y}`,null,lin(g,X*.72,Y*.72,X,Y,[0,al(c,0)],[1,al(c,.8)]),.8);const q=.8+R()*.7;g.fillStyle=rad(g,X,Y,q*2,[0,'#FFFDF0'],[.35,lt(c,.25)],[1,al(c,0)]);g.fillRect(X-q*2,Y-q*2,q*4,q*4)}g.fillStyle=rad(g,0,0,30,[0,al(c,.4)],[1,al(c,0)]);g.fillRect(-30,-30,60,60)},1.8);
+/* nearly two hundred lamps: their light is painted once, in strips of one string and one phase, and only the strips twinkle */
+const STRIPS=(()=>{const m=new Map();for(const l of BULB){const k=[l.room,l.room==='hall'?(l.y<222?0:l.y<392?1:2):l.room==='living'?(l.y>250?1:0):l.room==='out'?(l.y>50?l.x<200?0:1:2):0,l.p].join();if(!m.has(k))m.set(k,{p:l.p,r:l.room==='hall'?5:6.4,l:[]});m.get(k).l.push(l)}
+  return[...m.values()].map(g=>{const X=g.l.map(l=>l.x),Y=g.l.map(l=>l.y),q=g.r+1;g.x=Math.min(...X)-q;g.y=Math.min(...Y)-q;g.w=Math.max(...X)+q-g.x;g.h=Math.max(...Y)+q-g.y;return g})})();
+const strip=(g,i)=>s1('gl'+i,g.w,g.h,0,0,x=>{x.globalCompositeOperation='lighter';for(const l of g.l){const X=l.x-g.x,Y=l.y-g.y,c=LC[l.c];x.fillStyle=rad(x,X,Y,g.r,[0,lt(c,.3)],[.3,al(c,.45)],[.7,al(c,.1)],[1,al(c,0)]);x.fillRect(X-g.r,Y-g.r,2*g.r,2*g.r)}},1.6);
 const glow0=A.glow;
 function glow(x,S,L,clock){glow0(x,S,L,clock);const dark=S.dark||0,over=S.phase==='over',b=(over?.3:1)*(1-dark*.97)*(.36+.64*L.lamp);
-  if(b>.03){for(let i=0;i<BULB.length;i++){const l=BULB[i];if(SN.render.low&&i%2)continue;x.globalAlpha=b*(l.room==='out'?.95:.8)*(.66+.34*sin(clock*1.5+l.p*3.14+i*.21));SN.put(x,K.glow(l.room==='hall'?5:6.4,LC[l.c]),l.x,l.y)}
+  if(b>.03){for(let i=0;i<STRIPS.length;i++){const g=STRIPS[i];x.globalAlpha=b*.86*(.72+.28*sin(clock*1.5+g.p*3.14+i*.5));SN.put(x,strip(g,i),g.x,g.y)}
     const t=S.st.tree;if(t&&!(t.fallen>.02)){const a=t.sway?sin(clock*5)*.09*Math.abs(t.sway):0,ca=cos(a),sa=sin(a);x.globalAlpha=b*.4;SN.put(x,K.glow(46,'#FFB25E'),t.x,t.y-32);for(let i=0;i<TL.length;i++){const[X,Y]=TL[i];x.globalAlpha=b*(.72+.28*sin(clock*2+i*1.9));SN.put(x,K.glow(6.4,LC[i%5]),t.x+X*ca-Y*sa,t.y+X*sa+Y*ca)}x.globalAlpha=b*(.7+.12*sin(clock*2.4));SN.put(x,K.glow(13,'#FFDf94'),t.x-(-76)*sa,t.y-76*ca)}
     if(!onTable(S)&&!/eat|served|candles|plates/.test(S.st.table&&S.st.table.state)){x.globalAlpha=b*.8;for(const q of[-7.2,7.2])SN.put(x,K.glow(8,'#FFB45E'),302+q,484.6)}}
   /* twelve o'clock: the sky joins in, and the windows with it */

@@ -25,6 +25,10 @@ const off=s=>new OfflineAudioContext(2,Math.round(s*44100),44100);
 async function renderTrack(name,sec,mood,script){const c=off(sec),E=K.attach(c),vs=spy(E),P=new SN.score.Player(E,{log:1});Object.assign(P.mood,mood||{});P.start(name,.05,0,{seed:'test'});
   for(const s of script||[]){P.pump(s.t);if(s.mood)Object.assign(P.mood,s.mood);if(s.track)P.play(s.track,{fade:s.fade,at:s.t})}
   P.pump(sec);const v=crowd(vs),dropped=E.dropped,o=b64(await c.startRendering());return Object.assign(o,{log:P.log,voices:v,notes:vs.length,dropped})}
+/* the written notes alone, without sound: how soon do four bars come back exactly? seconds, or null */
+function comesBack(name,mood){const g=()=>({gain:{setValueAtTime(){},linearRampToValueAtTime(){},value:1}}),E={ctx:{currentTime:0},voices:[],tone:{frequency:{setTargetAtTime(){}}},deck:()=>({g:g(),f:g(),strips:{},mix:{}}),drop(){},note:()=>({})};
+  const P=new SN.score.Player(E,{log:1});Object.assign(P.mood,mood||{});P.start(name,0,0,{seed:'t'});P.pump(420);const L=P.log,k=L.map(b=>JSON.stringify([b.ch[0][1],b.notes.map(n=>n.slice(0,5)).sort()])),seen={};let m=null;
+  for(let i=0;i<k.length-3;i++){const q=k.slice(i,i+4).join();if(seen[q]!=null){const d=L[i].t-L[seen[q]].t;if(m==null||d<m)m=d}seen[q]=i}return m}
 async function renderFx(name,n){const X=K.X[name],c=off(name==='strokes'?16:name==='chain33'?5:4),E=K.attach(c),d={g:E.fxIn,f:E.farFx,strips:{},mix:{}};
   if(SN.score.M[name])K.motif(E,d,0,name,.05);else if(name==='chime')for(let i=0;i<8;i++)K.ring33(E,d,0,i,[2,5,9],.05+i*.4);else if(name.startsWith('say:'))K.murmur(E,name.slice(4),20,.05,0);
   else if(X.loop)E.shot(K.painted(X,name,0),{t:.02,v:X.g,loop:true});else{X.i=(n||0)-1;K.perform(E,d,0,name,{},.05)}

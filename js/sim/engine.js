@@ -61,7 +61,9 @@ function begin(spec,o={}){
   for(const r of P.rooms)S.rooms[r.id]={n:0,day:0,shineAt:-99,shines:0,warm:0,lamp:1};
   for(const id in P.stations){const d=P.stations[id],s=S.st[id]={id,type:'station',k:d.kind,x:d.x,y:d.y,room:d.room,state:'idle',n:0,t:0,d:0,dirty:0,ring:0,bubble:null};
     s.def=SN.stationKinds[d.kind]||{}}
-  S.busy=shuffle(S,P.rooms.filter(r=>!r.out&&W.open(S,r.id)).map(r=>r.id)).slice(0,T.busy.rooms);
+  /* today's busy rooms are neighbours, and tomorrow's are others */
+  const mid=r=>({x:r.x+r.w/2,y:r.floor[1]-4}),l=shuffle(S,P.rooms.filter(r=>!r.out&&W.open(S,r.id)));
+  const a=l[0];S.busy=l.map(r=>[r===a?-1:W.dist(P,mid(a),mid(r)),r.id]).sort((p,q)=>p[0]-q[0]).slice(0,T.busy.rooms).map(e=>e[1]);
   S.on=Object.values(SN.mechs).filter(m=>!m.on||m.on(spec,S)).reverse();
   for(const who of spec.cast||[])person(S,who);
   for(const id in S.st)if(S.st[id].def.init)S.st[id].def.init(S,S.st[id]);
@@ -123,12 +125,12 @@ function mess(S,force){let l=S.spec.spawn.kinds.slice();
 /* is there anything the player could do this second? */
 function actionable(S){if(S.n.job||(S.q.length&&!S.n.idle)||(S.n.carry&&!S.n.idle))return true;
   for(const i of S.items)if(!i.free)return true;
-  for(const p of S.npc)if(p.need||p.instant)return true;
+  for(const p of S.npc)if(p.need||p.instant||p.tied)return true;
   for(const p of S.pops)if(!p.free)return true;
   for(const id in S.st)if(S.st[id].dirty||S.st[id].bubble)return true;
   return false}
 function director(S,dt){
-  if(S.toSpawn>0&&open(S)<T.flow.keep)S.nextSpawn=Math.min(S.nextSpawn,T.flow.soon);     // a quick pair of hands is never left without work
+  if(S.toSpawn>0&&open(S)<(S.toSpawn>T.flow.last?T.flow.keep:1))S.nextSpawn=Math.min(S.nextSpawn,T.flow.soon);     // a quick pair of hands is never left without work
   if(S.toSpawn>0&&(S.nextSpawn-=dt)<=0)S.nextSpawn=open(S)<T.mess&&mess(S)?S.spec.spawn.every*(.8+S.rnd()*.4):1;
   if(S.wait.length&&(S.waitT=(S.waitT||0)-dt)<=0){S.waitT=.5;if(open(S)<T.mess){const w=S.wait.shift();if(!spawn(S,w.k,w.o))S.wait.push(w)}}
   for(const e of S.events)if(S.t>=e.at){tell(S,'event',e.e);e.at=e.e.every?S.t+e.e.every:Infinity}
@@ -160,7 +162,7 @@ function send(S,p,to,sp){p.path=W.route(S.P,p,to);p.run=sp||0;p.seat=null;p.pose
 function pay(S,n,thing){if(!n)return;S.coins=Math.max(0,S.coins+n);E('pay',S,{n,thing:thing||null})}
 /* something is finished. o: pay, n (how many things at once), who */
 function chore(S,th,o={}){const who=o.who||S.who,mine=who===S.who,c=S.chain,n=o.n||1,d=SN.itemKinds[th.k]||th.def||{};
-  let coins=mine?(o.pay!=null?o.pay:d.pay||2):0;
+  let coins=mine?Math.round((o.pay!=null?o.pay:d.pay||2)*T.wage):0;
   for(const m of S.on)if(m.pay&&coins)coins=m.pay(S,th,coins);
   S.coins+=coins;S.stats.chores+=n;if(!mine)S.stats.helped=(S.stats.helped||0)+n;
   if(mine){c.n=c.n&&c.gap<=gap(S)?c.n+1:1;c.gap=0;c.best=Math.max(c.best,c.n);S.stats.chain=c.best}
@@ -206,7 +208,7 @@ function stand(S,b,th){
 const alive=(S,th)=>th.type==='item'?S.items.includes(th):th.type==='npc'?S.npc.includes(th)&&!!(th.need||th.offer):th.type==='pop'?S.pops.includes(th):true;
 /* she walks from toy to toy, and runs when the way is long or the list is */
 const hurries=(S,b)=>b.path.length>0&&!S.spec.walk&&(S.q.length>=T.run.queue||b.far>T.run.far);
-const speed=(S,b)=>b===S.n?((S.spec.walk||T.walk)+T.shoes*level(S,'shoes'))*(b.hurry?T.run.k:1)*(b.boost>0?T.coffee.k:1)*(b.spring>0?T.chain.springK:1)*b.pace:(b.run||b.sp)*b.pace;
+const speed=(S,b)=>b===S.n?Math.min(T.run.top,((S.spec.walk||T.walk)+T.shoes*level(S,'shoes'))*(b.hurry?T.run.k:1)*(b.boost>0?T.coffee.k:1)*(b.spring>0?T.chain.springK:1))*b.pace:(b.run||b.sp)*b.pace;
 function walk(b,sp,dt){let d=sp*dt,went=0;b.climb=0;
   while(d>1e-9&&b.path.length){const q=b.path[0],k=q.link==='ladder'?T.ladder:q.link==='hall'?T.hall:1,dx=q.x-b.x,dy=q.y-b.y,m=hyp(dx,dy),can=d*k;if(Math.abs(dx)>1)b.dir=dx>0?1:-1;if(q.link==='ladder')b.climb=1;
     if(m<=can){b.x=q.x;b.y=q.y;b.path.shift();d-=m/k;went+=m}else{b.x+=dx/m*can;b.y+=dy/m*can;went+=can;d=0}}
@@ -404,10 +406,13 @@ function handsAfter(S){let H=S.n.carry;const Z=undefined;
   for(const o of S.q){const k=H?H.k:null,d=o.type==='item'?SN.itemKinds[o.k]||{}:null;
     if(d&&d.take){if(k&&k!==d.take)return Z;H={k:d.take,n:(H?H.n:0)+1,list:(H&&H.list||[]).concat(o.k)}}
     else if(d||o.type==='station'&&o.dirty)continue;
-    else if(o.type==='npc'){if(o.need==='bored'||o.need==='cuddle'||o.need==='tantrum'||o.need==='dark'||o.need==='bed')continue;
+    else if(o.type==='pop'){if(/^(gift|jam|bear|scarf|suitcase|garland|shirt)$/.test(o.k)||k&&o.k!=='lantern')return Z;continue}
+    else if(o.type==='npc'){if(o.tied||o.hen)continue;if(o.need==='tea'&&k==='tea'){H=H.n>1?{k:'tea',n:H.n-1,list:[]}:null;continue}
+      if(o.need==='bored'||o.need==='cuddle'||o.need==='tantrum'||o.need==='dark'||o.need==='bed')continue;
       if(o.need==='bottle'&&k==='bottle')H=null;else if(o.need==='nappy'&&!k)H={k:'trash',n:1,list:['nappy']};else return Z}
     else if(o.type!=='station')return Z;
     else if(o.k==='coffee')continue;
+    else if(o.k==='kettle'&&!k&&S.m.tea){const w=S.npc.filter(p=>p.need==='tea').length;if(!w)return Z;H={k:'tea',n:Math.min(w,cap(S,'tea')),list:[]}}
     else if(k==='clothes'&&(o.k==='washer'||o.k==='washtub')||k==='trash'&&o.k==='bin'||k==='basket'&&!H.wet&&!H.stiff&&o.k==='wardrobe'||k==='glass'&&(o.k==='sink'||o.k==='dish')||k==='food'&&o.k==='stove'||k==='plates'&&o.k==='dish'||k==='dinner'&&o.k==='table')H=null;
     else if(!k&&o.k==='dryer'&&o.state==='done')H={k:'basket',n:o.n,list:[]};
     else if(!k&&o.k==='washer'&&o.state==='done'&&!st(S,'line'))continue;
@@ -429,13 +434,16 @@ function choose(S,skip,C){const last=S.q[S.q.length-1],from=last||S.n;let best=n
     if(th.type==='item'&&!C&&!plain(th)&&S.items.some(i=>i.room===th.room&&plain(i)&&!i.free&&!S.q.includes(i)))d+=70;
     if(urgent&&th.type==='item'&&!plain(th))d+=150;
     if(th.type==='station'){if(th.k==='coffee'){if(S.n.boost>0||S.left<6||C)return;d+=30}
-      else if(((th.k==='washer'||th.k==='washtub')&&more('clothes'))||(th.k==='bin'&&more('trash')))d+=250;
+      else if(((th.k==='washer'||th.k==='washtub')&&more('clothes'))||(th.k==='bin'&&more('trash'))||(th.k==='stove'&&C&&C.k==='food'&&S.items.some(i=>(SN.itemKinds[i.k]||{}).take==='food'&&!S.q.includes(i)&&Array.isArray(act(S,S.who,i)))))d+=250;
       else if(th.warn||th.k==='warmer')d*=.3;else if(C&&!th.dirty)d*=.6}
     if(d<bs){bs=d;best=th}};
-  for(const p of S.npc)if(p.need)try1(p);for(const p of S.pops)try1(p);
+  for(const p of S.npc)if(p.need||p.tied)try1(p);for(const p of S.pops)try1(p);
   if(S.phase==='day')for(const i of S.items)if(!i.free)try1(i);
   for(const id in S.st)try1(S.st[id]);
   return best}
+
+/* how much was carried in one go, for the hearts */
+SN.on('pick',({S,carry:c})=>{if(S&&c&&S.n.carry===c)S.stats['carry_'+c.k]=Math.max(S.stats['carry_'+c.k]||0,c.n||1)});
 
 SN.sim={begin,step,tap,swipe,at,hit,unqueue,clear,act,spawn,trouble,pay,chore,result,hint,
   hold(S){S.held++},free(S){S.held=Math.max(0,S.held-1)},

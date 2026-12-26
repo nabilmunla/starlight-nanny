@@ -206,10 +206,10 @@ piece('villa',{place:1,bpm:88,beats:4,key:'C',swing:.55,tr:-5,
     if(w>=2)c.sing('bass','bass',{v:.56});
     if(w>=3)c.comp('guitar',[[.5,.9,.34],[1,.9,.4],[2.5,.9,.36],[3,.9,.4]],{n:3,lo:55,hi:69,strum:.012});
     if(w>=4)c.hit('tap',[[1,.9],[3,1],[3.5,.35]],.36);
-    c.comp('piano',w>=3?[[0,1.8,.36,'l'],[2,1.6,.32,'h']]:[[0,1.9,.4,0],[.5,1.4,.32,1],[1,2.8,.34,2],[2.5,1.4,.3,1]],{n:3,lo:55,hi:69});
+    c.comp('piano',w>=3?[[0,1.8,.36,'l'],[2,1.6,.32,'h']]:c.pass%2?[[0,1.9,.4,0],[1,1.8,.34,1],[1.5,2,.33,2],[3,.9,.3,1]]:[[0,1.9,.4,0],[.5,1.4,.32,1],[1,2.8,.34,2],[2.5,1.4,.3,1]],{n:3,lo:55,hi:69});
     if(!c.m.sing)return;
     if(id==='V'){c.sing(p%2?'alt':'two',w>=2&&p<2?'vibes':'piano',{v:.42,part:'fill',ring:1.8});return}
-    const lead=w>=5?(id==='B'?'clarinet':['clarinet','piano','vibes'][(p+c.k)%3]):w>=2?['piano','vibes'][(p+c.k)%2]:'piano';
+    const lead=w>=5?(id==='B'?['clarinet','vibes'][c.pass%2]:['clarinet','piano','vibes'][(p+c.k)%3]):w>=2?['piano','vibes'][(c.pass+c.k)%2]:'piano';
     if(w===1&&c.i%4===3)return; /* still shy */
     c.sing('mel',lead,{v:.58,orn:c.orn,ring:1.5});
     if(w>=3&&c.k)c.sing('cnt',lead==='vibes'?'piano':w>=5&&lead!=='clarinet'?'clarinet':'vibes',{v:.42,ring:1.4})},
@@ -235,11 +235,12 @@ piece('train',{place:1,bpm:96,beats:4,key:'Am',swing:0,tr:-5,
     c.sing('bass','bass',{v:.6});
     /* wheels never stop, they only go further away */
     const g=late?.5:1;c.hit('swish',[[0,1,0],[2.5,.85,1]],.44*g,'wheels');c.hit('tap',[[0,.7,0],[1.5,.8,1],[2,.65,2],[2.5,.9,0]],.42*g,'wheels');c.hit('thump',[[0,.8,0],[2.5,.65,1]],.4*g,'wheels');
-    if(late)c.comp('vibes',c.i%2?[[1.5,2,.32,1],[2,2,.3,2]]:[[0,2.5,.34,0],[2.5,2,.3,2]],{n:3,lo:57,hi:71});
+    if(late)c.comp('vibes',[[[1.5,2,.32,1],[2,2,.3,2]],[[0,2.5,.34,0],[2.5,2,.3,2]],[[0,2,.33,0],[1.5,1.5,.3,1],[2.5,1.5,.31,2]],[[1.5,2.4,.33,0],[2.5,1.4,.3,1]]][(c.i+c.k+(c.pass>>1)*2+(c.pass%2)*(c.i&2))%4],{n:3,lo:57,hi:71});
     else c.comp('guitar',c.alt&&c.i%4===3?[[0,1.4,.46],[1.5,.45,.38,0],[2,.45,.38,1],[2.5,.7,.42,2],[3.25,.7,.38,3]]:[[0,1.4,.46,'l'],[0,1.4,.36,'h'],[1.5,.45,.4,'h'],[2,.45,.36,'h'],[2.5,1.3,.44]],{n:4,lo:53,hi:69,strum:.014});
     if(!c.m.sing){if(c.i%4===3)c.comp(late?'vibes':'guitar',[[1.5,1,.34,0],[2,1,.34,1],[2.5,1.5,.36,2]],{n:3,lo:64,hi:78,free:1,as:'far'});return}
     if(id==='V'){c.sing(p%2?'alt':'two',late||p===2?'vibes':'guitar',{v:.48,part:'fill',ring:1.8});return}
     const lead=late?'vibes':id==='B'?['clarinet','strings','clarinet'][p]:id==='A'?['clarinet','guitar','clarinet'][p]:id==='A2'?['guitar','clarinet','strings'][p]:['clarinet','clarinet','guitar'][p];
+    if(late&&c.k%4===1&&!(c.pass%2))c.sing('cnt','vibes',{v:.36,ring:1.6});
     c.sing('mel',lead,{v:lead==='guitar'?.72:.62,orn:c.orn,ring:1.5});
     if(!late&&(id!=='A'||p))c.sing('cnt',lead==='clarinet'?(id==='B'?'strings':'guitar'):'clarinet',{v:.44,ring:1.3})},
   perc(c){c.hit('shaker',[[0,.8],[1,.5],[1.5,.7],[2,.6],[2.5,.9],[3,.45],[3.5,.6]],.42)}});
@@ -464,7 +465,7 @@ class Player{
     if(m.dark&&d.place){ /* lights out: the bass and one voice */
       if(b.s.bass)b.sing('bass','bass',{v:.5});else b.walk('bass',[[0,d.beats*.6,.5,'r'],[d.beats-1,.9,.4,'5']]);
       const k={mansion:'clarinet',yacht:'vibes',villa:'piano',train:'vibes',granny:'clarinet',winter:'box'}[d.name];
-      if(b.s.mel)b.sing('mel',k,{v:.46,ring:1.6});else if(b.s.two)b.sing('two',k,{v:.4,part:'fill',ring:1.6})}
+      if(b.s.mel)b.sing('mel',k,{v:.46,ring:1.6,orn:b.orn});else if(b.s.two)b.sing('two',k,{v:.4,part:'fill',ring:1.6})}
     else{d.bar(b);if(d.perc&&m.drums)d.perc(b)}
     b.bpm=d.bpm*(m.coffee&&d.place?1.1:1)*(d.rit?d.rit(b):1);b.feel=m;return b}
   forward(c){c.abs++;if(++c.bar>=c.T.parts[c.T.form[c.sec]].ch.length){c.bar=0;if(++c.sec>=c.T.form.length){c.sec=0;c.pass++}}}

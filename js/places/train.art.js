@@ -30,7 +30,7 @@ const swing=(S,clock,a=1,f=1.7)=>S.calm?0:a*(.35+.65*speed(S))*(.05*sin(clock*f)
 
 /* ================= the country outside ================= */
 /* each carriage has its own band: x 0..400, 48 units high, on one small canvas */
-const BH=48,BQ=2,TOPS=[41,222,404],BANDS=[['diner'],['c1','c2','c3'],['c4','c5','vest']],HOR=28;
+const BH=48,BQ=1.65,TOPS=[41,222,404],BANDS=[['diner'],['c1','c2','c3'],['c4','c5','vest']],HOR=28;
 let outC=null,skyC=null,skyKey='',hour='';
 const cv=(w,h)=>{const c=document.createElement('canvas');c.width=Math.ceil(w);c.height=Math.ceil(h);return c};
 const pal=L=>{const n=Math.pow(L.lamp,1.7),g=max(0,1-abs(L.t-.72)/.24);return(c,far=0)=>{c=mix(c,L.sky[2],far*(1-n*.6));c=mix(c,'#E8935A',g*.46);return mix(c,far>.4?'#333E7A':far>.1?'#232C62':'#161C48',min(.93,n*1.02)*(far>.4?.86:.9))}};
@@ -83,7 +83,7 @@ const LY={k:null},moonS=()=>s1('moon',44,44,22,22,x=>{x.fillStyle=rad(x,0,0,21,[
 function band(g,i,L,S,clock){const l=LY,Y=i*BH,o=[0,370,730][i],put=(s,v,off,w)=>{let X=-((pos*v+off)%w);for(;X<400;X+=w)SN.put(g,s,X,Y)};
   SN.put(g,l.sky,0,Y);put(l.far,4,o*.4,W1);put(l.mid,24,o,W2);
   const c=470-((pos*62+[0,900,1700][i])%2300);if(c>-60){SN.put(g,l.cross,c,Y);const b=sin(clock*5)>0;for(const s of[0,1])dot(g,c-37+s*6,Y+HOR-4.4,b===!!s?1.9:1.2,b===!!s?'#FF5A4E':'#7E3044')}
-  const h=platform(S);if(h!=null)SN.put(g,l.halt,[118,206,262][i]+h,Y);
+  const h=platform(S);if(h!=null)SN.put(g,l.halt,[46,206,262][i]+h,Y);
   if(L.lamp>.5&&i!==1)SN.put(g,moonS(),[122,0,198][i],Y+8.4,pose(1,1,0,(L.lamp-.5)*2));
   put(l.wire,100,o,W3);put(l.near,100,o,W3)}
 /* above, below and at the sides, seen on tall and on wide screens */
@@ -97,21 +97,22 @@ function paintSky(L){const x=skyC.getContext('2d'),un=c=>SN.light.un(c,L.out),T=
   x.fillStyle=lin(x,0,560,0,745,[0,u('#8E8A6A',.05)],[.3,u('#6E7A4E')],[1,u('#3E4E3A')]);x.fillRect(-40,560,480,190)}
 /* the way itself: rails, sleepers, stones. Two sprites: as it is, and as it looks at speed */
 const bed=()=>s1('out/'+hour+'/bed',441,42,0,0,x=>{const L=SN.light.at(+hour/12),un=c=>SN.light.un(c,L.out),u=c=>un(mix(pal(L)(c,.05),'#7E7AA6',L.lamp*.22)),R=R0('bed');path(x,'M0 8H441V42H0z',lin(x,0,8,0,42,[0,u('#9A8E8E')],[1,u('#7E7A72')]));for(let i=0;i<1100;i++){const Y=9+R()*33;el(x,R()*441,Y,.8+R()*1.2,.6+R()*.7,u(['#B9ADA8','#8E8488','#6E6674','#A99C92'][i%4]))}
-  for(let i=0;i<21;i++)wood(x,i*21+2,12,11,12,.8,u('#6E5248'),{lw:.4});for(const y of[11,20]){x.fillStyle=al('#2A1838',.35);x.fillRect(0,y+3,441,2);K.metal(x,-4,y,449,3,{col:u('#B9BED0'),dir:'v',r:0,lw:.4})}},2);
-const blur=()=>s1('out/'+hour+'/blur',421,42,0,0,x=>{const L=SN.light.at(+hour/12),un=c=>SN.light.un(c,L.out),u=c=>un(mix(pal(L)(c,.05),'#7E7AA6',L.lamp*.22)),R=R0('bl');path(x,'M0 8H421V42H0z',lin(x,0,8,0,42,[0,u('#8E8286')],[1,u('#746E70')]));for(let i=0;i<150;i++){const Y=9+R()*33,X=R()*420,w=30+R()*70,c=al(u(i%2?'#B0A6A8':'#5E5868'),.3);for(const o of[0,-420])line(x,`M${X+o} ${Y}h${w}`,c,.7+R()*1.1)}for(const y of[11,20]){x.fillStyle=al('#2A1838',.35);x.fillRect(0,y+3,421,2);K.metal(x,-4,y,429,3,{col:u('#C9CEE0'),dir:'v',r:0,lw:.4})}},1.5);
+  for(let i=0;i<21;i++)wood(x,i*21+2,12,11,12,.8,u('#6E5248'),{lw:.4});for(const y of[11,20]){x.fillStyle=al('#2A1838',.35);x.fillRect(0,y+3,441,2);K.metal(x,-4,y,449,3,{col:u('#B9BED0'),dir:'v',r:0,lw:.4})}x.globalCompositeOperation='destination-out';x.fillStyle=lin(x,0,32,0,42,[0,'rgba(0,0,0,0)'],[1,'#000']);x.fillRect(-10,32,470,12);},2);
+const blur=()=>s1('out/'+hour+'/blur',421,42,0,0,x=>{const L=SN.light.at(+hour/12),un=c=>SN.light.un(c,L.out),u=c=>un(mix(pal(L)(c,.05),'#7E7AA6',L.lamp*.22)),R=R0('bl');path(x,'M0 8H421V42H0z',lin(x,0,8,0,42,[0,u('#8E8286')],[1,u('#746E70')]));for(let i=0;i<150;i++){const Y=9+R()*33,X=R()*420,w=30+R()*70,c=al(u(i%2?'#B0A6A8':'#5E5868'),.3);for(const o of[0,-420])line(x,`M${X+o} ${Y}h${w}`,c,.7+R()*1.1)}for(const y of[11,20]){x.fillStyle=al('#2A1838',.35);x.fillRect(0,y+3,421,2);K.metal(x,-4,y,429,3,{col:u('#C9CEE0'),dir:'v',r:0,lw:.4})}x.globalCompositeOperation='destination-out';x.fillStyle=lin(x,0,32,0,42,[0,'rgba(0,0,0,0)'],[1,'#000']);x.fillRect(-10,32,470,12);},1.5);
 const verge=()=>s1('out/'+hour+'/verge',481,60,0,0,x=>{const L=SN.light.at(+hour/12),u=c=>SN.light.un(pal(L)(c,.03),L.out),R=R0('vg');x.save();x.beginPath();x.rect(0,0,481,60);x.clip();for(let i=0;i<120;i++){const X=R()*480,Y=14+R()*44,q=3+R()*6;for(const o of[-480,0,480]){for(let j=0;j<4;j++)line(x,`M${X+o+j*1.4} ${Y}q${j-2} ${-q*.6} ${(j-2)*1.6} ${-q}`,al(u(i%3?'#8EA05E':'#C9A24E'),.6),.7);if(i%7===0)dot(x,X+o,Y-q,1.3,u('#F3EBDD'))}}x.restore()},1.4);
 /* tree tops behind the train, for screens tall enough to see them */
-const tops=()=>s1('out/'+hour+'/tops',481,70,0,0,x=>{const L=SN.light.at(+hour/12),u=(c,f)=>SN.light.un(pal(L)(c,f),L.out),R=R0('tp');x.save();x.beginPath();x.rect(0,0,481,70);x.clip();for(let i=0;i<46;i++){const X=R()*480,h=22+R()*36;for(const o of[-480,0,480])fir(x,X+o,72,h,u('#3E6A5E',.24-.2*i/46),R)}x.restore()},1.2);
+const tops=()=>s1('out/'+hour+'/tops',481,70,0,0,x=>{const L=SN.light.at(+hour/12),u=(c,f)=>SN.light.un(pal(L)(c,f),L.out),R=R0('tp');x.save();x.beginPath();x.rect(0,0,481,70);x.clip();for(let i=0;i<46;i++){const X=R()*480,h=22+R()*36;for(const o of[-480,0,480])fir(x,X+o,72,h,u('#3E6A5E',.24-.2*i/46),R)}x.globalCompositeOperation='destination-out';x.fillStyle=lin(x,0,40,0,70,[0,'rgba(0,0,0,0)'],[1,'#000']);x.fillRect(0,40,481,31);x.restore()},1.2);
 function sky(x,S,L,clock=0){travel(S,clock);const k=''+Math.round(L.t*12);if(!outC){outC=cv(400*BQ,BH*3*BQ);skyC=cv(A0.w*SQ,A0.h*SQ);skyKey='';LY.k=null}
   if(k!==skyKey){if(hour)SN.spr.free('train/out/'+hour);hour=k;skyKey=k;const l=SN.light.at(+k/12);paintSky(l);Object.assign(LY,layers(l),{k})}
   const g=outC.getContext('2d');g.setTransform(BQ,0,0,BQ,0,0);for(let i=0;i<3;i++)band(g,i,L,S,clock);
   /* what lies outside the carriages: the air above, two strips at the sides, the way below */
   const V=SN.view,side=V.ox>3*V.k,part=(X,Y,w,h)=>x.drawImage(skyC,(X-A0.x)*SQ,(Y-A0.y)*SQ,w*SQ,h*SQ,X,Y,w,h);
-  part(-40,-125,480,175);if(side){part(-40,50,48,520);part(392,50,48,520)}part(-40,555,480,190);
+  const up=max(-125,Math.floor(-V.oy/V.k)-1),low=min(745,Math.ceil((V.vh-V.oy)/V.k)+1),here=platform(S)===0;   // what the platform covers is not drawn
+  part(-40,up,480,30-up);if(side){part(-40,30,48,540);part(392,30,48,540)}if(!here){part(-40,560,480,26);if(low>610)part(-40,610,480,low-610)}
   {const s=tops();for(let X=-40-((pos*20)%480);X<440;X+=480)SN.put(x,s,X,-34)}
   if(side){x.save();x.beginPath();x.rect(-40,30,46,540);x.rect(394,30,46,540);x.clip();const s=tops();for(const[y,o]of[[150,90],[332,300],[514,200]])for(let X=-40-((pos*24+o)%480);X<440;X+=480)SN.put(x,s,X,y);x.restore()}
-  const v=speed(S),a=clamp(v*2.4-.5,0,1);if(a<1)for(let X=-40-((pos*170)%441);X<440;X+=441)SN.put(x,bed(),X,574);if(a>0){x.globalAlpha=a;for(let X=-40-((pos*170)%420);X<440;X+=420)SN.put(x,blur(),X,574);x.globalAlpha=1}
-  for(let X=-40-((pos*130)%480);X<440;X+=480)SN.put(x,verge(),X,604);
+  if(!here){const v=speed(S),a=clamp(v*2.4-.5,0,1);if(a<1)for(let X=-40-((pos*170)%441);X<440;X+=441)SN.put(x,bed(),X,574);if(a>0){x.globalAlpha=a;for(let X=-40-((pos*170)%420);X<440;X+=420)SN.put(x,blur(),X,574);x.globalAlpha=1}
+  for(let X=-40-((pos*130)%480);X<440;X+=480)SN.put(x,verge(),X,604)}
   /* the windows, and the thin strip of night between two carriages */
   for(const b of cells)x.drawImage(outC,b[0]*BQ,b[1]*BQ,b[2]*BQ,b[3]*BQ,b[4],b[5],b[2],b[3])}
 const cells=[];BANDS.forEach((l,i)=>{for(const id of l)for(const w of wins(id))cells.push([w.x-1,i*BH+w.y-1-TOPS[i],w.w+2,w.h+2,w.x-1,w.y-1])});
@@ -354,7 +355,7 @@ const wheelS=()=>s1('wheel',26,26,13,13,x=>{el(x,0,0,11,11,rad(x,-3,-4,16,[0,'#8
 const pendS=()=>s1('pend',26,26,13,1,g=>K.lamp(g,-10,0,20,18,{kind:'pendant',col:'#5E9484',col2:BRASS}));
 const sconS=()=>s1('scon',18,26,9,13,g=>K.lamp(g,-7,-11,14,20,{kind:'sconce',col:'#F0906A',col2:BRASS}));
 const bobS=()=>s1('bob',8,26,4,1,g=>{line(g,'M0 0V16','rgba(240,232,214,.7)',.4);el(g,0,18,2.2,2.8,'#FFFDF6','#7E3A48',.5);path(g,'M-2.2 18a2.2 2.8 0 0 1 4.4 0z','#E0525E')});
-const GL=[['c1',56,274,0],['c1',66,275,.3],['c2',192,274,.1],['c5',196,456,.2]];
+const GL=[['c1',56,274,0],['c1',66,275,.3],['c2',192,274,.1]];
 function live(x,S,clock){const low=SN.render.low,sw=swing(S,clock);
   /* 1 smoke of the restaurant's stove, over the roof */
   const v=speed(S);for(let i=0;i<(low?3:6);i++){const u=(clock*.3+i/6)%1;SN.put(x,puffS(),277-u*u*150*v+sin(clock+i)*2,12-u*(20+30*(1-v)),pose(.4+u*1.3,null,0,.75*(1-u)*min(1,u*6)))}
@@ -372,21 +373,20 @@ function live(x,S,clock){const low=SN.render.low,sw=swing(S,clock);
   /* 7 wheels */
   const w=wheelS();for(const X of[46,82,274,310])SN.put(x,w,X,573,pose(1,1,pos*9%TAU));
   /* 8 the platform */
-  const h=platform(S);if(h!=null)SN.put(x,platS(),200+h,564);
+  const h=platform(S);if(h!=null){SN.put(x,brickS(),200+h,622);SN.put(x,platS(),200+h,564)}
   holdersLive(x,S,clock)}
 const holdS=()=>s1('holders',54,32,2,14,x=>{x.translate(-346,-415);holders(x)});
 const holdersLive=(x,S,clock)=>{const b=beat(S);SN.put(x,holdS(),346+b*.5*sin(clock*55),415-b*.4)};
 /* boards, a yellow line, two lamps, a bench of snowless October, a name to remember by its pies */
-const platS=()=>s1('plat/'+(ru()?'r':'e'),484,196,242,66,x=>{const R=R0('pl');shape(x,rd(-241,0,482,130,2),-241,0,482,130,{col:'#8E8494',lw:.8,light:.3,dark:.35});
+const platS=()=>s1('plat/'+(ru()?'r':'e'),484,126,242,66,x=>{const R=R0('pl');shape(x,rd(-241,0,482,70,2),-241,0,482,70,{col:'#8E8494',lw:.8,light:.3,dark:.35});
   x.fillStyle=lin(x,0,2,0,58,[0,'#A99EA6'],[1,'#C9BDB6']);x.fillRect(-241,2,482,56);for(let j=0;j<4;j++){const y=[9,20,33,48][j];line(x,`M-241 ${y}H241`,'rgba(74,40,80,.28)',.7);line(x,`M-241 ${y+.8}H241`,'rgba(255,248,232,.35)',.5);const n=[34,30,26,23][j];for(let i=0;i<n;i++){const a=-241+(i+(j%2)*.5)*482/n;line(x,`M${a} ${y}l${(a)*.02} ${[11,13,15,10][j]}`,'rgba(74,40,80,.2)',.6)}}
   x.fillStyle='#E9C46A';x.fillRect(-241,3.4,482,2.6);x.fillStyle='rgba(120,80,40,.35)';x.fillRect(-241,6,482,.5);x.fillStyle='rgba(255,252,240,.6)';x.fillRect(-241,1,482,1);
   for(const X of[-66,66])at(x,X,26,0,1,g=>{g.scale(1,.36);g.fillStyle=rad(g,0,0,76,[0,'rgba(255,214,140,.85)'],[.45,'rgba(255,196,120,.4)'],[1,'rgba(255,190,110,0)']);g.fillRect(-76,-60,152,150)});
   for(let i=0;i<34;i++){const X=-236+R()*472,Y=10+R()*46;at(x,X,Y,R()*3,1,g=>path(g,'M-2 0Q0 -1.8 2.4 0Q0 1.4 -2 0z',['#D9A24E','#C4683F','#B9905A'][i%3],'rgba(90,40,40,.35)',.3))}grain(x,-241,0,482,60,.6);
-  brickEdge(x,R);
   for(const X of[-66,66])lampPost(x,X);
   /* name board: hangs under the lower carriage's floor, low enough to read */
   at(x,-158,30,0,1,g=>{contact(g,0,1,32,3.6,.45);for(const s of[-1,1])wood(g,s*24-1.4,-20,2.8,21,.6,'#5E6478',{side:true});rr(g,-31,-25,62,13,1.6,'#FBF3E0','#3F5A7A',1.6);text(g,ru()?'ПИРОЖКОВО':'PIEBURY',0,-18.2,8.6,'#33425E',{sp:.6,max:54})})});
-const brickEdge=(x,R)=>{K.brick(x,-241,58,482,72,{col:'#8E5E5E',col2:'#A99A9A',size:[17,7],rnd:R});x.fillStyle=lin(x,0,58,0,130,[0,'rgba(40,20,60,.35)'],[1,'rgba(30,16,56,.7)']);x.fillRect(-241,58,482,72)};
+const brickS=()=>s1('plat/b',484,126,242,0,x=>{x.save();x.beginPath();x.rect(-241,0,482,126);x.clip();x.translate(0,-58);K.brick(x,-241,58,482,126,{col:'#8E5E5E',col2:'#A99A9A',size:[17,7],rnd:R0('br')});x.fillStyle=lin(x,0,58,0,150,[0,'rgba(40,20,60,.35)'],[1,'rgba(30,16,56,.72)']);x.fillRect(-241,58,482,126);x.restore()},1.3);
 const lampPost=(x,X)=>{contact(x,X,14,7,2.4,.5);K.metal(x,X-1.2,-52,2.4,65,{col:'#4E566E',r:.6,lw:.5});K.metal(x,X-3,8,6,6,{col:'#4E566E',r:1,lw:.5});path(x,`M${X-4.6} -53L${X-3} -62H${X+3}L${X+4.6} -53z`,rad(x,X,-56,8,[0,'#FFFBE0'],[1,'#FFC45E']),'#3E4258',.8);path(x,`M${X-4.4} -62L${X} -66H${X}L${X+4.4} -62z`,'#4E566E','#2A2440',.6);K.metal(x,X-5,-53.6,10,2,{col:'#4E566E',dir:'v',r:.6,lw:.4})};
 
 /* ================= light of its own ================= */
@@ -396,7 +396,7 @@ function glow(x,S,L,clock){const dark=1-(S.dark||0),v=speed(S);
   /* the lamps on the tables; they burn by day too, only less: it is a train of principles */
   const n=max(L.lamp,.22)*dark*(S.phase==='over'?0:1);for(const[id,X,Y,c]of[['diner',62.6,106,1],['c5',213,448,1],['c3',309,266,1],['c1',82,266,1],['c2',214,266,1]]){const r=S.rooms[id];if(r&&r.lamp===0)continue;x.globalAlpha=n*.42;SN.put(x,K.glow(26,'#FF9A55'),X,Y);x.globalAlpha=n*.7;SN.put(x,K.glow(8,'#FFF0C8'),X,Y)}
   /* light from outside goes through every compartment, one after another, never two at once in the same */
-  if(v>.3){x.globalAlpha=1;for(const s of SWEEP){const u=((pos+s.d)%s.T)/1.5;if(u>=1)continue;const r=s.r,X=lerp(r.x-26,r.x+r.w+26,u),a=sin(u*3.1416)*v*(S.calm?.35:1)*(.35+.65*L.lamp);x.save();x.beginPath();x.rect(r.x,r.y+4,r.w,r.h-6);x.clip();x.globalAlpha=a;SN.put(x,patch(),X,r.y+14,pose(1.15,1.4,0,1));x.restore()}}
+  if(v>.3){x.globalAlpha=1;for(const s of SWEEP){const u=((pos+s.d)%s.T)/1.5;if(u>=1)continue;const r=s.r,X=lerp(r.x-26,r.x+r.w+26,u),a=sin(u*3.1416)*v*(S.calm?.25:.68)*(.35+.65*L.lamp);x.save();x.beginPath();x.rect(r.x,r.y+4,r.w,r.h-6);x.clip();x.globalAlpha=a;SN.put(x,patch(),X,r.y+14,pose(1.15,1.4,0,1));x.restore()}}
   /* tail lamp, and the beam ahead */
   if(SN.view.ox>3*SN.view.k){x.globalAlpha=.4+.6*L.lamp;SN.put(x,K.glow(18,'#FF4A3E'),-7,118.6);SN.put(x,K.glow(26,'#FFE3A0'),424,545)}
   const h=platform(S);if(h!=null){const a=max(.2,L.lamp);for(const X of[134,266]){x.globalAlpha=a*.75;SN.put(x,K.glow(44,'#FFB25E'),X+h,507);x.globalAlpha=a;SN.put(x,K.glow(11,'#FFF3CF'),X+h,507);x.globalAlpha=a*.3;SN.put(x,K.glow(70,'#FF9A3E'),X+h,590,pose(1.3,.42))}x.globalAlpha=a*.6;SN.put(x,K.glow(34,'#FFB25E'),316+h,574)}
@@ -426,11 +426,15 @@ const stepS=o=>s1('step'+o,48,56,24,40,x=>{for(const s of[-1,1]){const X=s*15;co
   x.fillStyle='#4B5166';rr(x,-13.4,-3,26.8,5.4,1,lin(x,0,-3,0,2.4,[0,'#B9BFD0'],[1,'#6E7488']),INK,1);for(let i=0;i<7;i++)line(x,`M${-10+i*3.3} -1.8l1.6 2.6`,'rgba(40,30,60,.45)',.6);
   if(o)for(const[y,w]of[[6,25],[12,28]]){for(const s of[-1,1])line(x,`M${s*(w/2-1)} ${y-5}V${y+1}`,'#3E4258',1.4);rr(x,-w/2,y-1.6,w,4,1,lin(x,0,y-1.6,0,y+2.4,[0,'#C9CEDC'],[1,'#6E7488']),INK,.95)}
   else{line(x,'M-14.4 -13H14.4','#5E3A1E',2.2);line(x,'M-14.4 -13H14.4','#C9576A',1.3);rr(x,-5.6,-16,11.2,7.4,1,'#FBF3E0','#C9404E',1);line(x,'M-3 -12.4h6','#C9404E',1.5)}});
+const flaskS=()=>s1('flask',14,26,7,23,x=>{contact(x,0,.4,5.4,1.6,.45);shape(x,'M-3.8 -14.6Q-3.8 -17.6 -2 -18.4H2Q3.8 -17.6 3.8 -14.6V-1.2Q0 .6 -3.8 -1.2z',-4,-19,8,19,{col:'#3F7A8E',side:true,lw:1,line:INK,light:.5});for(const y of[-13,-3.4])K.metal(x,-4,y,8,1.5,{col:BRASS,dir:'v',r:.4,lw:.3});path(x,heart(0,-8,1.9),'#FFF1DC');K.metal(x,-2.2,-20.6,4.4,2.8,{col:'#C9D0DC',r:.8,lw:.6})});
+const lidS=f=>s1('lid'+(f?1:0),12,10,6,8,x=>{contact(x,0,.2,4.4,1.3,.4);line(x,'M3 -4.6q3 .2 2.6 2t-2.8 1.2',INK,1.7);line(x,'M3 -4.6q3 .2 2.6 2t-2.8 1.2','#C9D0DC',.8);shape(x,'M-3.4 -5.6H3.4L2.8 -.4Q0 .5 -2.8 -.4z',-3.4,-5.6,7,6,{col:'#C9D0DC',side:true,lw:.95,line:INK});el(x,0,-5.6,3.4,1.1,f?'#6E3E2A':'#8E94AA',INK,.6)});
 const station={
   bed(x,S,st,c){if(!BER[st.id])return false;const j=jolt(st.id,c),X=st.x,Y=st.y;if(st.dirty){SN.put(x,berth(st.id,'d'),X,Y,pose(1+j,1-j));return}SN.put(x,berth(st.id,'b'),X,Y,pose(1+j,1-j));
     const p=st.who&&SN.stations.sleepers&&S.npc?S.npc.find(p=>(p.id===st.who||p.who===st.who)&&(p.bed===st.id||p.asleep)):null;if(p){HEAD.clock=c;HEAD.face=p.asleep?'sleep':p.face||'tired';SN.cast.draw(x,p.who,X,Y-23,HEAD)}SN.put(x,berth(st.id,'q'),X,Y,pose(1+j,(1-j)*(p?1+.012*sin(c*1.5):1)))},
+  /* a thermos and its lid: full it steams, empty it waits for the next boiling */
+  coffee(x,S,st,c){const j=jolt(st.id,c),b=beat(S,.02),X=st.x,Y=st.y,full=st.state==='done';SN.put(x,flaskS(),X-4.4,Y-b*.5,pose(1+j,1-j,st.state==='run'?.02*sin(c*18):0,1));SN.put(x,lidS(full),X+4.6,Y+.6-b*.8);if(full)steam(x,X+4.6,Y-6,c,3,13,.8)},
   door(x,S,st){const m=S.m&&S.m.stops;SN.put(x,stepS(m&&m.on&&m.slide>.8?1:0),st.x,st.y)},
-  kiosk(x,S,st,c){const h=platform(S);if(h==null)return;SN.put(x,cartS(),st.x+h,st.y);steam(x,st.x+h-9,st.y-34,c,3,16,.8);steam(x,st.x+h+14,st.y-40,c+3,2,12,.5)},
+  kiosk(x,S,st,c){const h=platform(S);if(h==null)return;SN.put(x,cartS(),st.x+h,st.y+1,pose(.88,.88));steam(x,st.x+h-8,st.y-30,c,3,16,.8);steam(x,st.x+h+12,st.y-35,c+3,2,12,.5)},
   platbin(x,S,st,c){const h=platform(S);if(h==null)return;x.save();x.translate(h,0);SN.stations.painted.platbin(x,S,st,c);x.restore()}};
 
 const each=(f)=>x=>f(x);

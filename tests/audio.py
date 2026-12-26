@@ -161,6 +161,11 @@ def main():
             check(20 < ms < 400, f'instruments painted in {ms:.0f} ms of processor time')
             worst = max(pg.evaluate('loopSeams()'), key=lambda r: r[2])
             check(worst[2] < .12, f'loop seam {worst}')
+            back = {f'{n} {json.dumps(md)}': pg.evaluate('([n,m])=>comesBack(n,m)', [n, md])
+                    for n in PLACES for md in ([dict(cosy=c / 5) for c in range(1, 6)] if n == 'villa' else [{}, dict(tod=.8)])}
+            for k, v in back.items():
+                check(v is None or v >= 100, f'{k}: four bars come back after {v} s')
+            print('soonest exact return of four bars in seven minutes:', min(f'{v:06.1f} s {k}' for k, v in back.items() if v))
             print(f'lullaby 33 notes ok: {got == LULLABY}   instruments painted in {ms:.0f} ms of processor time ({wall:.0f} on the clock)   worst loop seam {worst[2]:.3f} ({worst[0]})')
         if names != ['--']:
             print(f"{'piece':9} {'LUFS':>6} {'peak':>5} {'>8k %':>6} {'>3k %':>6} {'<150 %':>6} {'quiet s':>7} {'voices':>6} {'drop':>4} {'notes':>5}  repeats")
