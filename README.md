@@ -1,21 +1,34 @@
-# Starlight Nanny / Звёздная няня
+# Звёздная няня / Starlight Nanny
 
-A time-management game for phones, in English and Russian. Run a film star's mansion for a day: clean, cook, do the laundry, mind the children, soak the paparazzi, and get everyone to bed.
+A cosy time-management game for phones, in Russian and English. Dasha becomes a nanny to a family of film stars "just until summer". Tap the mess, juggle the laundry, the dinner and the baby, soak the photographer in the hedge, and get everybody to bed.
 
 **Play:** https://nabilmunla.github.io/starlight-nanny/
 
-**On an iPhone:** open the link in Safari, tap Share, then Add to Home Screen. Play from that icon, because progress in the icon and progress in Safari are kept separately.
+- 40 days of story in five places, two half-days with a surprise, and an endless mode
+- Illustrated scenes, an album, a room to furnish, four small games
+- With the clock or without it: nothing is lost by taking your time
+- No accounts, no ads, no purchases, nothing sent anywhere
+
+## On an iPhone
+
+Open the link in Safari, tap Share, then **Add to Home Screen**, and play from that icon. The icon keeps its own progress, separate from the Safari tab, and Safari may forget websites that are not visited for a week. To move a game to another phone or browser, use **Move your game** in the settings: it gives a short code to copy.
+
+## A dedication
+
+Hold a finger on the moon on the title screen for three seconds and type a line. It stays on that phone and appears once, at the very end.
 
 ## Files
 
-| File | What it is |
+| Where | What |
 |---|---|
-| `index.html` | The whole game: words, levels, drawing, sound and logic. No build step, no libraries |
-| `manifest.json`, `icon-*.png` | Home Screen name and icon |
-| `GAME.md` | What the game is and how it works |
+| `index.html`, `css/`, `js/` | The game. Plain files, no build step, no libraries |
+| `fonts/` | Lobster, Rubik and Caveat, under the SIL Open Font License |
+| `docs/` | How it was designed and built. `DESIGN.md` gives the whole story away |
+| `docs/v1/` | The first version, still playable |
+| `tests/` | `bash tests/all.sh` runs everything, `bash tests/all.sh quick` only the rules |
+
+Everything on screen is painted by code, and the music is played by it.
 
 ## Updating
 
-Change `index.html` and push to `main`. GitHub Pages serves the new version at the same address, usually within a few minutes.
-
-Keep the save key `starlight-nanny` and its fields as they are, or players lose their progress.
+Push to `main`; GitHub Pages serves the new version at the same address a few minutes later. Raise the number after `?v=` in `index.html` so that phones fetch the new files. Saves live in the browser under `starlight-nanny-2`; `js/save.js` reads older ones, so keep it able to.

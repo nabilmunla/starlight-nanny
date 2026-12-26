@@ -1,6 +1,6 @@
 {
-  "name": "Starlight Nanny",
-  "short_name": "Nanny",
+  "name": "Звёздная няня",
+  "short_name": "Няня",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

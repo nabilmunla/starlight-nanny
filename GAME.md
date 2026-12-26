@@ -1,71 +1,38 @@
-# Starlight Nanny: the general idea
+# The general idea
 
-You are Dasha, nanny to the Glimmers, a famous family who can win awards but can't find a sock. Each day starts with a messy mansion that keeps getting messier. Clear every mess, put the children to bed, and do it fast enough for a gold star.
+You are Dasha, nanny to the Glimmers: Gloria, a film star who has never seen her own kitchen; Rex, a director who shouts "Cut!" at toasters; Max, who did not do it; Ruby, who complains in writing; and baby Coco. She came only until summer. She has not unpacked.
 
-It follows the casual time-management games of the late 2000s: one screen, one busy character, and a list of chores that is always slightly too long. The characters, art, names, jokes and music are original.
+It follows the casual time-management games of the late 2000s: one whole house cut open on one screen, one busy nanny, one pair of hands. The characters, pictures, words and music are original.
 
-## A day in the game
+## A day
 
-1. Gloria sets the scene and one new thing is explained.
-2. Tap messes to queue them, up to nine at a time. Dasha works through them in order.
-3. The family wanders about making more mess, up to a limit for that day.
-4. When the mess counter reaches zero, evening falls. Tap each child to send them to bed.
-5. The newspaper prints a headline, and coins are paid out for the shop.
+1. Somebody says something they should not have said, and one new thing appears.
+2. Tap whatever is wrong. Dasha remembers up to nine things and works through them.
+3. The fun is in the order: start the wash, warm the bottle, pick up what lies on the way.
+4. When the house is quiet, evening comes, and the children want one last thing each.
+5. The newspaper has its own idea of what happened. Dasha's tea is cold again.
 
-Running out of time ends the day. The player keeps half the coins and tries again.
+A star rewards speed, a heart rewards doing the day's own small task. Neither is needed to go on. Without the clock there is no star to chase, only a moon.
 
-## The one rule that makes it a puzzle
-
-Dasha has one pair of hands. While she carries something, most other chores have to wait. The skill is in the order: start the laundry, clean while it runs, collect several things before each trip.
+## One pair of hands
 
 | Chore | Steps |
 |---|---|
-| Laundry | Pick up clothes, washer, dryer, wardrobe |
-| Dinner | Fridge, stove, table, dishwasher. Food left on the stove burns |
-| Bottle | Warm it, take it, give it to Coco |
-| Nappy | Change Coco, then the bin |
-| Rubbish | Pick up, then the bin |
-| Everything else | Done on the spot: toys, spills, footprints, dust, cables, beds, bath, dressing table, pet food |
+| Laundry | Collect, washer, dryer, wardrobe. At sea and in the village: a line, and the weather |
+| Dinner | Groceries, stove, table, dishes. Food left on the stove burns |
+| Baby | A bottle, a change, a cuddle, and one secret at bedtime |
+| Everything else | Toys, spills, prints, dust, beds, bath, and what each place adds |
 
-- **Coffee** makes Dasha faster for a short while, then the machine refills.
-- **Photographers** pop up in the hedge. Soak one in time and earn 3 coins. Miss him and lose 10.
-- **Tantrums** scatter toys until someone has a calm-down chat.
+Jobs of one kind close together go in one sweep. Chores done in quick succession play a melody, a note at a time.
 
-## The household
+## The chapters
 
-| Who | Trouble they cause |
-|---|---|
-| Gloria, film star | Clothes, dressing table, bath |
-| Rex, director | Muddy footprints, rubbish |
-| Max | Toys, spills, clothes |
-| Ruby | Toys, clothes, dust, tantrums |
-| Coco, the baby | Bottles, nappies, cuddles |
-| Biscuit, the dog | Paw prints, puddles, an empty bowl |
-| Oscar, the parrot | Hungry. The only Oscar in the house |
-| The cameraman | Cables and coffee cups |
+| Chapter | Place | What it brings |
+|---|---|---|
+| 1. Spring | The Glimmers' mansion | The house, the family, the man in the hedge, a cat of rank, a very suspicious palm |
+| 2. Summer | The yacht "Gloria III", moored | Swell, a one-eyed gull, washing on a line, and children who help if they are asked |
+| 3 and on | | Better found out than read |
 
-## The twelve days
+## Between days
 
-| Day | What is new |
-|---|---|
-| 1 | Toys, spills, beds, bedtime |
-| 2 | Laundry |
-| 3 | Baby Coco |
-| 4 | Rex, footprints, rubbish, coffee |
-| 5 | Dinner |
-| 6 | Paparazzi |
-| 7 | Ruby and tantrums |
-| 8 | Biscuit |
-| 9 | Dust, bath, dressing table |
-| 10 | Oscar |
-| 11 | The reality show crew |
-| 12 | Awards night: everything at once |
-| 13 onward | Endless mode, messier every day |
-
-## Shop
-
-Six upgrades with three levels each, at 40, 80 and 140 coins: walking speed, cleaning speed, laundry speed, cooking speed, carrying more, longer coffee.
-
-## Look and sound
-
-Bright cartoon cutaway house with six rooms, a red-carpet hall and a garden, on one portrait screen. Thick plum outlines; turquoise, pink and yellow. Everything is drawn in code. The music is a small music-box waltz.
+Dasha's room under the roof fills up with what she buys, and some of it travels with her. Lost things found while tidying unlock memories. The album keeps photographs, front pages and Ruby's complaints.
