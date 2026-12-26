@@ -499,7 +499,7 @@ SN.put=(x,s,X,Y,o)=>{if(!s.c)again(s);s.used=++tick;
   const al=o.a==null?1:o.a,ga=x.globalAlpha;if(al<=0)return;if(al<1)x.globalAlpha=ga*al;
   const sx=o.sx==null?1:o.sx,sy=o.sy==null?1:o.sy;
   if(!o.rot&&sx>0&&sy>0)x.drawImage(s.c,X-s.ax*sx,Y-s.ay*sy,s.dw*sx,s.dh*sy);
-  else{x.save();x.translate(X,Y);if(o.rot)x.rotate(o.rot);x.scale(sx,sy);x.drawImage(s.c,-s.ax,-s.ay,s.dw,s.dh);x.restore()}
+  else{const r=o.rot||0,c=Math.cos(r),n=Math.sin(r);x.save();x.transform(c*sx,n*sx,-n*sy,c*sy,X,Y);x.drawImage(s.c,-s.ax,-s.ay,s.dw,s.dh);x.restore()}
   if(al<1)x.globalAlpha=ga};
 /* only what of a sprite lies between l, t, r and b: cheaper than a clip, on every machine */
 SN.putIn=(x,s,X,Y,l,t,r,b)=>{if(!s.c)again(s);s.used=++tick;const x0=X-s.ax,y0=Y-s.ay;if(l<x0)l=x0;if(t<y0)t=y0;const w=Math.min(r,x0+s.dw)-l,h=Math.min(b,y0+s.dh)-t,q=s.q;if(w>0&&h>0)x.drawImage(s.c,(l-x0)*q,(t-y0)*q,w*q,h*q,l,t,w,h)};

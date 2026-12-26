@@ -48,6 +48,7 @@ test('two tabs: an old one never writes over a newer game',()=>{const s=disk();V
 test('two tabs: the other way round, and what sync() leaves alone',()=>{const s=disk();other(s,{done:12});V.load(s);assert.equal(V.sync(),false);other(s,{done:13});assert.equal(V.sync(),true);assert.equal(V.d.done,13);V.d.done=14;assert(V.write());assert.equal(main(s).done,14);
   for(const t of['{oops','null',null]){if(t==null)delete s.m[MAIN];else s.m[MAIN]=t;assert.equal(V.sync(),false);assert.equal(V.d.done,14)}assert(V.write(),'a broken or lost text is replaced');assert.equal(main(s).done,14);
   other(s,{done:2});V.load(s);assert.equal(V.sync(),false,'loading is reading')});
+test('two tabs: nothing new, nothing written',()=>{const s=disk();V.load(s);V.d.done=3;V.write();V.d.done=4;V.write();s.writes.length=0;assert.equal(V.write(),true);other(s,{done:9});V.sync();assert(V.write());assert.deepEqual(s.writes,[]);assert.equal(copy(s).done,3)});
 test('two tabs: a code and "undo" win on purpose, and put the newest game aside',()=>{const s=disk();V.load(s);V.d.done=3;V.write();other(s,{done:12});assert(V.bring({...V.fresh(),done:20}));assert.equal(main(s).done,20);assert.equal(V.kept().done,12);
   other(s,{done:21});assert(V.undo());assert.equal(main(s).done,12);assert.equal(V.d.done,12)});
 

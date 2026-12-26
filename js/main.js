@@ -121,7 +121,7 @@ document.addEventListener('focusout',()=>scrollTo(0,0));
 
 /* a call, another tab, a locked phone, a turned phone: the house waits */
 const away=()=>{down=null;hold();flow.pause()};
-document.addEventListener('visibilitychange',()=>{if(document.hidden)away();else{last=performance.now();dirty=stale=true;look()}});addEventListener('pageshow',()=>{dirty=stale=true;look()});addEventListener('storage',()=>look());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)away();else{last=performance.now();dirty=stale=true;look()}});addEventListener('pageshow',()=>{dirty=stale=true;look()});addEventListener('storage',()=>{if(!document.hidden)look()});
 addEventListener('pagehide',away);addEventListener('blur',()=>{down=null});
 if(typeof matchMedia!=='undefined'){const m=matchMedia('(orientation:landscape) and (max-height:430px) and (pointer:coarse)');m.addEventListener&&m.addEventListener('change',()=>{if(m.matches)away()})}
 let lock=null;const awake=on=>{try{if(on&&navigator.wakeLock&&!lock)navigator.wakeLock.request('screen').then(l=>{lock=l;l.addEventListener('release',()=>{lock=null})},()=>{});else if(!on&&lock)lock.release()}catch(_){}};

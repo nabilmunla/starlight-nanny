@@ -156,9 +156,10 @@ const save=SN.save={
   /* has another tab played on? Then its game is save.d now. Whoever holds the old object has to ask for the new one */
   sync(){take();const n=news;news=false;return n},
   /* true if it is on the disk. The last good text moves to the copy first. A newer game of another tab is taken, never written over:
-     so whoever has something to add calls sync() first, and adds it to what is then save.d */
+     so whoever has something to add calls sync() first, and adds it to what is then save.d. Nothing new, nothing written: a tab that only
+     opens a room must not answer the other one's writing with its own */
   write(){if(!box||take())return false;
-    const was=get(MAIN),s=JSON.stringify(check(save.d));if(good(was))put(COPY,was);
+    const was=get(MAIN),s=JSON.stringify(check(save.d));if(s===was)return true;if(good(was))put(COPY,was);
     if(!put(MAIN,s))return false;last=s;return true},
   /* ---------- to another phone and back ---------- */
   code(d=save.d){try{return pack(d)}catch(e){return''}},

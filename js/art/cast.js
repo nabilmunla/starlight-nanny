@@ -770,7 +770,8 @@ function bones(sx,sy,tx,ty,l1,l2,gx,gy,force){let dx=tx-sx,dy=ty-sy,d=hypot(dx,d
   const c=clamp((l1*l1+d*d-l2*l2)/(2*d),-l1,l1),h=sqrt(max(0,l1*l1-c*c)),ux=dx/d,uy=dy/d;let nx=-uy,ny=ux;
   if(force?force<0===(nx*gx+ny*gy>0):nx*gx+ny*gy<0){nx=-nx;ny=-ny}
   B.ex=sx+ux*c+nx*h;B.ey=sy+uy*c+ny*h;B.a=atan2(B.ey-sy,B.ex-sx);B.hx=sx+dx;B.hy=sy+dy;B.b=atan2(B.hy-B.ey,B.hx-B.ex)}
-function put(x,s,X,Y,r,sx,sy){x.save();x.translate(X,Y);if(r)x.rotate(r);if(sx!==1||sy!==1)x.scale(sx,sy);SN.put(x,s,0,0);x.restore()}
+/* some 200 times in a frame: moved, turned and scaled in one call */
+function put(x,s,X,Y,r=0,sx=1,sy=1){x.save();if(r){const c=cos(r),n=sin(r);x.transform(c*sx,n*sx,-n*sy,c*sy,X,Y)}else x.transform(sx,0,0,sy,X,Y);SN.put(x,s,0,0);x.restore()}
 
 let SH=null;
 function drawArm(x,id,R,T,side,tier,t,o){const a=side==='a',f=a?1:-1,u=R.u,sx=SH?SH[0]+f*.9:R.sh[0]*f,sy=SH?SH[1]:R.sh[1],A=R.arms?R.arms(o.outfit||NONE):R.arm1,l1=R.arm[0],l2=R.arm[1];
