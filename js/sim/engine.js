@@ -114,7 +114,9 @@ function mess(S,force){let l=S.spec.spawn.kinds.slice();
   if(S.toSpawn<=T.lateWash&&l.some(k=>k!=='clothes'))l=l.filter(k=>k!=='clothes');
   for(const k of shuffle(S,l)){
     const by=(T.makes[k]||[]).map(w=>npc(S,w)).filter(p=>p&&!p.need&&!p.busy&&!p.asleep&&(force||!W.calm(S,p.room))),p=!by.length?null:S.rnd()<T.busy.close?by.reduce((a,b)=>hyp(a.x-S.n.x,a.y-S.n.y)<hyp(b.x-S.n.x,b.y-S.n.y)?a:b):pick(S,by);
-    if(spawn(S,k,{near:p,by:p,force})){S.toSpawn--;if(p){p.wait=Math.max(p.wait,.8);p.oops=.9;if(isKid(p))bark(S,'notme',p.who)}return true}}
+    const i=spawn(S,k,{near:p,by:p,force});
+    if(i){S.toSpawn--;if(p){p.wait=Math.max(p.wait,.8);p.oops=.9}
+      const kid=S.npc.find(o=>isKid(o)&&!o.need&&hyp(o.x-i.x,o.y-i.y)<60);if(kid)bark(S,'notme',kid.who);return true}}
   if(force&&spawn(S,'toys',{force:1})){S.toSpawn--;return true}
   return false}
 
@@ -357,13 +359,18 @@ function result(S){const star=!S.relaxed&&S.star?1:0,moon=S.relaxed&&S.star?1:0,
 /* ---------- talk ----------
    bark.<trigger>.<who> in js/text; at most one at a time. Uses its own random numbers, so that new
    lines never change how a day goes. The listener shows SN.lines(key)[i] over npc. */
+const WHERE={'mansion-winter':'winter'};
+/* small talk is about nothing, or about the place; and Coco, once she has a word, says it */
+const topics=(S,on)=>on!=='idle'?[on]:['idle',WHERE[S.P.id]||S.P.id,...(S.spec.n>=25?['mama']:[])];
 function bark(S,on,who,force){if(S.held||(!force&&S.now-S.said<T.bark.gap))return null;
   if(on==='idle'&&S.now-S.said<T.bark.idle)return null;
+  const about=topics(S,on),keys=w=>about.map(t=>'bark.'+t+'.'+w).filter(SN.has);
   let l=[];if(who)l=[who];else{l.push(S.who);for(const p of S.npc)if(!p.asleep||on==='lastAsleep')l.push(p.who)}
-  l=l.filter(w=>SN.has('bark.'+on+'.'+w));if(on==='idle'&&!l.length){S.said=S.now-T.bark.gap;return null}
+  l=l.filter(w=>keys(w).length);if(on==='idle'&&!l.length){S.said=S.now-T.bark.gap;return null}
   if(l.length>1)l=l.filter(w=>w!==S.spoke);if(!l.length)return null;
-  const w=l[Math.floor(S.talk()*l.length)],key='bark.'+on+'.'+w,n=SN.lines(key).length;let i=Math.floor(S.talk()*n);
-  const was=S.barked=S.barked||{};if(n>1&&was[key]===i)i=(i+1)%n;was[key]=i;
+  const w=l[Math.floor(S.talk()*l.length)],all=[];for(const k of keys(w))SN.lines(k).forEach((_,i)=>all.push([k,i]));
+  /* never the same line twice running from the same mouth */
+  const was=S.barked=S.barked||{},fresh=all.filter(([k,i])=>was[w]!==k+i),from=fresh.length?fresh:all,[key,i]=from[Math.floor(S.talk()*from.length)];was[w]=key+i;
   S.said=S.now;S.spoke=w;S.idle=0;const p=w===S.who?S.n:npc(S,w);E('bark',S,{who:w,key,i,npc:p,room:p?W.room(S.P,p.x,p.y):null});return key}
 
 /* ---------- a sensible next step ----------

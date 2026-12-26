@@ -126,6 +126,8 @@ test('Rex: horn, five seconds in the door, a tap from anywhere: two coins, no pr
 test('Rex: missed, he leaves two prints, and the count does not rise',()=>{const S=day({cast:['rex'],need:{feet:1}});keep(S);until(S,()=>(G.npc(S,'rex')||{}).instant);const t=S.now,l=S.left;until(S,()=>got('feet').length);near(S.now-t,5,.1);let m=0;run(S,8,()=>{m=Math.max(m,S.left)});eq([S.items.filter(i=>i.k==='mud').length,m<=l],[2,true])});
 test('Rex: a clean house does not wait for him: he turns round in the door',()=>{const S=day({cast:['rex'],need:{feet:3}});play(S,.3);eq([S.phase,got('feet').length],['over',3]);ok(S.t<30,'took '+S.t)});
 
+test('Rex: from chapter 5 he does it himself, unasked, and the day does not wait for him',()=>{const S=day({n:31,ch:5,cast:['rex'],need:{feet:1}});keep(S);until(S,()=>got('feet').length);eq([got('feet')[0].self,G.npc(S,'rex').instant||0,S.coins],[1,0,0]);const Q=day({n:31,ch:5,cast:['rex'],need:{feet:2},start:{toys:1}});play(Q);ok(Q.phase==='over'&&Q.t<11,Q.t)});
+
 /* ---------- boredom ---------- */
 const bored=o=>{const S=day({cast:['max'],need:{bored:1}},o);keep(S);until(S,()=>G.npc(S,'max').need);return S};
 test('boredom: one good question sends the child to play for half a minute',()=>{const S=bored(),p=G.npc(S,'max');eq(p.need,'bored');tapOn(S,p);rest(S);eq([p.need,p.busy,S.coins],[null,'play',2]);until(S,()=>!p.busy);ok(got('tantrum').length===0)});
@@ -135,6 +137,9 @@ test('boredom: with washing in her hands she can still ask',()=>{const S=bored()
 /* ---------- pets and parrot ---------- */
 test('pets: bowl, prints, perch in turn; all of them can be dealt with',()=>{const S=day({cast:['biscuit','oscar'],need:{pets:4}});eq(S.left,4);play(S);eq(S.phase,'over');const l=got('spawn').map(d=>d.thing.k);for(const k of['bowl','mud','perch','puddle'])ok(l.includes(k),k)});
 test('parrot: repeats what was said in his room three seconds later, once a minute',()=>{const S=day({cast:['oscar','gloria']});keep(S);const g=G.npc(S,'gloria');g.own=1;g.x=300;g.y=340;const key='bark.idle.gloria';logs=[];SN.emit('bark',{S,who:'gloria',key,i:0,npc:g,room:'eat'});run(S,3.2);const e=got('bark').filter(d=>d.echo);eq(e.map(d=>[d.who,d.key]),[['oscar',key]]);SN.emit('bark',{S,who:'gloria',key,i:0,npc:g,room:'eat'});run(S,5);eq(got('bark').filter(d=>d.echo).length,1)});
+
+test('talk: at most every nine seconds, never the same mouth twice, mixed with talk about the place',()=>{const S=day({cast:['gloria','max','captain'],place:'yacht'});put(S,'toys',S.P.spots[0][0],S.P.spots[0][1]);run(S,900);const l=got('bark'),k=l.map(d=>d.key);ok(l.length>30&&l.length<100,l.length);for(let i=1;i<l.length;i++)ok(l[i].who!==l[i-1].who);ok(k.some(x=>x.startsWith('bark.yacht.')));ok(k.some(x=>x.startsWith('bark.idle.')))});
+test('talk: new lines never change how a day goes',()=>{const f=()=>{const S=day({cast:['max','gloria'],start:{toys:4},spawn:{n:5,every:6,kinds:['toys']},bed:{wishes:1}},{seed:5});play(S);return JSON.stringify([S.t,S.now,S.coins,S.npc.map(p=>p.x)])},a=f(),d=SN.dict,saved=Object.assign({},d);for(const k in d)if(k.startsWith('bark.'))delete d[k];let b;try{b=f()}finally{Object.assign(d,saved)}eq(b,a)});
 
 /* ---------- kitchen ---------- */
 function cookSoup(S){run(S,.1);tapOn(S,S.st.fridge);G.queue(S,S.st.stove);rest(S);eq(S.st.stove.state,'run')}

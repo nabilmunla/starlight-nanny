@@ -1,0 +1,11 @@
+/* Every effect as a strip of moments, and the rewards on a real floor. */
+(function(SN){'use strict';
+const K=SN.kit;
+SN.sheets.fx=()=>{const out={},Z=3,ks=SN.fx.kinds,T=[.08,.25,.5,.8,1.2],C=ks.length,cols=2,W=5*52+48,H=66,c=document.createElement('canvas'),rows=Math.ceil(C/cols);c.width=cols*W*Z;c.height=rows*H*Z;const x=c.getContext('2d');const q=SN.view.q;SN.view.q=Z;SN.spr.free('');x.scale(Z,Z);
+ ks.forEach((k,i)=>{const X=(i%cols)*W,Y=(i/cols|0)*H;(i%2?K.wall:K.boards)(x,X,Y,W,H,{col:i%2?'#9FB6CC':'#C98F56',rail:0,flat:'h'});x.fillStyle='#fff';x.font='700 6px Rubik,sans-serif';x.textAlign='left';x.fillText(k,X+4,Y+10);
+  SN.fx.clear();SN.fx.add(k,X+70,Y+48);let t=0;T.forEach((e,j)=>{while(t<e){SN.fx.step(.02);t+=.02}x.save();x.beginPath();x.rect(X+44+j*52,Y,52,H);x.clip();x.translate(j*52,0);SN.fx.draw(x);x.restore()})});out.kinds=c;
+ const st=tod=>{const d=document.createElement('canvas'),w=174,h=170;d.width=w*4*Z;d.height=h*2*Z;const g=d.getContext('2d');g.scale(Z,Z);
+  const S={P:{rooms:[{id:'r',x:0,y:0,w,h}],stations:{}},n:{x:60,y:140},who:'dasha',st:{},npc:[],spec:{n:9},m:{},vase:0};const acts=[['chore',{S,thing:{type:'item',k:'toys',x:90,y:140},coins:2,note:3}],['chore',{S,thing:{type:'station',id:'none',k:'wardrobe',x:110,y:110},coins:12,note:5,n:4}],['chain',{S,n:8}],['shine',{S,room:'r'}],['shine',{S,room:'r'}],['soothed',{S,npc:{who:'coco',x:90,y:140}}],['chainfull',{S}],['refuse',{S,why:'full'}]],at=[.3,.45,.7,.55,1.0,.7,2.6,.5];
+  acts.forEach(([n,data],i)=>{const X=(i%4)*w,Y=(i/4|0)*h;SN.fx.clear();SN.emit(n,data);for(let t=0;t<at[i];t+=.02)SN.fx.step(.02);g.save();g.beginPath();g.rect(X,Y,w,h);g.clip();g.translate(X,Y);K.wall(g,0,0,w,78,{col:'#BCDFE3'});K.boards(g,0,76,w,94,{col:'#D9A066'});const s2=SN.stations.one(i===1?'wardrobe':'bed',{id:i===1?'wardrobe':'bedM',look:'idle'});s2.x=110;s2.y=108;SN.stations.draw(g,S,s2,1);SN.cast.draw(g,'dasha',60,140,{anim:'idle',face:'joy'});if(tod){g.globalCompositeOperation='multiply';g.fillStyle=SN.light.at(tod).amb;g.fillRect(0,0,w,h);g.globalCompositeOperation='source-over'}SN.fx.draw(g);g.fillStyle='#fff';g.font='700 7px Rubik,sans-serif';g.textAlign='left';g.fillText(n+' '+at[i]+' s',4,164);g.restore()});return d};
+ out.day=st(0);out.night=st(1);SN.fx.clear();SN.view.q=q;SN.spr.free('');return out};
+})(globalThis.SN);

@@ -63,7 +63,7 @@ SN.mech('coco',{on:spec=>!!(spec.need&&spec.need.coco)&&(spec.cast||[]).includes
   hurry(S){return S.m.coco.i<S.m.coco.list.length&&cry(S)},
   step(S,dt){const m=S.m.coco,p=G.npc(S,'coco');if(!p||S.phase!=='day')return;
     if(baby(p)){const s=S.now-p.since;S.stats.cry=Math.max(S.stats.cry||0,s);
-      if(s>8&&!p.told){p.told=1;G.bark(S,'cry')}
+      if(s>12&&!p.told){p.told=1;G.bark(S,'cry')}
       if(S.relaxed)return;p.ring=Math.min(1,s/T.coco.ring);
       if(p.ring>=1&&(m.knock-=dt)<=0){m.knock=T.coco.knock;E('knock',S,{npc:p})}} // the neighbour and her broom
     else if(m.i<m.list.length&&(m.t-=dt)<=0&&!(G.mayNeed(S)&&cry(S)))m.t=1},
@@ -85,14 +85,14 @@ SN.station('warmer',{patient:1,done(S,s){s.bubble='bottle'},act(){return'nothing
 
 /* ---------- Rex and the doormat ---------- need.feet: how often he comes home today ----------
    Every return counts as two things to do: two prints that can still be prevented. While he is out
-   he is not in S.npc at all. */
+   he is not in S.npc at all. From chapter 5 on he wipes them himself, and nothing is counted. */
 const mat=S=>{const m=G.st(S,'doormat');return m?G.stand(S,S.n,m):{x:S.P.entry[0],y:S.P.entry[1]}};
 const gone=(S,f)=>{const i=S.npc.indexOf(f.rex);if(i>=0)S.npc.splice(i,1);f.st='out'};
 SN.mech('feet',{on:spec=>!!(spec.need&&spec.need.feet)&&(spec.cast||[]).includes('rex'),
-  init(S){const f=S.m.feet={left:S.spec.need.feet,drops:0,t:T.feet.first,st:'out',rex:G.npc(S,'rex')};gone(S,f)},
-  left(S){const f=S.m.feet;return f.left*2+f.drops},
-  later(S){const f=S.m.feet;return f.st==='door'?(f.left-1)*2:f.left*2},
-  hurry(S,last){const f=S.m.feet;if(!f.left)return false;
+  init(S){const f=S.m.feet={self:S.spec.ch>=5&&S.spec.n!==0,left:S.spec.need.feet,drops:0,t:T.feet.first,st:'out',rex:G.npc(S,'rex')};gone(S,f)},
+  left(S){const f=S.m.feet;return f.self?0:f.left*2+f.drops},
+  later(S){const f=S.m.feet;return f.self?0:f.st==='door'?(f.left-1)*2:f.left*2},
+  hurry(S,last){const f=S.m.feet;if(!f.left||f.self)return false;
     if(f.st==='out'){f.t=Math.min(f.t,.2);return true}
     if(last&&f.st==='in'&&G.isFree(f.rex)){leave(S,f,130);return true}
     return last&&f.st==='leave'},
@@ -100,15 +100,16 @@ SN.mech('feet',{on:spec=>!!(spec.need&&spec.need.feet)&&(spec.cast||[]).includes
     if(f.st==='out')home(S,f);f.st='in'},
   step(S,dt){const f=S.m.feet,p=f.rex;if(S.phase!=='day')return;
     if(f.st==='out'){if(!f.left)return;if((f.t-=dt)<=0&&!f.horn){f.horn=1;f.t=.9;E('horn',S)}else if(f.horn&&f.t<=0){f.horn=0;home(S,f)}}
-    else if(f.st==='come'){if(!p.path.length){f.st='door';p.instant=1;p.bubble='boots';p.pose='wave';p.ring=0;f.t=0}}
+    else if(f.st==='come'){if(!p.path.length&&f.self){f.left--;f.st='wipe';f.t=1.3;p.pose='wipe';p.mood='joy';E('feet',S,{ok:true,npc:p,self:1});G.bark(S,'feetSelf')}
+      else if(!p.path.length){f.st='door';p.instant=1;p.bubble='boots';p.pose='wave';p.ring=0;f.t=0}}
     else if(f.st==='door'){f.t+=dt;p.ring=Math.min(1,f.t/(T.feet.ring*S.slow));if(p.ring>=1)through(S,f,false)}
     else if(f.st==='wipe'){if((f.t-=dt)<=0){
-        if(f.left&&S.left<=f.left*2)leave(S,f,110);             // the house is clean: he has forgotten the script
+        if(f.left&&!f.self&&S.left<=f.left*2)leave(S,f,110);             // the house is clean: he has forgotten the script
         else{p.busy=null;p.pose=null;p.mood=null;f.st='in';f.t=G.between(S,T.feet.stay)}}}
     else if(f.st==='mud'){if((f.t-=dt)<=0&&f.drops){f.t=.8;f.drops--;G.trouble(S,'mud',{near:p,by:p})}
       if(!f.drops&&!p.path.length){p.busy=null;f.st='in';f.t=G.between(S,T.feet.stay)}}
     else if(f.st==='in'){if(f.left&&(f.t-=dt)<=0&&G.isFree(p))leave(S,f,60)}
-    else if(f.st==='leave'&&!p.path.length){gone(S,f);f.t=S.left<=f.left*2?.2:G.between(S,T.feet.away)}},
+    else if(f.st==='leave'&&!p.path.length){gone(S,f);f.t=!f.self&&S.left<=f.left*2?.2:G.between(S,T.feet.away)}},
   tap(S,th){const f=S.m.feet;if(th!==f.rex||f.st!=='door')return;through(S,f,true);return true}});
 function home(S,f){const p=f.rex;p.x=S.P.entry[0];p.y=S.P.entry[1];p.asleep=0;if(!S.npc.includes(p))S.npc.push(p);G.send(S,p,mat(S),80);if(S.phase==='day'){p.busy='door';f.st='come'}}
 function leave(S,f,sp){const p=f.rex;p.mood=null;G.send(S,p,{x:S.P.entry[0],y:S.P.entry[1]},sp);p.busy='door';f.st='leave'}

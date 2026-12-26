@@ -202,7 +202,7 @@ piece('villa',{place:1,bpm:88,beats:4,key:'C',swing:.55,tr:-5,
       if(c.m.sing&&c.i%4===0){c.add('vibes',76,0,2,.5,'mel');c.add('vibes',74,1.5,1,.4,'mel');c.add('vibes',76,2,1.5,.46,'mel');c.add('vibes',71,3,3,.44,'mel')}
       if(c.i%4===2)c.add('vibes',[83,78,79,76][(c.k+c.pass)%4],[1,2.5,2,1.5][(c.k*3+c.pass)%4],3,.34,'fill');
       if(c.i%4===3&&(c.k+c.pass)%2)c.add('vibes',[79,71][c.pass%2],2,2,.3,'fill');return}
-    c.comp('pad',[[0,4,.44-.03*w]],{n:3,lo:52,hi:67,free:w<2});
+    c.comp('pad',[[0,4,w<2?.42:.34-.02*w]],{n:3,lo:52,hi:67,free:w<2});
     if(w>=2)c.sing('bass','bass',{v:.56});
     if(w>=3)c.comp('guitar',[[.5,.9,.34],[1,.9,.4],[2.5,.9,.36],[3,.9,.4]],{n:3,lo:55,hi:69,strum:.012});
     if(w>=4)c.hit('tap',[[1,.9],[3,1],[3.5,.35]],.36);
@@ -236,7 +236,7 @@ piece('train',{place:1,bpm:96,beats:4,key:'Am',swing:0,tr:-5,
     /* wheels never stop, they only go further away */
     const g=late?.5:1;c.hit('swish',[[0,1,0],[2.5,.85,1]],.44*g,'wheels');c.hit('tap',[[0,.7,0],[1.5,.8,1],[2,.65,2],[2.5,.9,0]],.42*g,'wheels');c.hit('thump',[[0,.8,0],[2.5,.65,1]],.4*g,'wheels');
     if(late)c.comp('vibes',c.i%2?[[1.5,2,.32,1],[2,2,.3,2]]:[[0,2.5,.34,0],[2.5,2,.3,2]],{n:3,lo:57,hi:71});
-    else c.comp('guitar',c.alt&&c.i%4===3?[[0,1.4,.46],[1.5,.45,.38,0],[2,.45,.38,1],[2.5,.7,.42,2],[3.25,.7,.38,3]]:[[0,1.4,.46,'l'],[0,1.4,.36,'h'],[1.5,.45,.4,'h'],[2,.45,.36,'h'],[2.5,1.3,.44]],{n:4,lo:50,hi:67,strum:.014});
+    else c.comp('guitar',c.alt&&c.i%4===3?[[0,1.4,.46],[1.5,.45,.38,0],[2,.45,.38,1],[2.5,.7,.42,2],[3.25,.7,.38,3]]:[[0,1.4,.46,'l'],[0,1.4,.36,'h'],[1.5,.45,.4,'h'],[2,.45,.36,'h'],[2.5,1.3,.44]],{n:4,lo:53,hi:69,strum:.014});
     if(!c.m.sing){if(c.i%4===3)c.comp(late?'vibes':'guitar',[[1.5,1,.34,0],[2,1,.34,1],[2.5,1.5,.36,2]],{n:3,lo:64,hi:78,free:1,as:'far'});return}
     if(id==='V'){c.sing(p%2?'alt':'two',late||p===2?'vibes':'guitar',{v:.48,part:'fill',ring:1.8});return}
     const lead=late?'vibes':id==='B'?['clarinet','strings','clarinet'][p]:id==='A'?['clarinet','guitar','clarinet'][p]:id==='A2'?['guitar','clarinet','strings'][p]:['clarinet','clarinet','guitar'][p];
@@ -260,11 +260,11 @@ const gC2={ch:'F|C7/E|C7/G|F|Gm|Dm/F|A7/E|Dm',
   bass:'F2:2 C3:1|E2:2 C3:1|G2:2 C3:1|F2:2 C3:1|G2:2 Bb2:1|F2:2 D3:1|E2:2 A2:1|D3:2 A2:1'};
 const gV={ch:'Dm|A7/E|Dm/F|A7',bass:'D3:2 A2:1|E2:2 A2:1|F2:2 A2:1|A2:1 G2 E2',two:'-:3|-:3|-:3|-:3'};
 piece('granny',{place:1,bpm:144,beats:3,key:'Dm',swing:0,tr:0,
-  parts:{A:gA,B:gB,A2:gA2,C:gC,C2:gC2,V:gV},form:['A','B','A','A2','C','C2','A2','V'],mix:{accordion:1,balalaika:1,block:1.1},
+  parts:{A:gA,B:gB,A2:gA2,C:gC,C2:gC2,V:gV},form:['A','B','A','A2','C','C2','A2','V'],mix:{bass:.72,block:1.1},
   bar(c){const p=c.pass%3,id=c.T.form[c.k],C=id[0]==='C';
     c.sing('bass','bass',{v:.62});
     const pah=(p+c.k)%3===1?'balalaika':'accordion';
-    c.comp(pah,pah==='accordion'?[[1,.5,.4],[2,.45,.36]]:[[1,.8,.44],[1.5,.4,.3,'h'],[2,.8,.4],[2.5,.4,.28,'h']],{n:pah==='accordion'?2:3,lo:57,hi:pah==='accordion'?67:70,strum:.009});
+    c.comp(pah,pah==='accordion'?[[1,.5,.48],[2,.45,.44]]:[[1,.8,.48],[1.5,.4,.3,'h'],[2,.8,.4],[2.5,.4,.28,'h']],{n:pah==='accordion'?2:3,lo:57,hi:pah==='accordion'?67:70,strum:.009});
     /* hens: they peck where they like */
     if((c.i*7+c.k*5+c.pass*3)%4<2)c.hit('block',c.rnd()<.5?[[1.5,.8],[2,.6],[2.5,.9]]:[[.5,.7],[1.5,.9]],.36,'hens');
     if(!c.m.sing)return;
@@ -273,7 +273,7 @@ piece('granny',{place:1,bpm:144,beats:3,key:'Dm',swing:0,tr:0,
     c.sing('mel',lead,{v:lead==='balalaika'?.72:.6,orn:c.orn});
     /* balalaika trembles on long notes, the way it must */
     if(lead==='balalaika')for(const n of c.s.mel[c.i])if(n.d>=2)for(let b=.5;b<n.d;b+=.5)c.add('balalaika',n.m,n.b+b,.4,.42+(b%1?0:.05),'orn');
-    if(c.k>1||c.pass)c.sing('cnt',lead==='clarinet'?'accordion':'clarinet',{v:.4})},
+    if(c.k>1||c.pass)c.sing('cnt',lead==='clarinet'?'accordion':'clarinet',{v:.33})},
   perc(c){c.hit('thump',[[0,.8]],.42);c.hit('tap',[[1,.9],[2,1]],.42)}});
 
 /* --- New Year at the mansion: bells, and the places we have been drop in like guests --- */
@@ -344,7 +344,7 @@ const quilt=(c,L)=>{ // L = how many are in the room
   if(L>1)c.comp('piano',arp3(.42),{n:3,lo:53,hi:67});
   if(L>2)c.sing('bass','bass',{v:.55});
   if(L>3)c.comp('strings',[[0,3,.36]],{n:3,lo:53,hi:67,as:'bed'});
-  if(L>4)c.sing('cnt','clarinet',{v:.48});
+  if(L>4)c.sing('cnt','clarinet',{v:.38});
   if(L>5)c.comp('guitar',[[0,2.4,.42],[1.5,1,.3,'h'],[2,1,.34,'h']],{n:3,lo:55,hi:69,strum:.018});
   if(L>6)c.comp('celesta',c.i%2?[[.5,1,.3,0],[1,1,.3,1],[1.5,1.5,.34,2]]:[[2,1,.3,1],[2.5,1,.32,2]],{n:3,lo:74,hi:88,free:1});
   if(L>7)c.sing('mel','strings',{v:.52,part:'dbl'});
@@ -375,10 +375,10 @@ piece('tender',{bpm:66,beats:4,key:'F',tr:0,
       cnt:'A4:2 A4:1 G4|C5:1 B4 C5:2|D5:2 F4|G4:2 Bb4|A4:2 F4:1 C5|Bb4:2 G4|A4:2 Bb4|A4:4',bass:'F2:3 G2:1|A2:4|Bb2:4|Bb2:3 G2:1|C3:4|C3:2 E2|F2:4|F2:4'}},
   form:['A','B'],mix:{strings:.8},rit:c=>c.i%4===3?.95:1,
   bar(c){const p=c.pass%2,B=c.k===1;
-    c.comp('piano',[[0,2,.42,0],[.5,1.6,.32,1],[1,2,.36,2],[2,1.8,.38,0],[2.5,1.4,.3,1],[3,1,.34,2]],{n:3,lo:52,hi:67});
+    c.comp('piano',[[0,2,.48,0],[.5,1.6,.39,1],[1,2,.43,2],[2,1.8,.45,0],[2.5,1.4,.36,1],[3,1,.4,2]],{n:3,lo:52,hi:67});
     if(B||p||c.i>3)c.sing('bass','bass',{v:.46});
     c.sing('mel',B&&c.i<7?(p?'strings':'clarinet'):p?'clarinet':'piano',{v:.6,ring:1.5,orn:c.pass?'grace':'none'});
-    if(B||p)c.sing('cnt',B&&p?'clarinet':'strings',{v:.42});if(B&&c.i===7)c.comp('box',[[0,2,.34,0],[1,2,.32,1],[2,2,.32,2]],{n:3,lo:72,hi:84,free:1})}});
+    if(B||p)c.sing('cnt',B&&p?'clarinet':'strings',{v:.46});if(B&&c.i===7)c.comp('box',[[0,2,.34,0],[1,2,.32,1],[2,2,.32,2]],{n:3,lo:72,hi:84,free:1})}});
 
 /* the Baron's walk for one bassoon; Gloria's fanfare arrives a semitone short */
 piece('comic',{bpm:120,beats:4,key:'F',swing:.58,tr:0,
@@ -442,7 +442,7 @@ for(const k in M)M[k].n=line(M[k].n)[0];
 
 /* ---------- the player: one per engine ---------- */
 const MOOD={busy:0,coffee:0,tod:0,dark:0,cosy:null,asleep:0,layers:0,idle:0};
-const MIX={}; /* piece loudness, measured by tests/audio.py */
+const MIX={mansion:1.16,yacht:1.11,villa:1.33,train:1.19,granny:1.46,winter:1.2,night:1.32,title:1.19,finale:1.32,credits:1.19,tender:1.26,comic:1.16,sneaky:1.16,triumph:1.11,storm:0.91,hush:1.55,bridge:1.32}; /* piece loudness, measured by tests/audio.py */
 class Player{
   constructor(E,o){this.E=E;this.mood=Object.assign({},MOOD);this.cur=null;this.old=[];this.name='none';this.tr=0;this.o=o||{};this.log=this.o.log?[]:null;this.sense=null}
   start(name,t,fade,o){const d=T[name],dk=this.E.deck(fade?0:1);if(d.mix)dk.mix=d.mix;const g=MIX[name]==null?1:MIX[name];dk.level=g;

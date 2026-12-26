@@ -97,10 +97,10 @@ const I={
       ring(o,fn*.99913,a*.6,t*.22,n);ring(o,fn*1.00087,a*.45,t*.6,n+1.3)}
     const h=buf(.05),s=noiseAt();for(let i=0;i<h.length;i++)h[i]=NOISE[(s+i)&(NN-1)]*Math.exp(-i/(.009*SR));lp(h,700,2);for(let i=0;i<h.length;i++)o[i]+=h[i]*.8;
     fadeIn(o,.006);fadeOut(o,len*.35);return{d:o,f}}},
-  guitar:{lo:47,hi:83,g:.62,rel:.12,far:.2,pan:-.35,make:f=>pluck(f,{s:clamp(1.9*Math.pow(200/f,.3),1.1,2.2),t60:clamp(2.6*Math.pow(200/f,.5),.9,3.4),dull:.42,pick:.31,soft:1500+f*1.5,noise:.22,body:[[118,1.6,.35],[205,2,.5],[400,2.2,.35]]})},
+  guitar:{lo:47,hi:83,g:.62,rel:.12,far:.2,pan:-.35,make:f=>pluck(f,{s:clamp(1.9*Math.pow(200/f,.3),1.1,2.2),t60:clamp(2.6*Math.pow(200/f,.5),.9,3.4),dull:.42,pick:.31,soft:2000+f*1.5,noise:.22,body:[[118,1.6,.35],[205,2,.5],[400,2.2,.35]]})},
   balalaika:{lo:57,hi:93,g:.45,rel:.09,far:.22,pan:.3,make:f=>pluck(f,{s:1.05,t60:clamp(1.25*Math.pow(440/f,.4),.6,1.7),dull:.3,pick:.13,soft:3600,noise:.3,body:[[330,2,.5],[720,2.4,.45]]})},
-  pizz:{lo:43,hi:88,g:.66,rel:.08,far:.32,pan:.12,make:f=>pluck(f,{s:.8,t60:clamp(.62*Math.pow(330/f,.45),.32,.95),dull:.5,pick:.22,soft:1700+f,noise:.18,body:[[240,1.8,.5],[480,2,.4]]})},
-  bass:{lo:28,hi:57,g:.8,rel:.09,far:.06,pan:0,make(f){const p=pluck(f,{s:1.6,t60:clamp(2.1*Math.pow(80/f,.4),1,2.4),dull:.5,pick:.28,soft:900,noise:.15,body:[[105,1.2,.35]]}),d=p.d;
+  pizz:{lo:43,hi:88,g:.66,rel:.08,far:.32,pan:.12,make:f=>pluck(f,{s:.8,t60:clamp(.62*Math.pow(330/f,.45),.32,.95),dull:.5,pick:.22,soft:2100+f,noise:.2,body:[[240,1.8,.5],[480,2,.4]]})},
+  bass:{lo:28,hi:57,g:.92,rel:.09,far:.06,pan:0,make(f){const p=pluck(f,{s:1.6,t60:clamp(2.1*Math.pow(80/f,.4),1,2.4),dull:.5,pick:.28,soft:900,noise:.15,body:[[105,1.2,.35]]}),d=p.d;
     lp(d,1000,1);level(d,.2);const s=buf(1.6);ring(s,p.f,.16,.55);ring(s,p.f*2,.07,.35,1);ring(s,p.f/2,.05,.4);fadeIn(s,.012);for(let i=0;i<d.length;i++)d[i]+=s[i];fadeOut(d,.4);return p}},
   clarinet:{lo:50,hi:88,g:.5,rel:.07,far:.3,pan:.2,hold:1,make(f){const c=clamp((f-300)/500,0,1);
     const full=wave(amps(f,11,(k,h)=>(k%2?[1,.42,.2,.085,.03,.015][(k-1)/2]:[.05,.05,.035,.02,.01][k/2-1]*(1+3*c))*(k%2&&k>1?1-.35*c:1)/(1+Math.pow(h/3600,3)))),
@@ -111,7 +111,7 @@ const I={
     return held(f,{L:1,A:.25,tabs:[soft,full],reeds:[{a:.55},{a:.5,c:8},{a:.16,c:-6}],trem:{hz:4,d:.1},att:.055,air:.008,airF:1800})}},
   strings:{lo:50,hi:88,g:.5,rel:.28,far:.42,pan:-.05,hold:1,make(f){
     const full=wave(amps(f,14,(k,h)=>1/k/(1+Math.pow(h/(1400+.5*f),2.2)))),soft=wave(amps(f,6,(k,h)=>1/Math.pow(k,1.7)/(1+Math.pow(h/1100,2))));
-    return held(f,{L:1.6,A:.35,tabs:[soft,full],reeds:[{a:.3},{a:.26,c:-10},{a:.26,c:9},{a:.2,c:-4},{a:.2,c:5}],vib:{hz:5,cents:6,from:.15},att:.22,air:.01,airF:2500})}},
+    return held(f,{L:1.6,A:.35,tabs:[soft,full],reeds:[{a:.3},{a:.24,c:-7},{a:.24,c:7},{a:.2,c:-3},{a:.2,c:4}],vib:{hz:5,cents:6,from:.15},att:.22,air:.01,airF:2500})}},
   brass:{lo:48,hi:86,g:.42,rel:.09,far:.36,pan:.1,hold:1,make(f){
     const full=wave(amps(f,16,(k,h)=>(.25/Math.pow(k,.6)+.9*Math.exp(-Math.pow((h-900)/520,2))+.25*Math.exp(-Math.pow((h-2000)/500,2)))/(1+Math.pow(h/2600,4)))),soft=wave(amps(f,5,k=>1/(k*k)));
     return held(f,{L:1,A:.4,tabs:[soft,full],reeds:[{a:.7},{a:.35,c:5}],vib:{hz:5,cents:8,from:.18},trem:{hz:5,d:.06},att:.05,air:.012,airF:1500})}},
@@ -124,19 +124,19 @@ const I={
   pad:{lo:50,hi:86,g:.42,rel:.7,far:.5,pan:0,hold:1,make(f){const w=wave([1,.16,.05,.02]);
     return held(f,{L:2,A:.6,tabs:[w],reeds:[{a:.5},{a:.4,c:5},{a:.4,c:-5}],trem:{hz:.5,d:.12},att:.55})}},
   /* noise people: one zone, always the same pitch */
-  swish:{kit:3,g:.5,far:.16,pan:.18,make(m,v){const o=buf(.34),s=noiseAt();for(let i=0;i<o.length;i++){const t=i/o.length;o[i]=NOISE[(s+i)&(NN-1)]*Math.pow(Math.sin(Math.PI*Math.pow(t,.55)),2)*(1-.4*t)}
+  swish:{kit:3,g:1.1,far:.16,pan:.18,make(m,v){const o=buf(.34),s=noiseAt();for(let i=0;i<o.length;i++){const t=i/o.length;o[i]=NOISE[(s+i)&(NN-1)]*Math.pow(Math.sin(Math.PI*Math.pow(t,.55)),2)*(1-.4*t)}
     const r=bp(o,2500+v*350,.7);bp(o,5200,.9,r,.3);return{d:lp(r,5200)}}},
-  tap:{kit:3,g:.45,far:.14,pan:.18,make(m,v){const o=buf(.12),s=noiseAt();for(let i=0;i<o.length;i++)o[i]=NOISE[(s+i)&(NN-1)]*Math.exp(-i/((.018+.004*v)*SR));
+  tap:{kit:3,g:1.15,far:.14,pan:.18,make(m,v){const o=buf(.12),s=noiseAt();for(let i=0;i<o.length;i++)o[i]=NOISE[(s+i)&(NN-1)]*Math.exp(-i/((.018+.004*v)*SR));
     const r=bp(o,1900+v*260,.9);bp(o,4200,1,r,.4);ring(r,210+v*8,.12,.02);fadeIn(r,.001);return{d:lp(r,5600)}}},
-  shaker:{kit:3,g:.3,far:.12,pan:-.42,make(m,v){const o=buf(.11),s=noiseAt();for(let i=0;i<o.length;i++){const t=i/o.length;o[i]=NOISE[(s+i)&(NN-1)]*Math.pow(t<.3?t/.3:1-(t-.3)/.7,2)}
+  shaker:{kit:3,g:.8,far:.12,pan:-.42,make(m,v){const o=buf(.11),s=noiseAt();for(let i=0;i<o.length;i++){const t=i/o.length;o[i]=NOISE[(s+i)&(NN-1)]*Math.pow(t<.3?t/.3:1-(t-.3)/.7,2)}
     const r=bp(o,4300+v*300,1.1);return{d:lp(r,6000)}}},
-  sleigh:{kit:3,g:.26,far:.3,pan:.4,make(m,v){const o=buf(.42);for(let j=0;j<11;j++)ring(o,2300+j*347+((j*j*97+v*53)%190),.5/(1+j*.25),.06+.03*((j*5+v)%4),j,Math.round(((j*7+v*3)%5)*.004*SR));
+  sleigh:{kit:3,g:.6,far:.3,pan:.4,make(m,v){const o=buf(.42);for(let j=0;j<11;j++)ring(o,2300+j*347+((j*j*97+v*53)%190),.5/(1+j*.25),.06+.03*((j*5+v)%4),j,Math.round(((j*7+v*3)%5)*.004*SR));
     const s=noiseAt(),h=buf(.42);for(let i=0;i<h.length;i++)h[i]=NOISE[(s+i)&(NN-1)]*Math.exp(-i/(.05*SR));bp(h,4600,1.2,o,1.4);fadeIn(o,.002);fadeOut(o,.12);return{d:lp(o,6500)}}},
-  block:{kit:3,g:.3,far:.22,pan:-.38,make(m,v){const o=buf(.16),f=[620,740,560][v];ring(o,f,1,.022);ring(o,f*1.51,.45,.014);ring(o,f*2.6,.12,.008);for(let i=0,s=noiseAt();i<90;i++)o[i]+=NOISE[(s+i)&(NN-1)]*.12*(1-i/90);fadeIn(o,.001);return{d:lp(o,3800)}}},
-  tick:{kit:2,g:.2,far:.3,pan:-.25,make(m,v){const o=buf(.09);ring(o,v?1130:1360,1,.009);ring(o,v?2510:2890,.3,.005);ring(o,310,.35,.018);fadeIn(o,.0008);return{d:lp(o,4200)}}},
-  thump:{kit:2,g:.55,far:.08,pan:0,make(m,v){const o=buf(.3);let p=0;for(let i=0;i<o.length;i++){const t=i/SR,f=62+60*Math.exp(-t/.03);p+=f/SR;o[i]=Math.sin(TAU*p)*Math.exp(-t/(.07+.02*v))}
+  block:{kit:3,g:.62,far:.22,pan:-.38,make(m,v){const o=buf(.16),f=[620,740,560][v];ring(o,f,1,.022);ring(o,f*1.51,.45,.014);ring(o,f*2.6,.12,.008);for(let i=0,s=noiseAt();i<90;i++)o[i]+=NOISE[(s+i)&(NN-1)]*.12*(1-i/90);fadeIn(o,.001);return{d:lp(o,3800)}}},
+  tick:{kit:2,g:.36,far:.3,pan:-.25,make(m,v){const o=buf(.09);ring(o,v?1130:1360,1,.009);ring(o,v?2510:2890,.3,.005);ring(o,310,.35,.018);fadeIn(o,.0008);return{d:lp(o,4200)}}},
+  thump:{kit:2,g:.95,far:.08,pan:0,make(m,v){const o=buf(.3);let p=0;for(let i=0;i<o.length;i++){const t=i/SR,f=62+60*Math.exp(-t/.03);p+=f/SR;o[i]=Math.sin(TAU*p)*Math.exp(-t/(.07+.02*v))}
     const s=noiseAt();const h=buf(.03);for(let i=0;i<h.length;i++)h[i]=NOISE[(s+i)&(NN-1)]*(1-i/h.length)*.25;lp(h,500);for(let i=0;i<h.length;i++)o[i]+=h[i];fadeIn(o,.004);fadeOut(o,.05);return{d:o}}},
-  drum:{kit:2,g:.6,far:.4,pan:.05,make(m,v){const o=buf(.9);let p=0;for(let i=0;i<o.length;i++){const t=i/SR,f=74+22*Math.exp(-t/.06);p+=f/SR;o[i]=Math.sin(TAU*p)*Math.exp(-t/.2)+.35*Math.sin(TAU*p*1.59+1)*Math.exp(-t/.1)}
+  drum:{kit:2,g:.85,far:.4,pan:.05,make(m,v){const o=buf(.9);let p=0;for(let i=0;i<o.length;i++){const t=i/SR,f=74+22*Math.exp(-t/.06);p+=f/SR;o[i]=Math.sin(TAU*p)*Math.exp(-t/.2)+.35*Math.sin(TAU*p*1.59+1)*Math.exp(-t/.1)}
     const h=buf(.25),s=noiseAt();for(let i=0;i<h.length;i++)h[i]=NOISE[(s+i)&(NN-1)]*Math.exp(-i/(.05*SR));lp(h,420,2);for(let i=0;i<h.length;i++)o[i]+=h[i]*1.2;fadeIn(o,.005);fadeOut(o,.2);return{d:o}}}
 };
 for(const k in I){const q=I[k];q.zones=[];q.k=k;if(q.kit){for(let v=0;v<q.kit;v++)q.zones.push({m:60,v,d:null})}else for(let m=q.lo+1;m-2<=q.hi;m+=4)q.zones.push({m,d:null})}
@@ -177,7 +177,7 @@ class Engine{
     sum.connect(comp);comp.connect(top);top.connect(out);out.connect(cap);cap.connect(ctx.destination);
     /* music: tone (evening) -> duck (voices) -> switch. effects: switch */
     this.tone=LP(16000);this.duck=G(1);this.mus=G(1);this.fxOn=G(1);
-    const air=ctx.createBiquadFilter(),low=ctx.createBiquadFilter();air.type='highshelf';air.frequency.value=1700;air.gain.value=4;low.type='lowshelf';low.frequency.value=130;low.gain.value=-2.5;this.tone.connect(air);air.connect(low);low.connect(this.duck);this.duck.connect(this.mus);this.mus.connect(sum);this.fxOn.connect(sum);
+    const air=ctx.createBiquadFilter(),low=ctx.createBiquadFilter();air.type='highshelf';air.frequency.value=1700;air.gain.value=5;low.type='lowshelf';low.frequency.value=130;low.gain.value=-2.5;this.tone.connect(air);air.connect(low);low.connect(this.duck);this.duck.connect(this.mus);this.mus.connect(sum);this.fxOn.connect(sum);
     this.fxIn=G(2.1);const fxTop=LP(6500);this.fxIn.connect(fxTop);fxTop.connect(this.fxOn);
     const rev=ctx.createConvolver();rev.normalize=false;rev.buffer=room(ctx);const back=G(1);rev.connect(back);back.connect(sum);
     this.farMus=G(.62);this.farFx=G(.55);this.farTone=LP(5200);this.farMusOn=G(1);this.farFxOn=G(1);
@@ -188,7 +188,7 @@ class Engine{
   panner(p){if(!this.ctx.createStereoPanner)return this.G(1);const n=this.ctx.createStereoPanner();n.pan.value=clamp(p,-1,1);return n}
   /* a deck holds one piece of music; two decks exist only while they cross */
   deck(gain){const g=this.G(gain),f=this.G(1);g.connect(this.tone);f.connect(this.farMus);const dk={g,f,strips:{},mix:{},dead:false};return dk}
-  strip(dk,k){let s=dk.strips[k];if(!s){const q=I[k],mx=dk.mix[k]==null?1:dk.mix[k],bright=this.G(1),soft=this.LP(q.hold?1500:1300),g=this.G(q.g*mx),p=this.panner(q.pan||0),w=this.G(q.far);
+  strip(dk,k){let s=dk.strips[k];if(!s){const q=I[k],mx=dk.mix[k]==null?1:dk.mix[k],bright=this.G(1),soft=this.LP(q.hold?2300:2600),g=this.G(q.g*mx),p=this.panner(q.pan||0),w=this.G(q.far);
       bright.connect(g);soft.connect(g);g.connect(p);p.connect(dk.g);g.connect(w);w.connect(dk.f);s=dk.strips[k]={bright,soft,g,w,p,k}}return s}
   fade(dk,to,t,sec){for(const g of[dk.g,dk.f]){g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(to*(g===dk.f?1:1),t+sec)}}
   drop(dk){dk.dead=true;try{dk.g.disconnect();dk.f.disconnect()}catch(e){}}

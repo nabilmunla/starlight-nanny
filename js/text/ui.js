@@ -1,6 +1,139 @@
-/* Interface words. STAND-IN by A1; C3 replaces it. */
+/* Interface words. Russian is the original; the game speaks to the player as «вы».
+   ui.btn.* are buttons: 18 characters at most, checked by tests/text.js. */
 (function(SN){'use strict';
-SN.text({'ui.name':['Звёздная няня','Starlight Nanny'],'ui.play':['Играть','Play'],'ui.go':['Поехали','Let’s go'],'ui.next':['Дальше','Next'],
- 'ui.pause':['Пауза','Pause'],'ui.resume':['Играть дальше','Keep playing'],'ui.quit':['На главную','Title'],'ui.sleep':['Дети спят. Можно выдохнуть.','The children are asleep. Breathe out.'],
- 'ui.coins':['монета|монеты|монет','coin|coins'],'ui.left':['Осталось дел: {n}','Still to do: {n}'],'ui.time':['Время: {t} с','Time: {t} s'],'ui.day':['День {n}','Day {n}']});
+SN.text({
+'ui.name':['Звёздная няня','Starlight Nanny'],
+
+/* ---------- buttons ---------- */
+'ui.btn.play':['Играть','Play'],
+'ui.btn.go':['Поехали','Let’s go'],
+'ui.btn.next':['Дальше','Next'],
+'ui.btn.resume':['Играть дальше','Keep playing'],
+'ui.btn.help':['Подсказки','Tips'],
+'ui.btn.leave':['Бросить день','Leave the day'],
+'ui.btn.leave2':['Точно бросить?','Really leave?'],
+'ui.btn.map':['Открытки','Postcards'],
+'ui.btn.shop':['Магазин','Shop'],
+'ui.btn.album':['Альбом','Album'],
+'ui.btn.back':['Назад','Back'],
+'ui.btn.room':['В комнату','To my room'],
+'ui.btn.first':['С первого дня','From the first day'],
+'ui.btn.goon':['Дальше: день {n}','Go on: day {n}'],
+'ui.btn.ok':['Хорошо','All right'],
+'ui.btn.keep':['Запомнить','Keep it'],
+'ui.btn.remember':['Вспомнить','Remember'],
+'ui.btn.clockoff':['Выключить часы','Turn the clock off'],
+'ui.btn.clockon':['Включить часы','Turn the clock on'],
+'ui.btn.title':['На обложку','Title page'],
+
+/* ---------- how shall we play ---------- */
+'ui.clock.title':['Как играем?','How shall we play?'],
+'ui.clock.on':['С часами','With the clock'],
+'ui.clock.on.line':['За скорость — золотая звезда.','A gold star for speed.'],
+'ui.clock.off':['Без часов','Without the clock'],
+'ui.clock.off.line':['Никто не торопит. Бельё подождёт, оно всегда ждёт.','Nobody is in a hurry. The laundry will wait. It always has.'],
+'ui.clock.later':['Передумать можно в любой день.','You can change your mind any day.'],
+
+/* ---------- somebody who played version 1 ---------- */
+'ui.old.title':['С возвращением!','Welcome back!'],
+'ui.old.text':['Дом подновили, а у истории появилось начало.','The house has been done up, and the story now has a beginning.'],
+'ui.old.keep':['Монеты и всё купленное на месте.','Your coins and everything you bought are still here.'],
+
+/* ---------- day card ---------- */
+'ui.day':['День {n}','Day {n}'],
+'ui.day.half':['Между делом','In between'],
+'ui.new':['Новое','New'],
+'ui.star.by':['Звезда — до {t}','Star: inside {t}'],
+'ui.moon.by':['Луна — без спешки','Moon: no hurry'],
+
+/* ---------- evening ---------- */
+'ui.news.issue':['Вечерний выпуск','Evening edition'],
+'ui.news.price':['Цена: одна сплетня','Price: one rumour'],
+'ui.coins':['монета|монеты|монет','coin|coins'],
+'ui.eve.time':['Управились за {t}','All done in {t}'],
+'ui.eve.calm':['Управились без спешки','All done, no hurry'],
+'ui.eve.star':['Золотая звезда!','A gold star!'],
+'ui.eve.moon':['Серебряная луна!','A silver moon!'],
+'ui.eve.find':['Находка: {x}','Found: {x}'],
+'ui.eve.mask':['Разоблачение: {x}','Unmasked: {x}'],
+'ui.eve.photo':['Новое фото в альбоме','A new photo in the album'],
+
+/* ---------- Dasha’s room ---------- */
+'ui.room.first':['Ваша комната. Пока пустовата, зато своя.','Your room. A little bare, but it’s yours.'],
+'ui.room.post':['Пришла новая открытка!','A new postcard has come!'],
+'ui.room.soon':['Дальше история ещё пишется.','The next part is still being written.'],
+
+/* ---------- postcards ---------- */
+'ui.map.title':['Открытки бабушке','Postcards to Granny'],
+'ui.map.locked':['Ещё не отправлена','Not sent yet'],
+'ui.map.hint':['Каждое окно — день. Нажмите на освещённое.','Every window is a day. Tap one with a light on.'],
+
+/* ---------- shop ---------- */
+'ui.shop.title':['Магазин','The Shop'],
+'ui.shop.tools':['Для дела','For work'],
+'ui.shop.home':['Для себя','For me'],
+'ui.shop.kerchiefs':['Платки','Kerchiefs'],
+'ui.shop.travels':['Ездит с вами','Travels with you'],
+'ui.shop.have':['Уже дома','At home'],
+'ui.shop.max':['Лучше некуда','The very best'],
+'ui.shop.wear':['Надеть','Wear'],
+'ui.shop.worn':['Надет','Wearing'],
+'ui.shop.poor':['Не хватает: {n}','{n} short'],
+
+/* ---------- album ---------- */
+'ui.album.title':['Альбом','The Album'],
+'ui.album.photos':['Фото','Photos'],
+'ui.album.finds':['Находки','Finds'],
+'ui.album.papers':['Газеты','Papers'],
+'ui.album.masks':['Маскарад','Disguises'],
+'ui.album.nophoto':['Ещё проявляется','Still developing'],
+'ui.album.nofind':['Ищите золотой отблеск.','Look for a golden glint.'],
+'ui.album.nomask':['Ходит неузнанной','Still at large'],
+'ui.album.nopaper':['Вечером принесут первую газету.','The first paper comes this evening.'],
+'ui.album.set':['Нашлись все четыре. Есть что вспомнить.','All four found. There’s a story in that.'],
+'ui.album.later':['Этот ключ подойдёт в самом конце.','This key fits at the very end.'],
+
+/* ---------- pause and settings ---------- */
+'ui.pause':['Пауза','Pause'],
+'ui.pause.line':['Дом подождёт. Он вас уже видел.','The house will wait. It’s used to you.'],
+'ui.set.title':['Настройки','Settings'],
+'ui.set.music':['Музыка','Music'],
+'ui.set.fx':['Звуки','Sounds'],
+'ui.set.clock':['Часы','Clock'],
+'ui.set.lang':['Язык','Language'],
+'ui.set.radio':['Радио','Radio'],
+'ui.lang':['Русский','English'],
+'ui.on':['Вкл','On'],
+'ui.off':['Выкл','Off'],
+'ui.radio.auto':['По погоде','As it comes'],
+'ui.radio.mansion':['Особняк','The mansion'],
+'ui.radio.yacht':['Яхта','The yacht'],
+'ui.radio.villa':['Вилла','The villa'],
+'ui.radio.train':['Поезд','The train'],
+'ui.radio.granny':['Бабушкин дом','Granny’s house'],
+'ui.radio.winter':['Новый год','New Year'],
+'ui.radio.night':['Колыбельная','The lullaby'],
+'ui.help.title':['Подсказки','Tips'],
+
+/* ---------- the card behind the moon ---------- */
+'ui.ded.title':['Для кого эта игра?','Who is this game for?'],
+'ui.ded.text':['Одна строчка. Она останется в этом телефоне и появится в самом конце.','One line. It stays on this phone and turns up at the very end.'],
+'ui.ded.place':['Напишите здесь','Write it here'],
+
+/* ---------- an ordinary Tuesday ---------- */
+'ui.tue.where':['Где сегодня вторник?','Where is it Tuesday today?'],
+'ui.tue.best':['Рекорд: {n}','Best: {n}'],
+
+/* ---------- other ---------- */
+'ui.goal.done':['Есть! {x}','Done! {x}'],
+'ui.goal.is':['Маленькая цель: {x}','Today’s small goal: {x}'],
+'ui.wait':['Расставляем мебель','Moving the furniture in'],
+'ui.turn':['Поверните телефон. Дом высокий.','Turn your phone round. It’s a tall house.'],
+'ui.oops':['Что-то упало. Не в доме, в игре. Начните день ещё раз.','Something fell over. Not in the house, in the game. Please start the day again.'],
+'ui.aria.game':['Дом','The house'],
+'ui.aria.pause':['Пауза','Pause'],
+'ui.aria.off':['Убрать из списка','Take off the list'],
+'ui.aria.moon':['Луна','The moon'],
+'ui.aria.sound':['Звук','Sound']
+});
 })(globalThis.SN=globalThis.SN||{});

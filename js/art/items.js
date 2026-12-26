@@ -317,13 +317,14 @@ Object.assign(I,{
   postcard:x=>{R(x,-9.4,-6.6,18.8,13.2,.8,'#FFF6E6',{under:0});K.rr(x,4,-4.8,3.8,4.4,.3,'#F45F8A',INK,IW*.5);L(x,'M-7 -3h7M-7 0h6M-7 3h7',al(INK,.55),1)},
   letter:x=>{R(x,-9.4,-6.4,18.8,13,1,'#FFF6E6',{under:0});L(x,'M-9 -6L0 1.6L9 -6',INK,1.2);F(x,heart(0,1.4,2.4),'#E9425E')},
   bag:x=>{L(x,'M-4 -4Q-4 -9 0 -9Q4 -9 4 -4',INK,2);S(x,'M-7.4 -4.6H7.4L8.6 8.4H-8.6z',-9,-5,18,13,'#F45F8A');F(x,heart(0,2,2.6),'#FFF6E6')},
+  wet:x=>{S(x,'M-3.6 -8.4Q0 -6 3.6 -8.4L9 -5.4L7 -1.2L5 -2.2V5Q0 6.6 -5 5V-2.2L-7 -1.2L-9 -5.4z',-9,-9,18,15,'#6FA8DC');for(const[a,b]of[[-4.6,7],[.4,8.2],[5,6.6]])path(x,`M${a} ${b-3.2}q2.4 2.8 0 4.4q-2.4 -1.6 0 -4.4z`,'#8FE0FF',INK,IW*.65);W(x,'M-2.4 -4.4v6',1.2,.6)},
   basketIcon:x=>carryBasket(x,0,8.6,.66,3)
 });
 const box2=x=>{R(x,-8.6,-1.6,17.2,10.4,1.6,'#FFF6E6');K.rr(x,-5.8,2.4,11.6,4.6,1,'#4B4458',INK,IW*.6);for(const a of[-5.4,0,5.4])F(x,el(a,.4,.9),'#E9425E')};
 const paw2=(x,X,Y,k)=>at(x,X,Y,0,k,g=>{F(g,'M-3.6 .6Q-3.4 -3.4 0 -3.6Q3.4 -3.4 3.6 .6Q2.6 3 0 2.2Q-2.6 3 -3.6 .6z'+el(-4.4,-4.6,1.5,1.9)+el(-1.6,-6.8,1.5,1.9)+el(1.8,-6.8,1.5,1.9)+el(4.5,-4.5,1.5,1.9),'#FFF6E6')});
 /* the cardboard rocket: grows with g 0..5. Shared with the activity corner */
 const rocket=(x,X,Y,k,g)=>at(x,X,Y,0,k,c=>{const b='#DDB07A';if(g>2)for(const s of[-1,1])S(c,`M${s*7} -13Q${s*15} -8 ${s*14} 0H${s*7}z`,s<0?-15:7,-13,8,13,'#E9425E');
-  if(g>0)S(c,'M-8.6 0Q-10.6 -14 -7 -24H7Q10.6 -14 8.6 0z',-10,-24,20,24,b);else S(c,'M-11 0V-10H11V0z',-11,-10,22,10,b);if(g>1){S(c,'M-7 -24Q-4.4 -33 0 -36Q4.4 -33 7 -24z',-7,-36,14,12,'#3E8EDB');E(c,0,-17,4,4,'#CDEFF6',{under:0});W(c,'M-2 -18q.6 -1.4 2 -1.6',1,1)}
+  if(g>0)S(c,'M-8.6 0Q-10.6 -14 -7 -24H7Q10.6 -14 8.6 0z',-10,-24,20,24,b);else S(c,'M-11 0V-10H11V0z',-11,-10,22,10,b);if(g===1){for(const[q,w]of[['#E9425E',1.3]])L(c,el(0,-17,4)+'M-2.4 -17h4.8M0 -19.4v4.8M-5 -6l2.4 -3 2.4 3 2.4 -3 2.4 3',q,w);S(c,'M7 -24L13 -29L15 -26L8.4 -20z',7,-29,8,9,'#3E8EDB',{under:0,lw:IW*.8})}if(g>1){S(c,'M-7 -24Q-4.4 -33 0 -36Q4.4 -33 7 -24z',-7,-36,14,12,'#3E8EDB');E(c,0,-17,4,4,'#CDEFF6',{under:0});W(c,'M-2 -18q.6 -1.4 2 -1.6',1,1)}
   L(c,g>0?'M-8.8 -9H8.8':'M0 -10V0','#FFF1C4',1.6);if(g>3){F(c,star(0,-4.4,2.8),'#FFC936');L(c,star(0,-4.4,2.8),INK,.6)}if(g>4){L(c,'M0 -36V-42',INK,1.2);S(c,'M0 -42L7 -40L0 -37.4z',0,-42,7,5,'#F45F8A',{under:0,lw:IW*.7})}});
 
 /* ================= armfuls ================= */
@@ -365,7 +366,7 @@ const list=k=>MESS[k]||(O[k]?[k]:['question']);
 const vname=(k,v)=>{if(k==='puddle'&&v===9)return'jamspill';const l=list(k);if(typeof v==='string'){if(O[v])return v;if(MESS[v])return MESS[v][0]}return l[((v|0)%l.length+l.length)%l.length]};
 O.question=[-9,-20,18,21,x=>at(x,0,-10,0,1,I.question)];
 const ALIAS={food:'hunger',eat:'hunger',meal:'hunger',plates:'dish',toys:'blocks',ball:'ball',mud:'mud',puddle:'puddle',clothes:'dress',laundry:'dress',basket:'basketIcon',prints:'mud',cry:'cry',nap:'sleep',bedtime:'sleep',zzz:'sleep',tired:'sleep',hug:'cuddle',talk:'cuddle',boots:'boots',feet:'boots',nappy:'nappy',vaseshelf:'vase',
-  eggs:'friedeggs',helper:'hand',help:'hand',quiet:'shh',noise:'shh',talk2:'cuddle',look:'underbed',sock:'sock',thirsty:'water',drink:'water',glass:'glass',power:'bolt',dark:'bolt',lights:'bolt',fuses:'fuse',wood:'wood',ready:'check',wet:'basketIcon',candles:'cake',stir:'spoon',under:'underbed',tantrum:'angry',dinner:'hunger',kiss:'kiss',done:'check',ok:'check',time:'clock',limit:'clock',tidy:'broom',left:'broom',job:'broom',
+  eggs:'friedeggs',helper:'hand',help:'hand',quiet:'shh',noise:'shh',talk2:'cuddle',look:'underbed',sock:'sock',thirsty:'water',drink:'water',glass:'glass',power:'bolt',dark:'bolt',lights:'bolt',fuses:'fuse',wood:'wood',ready:'check',candles:'cake',stir:'spoon',under:'underbed',tantrum:'angry',dinner:'hunger',kiss:'kiss',done:'check',ok:'check',time:'clock',limit:'clock',tidy:'broom',left:'broom',job:'broom',
   moustache:'mous1',shutter:'camera',film:'onair',tv:'onair',visitor:'inspect',magazine:'inspect',jolt:'suitcase',case:'suitcase',egg:'egg',money:'coin',gust:'swell',tilt:'swell',shop:'bag',album:'photo',map:'postcard',home:'door',guest:'doorbell',stop:'whistle',train2:'whistle',frost:'cold',snow:'cold',vegetables:'veg',potatoes:'potato',carrots:'carrot',meat:'filling',apples:'apples',jar:'jam',biscuit:'dog',baron:'cat',oscar:'parrot',bosun:'gull',coco:'baby',hens:'hen',arkasha:'robot',pot:'pot',play:'activity',rocket:'activity',game:'activity',kitchen:'pot',nursery:'blocks',bath:'tub',bedroom:'wardrobe',living:'fireplace',dining:'table',seek:'eye',question:'question','!':'warn','?':'question',decor:'garland',dress:'dress',cosy:'cushion',photo:'photo',mute:'shh',bin:'bin',perch:'parrot',hunt:'inspect',costume:'crown',peace:'panel',correct:'panel',mimic:'disguise',dirt:'mud',clean:'broom',tubs:'tub',chair:'seat',train:'train',tree:'tree',ornaments:'ornament'};
 const icName=n=>{n=String(n);if(n.startsWith('dish:'))return DISH[n.slice(5)]||'soup';if(/^mous\d$/.test(n))return n;if(/^moustache\d$/.test(n))return'mous'+n.slice(9);if(I[n])return n;return ALIAS[n]||(O[n]?n:MESS[n]?MESS[n][0]:'question')};
 
@@ -410,7 +411,7 @@ const PAP=n=>H['p'+n]||(H['p'+n]=SN.spr('item/pap/'+n,40,40,20,38,x=>{IW=1.2;con
   const y=tim&&!s?-8:-17;R(x,-7.6,y-5,15.2,9.6,1.8,'#3E4657',{under:0});R(x,-3,y-7,6,2.6,.8,'#5E6B80',{under:0,lw:IW*.8});E(x,0,y-.2,4,4,'#A9DDEB',{under:0});E(x,0,y-.2,1.9,1.9,'#2E3A58',{lw:IW*.5,under:0});F(x,el(5.4,y-3,1),'#E9334E');W(x,`M-1.8 ${y-1.6}q.6 -1.2 1.8 -1.4`,.9,1);
   for(const q of[-1,1])E(x,q*8,y+.6,2.3,2.6,'#FFDCC0',{under:0,lw:IW*.9})}));
 const pap=(x,S,t,clock)=>{const up=t.up==null?1:SN.clamp(t.up,0,1),s=S&&S.P&&S.P.rooms.some(r=>r.id==='deck'),k=(t.who==='tim'?'tim':t.v|0)+(s?'/s':'/');if(up<=0)return;
-  x.save();x.beginPath();x.rect(t.x-24,t.y-44,48,44);x.clip();SN.put(x,PAP(k),t.x+Math.sin(clock*2.2+t.x)*.8,t.y+(1-SN.ease.out(up))*34,opt(1,1,Math.sin(clock*1.7+t.x)*.04,1));x.restore()};
+  const e=SN.ease.out(up);x.save();x.beginPath();x.rect(t.x-24,t.y-64,48,64);x.clip();SN.put(x,PAP(k),t.x+Math.sin(clock*2.2+t.x)*.8,t.y+8-e*28,opt(1,1,Math.sin(clock*1.7+t.x)*.04,1));x.restore()};
 const P0={};                                                         // one reusable option object: nothing is made per frame
 const opt=(sx,sy,rot,a)=>{P0.sx=sx;P0.sy=sy;P0.rot=rot;P0.a=a;return P0};
 SN.items={O,ICONS:I,TOOLS:T,brush:{el,S,E,R,L,F,W,rope,star,heart,at,use,eyes,blush,steam,dots,bars,cube,wheel,sock,rocket,carryBasket,paw2,ink(v){if(v)IW=v;return IW}},
@@ -421,12 +422,13 @@ SN.items={O,ICONS:I,TOOLS:T,brush:{el,S,E,R,L,F,W,rope,star,heart,at,use,eyes,bl
     if(o.glint===false)return;
     let g=o.glint>0?+o.glint:o.clock==null?0:((o.clock+X*.13+Y*.07)%5.2)/.7;
     if(g>0&&g<1){const z=Math.sin(g*3.1416),b=O[n];SN.put(x,glint(),X+b[0]+b[2]*.72,Y+b[1]+b[3]*.24,opt(z*.8,z*.8,g*1.2,z))}},
-  pop(x,S,t,clock=0){const g=.72+.28*Math.sin(clock*3.1);
+  pop(x,S,t,clock=0){
     if(t.k==='pap'||t.k==='photographer')return pap(x,S,t,clock);
     if(t.who){SN.cast.draw(x,t.who,t.x,t.y,t);return}
-    if(t.glow!==0){x.save();x.globalCompositeOperation='screen';SN.put(x,K.glow(26,'#FFC36A'),t.x,t.y-9,opt(1,1,0,g));x.restore()}
-    SN.put(x,messSprite(vname(t.k,t.v)),t.x,t.y-Math.abs(Math.sin(clock*1.6))*1.2);
-    for(let i=0;i<3;i++){const u=(clock*.45+i/3)%1,a=i*2.1+t.x,z=Math.sin(u*3.1416)*.6;SN.put(x,glint(),t.x+Math.cos(a)*13,t.y-6-u*16,opt(z,z,u,z*1.5))}},
+    SN.put(x,messSprite(vname(t.k,t.v)),t.x,t.y-Math.abs(Math.sin(clock*1.6))*1.2)},
+  /* its light, which must not be dimmed by the night: fx.js draws it last */
+  aura(x,t,clock){const g=.55+.2*Math.sin(clock*3.1);x.save();x.globalCompositeOperation='lighter';SN.put(x,K.glow(26,'#FFB85A'),t.x,t.y-9,opt(1,1,0,g));x.restore();
+    for(let i=0;i<3;i++){const u=(clock*.45+i/3)%1,a=i*2.1+t.x,z=Math.sin(u*3.1416)*.7;SN.put(x,glint(),t.x+Math.cos(a)*13,t.y-6-u*16,opt(z,z,u,Math.min(1,z*1.5)))}},
   rim(x,k,X,Y,o={}){SN.put(x,rimSprite(vname(k,o.v)),X,Y,o.a==null||o.a===1?undefined:opt(1,1,0,o.a))},
   size(k,v){return O[vname(k,v)]},
   held(x,c,X,Y,o){if(!c)return;SN.put(x,heldSprite(c),X,Y,o)},

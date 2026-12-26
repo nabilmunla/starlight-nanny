@@ -4,7 +4,8 @@
    SN.light.build(S,P,clock) once a frame, before drawing: lamp levels, light map (at most 4 times a second)
    SN.light.multiply(x,S,P)  one draw over the field
    SN.light.glow(x,S,P,clock) shafts, dust in the sun, lamps, fire, lantern, a shining room
-   SN.light.sprite(tod)      a small canvas with one room's light, for scenes: see bottom
+   SN.light.un(col,map)      the colour that looks like col after being multiplied by map (for skies)
+   SN.light.drop()           when leaving a place
 
    What a place may say (all optional):
      rooms[].amb '#9FC8E0'   the room's ambient is multiplied by this (under water)
@@ -46,7 +47,7 @@ function box(P,o){const r=byId(P,o.room);return r?r:o.clip||(P.halls&&P.halls[o.
 function reset(S,P){cur=S;key='';mapAt=-9;shaftKey='';lv=P.lamps.map(()=>-1);room={};for(const o of P.lamps.concat(P.windows))room[o.room]=box(P,o)}
 
 /* is this lamp allowed to burn */
-function lampOn(S,o){if(o.room==='attic')return S.phase==='bed'||S.phase==='over'?1:.9;
+function lampOn(S,o){if(o.room==='attic')return S.phase==='bed'||S.phase==='over'?1:.9*(1-(S.dark||0)*.85);
   const r=S.rooms[o.room];let a=1;if(S.dark&&!(r&&r.lit))a=1-S.dark;
   if(S.phase==='over')return 0;
   if(r&&r.lamp===0)a=0;
@@ -121,7 +122,7 @@ function glow(x,S,P,clock=0){const L=at(S.tod),dark=S.dark||0,rain=S.rain||0,sun
     x.globalAlpha=1}
   P.lamps.forEach((o,i)=>{const v=lv[i]*(1+.03*Math.sin(clock*7.1+i*2)*Math.sin(clock*3.3+i));if(v<.02||o.low)return;const r=room[o.room];
     x.save();x.beginPath();x.rect(r.x-2,r.y-1,r.w+4,r.h+2);x.clip();
-    x.globalAlpha=Math.min(1,.5*v);SN.put(x,K.glow(o.g||58,o.col||'#FF9A45'),o.x,o.y);x.globalAlpha=Math.min(1,.85*v);SN.put(x,K.glow(o.g?o.g*.3:16,'#FFF0C8'),o.x,o.y);x.restore()});
+    x.globalAlpha=Math.min(1,.52*v);SN.put(x,K.glow(o.g||48,o.col||'#FF9A45'),o.x,o.y);x.globalAlpha=Math.min(1,.85*v);SN.put(x,K.glow(o.g?o.g*.3:16,'#FFF0C8'),o.x,o.y);x.restore()});
   if(P.fire){const f=fireOn(S,P)*(.8+.12*Math.sin(clock*9)+.08*Math.sin(clock*14.3))*lerp(.35,.85,Math.max(L.lamp,dark));if(f>.02){x.globalAlpha=f*.6;SN.put(x,K.glow(44,'#FF8A3C'),P.fire.x,P.fire.y);x.globalAlpha=f*.7;SN.put(x,K.glow(16,'#FFE0A0'),P.fire.x,P.fire.y+1)}}
   if(dark>.02){x.globalAlpha=dark*.45;SN.put(x,K.glow(58,'#FF9A45'),S.n.x+6*S.n.dir,S.n.y-20);x.globalAlpha=dark*.8;SN.put(x,K.glow(15,'#FFF0C8'),S.n.x+9*S.n.dir,S.n.y-18);
     /* messes keep a thin warm rim */
