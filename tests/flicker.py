@@ -78,6 +78,12 @@ def main():
             errs.extend(f'{name}: {e}' for e in pg.evaluate('SN.test.errors'))
         def begin(pg, day):
             pg.evaluate('d=>{SN.flow.card(d)}', day); pg.wait_for_timeout(1200); pg.wait_for_function("SN.flow.mode==='card'"); pg.evaluate('SN.flow.play()'); pg.wait_for_function("SN.flow.mode==='play'")
+        # first the watcher itself: version 1's fault (a canvas emptied after its frame) and one frame without light must be noticed
+        c, pg = page(1.5); begin(pg, 'd1'); pg.wait_for_timeout(1500)
+        for name, js, kind in ('an emptied canvas', "setTimeout(()=>{const g=document.getElementById('g');g.width=g.width},0)", 'empty'), ('a dark frame', "{const x=document.getElementById('g').getContext('2d');x.setTransform(1,0,0,1,0,0);x.fillStyle='rgba(0,0,0,.3)';x.fillRect(0,0,2000,3000)}", 'blink'):
+            pg.evaluate("js=>{__f.start();let n=0;__f.auto=()=>{if(++n===20)eval(js)}}", js); pg.wait_for_timeout(1500)
+            if kind not in [q['kind'] for q in pg.evaluate('__f.stop()')['bad']]: errs.append(f'the watcher does not see {name}')
+        c.close()
         if 'day' in want:
             for day in 'd9', 'd24':
                 c, pg = page(1.5); begin(pg, day); pg.evaluate(AUTO); pg.wait_for_timeout(1500); pg.evaluate('__f.start()')
