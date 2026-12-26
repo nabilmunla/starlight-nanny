@@ -173,7 +173,7 @@ const PET={baron:1,biscuit:1,oscar:1,bosun:1,peace:1,robot:1};
 const bubble=id=>{const o=el('div','fly',over);o.id=id;o.hidden=true;const d=el('div','',o);return{o,d,t:0,w:0,h:0,X:0,Y:0,npc:null}};
 const bark=bubble('bark'),no=bubble('refuse');
 function talk(b,text,sec){b.d.textContent=text;b.o.classList.remove('bye');b.o.hidden=false;b.d.style.animation='none';void b.d.offsetWidth;b.d.style.animation='';b.w=b.d.offsetWidth;b.h=b.d.offsetHeight;b.t=sec;b.last=''}
-function place(b,X,Y){const v=V(),half=b.w/2,x=clamp(X,half+8,Math.max(half+8,v.vw-half-8)),y=Math.max(Y-b.h-9,v.top+4),k=Math.round(x-half)+','+Math.round(y);if(k===b.last)return;b.last=k;b.o.style.transform=`translate(${Math.round(x-half)}px,${Math.round(y)}px)`;b.d.style.setProperty('--tail',Math.round(clamp(X-x,-half+16,half-16))+'px')}
+function place(b,X,Y){const v=V(),half=b.w/2,x=clamp(X,half+8,Math.max(half+8,v.vw-half-8)),y=Math.max(Y-b.h-9,v.top+4),k=Math.round(x-half)+','+Math.round(y);b.L=x-half;b.T=y;if(k===b.last)return;b.last=k;b.o.style.transform=`translate(${Math.round(x-half)}px,${Math.round(y)}px)`;b.d.style.setProperty('--tail',Math.round(clamp(X-x,-half+16,half-16))+'px')}
 function speak(b,dt){if(b.t<=0)return;b.t-=dt;if(b.t<=0){b.o.hidden=true;return}if(b.t<.22&&!b.o.classList.contains('bye'))b.o.classList.add('bye');
   const p=b.npc;if(p)place(b,sx(p.x),sy(p.y-(p.asleep||p.bed?26:H(p.who||S0.who))-(p.bubble?34:3))-(p===S0.n&&!chain.hidden?27:0));else place(b,sx(b.X),sy(b.Y))}
 
@@ -184,7 +184,8 @@ function ribbon(S){const n=S.chain.n;if(n<3||S.phase!=='day'||S.m.hour){if(set('
   const v=V(),w=chain.offsetWidth||46,t=S.n.job?S.n.job.thing:S.q[0],h=t&&t.x!=null?SN.sim.hit(S,t):null,X=sx(S.n.x),top=Math.max(v.top+3,sy(S.n.y-H(S.who))-29),d=h?h.x-S.n.x:0;
   if(h&&Math.abs(d)>5)lean=d>0?-1:1;else if(!h)lean=0;else if(!lean)lean=S.n.x<SN.W/2?1:-1;
   let x=X-w/2+lean*w*.3;if(h&&lean)for(const[a,b,r]of t.bubble?[[h.x,h.y,h.r],[h.bx,h.by,15]]:[[h.x,h.y,h.r]]){const Y=sy(b),R=r*v.k+3;if(Y+R>top&&Y-R<top+26)x=lean<0?Math.min(x,sx(a)-R-w):Math.max(x,sx(a)+R)}
-  if(x<8||x>v.vw-w-8)x=clamp(X-w/2,8,v.vw-w-8);const k=Math.round(x)+'px,'+Math.round(top)+'px';if(k!==chain.at){chain.at=k;chain.style.transform=`translate(${k})`}}
+  if(x<8||x>v.vw-w-8)x=clamp(X-w/2,8,v.vw-w-8);const k=Math.round(x)+'px,'+Math.round(top)+'px';if(k!==chain.at){chain.at=k;chain.style.transform=`translate(${k})`}
+  const over1=b=>b.t>0&&b.npc!==S.n&&x+w>b.L&&x<b.L+b.w&&top+28>b.T&&top<b.T+b.h,dim=over1(bark)||over1(no);if(dim!==chain.dim){chain.dim=dim;chain.style.opacity=dim?0:''}}
 
 /* ================= the pointing hand ================= */
 const finger=el('div','fly',over);finger.id='hand';finger.hidden=true;finger.append(icon('finger',58));
@@ -192,7 +193,7 @@ const G={mode:null,to:null,path:null,t:0};
 function where(S,t){const h=SN.sim.hit(S,t);return t.bubble?[h.bx,h.by]:[h.x,h.y]}
 function guide(S,dt){const now=S.now;let to=null,drag=null;
   if(G.path){drag=G.path.filter(t=>S.items.includes(t)&&!S.q.includes(t));if(drag.length<2||(G.t+=dt)>9){G.path=null;drag=null}}
-  if(!drag&&(G.point||S.idle>calm(S))&&!S.n.job)to=SN.sim.hint(S);
+  if(!drag&&!S.n.job){if(G.point||S.idle>calm(S))to=S.npc.find(p=>p.instant)||SN.sim.hint(S);else if(slip&&slip.about&&!S.q.length&&!S.n.carry)to=slip.about}
   if(!drag&&!to){if(!finger.hidden)finger.hidden=true;G.to=null;return}
   finger.hidden=false;finger.classList.toggle('drag',!!drag);let X,Y;
   if(drag){const n=drag.length-1,u=(G.t%2.1)/1.7,p=SN.ease.io(clamp(u,0,1))*n,i=Math.min(n-1,Math.floor(p)),a=where(S,drag[i]),b=where(S,drag[i+1]);X=SN.lerp(a[0],b[0],p-i);Y=SN.lerp(a[1],b[1],p-i);finger.style.opacity=u>1.08?0:1}
@@ -223,11 +224,16 @@ const SIGN={tap:'finger',queue:'blocks',swipe:'hand',unqueue:'question',bedtime:
 /* three things lying close enough for one stroke of the finger */
 function row(S){let best=null,bs=1e9;const l=S.items.filter(i=>!S.q.includes(i));for(const a of l){const near=l.filter(b=>b.room===a.room).sort((p,q)=>Math.hypot(p.x-a.x,p.y-a.y)-Math.hypot(q.x-a.x,q.y-a.y)).slice(0,3);if(near.length<2)continue;
     near.sort((p,q)=>p.x-q.x);let d=near.length<3?60:0;for(let i=1;i<near.length;i++)d+=Math.hypot(near[i].x-near[i-1].x,near[i].y-near[i-1].y);if(d<bs){bs=d;best=near}}return best}
-let tips=[],tipT=0;
-function advise(S,dt){if((tipT-=dt)>0||slip||S.phase==='over')return;tipT=.4;
-  for(let i=0;i<tips.length;i++){const id=tips[i],w=WHEN[id];G.t=0;if(w?!w(S):S.now<3+i*8)continue;
+let tips=[],tipT=0,rest=0;
+/* what a slip is about: it lies at the other end of the house, and the hand points there (not at a washing line: nothing hangs on it yet) */
+const whose=(S,f)=>S.npc.find(f),ABOUT={bowl:S=>st(S,'bowl'),perch:S=>st(S,'perch'),line:S=>st(S,'line'),coffee:S=>st(S,'coffee'),dinner:S=>st(S,'table'),burn:S=>st(S,'stove'),feet:S=>whose(S,p=>p.who==='rex'&&p.instant),pap:S=>S.pops.find(p=>p.k==='pap'),
+  bored:S=>whose(S,p=>p.need==='bored'),tantrum:S=>whose(S,p=>p.need==='tantrum'),coco:S=>whose(S,p=>p.who==='coco'&&p.need),helper:S=>whose(S,p=>p.offer),vase:S=>whose(S,p=>p.who==='baron'),gull:S=>whose(S,p=>p.who==='bosun'),shine:S=>null};
+/* these cannot wait; all the others leave six quiet seconds after the last slip */
+const NOW={tap:1,queue:1,bedtime:1,feet:1,pap:1,bored:1,tantrum:1,vase:1,gull:1,peek:1,rain:1,coco:1,dinner:1};
+function advise(S,dt){if(!slip)rest-=dt;if((tipT-=dt)>0||slip||S.phase==='over')return;tipT=.4;
+  for(let i=0;i<tips.length;i++){const id=tips[i],w=WHEN[id];G.t=0;if(w?!w(S):S.now<3+i*8)continue;if(rest>0&&!NOW[id])continue;rest=6;
     tips.splice(i,1);SN.save.d.seen['h-'+id]=1;G.point=id==='queue'||id==='bedtime'||id==='tap';tipT=1.6;
-    show({icon:SIGN[id]||'star',text:T('help.'+id),key:id,low:id==='unqueue'?false:undefined});return}}
+    const about=ABOUT[id]&&ABOUT[id](S);show({icon:SIGN[id]||'star',text:T('help.'+id),key:id,low:id==='unqueue'?false:about?sy(where(S,about)[1])<V().top+130:undefined});slip.about=id==='line'?null:about;return}}
 
 /* ================= listening ================= */
 const mine=d=>on&&d.S===S0;
@@ -242,7 +248,7 @@ SN.on('asleep',d=>{if(mine(d)){G.point=false;if(slip&&slip.key==='bedtime')slipT
 /* ================= the calls ================= */
 SN.hud={sign:SIGN,
   /* a new day: which tips it brings; those already read stay away */
-  reset(S){S0=S;F={};G.point=false;G.path=null;G.to=null;G.y=0;later.length=0;hush();const l=(SN.words.help&&SN.words.help[S.id])||[],seen=SN.save.d.seen;tips=l.filter(h=>!seen['h-'+h]&&SN.has('help.'+h));tipT=.35;
+  reset(S){S0=S;F={};G.point=false;G.path=null;G.to=null;G.y=0;later.length=0;hush();const l=(SN.words.help&&SN.words.help[S.id])||[],seen=SN.save.d.seen;tips=l.filter(h=>!seen['h-'+h]&&SN.has('help.'+h));tipT=.35;rest=0;
     this.first=S.spec.n===1&&tips[0]==='tap';for(const b of[bark,no]){b.t=0;b.o.hidden=true}chain.hidden=finger.hidden=true;gauge.hidden=true;goal.hidden=false;
     for(const s of slots){s.t=s.was=null;s.k='';s.b.hidden=true}more.hidden=true},
   show(v){on=v;top.hidden=bottom.hidden=over.hidden=!v;if(!v){hush();later.length=0;gauge.hidden=true;F.gauge=null}else{F.sky=null;this.fit()}},
