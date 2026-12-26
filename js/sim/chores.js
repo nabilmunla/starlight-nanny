@@ -29,7 +29,7 @@ for(const k of['crib','shelf','vaseshelf','sideboard','doormat','activity'])SN.s
 
 /* ---------- washing ----------
    clothes -> washer -> dryer -> basket -> wardrobe. The washer always takes more (pile), so hands
-   never get stuck. Whoever touches either machine moves finished washing on by the way. */
+   never get stuck. Finished washing goes over into an empty dryer by itself; a clothesline has to be hung. */
 const hands=(S,who)=>G.who2body(S,who);
 const washSec=(S,s)=>s*(1-T.wash*G.level(S,'wash'));
 const both=S=>[G.st(S,'washer'),G.st(S,'dryer')];
@@ -48,7 +48,7 @@ SN.station('washer',{patient:1,
       fill(S,s)},'kneel'];
     if(C)return'full';
     if(s.state==='done')return d?'dryerbusy':[.4,()=>basket(S,b,s),'kneel']; // a place without a dryer or a line
-    return s.state==='run'?'wait':'needclothes'}});
+    return s.state==='run'?'wait':b.idle?null:'needclothes'}});            // she stood waiting, and it has gone over by itself
 SN.station('dryer',{patient:1,
   step(S,s){s.bubble=s.state==='done'?'basket':null},
   act(S,who,s){const b=hands(S,who),C=b.carry,w=G.st(S,'washer');

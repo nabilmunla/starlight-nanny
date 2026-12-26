@@ -3,8 +3,8 @@
 (function(SN){'use strict';
 SN.tune={
   /* Dasha */
-  walk:170, shoes:12, ladder:.8, hall:1.5,  // units a second, per level; ladders are slower, stairs and halls quicker
-  run:{k:1.45, far:60, queue:3, top:330},   // she runs when the way is longer than this, or so many things are waiting; never faster than top
+  walk:180, shoes:10, ladder:.8, hall:1.5,  // units a second, per level; ladders are slower, stairs and halls quicker
+  run:{k:1.5, far:60, queue:3, top:340},   // she runs when the way is longer than this, or so many things are waiting; never faster than top
   reach:[8,5],                              // she stops this much short of a mess, of a station
   near:{r:46, most:2, k:.7},                // one tap also does so many of the same kind this close by, each in this share of its time
   sweep:20,                                 // and what lies this close to her feet on the way
@@ -15,18 +15,18 @@ SN.tune={
   waitFor:1.5,                              // a machine that needs less than this is worth standing at
 
   /* rewards */
-  wage:.5,                                  // the price list of DESIGN 7 is for half as many jobs a day; everything a chore pays is halved, never below 1
-  chain:{gap:3, garland:1, keep:2, at:{8:2,16:4,33:10}, spring:10, springK:1.1, hush:8}, // keep: a pick-up or a loaded machine leaves at least this much of the gap
-  shine:{need:4, again:6, max:4, calm:10, geran:2}, // jobs done in the room before it lights up: the first time, and since the last time
+  wage:.34,                                 // the price list of DESIGN 7 is for half as many jobs a day; everything a chore pays is halved, never below 1
+  chain:{gap:2.2, garland:1, keep:1.4, at:{8:2,16:4,33:10}, spring:10, springK:1.1, hush:8}, // keep: a pick-up or a loaded machine leaves at least this much of the gap
+  shine:{need:5, again:12, max:2, calm:10, geran:2}, // jobs done in the room before it lights up: the first time, and since the last time
   day:15, star:20, heart:10,
 
   /* trouble */
   flow:{keep:3, soon:.7, last:6},           // fewer open messes than this: the next one is on its way; the last six are kept for the time a pot needs
   lull:.6,                                  // nothing to do for this long: the next trouble comes now
-  fast:4,                                   // and if there is none: machines and eaters hurry up, nobody watches a dryer
+  fast:6,                                   // and if there is none: machines and eaters hurry up, nobody watches a dryer
   mess:14, needs:[2,3],                     // open at once; needs in chapter 1 and later
   busy:{rooms:3, share:.85, close:.8},      // so many rooms get most of the mess; and it is mostly made by whoever is near Dasha
-  lateWash:2,                               // the last so many messes of a day are not clothes
+  lateWash:5,                               // the last so many messes of a day are not clothes
   slow:2,                                   // without the clock, moments of reflex last this much longer
 
   /* machines */
@@ -48,7 +48,7 @@ SN.tune={
   bark:{gap:9, idle:15, show:2.6},
 
   /* people: steps a second; heights are only for tests without a screen, on screen SN.cast.H is asked */
-  sp:{dasha:170,gloria:32,rex:36,max:44,ruby:46,coco:17,biscuit:62,baron:30,cameraman:28,editor:30,robot:30},
+  sp:{dasha:180,gloria:32,rex:36,max:44,ruby:46,coco:17,biscuit:62,baron:30,cameraman:28,editor:30,robot:30},
   H:{dasha:58,gloria:62,rex:66,max:44,ruby:40,coco:24,tim:68,violetta:66,zoya:50,captain:60,raisa:62,cameraman:60,editor:60,biscuit:26,baron:22,oscar:18,bosun:20,robot:10},
   /* who leaves what behind: trouble comes from somebody, not from the ceiling */
   makes:{toys:['max','ruby'],ball:['max','biscuit'],clothes:['gloria','ruby','max'],puddle:['max','biscuit'],mud:['rex','biscuit'],trash:['rex','cameraman'],cable:['cameraman'],sand:['max','biscuit','ruby'],vanity:['gloria'],tub:['gloria']}

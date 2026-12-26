@@ -31,7 +31,10 @@ function play(SN,spec,o={}){const G=SN.sim,T=SN.tune,think=o.think||1.2,seed=o.s
     /* one tap on an outline, or on a thirsty man, is the whole errand */
     if(S.phase==='day'&&!S.n.carry&&S.m.cosy&&h===S.m.cosy.box){const l=S.m.cosy.slots.filter(s=>s.state==='empty'&&S.m.cosy.stock.includes(s.id)&&!S.q.includes(s)),t=near(l);if(t&&touch(t))return true}
     if(S.phase==='day'&&!S.n.carry&&S.m.tea&&h.k==='kettle'){const t=near(S.npc.filter(p=>p.need==='tea'&&!S.q.includes(p)));if(t&&touch(t))return true}
-    return G.queue(S,h)};
+    if(!G.queue(S,h))return 0;
+    /* a finger that is down already often slides on to the next mess in the same room */
+    if(h.type==='item'&&S.phase==='day'&&R()<.6){const l=S.items.filter(i=>i!==h&&!i.free&&i.room===h.room&&!S.q.includes(i)&&Math.hypot(i.x-h.x,i.y-h.y)<80),t=near(l),n=t&&(SN.itemKinds[t.k]||{}).take,m=(SN.itemKinds[h.k]||{}).take;if(t&&n===m)G.swipe(S,t.x,t.y-6)}
+    return 1};
   let idea=think,seen=new Map(),left=S.left,extra=S.extra,still=0;
   for(let t=0;t<(o.max||1500)&&S.phase!=='over';t+=DT){
     /* moments that need a quick thumb: noticed after .6 to 1.6 s, one in twelve not at all */

@@ -241,7 +241,7 @@ const toServe=S=>{const c=S.m.cook;return c?c.next.filter(e=>!e.r.to).length+(c.
 SN.mech('gull',{on:spec=>!!spec.gull||(spec.cast||[]).includes('bosun'),
   init(S){const h=S.P.mast||[SN.W*.5,-46],p=G.npc(S,'bosun')||G.person(S,'bosun',{x:h[0],y:h[1]});p.own=1;p.x=h[0];p.y=h[1];p.hidden=S.P.mast?0:1;p.anim='idle';p.dir=1;
     S.m.gull={n:Math.min(+S.spec.gull||0,toServe(S)),p,home:h,state:'away',t:0,cur:0}},
-  left:S=>S.m.gull.n+S.m.gull.cur, later:S=>S.m.gull.n,
+  left:S=>S.m.gull.n+S.m.gull.cur, later:S=>S.m.gull.n, busy:S=>S.m.gull.cur>0,
   evening(S){const m=S.m.gull;if(m.state!=='away')off(S,'gone')},
   step(S,dt){const m=S.m.gull,p=m.p,t=G.st(S,'table');
     if(m.state==='away'){m.n=Math.min(m.n,toServe(S));return}

@@ -25,6 +25,7 @@
      later(S)          the part of left() that has not begun yet
      hurry(S,last)     nothing to do in the house: begin the next thing now; true if something is on its way.
                        last = nobody else had anything, so a slow start is better than none
+     busy(S)           true = something is about to happen: do not hurry the machines along
      event(S,e)        an entry of spec.events is due
      pay(S,thing,c)    -> changed coins ("on air" doubles)
      work(S,dt)        true = the queue is mine this step (day 40)
@@ -127,6 +128,7 @@ function actionable(S){if(S.n.job||(S.q.length&&!S.n.idle)||(S.n.carry&&!S.n.idl
   for(const i of S.items)if(!i.free)return true;
   for(const p of S.npc)if(p.need||p.instant||p.tied)return true;
   for(const p of S.pops)if(!p.free)return true;
+  for(const m of S.on)if(m.busy&&m.busy(S))return true;
   for(const id in S.st)if(S.st[id].dirty||S.st[id].bubble)return true;
   return false}
 function director(S,dt){
@@ -162,7 +164,7 @@ function send(S,p,to,sp){p.path=W.route(S.P,p,to);p.run=sp||0;p.seat=null;p.pose
 function pay(S,n,thing){if(!n)return;S.coins=Math.max(0,S.coins+n);E('pay',S,{n,thing:thing||null})}
 /* something is finished. o: pay, n (how many things at once), who */
 function chore(S,th,o={}){const who=o.who||S.who,mine=who===S.who,c=S.chain,n=o.n||1,d=SN.itemKinds[th.k]||th.def||{};
-  let coins=mine?Math.round((o.pay!=null?o.pay:d.pay||2)*T.wage):0;
+  const price=o.pay!=null?o.pay:d.pay||2;let coins=mine&&price>0?Math.max(1,Math.round(price*T.wage)):0;
   for(const m of S.on)if(m.pay&&coins)coins=m.pay(S,th,coins);
   S.coins+=coins;S.stats.chores+=n;if(!mine)S.stats.helped=(S.stats.helped||0)+n;
   if(mine){c.n=c.n&&c.gap<=gap(S)?c.n+1:1;c.gap=0;c.best=Math.max(c.best,c.n);S.stats.chain=c.best}
@@ -212,7 +214,7 @@ const speed=(S,b)=>b===S.n?Math.min(T.run.top,((S.spec.walk||T.walk)+T.shoes*lev
 function walk(b,sp,dt){let d=sp*dt,went=0;b.climb=0;
   while(d>1e-9&&b.path.length){const q=b.path[0],k=q.link==='ladder'?T.ladder:q.link==='hall'?T.hall:1,dx=q.x-b.x,dy=q.y-b.y,m=hyp(dx,dy),can=d*k;if(Math.abs(dx)>1)b.dir=dx>0?1:-1;if(q.link==='ladder')b.climb=1;
     if(m<=can){b.x=q.x;b.y=q.y;b.path.shift();d-=m/k;went+=m}else{b.x+=dx/m*can;b.y+=dy/m*can;went+=can;d=0}}
-  b.mv=b.path.length||went>.01?1:0;b.ph+=went/(b.hurry?9:7)}
+  b.mv=b.path.length||went>.01?1:0;b.ph+=went/(b.hurry?11:7)}
 
 /* a mess that can be done with empty hands and leaves them empty */
 const plain=th=>th.type==='item'?!(SN.itemKinds[th.k]||{}).take:th.type==='station'?!!th.dirty:th.type==='npc'?!th.hands&&th.need!=='bed':false;
@@ -241,9 +243,10 @@ function neighbour(S,th,q){if(hush(S)||q.length>=T.queue||(q[0]&&q[0].type==='np
   if(d.take){if(!cap(S,d.take))return null;let k=(S.n.carry?S.n.carry.n:0)+1;for(const o of q)if(o.type==='item'&&(SN.itemKinds[o.k]||{}).take===d.take)k++;if(k>=cap(S,d.take))return null}
   let best=null,bd=T.near.r;for(const i of S.items){if(i===th||i.k!==th.k||i.room!==th.room||!loose(S,i)||q.includes(i))continue;const e=hyp(i.x-from.x,i.y-from.y);if(e<bd){bd=e;best=i}}
   if(best){best.by=S.n;best.turn=n;best.from=from;best.tapAt=-9}return best}
-function sweep(S,b,to){if(hush(S)||S.phase!=='day'||S.who!=='dasha')return;const C=b.carry;
+function sweep(S,b,to){if(hush(S)||S.phase!=='day'||S.who!=='dasha')return;const C=b.carry;let kept=0;                       // room for what is in the list is not given away
+  if(C)for(const o of S.q)if(o.type==='item'&&(SN.itemKinds[o.k]||{}).take===C.k)kept++;
   for(const i of S.items){if(i===to||Math.abs(i.x-b.x)>T.sweep||Math.abs(i.y-b.y)>T.sweep||!loose(S,i))continue;const d=SN.itemKinds[i.k]||{};
-    if(C?!(d.take===C.k&&C.n<cap(S,C.k)):!d.pass)continue;const a=act(S,S.who,i);if(!Array.isArray(a))continue;a[1]();E('sweep',S,{thing:i});return}}
+    if(C?!(d.take===C.k&&C.n+kept-(S.q.includes(i)?1:0)<cap(S,C.k)):!d.pass)continue;const a=act(S,S.who,i);if(!Array.isArray(a))continue;a[1]();E('sweep',S,{thing:i});return}}
 
 /* one step of body b with its list q */
 function work(S,b,q,dt){const me=b===S.n,who=b.who||S.who;
@@ -435,6 +438,7 @@ function choose(S,skip,C){const last=S.q[S.q.length-1],from=last||S.n;let best=n
     if(urgent&&th.type==='item'&&!plain(th))d+=150;
     if(th.type==='station'){if(th.k==='coffee'){if(S.n.boost>0||S.left<6||C)return;d+=30}
       else if(((th.k==='washer'||th.k==='washtub')&&more('clothes'))||(th.k==='bin'&&more('trash'))||(th.k==='stove'&&C&&C.k==='food'&&S.items.some(i=>(SN.itemKinds[i.k]||{}).take==='food'&&!S.q.includes(i)&&Array.isArray(act(S,S.who,i)))))d+=250;
+      else if(th.k==='stove'&&th.state==='done'&&!C)d=d*.3-60;                    // what is ready comes before what could be begun
       else if(th.warn||th.k==='warmer')d*=.3;else if(C&&!th.dirty)d*=.6}
     if(d<bs){bs=d;best=th}};
   for(const p of S.npc)if(p.need||p.tied)try1(p);for(const p of S.pops)try1(p);

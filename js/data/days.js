@@ -22,136 +22,136 @@ const HOUSE=['gloria','rex','max','ruby','coco','biscuit'];
 /* ================= 1. The mansion, spring ================= */
 /* two rooms, two kinds of things, no hurry at all */
 day('d1',1,{tod:[0,.75],rooms:['nursery','living'],cast:['gloria','max'],coffee:0,star:55,heart:{k:'chain',n:4},scene:{pre:'s01'},
-  start:{toys:[{n:3,room:'nursery'},{n:2,room:'living'}],puddle:[{n:1,room:'living'}],bedM:1},spawn:{n:14,every:4,kinds:['toys','puddle']},bed:{wishes:0}});
+  start:{toys:[{n:3,room:'nursery'},{n:2,room:'living'}],puddle:[{n:1,room:'living'}],bedM:1},spawn:{n:31,every:4,kinds:['toys','puddle']},bed:{wishes:0}});
 /* the bedroom is buried in dresses, the rest of the house is nearly clean */
 day('d2',1,{cast:['gloria','max'],coffee:0,star:95,heart:{k:'carry_clothes',n:4},find:'button',
-  start:{clothes:[{n:7,room:'bedroom'},{n:2,room:'bath'}],bedP:1,vanity:1,toys:[{n:3,room:'nursery'}],puddle:[{n:2,room:'bath'}]},spawn:{n:21,every:6,kinds:['clothes','toys','puddle','toys','puddle']}});
+  start:{clothes:[{n:7,room:'bedroom'},{n:2,room:'bath'}],bedP:1,vanity:1,toys:[{n:3,room:'nursery'}],puddle:[{n:2,room:'bath'}]},spawn:{n:28,every:6,kinds:['clothes','toys','puddle','toys','puddle']}});
 /* few messes; Coco keeps interrupting */
 day('d3',1,{tod:[0,.85],cast:['gloria','max','coco'],coffee:0,star:105,heart:{k:'cry',n:20,max:1},scene:{post:'s02'},
-  start:{toys:[{n:4,room:'nursery'}],puddle:2,beds:2,clothes:2},need:{coco:['cuddle','bottle','nappy','cuddle']},spawn:{n:23,every:6,kinds:['toys','puddle','toys','puddle','clothes']},bed:{wishes:0,lullaby:1,scarf:1}});
+  start:{toys:[{n:4,room:'nursery'}],puddle:2,beds:2,clothes:2},need:{coco:['cuddle','bottle','nappy','cuddle']},spawn:{n:33,every:6,kinds:['toys','puddle','toys','puddle','clothes']},bed:{wishes:0,lullaby:1,scarf:1}});
 /* prints from the front door through the whole house */
 day('d4',1,{cast:['gloria','max','coco','rex'],star:120,heart:{k:'feet',n:2},photo:1,
-  start:{mud:[{n:3,room:'dining'},{n:2,room:'living'},{n:2,room:'bedroom'}],trash:[{n:3,room:'kitchen'},2],toys:2,beds:1},need:{coco:['nappy'],feet:3},spawn:{n:30,every:6,kinds:['trash','mud','toys','trash','mud']},bed:{wishes:1,scarf:1}});
+  start:{mud:[{n:3,room:'dining'},{n:2,room:'living'},{n:2,room:'bedroom'}],trash:[{n:3,room:'kitchen'},2],toys:2,beds:1},need:{coco:['nappy'],feet:3},spawn:{n:38,every:6,kinds:['trash','mud','toys','trash','mud']},bed:{wishes:1,scarf:1}});
 /* the cook has left: lunch and dinner */
 day('d5',1,{cast:['gloria','max','coco','rex'],star:145,heart:{k:'burn',n:0},find:'programme',
-  start:{toys:4,puddle:[{n:2,room:'dining'},{n:2,room:'kitchen'}],trash:2,clothes:3,beds:1},need:{coco:['bottle'],feet:1},meals:[{at:5,recipe:'soup'},{at:62,recipe:'soup'}],spawn:{n:33,every:6,kinds:['toys','puddle','clothes','trash','puddle']},bed:{wishes:1,scarf:1}});
+  start:{toys:4,puddle:[{n:2,room:'dining'},{n:2,room:'kitchen'}],trash:2,clothes:3,beds:1},need:{coco:['bottle'],feet:1},meals:[{at:5,recipe:'soup'},{at:62,recipe:'soup'}],spawn:{n:37,every:6,kinds:['toys','puddle','clothes','trash','puddle']},bed:{wishes:1,scarf:1}});
 /* everything happens downstairs, because the hedge is there. A breather */
 day('d6',1,{cast:['gloria','max','coco','rex','ruby'],rooms:['living','kitchen','dining','garden'],star:110,heart:{k:'photo',n:0},paps:4,scene:{post:'s03'},
-  start:{toys:[{n:3,room:'living'},{n:2,room:'garden'}],puddle:[{n:2,room:'kitchen'}],ball:[{n:2,room:'garden'}],trash:3},need:{coco:['cuddle','bottle']},spawn:{n:34,every:6,kinds:['toys','ball','trash','puddle','toys']},bed:{wishes:1,scarf:1}});
+  start:{toys:[{n:3,room:'living'},{n:2,room:'garden'}],puddle:[{n:2,room:'kitchen'}],ball:[{n:2,room:'garden'}],trash:3},need:{coco:['cuddle','bottle']},spawn:{n:49,every:6,kinds:['toys','ball','trash','puddle','toys']},bed:{wishes:1,scarf:1}});
 /* toys come only from tantrums */
 day('d7',1,{cast:['gloria','max','ruby','coco','rex'],star:150,heart:{k:'tantrum',n:0},find:'script',
-  start:{clothes:5,puddle:3,trash:3,beds:2},need:{bored:5,coco:['nappy']},meals:[{at:35,recipe:'soup'}],spawn:{n:31,every:7,kinds:['puddle','trash','clothes','puddle','mud']},bed:{wishes:2,scarf:1}});
+  start:{clothes:5,puddle:3,trash:3,beds:2},need:{bored:5,coco:['nappy']},meals:[{at:35,recipe:'soup'}],spawn:{n:36,every:7,kinds:['puddle','trash','clothes','puddle','mud']},bed:{wishes:2,scarf:1}});
 /* a wet dog, a proud cat, one vase */
 day('d8',1,{cast:['gloria','max','ruby','coco','biscuit','baron'],star:145,heart:{k:'vase',n:0},vase:3,paps:1,
-  start:{mud:[{n:3,room:'living'},{n:2,room:'dining'}],puddle:4,ball:3,bowl:1,beds:1},need:{pets:4,coco:['cuddle'],bored:1},spawn:{n:39,every:6,kinds:['mud','puddle','ball','toys','mud']},bed:{wishes:2,scarf:1}});
+  start:{mud:[{n:3,room:'living'},{n:2,room:'dining'}],puddle:4,ball:3,bowl:1,beds:1},need:{pets:4,coco:['cuddle'],bored:1},spawn:{n:54,every:6,kinds:['mud','puddle','ball','toys','mud']},bed:{wishes:2,scarf:1}});
 /* you are the cat */
 day('d8h',1,{tod:[1,1],who:'baron',walk:170,coffee:0,star:45,heart:{k:'knocked',n:10},x:{cat:true},bed:null});
 /* a magazine tours three rooms; one of the plants is not a plant */
 day('d9',1,{cast:['gloria','max','ruby','coco','biscuit','oscar','editor'],star:165,heart:{k:'disguise',n:1},find:'sock1',disguise:'palm',inspect:3,vase:1,
-  start:{dust:4,vanity:1,tub:1,perch:1,beds:2,puddle:2,toys:2},need:{pets:2,bored:1,coco:['bottle']},meals:[{at:60,recipe:'soup'}],spawn:{n:36,every:7,kinds:['dust','toys','puddle','vanity','tub','clothes']},bed:{wishes:2,scarf:1}});
+  start:{dust:4,vanity:1,tub:1,perch:1,beds:2,puddle:2,toys:2},need:{pets:2,bored:1,coco:['bottle']},meals:[{at:60,recipe:'soup'}],spawn:{n:45,every:7,kinds:['dust','toys','puddle','vanity','tub','clothes']},bed:{wishes:2,scarf:1}});
 /* evening from the start, a red lamp that wanders, everything at once */
-day('d10',1,{tod:[.55,.95],cast:['gloria','rex','max','ruby','coco','baron','oscar','cameraman'],star:210,heart:{k:'air',n:5},photo:2,scene:{post:'s04'},onair:1,paps:2,vase:1,disguise:'light',
-  start:{cable:5,trash:3,vanity:1,clothes:4,toys:2},need:{coco:['cuddle','nappy'],bored:1},meals:[{at:40,recipe:'soup'}],spawn:{n:62,every:6,kinds:['cable','trash','toys','clothes','puddle','cable','dust']},bed:{lullaby:1,scarf:1}});
+day('d10',1,{tod:[.55,.95],cast:['gloria','rex','max','ruby','coco','baron','oscar','cameraman'],star:200,heart:{k:'air',n:5},photo:2,scene:{post:'s04'},onair:1,paps:2,vase:1,disguise:'light',
+  start:{cable:5,trash:3,vanity:1,clothes:4,toys:2},need:{coco:['cuddle','nappy'],bored:1},meals:[{at:40,recipe:'soup'}],spawn:{n:64,every:6,kinds:['cable','trash','toys','clothes','puddle','cable','dust']},bed:{lullaby:1,scarf:1}});
 
 /* ================= 2. The yacht, summer ================= */
 /* everything rolls */
 day('d11',2,{cast:['captain','gloria','max','coco','biscuit'],star:105,heart:{k:'shine',n:3},find:'shell',scene:{pre:'s05'},events:[{at:16,ev:'swell',every:28}],
-  start:{toys:4,ball:3,sand:[{n:3,room:'deck'}],puddle:2,beds:1},need:{coco:['cuddle']},spawn:{n:36,every:6,kinds:['toys','ball','sand','toys','puddle']},bed:{wishes:1,scarf:1}});
+  start:{toys:4,ball:3,sand:[{n:3,room:'deck'}],puddle:2,beds:1},need:{coco:['cuddle']},spawn:{n:61,every:6,kinds:['toys','ball','sand','toys','puddle']},bed:{wishes:1,scarf:1}});
 /* both meals on deck, with a guest */
 day('d12',2,{cast:['captain','gloria','rex','max','ruby','bosun'],star:145,heart:{k:'gull',n:0},photo:3,gull:2,
-  start:{sand:[{n:4,room:'deck'}],trash:3,puddle:2,toys:2,beds:1},meals:[{at:5,recipe:'macaroni'},{at:62,recipe:'macaroni'}],spawn:{n:38,every:6,kinds:['sand','trash','puddle','toys','sand']}});
+  start:{sand:[{n:4,room:'deck'}],trash:3,puddle:2,toys:2,beds:1},meals:[{at:5,recipe:'macaroni'},{at:62,recipe:'macaroni'}],spawn:{n:59,every:6,kinds:['sand','trash','puddle','toys','sand']}});
 /* ten things on the line and three showers */
 day('d13',2,{cast:['captain','gloria','max','ruby','coco'],star:140,heart:{k:'wet',n:0},find:'plug',disguise:'sail',events:[{at:26,ev:'rain'},{at:68,ev:'rain'},{at:108,ev:'rain'}],
-  start:{clothes:[{n:5,room:'star'},{n:3,room:'kids'},2],puddle:2,toys:2},need:{bored:1,coco:['bottle']},spawn:{n:31,every:7,kinds:['puddle','toys','puddle','sand','clothes']},bed:{wishes:2,scarf:1}});
+  start:{clothes:[{n:5,room:'star'},{n:3,room:'kids'},2],puddle:2,toys:2},need:{bored:1,coco:['bottle']},spawn:{n:47,every:7,kinds:['puddle','toys','puddle','sand','clothes']},bed:{wishes:2,scarf:1}});
 /* sixteen at once: too many for one */
 day('d14',2,{cast:['captain','gloria','max','ruby','coco'],star:150,heart:{k:'asked',n:4},scene:{pre:'s06'},helpers:['max','ruby'],
-  start:{toys:6,clothes:4,beds:2,ball:2,puddle:3},need:{coco:['nappy']},meals:[{at:45,recipe:'macaroni'}],spawn:{n:47,every:4,kinds:['toys','clothes','toys','puddle','ball','bed']},bed:{wishes:2,scarf:1}});
+  start:{toys:6,clothes:4,beds:2,ball:2,puddle:3},need:{coco:['nappy']},meals:[{at:45,recipe:'macaroni'}],spawn:{n:55,every:4,kinds:['toys','clothes','toys','puddle','ball','bed']},bed:{wishes:2,scarf:1}});
 /* the children have taken the ship */
 day('d15',2,{cast:['captain','gloria','max','ruby','coco','biscuit'],star:125,heart:{k:'seek1',n:1},find:'compass',helpers:['max','ruby'],paps:2,disguise:'lifebuoy',events:[{at:50,ev:'swell',every:40}],x:{mutiny:true},
-  start:{ball:[{n:3,room:'deck'},{n:3,room:'saloon'}],trash:3,toys:2,sand:2},spawn:{n:42,every:5,kinds:['ball','ball','sand','toys','trash']},bed:{wishes:1,scarf:1}});
+  start:{ball:[{n:3,room:'deck'},{n:3,room:'saloon'}],trash:3,toys:2,sand:2},spawn:{n:65,every:5,kinds:['ball','ball','sand','toys','trash']},bed:{wishes:1,scarf:1}});
 /* a cake, garlands, and one boy who must not see them */
 day('d16',2,{cast:['captain','gloria','rex','max','ruby'],star:170,heart:{k:'peek',n:1,max:1},find:'sock2',scene:{post:'s07'},deco:6,
-  start:{toys:3,puddle:[{n:2,room:'galley'}],dust:3,trash:2},need:{bored:2},meals:[{at:30,recipe:'cake'}],spawn:{n:46,every:6,kinds:['toys','puddle','dust','trash','clothes']}});
+  start:{toys:3,puddle:[{n:2,room:'galley'}],dust:3,trash:2},need:{bored:2},meals:[{at:30,recipe:'cake'}],spawn:{n:51,every:6,kinds:['toys','puddle','dust','trash','clothes']}});
 /* the ship really sails. Swell after swell, and the lights go out twice */
 day('d17',2,{tod:[.8,1],cast:['captain','gloria','max','ruby','coco','tim'],star:165,heart:{k:'lanterns',n:4},scene:{post:'s08'},helpers:['max','ruby'],disguise:'wave',events:[{at:8,ev:'swell',every:15},{at:24,ev:'dark'},{at:96,ev:'dark'}],
-  start:{puddle:5,ball:3,toys:3,clothes:2},need:{coco:['cuddle','bottle']},spawn:{n:46,every:5,kinds:['puddle','ball','puddle','toys','clothes']},bed:{wishes:2,scarf:1}});
+  start:{puddle:5,ball:3,toys:3,clothes:2},need:{coco:['cuddle','bottle']},spawn:{n:59,every:5,kinds:['puddle','ball','puddle','toys','clothes']},bed:{wishes:2,scarf:1}});
 /* the kindest day: gold, a farewell dinner, everybody on deck. A breather */
 day('d18',2,{tod:[.6,.9],cast:['captain','gloria','rex','max','ruby','coco','biscuit'],star:110,heart:{k:'chain',n:12},photo:4,scene:{post:'s09'},mini:'photo',helpers:['max','ruby'],
-  start:{sand:[{n:3,room:'deck'}],toys:3,trash:2},meals:[{at:30,recipe:'macaroni'}],spawn:{n:38,every:8,kinds:['toys','sand','toys','ball','trash']},bed:{lullaby:1,scarf:1}});
+  start:{sand:[{n:3,room:'deck'}],toys:3,trash:2},meals:[{at:30,recipe:'macaroni'}],spawn:{n:58,every:8,kinds:['toys','sand','toys','ball','trash']},bed:{lullaby:1,scarf:1}});
 
 /* ================= 3. Villa Veil, September ================= the counter goes up. Nobody to put to bed */
 day('d19',3,{cast:['violetta','robot'],star:100,heart:{k:'ate',n:1,max:1},find:'crown',scene:{pre:'s10',post:'s11'},
-  start:{puddle:3,toys:1,dust:2},spawn:{n:21,every:9,kinds:['puddle','toys','dust','mud']},x:{cosy:{n:14}}});
+  start:{puddle:3,toys:1,dust:2},spawn:{n:35,every:9,kinds:['puddle','toys','dust','mud']},x:{cosy:{n:14}}});
 /* the house objects */
 day('d20',3,{cast:['violetta','robot','baron'],star:115,heart:{k:'corrected',n:0},find:'leaf',
-  start:{puddle:3,mud:2},spawn:{n:26,every:9,kinds:['puddle','mud','dust','toys']},x:{cosy:{n:20,before:3,peace:26}}});
+  start:{puddle:3,mud:2},spawn:{n:47,every:9,kinds:['puddle','mud','dust','toys']},x:{cosy:{n:20,before:3,peace:26}}});
 /* you are Gloria */
 day('d20h',3,{place:'mansion',who:'gloria',walk:120,tod:[.75,1],coffee:0,cast:['max','ruby','coco'],star:80,scene:{post:'s12'},
-  start:{toys:2,puddle:1,beds:1,trash:1},spawn:{n:3,every:9,kinds:['toys','puddle']},need:{coco:['bottle','nappy','cuddle']},meals:[{at:5,recipe:'porridge'}],x:{heels:true}});
+  start:{toys:2,puddle:1,beds:1,trash:1},spawn:{n:9,every:9,kinds:['toys','puddle']},need:{coco:['bottle','nappy','cuddle']},meals:[{at:5,recipe:'porridge'}],x:{heels:true}});
 /* children in secret: their toys stay where they fall */
-day('d21',3,{cast:['violetta','robot','max','ruby','baron'],star:125,heart:{k:'seen',n:0},mini:'seek',
-  start:{toys:3,puddle:3},spawn:{n:30,every:7,kinds:['puddle','ball','puddle','mud','toys']},x:{cosy:{n:26,before:3},secret:{every:22}}});
+day('d21',3,{cast:['violetta','robot','max','ruby','baron'],star:120,heart:{k:'seen',n:0},mini:'seek',
+  start:{toys:3,puddle:3},spawn:{n:67,every:7,kinds:['puddle','ball','puddle','mud','toys']},x:{cosy:{n:26,before:3},secret:{every:22}}});
 /* pancakes, and Violetta with a ruler */
 day('d22',3,{cast:['violetta','robot','max','ruby'],star:140,heart:{k:'golden',n:3},photo:5,find:'crumb',
-  start:{puddle:3,toys:1,dust:2},meals:[{at:12,recipe:'pancakes'}],spawn:{n:26,every:8,kinds:['puddle','dust','puddle','trash']},x:{cosy:{n:28,before:4,crooked:1}}});
+  start:{puddle:3,toys:1,dust:2},meals:[{at:12,recipe:'pancakes'}],spawn:{n:38,every:8,kinds:['puddle','dust','puddle','trash']},x:{cosy:{n:28,before:4,crooked:1}}});
 /* the house rebels: dark, four fuses, a vacuum cleaner that has lost its manners, candles */
 day('d23',3,{tod:[.85,1],cast:['violetta','robot','max','ruby'],star:150,heart:{k:'fuse',n:0},find:'sock3',scene:{post:'s13'},events:[{at:0,ev:'dark',fuses:4}],
-  start:{puddle:5,trash:3},spawn:{n:38,every:6,kinds:['puddle','trash','puddle','mud','toys']},x:{cosy:{n:20,before:6,things:['candle','candle','candle','candle','candle','candle']},robot:{wild:1}}});
+  start:{puddle:5,trash:3},spawn:{n:59,every:6,kinds:['puddle','trash','puddle','mud','toys']},x:{cosy:{n:20,before:6,things:['candle','candle','candle','candle','candle','candle']},robot:{wild:1}}});
 /* house-warming: the whole villa warm, everybody there */
-day('d24',3,{tod:[.5,.9],cast:['violetta','robot','captain','tim','max','ruby'],star:165,heart:{k:'warm',n:5},photo:6,scene:{post:'s14'},mini:'photo',helpers:['violetta','max'],
-  start:{puddle:2,trash:3,dust:3},meals:[{at:25,recipe:'pancakes'}],spawn:{n:36,every:7,kinds:['puddle','trash','dust','toys']},x:{cosy:{n:40,before:3,crooked:1}}});
+day('d24',3,{tod:[.5,.9],cast:['violetta','robot','captain','tim','max','ruby'],star:155,heart:{k:'warm',n:5},photo:6,scene:{post:'s14'},mini:'photo',helpers:['violetta','max'],
+  start:{puddle:2,trash:3,dust:3},meals:[{at:25,recipe:'pancakes'}],spawn:{n:57,every:7,kinds:['puddle','trash','dust','toys']},x:{cosy:{n:40,before:3,crooked:1}}});
 
 /* ================= 4. The night train, October ================= */
 /* seven travellers and one kettle */
 day('d25',4,{tod:[.85,1],cast:['raisa'],bed:null,star:140,heart:{k:'teas',n:6},find:'holder',scene:{pre:'s15'},
-  start:{trash:3,suitcase:3,puddle:1},spawn:{n:21,every:8,kinds:['trash','suitcase','puddle']},x:{tea:{n:9,every:7},stops:true}});
+  start:{trash:3,suitcase:3,puddle:1},spawn:{n:37,every:8,kinds:['trash','suitcase','puddle']},x:{tea:{n:9,every:7},stops:true}});
 /* moustaches */
 day('d26',4,{tod:[.6,1],cast:['raisa','cat','gloria','max','ruby','coco','rex'],star:145,heart:{k:'moustaches',n:8},photo:7,find:'film',scene:{pre:'s16'},
-  start:{suitcase:5,toys:2,trash:2},need:{coco:['cuddle']},spawn:{n:31,every:7,kinds:['suitcase','toys','suitcase','puddle','trash']},x:{moustaches:8,stops:{first:14,run:28}}});
+  start:{suitcase:5,toys:2,trash:2},need:{coco:['cuddle']},spawn:{n:51,every:7,kinds:['suitcase','toys','suitcase','puddle','trash']},x:{moustaches:8,stops:{first:14,run:28}}});
 /* after ten. Nothing here is quick */
 day('d27',4,{tod:[1,1],cast:['raisa','gloria','rex','oscar','biscuit'],bed:null,coffee:0,star:120,heart:{k:'woke',n:0},find:'glove',
-  start:{plates:[{n:3,room:'diner'}],suitcase:3,toys:4,puddle:2},spawn:{n:18,every:9,kinds:['toys','puddle','suitcase']},x:{quiet:{asleep:['gloria','rex']},tea:{n:3,who:['guest6','guest2']}}});
+  start:{plates:[{n:3,room:'diner'}],suitcase:3,toys:4,puddle:2},spawn:{n:35,every:9,kinds:['toys','puddle','suitcase']},x:{quiet:{asleep:['gloria','rex']},tea:{n:3,who:['guest6','guest2']}}});
 /* twenty seconds on a platform */
 day('d28',4,{tod:[.1,.8],cast:['raisa','rex','max','ruby'],star:150,heart:{k:'errandstops',n:2,max:1},photo:8,find:'novel',scene:{post:'s17'},helpers:['max','ruby'],
-  start:{toys:4,puddle:3,trash:3,beds:2},spawn:{n:46,every:5,kinds:['toys','trash','puddle','suitcase','bed']},x:{stops:{run:35,stay:20,first:18},errands:true},bed:{wishes:1}});
+  start:{toys:4,puddle:3,trash:3,beds:2},spawn:{n:52,every:5,kinds:['toys','trash','puddle','suitcase','bed']},x:{stops:{run:35,stay:20,first:18},errands:true},bed:{wishes:1}});
 /* three people, two glasses of tea, one kettle. Short on purpose */
 day('d29',4,{tod:[1,1],cast:['raisa','gloria','coco'],coffee:0,star:65,heart:{k:'lullaby',n:.5},scene:{mid:'s18'},
-  start:{toys:3,plates:[{n:1,room:'diner'}],puddle:2,clothes:0},need:{coco:['cuddle','cuddle']},spawn:{n:10,every:9,kinds:['toys','puddle']},x:{quiet:true,gloriaScarf:true},bed:{scarf:1,lullaby:1}});
+  start:{toys:3,plates:[{n:1,room:'diner'}],puddle:2,clothes:0},need:{coco:['cuddle','cuddle']},spawn:{n:26,every:9,kinds:['toys','puddle']},x:{quiet:true,gloriaScarf:true},bed:{scarf:1,lullaby:1}});
 
 /* ================= 5. Granny's house, November ================= */
 /* three jars. Rex takes his shoes off without being asked */
 day('d30',5,{cast:['zoya','tim','violetta',...HOUSE],star:140,heart:{k:'foam',n:0},find:'tooth',scene:{pre:'s19'},
-  start:{trash:[{n:3,room:'yard'}],mud:2},meals:[{at:4,recipe:'jam'},{at:30,recipe:'jam'},{at:60,recipe:'jam'}],need:{feet:2},spawn:{n:20,every:9,kinds:['mud','trash','toys']},x:{apples:17}});
+  start:{trash:[{n:3,room:'yard'}],mud:2},meals:[{at:4,recipe:'jam'},{at:30,recipe:'jam'},{at:60,recipe:'jam'}],need:{feet:2},spawn:{n:37,every:9,kinds:['mud','trash','toys']},x:{apples:17}});
 /* five hens inside the house */
 day('d31',5,{cast:['zoya',...HOUSE],star:125,heart:{k:'hens60',n:5},find:'bell',scene:{post:'s20'},
-  start:{mud:4,puddle:2,beds:2},meals:[{at:45,recipe:'eggs'}],need:{coco:['cuddle','bottle'],pets:2},spawn:{n:27,every:7,kinds:['mud','puddle','toys','dust']},x:{hens:5},bed:{wishes:2}});
+  start:{mud:4,puddle:2,beds:2},meals:[{at:45,recipe:'eggs'}],need:{coco:['cuddle','bottle'],pets:2},spawn:{n:39,every:7,kinds:['mud','puddle','toys','dust']},x:{hens:5},bed:{wishes:2}});
 /* no machines: well, washtub, frost, and a stove that wants feeding */
 day('d32',5,{cast:['zoya','gloria','max','ruby','rex'],star:155,heart:{k:'carry_basket',n:6},find:'cone',disguise:'scarecrow',frost:1,helpers:['gloria'],
-  start:{clothes:[{n:6,room:'attic'},{n:4,room:'parlour'},2],mud:2,vanity:0},spawn:{n:27,every:7,kinds:['mud','puddle','dust','toys','clothes']},x:{fire:{sec:60}},bed:{wishes:2}});
+  start:{clothes:[{n:6,room:'attic'},{n:4,room:'parlour'},2],mud:2,vanity:0},spawn:{n:35,every:7,kinds:['mud','puddle','dust','toys','clothes']},x:{fire:{sec:60}},bed:{wishes:2}});
 /* five neighbours who came to look at a film star */
 day('d33',5,{cast:['zoya','gloria','rex','max','ruby'],star:145,heart:{k:'gossip',n:5},scene:{post:'s21'},
-  start:{mud:3,trash:2,toys:2},meals:[{at:50,recipe:'jam'}],spawn:{n:24,every:8,kinds:['mud','trash','toys']},x:{guests:{n:5,every:20},apples:5}});
+  start:{mud:3,trash:2,toys:2},meals:[{at:50,recipe:'jam'}],spawn:{n:44,every:8,kinds:['mud','trash','toys']},x:{guests:{n:5,every:20},apples:5}});
 /* everybody at one table */
 day('d34',5,{cast:['zoya','tim','violetta','gloria','rex','max','ruby'],star:145,heart:{k:'dumplings',n:60},photo:9,find:'sock5',scene:{post:'s22'},helpers:['zoya'],
-  start:{puddle:3,toys:3,trash:2},need:{pets:0},spawn:{n:39,every:6,kinds:['puddle','trash','toys','dust','mud']},x:{dumplings:28}});
+  start:{puddle:3,toys:3,trash:2},need:{pets:0},spawn:{n:61,every:6,kinds:['puddle','trash','toys','dust','mud']},x:{dumplings:28}});
 /* six things in plain sight. A breather with a list */
 day('d35',5,{cast:['zoya','violetta','gloria','rex','max','ruby'],star:125,heart:{k:'hinted',n:0},scene:{post:'s23'},helpers:['max','violetta'],
-  start:{toys:5,dust:3,clothes:3,beds:2},need:{bored:1},spawn:{n:42,every:6,kinds:['toys','dust','mud','toys','bed']},x:{hunt:6}});
+  start:{toys:5,dust:3,clothes:3,beds:2},need:{bored:1},spawn:{n:57,every:6,kinds:['toys','dust','mud','toys','bed']},x:{hunt:6}});
 /* bags to pack, a fire to feed, snow half way through */
 day('d36',5,{tod:[.3,1],cast:['zoya','tim','violetta','gloria','rex','max','ruby','coco'],star:135,heart:{k:'fireout',n:0},photo:10,scene:{post:'s24'},mini:'photo',helpers:['rex','max'],
-  start:{toys:2,trash:2},spawn:{n:22,every:8,kinds:['toys','mud','trash']},x:{pack:true,fire:true,snow:true},bed:{lullaby:1}});
+  start:{toys:2,trash:2},spawn:{n:45,every:8,kinds:['toys','mud','trash']},x:{pack:true,fire:true,snow:true},bed:{lullaby:1}});
 
 /* ================= 6. The mansion, New Year ================= */
 /* twelve ornaments, one cat */
 day('d37',6,{cast:['robot','baron',...HOUSE],star:135,heart:{k:'treefall',n:1,max:1},photo:11,find:'peel',scene:{pre:'s25'},vase:1,helpers:['robot','max'],disguise:'snowman',
-  start:{confetti:4,puddle:2,toys:3,trash:2},need:{coco:['cuddle'],feet:1},spawn:{n:42,every:6,kinds:['confetti','toys','trash','puddle','ornament']},x:{tree:12},bed:{wishes:2}});
+  start:{confetti:4,puddle:2,toys:3,trash:2},need:{coco:['cuddle'],feet:1},spawn:{n:53,every:6,kinds:['confetti','toys','trash','puddle','ornament']},x:{tree:12},bed:{wishes:2}});
 /* thirteen jars, and Granny looks into three rooms */
-day('d38',6,{cast:['zoya',...HOUSE],star:165,heart:{k:'shine',n:4},find:'key',inspect:{n:3,who:'zoya',every:38},helpers:['ruby','gloria'],
-  start:{dust:4,beds:3,vanity:1,tub:1,puddle:3},meals:[{at:40,recipe:'salad'}],need:{bored:1,pets:1},spawn:{n:44,every:6,kinds:['dust','puddle','clothes','toys','bed']},x:{jars:13},bed:{wishes:2}});
+day('d38',6,{cast:['zoya',...HOUSE],star:160,heart:{k:'shine',n:4},find:'key',inspect:{n:3,who:'zoya',every:38},helpers:['ruby','gloria'],
+  start:{dust:4,beds:3,vanity:1,tub:1,puddle:3},meals:[{at:40,recipe:'salad'}],need:{bored:1,pets:1},spawn:{n:55,every:6,kinds:['dust','puddle','clothes','toys','bed']},x:{jars:13},bed:{wishes:2}});
 /* the big one: all of them, three dishes, a power cut, a clock that really goes to twelve */
-day('d39',6,{tod:[.8,1],cast:['zoya','tim','violetta','captain','raisa','baron',...HOUSE],star:240,heart:{k:'midnight',n:1},photo:12,find:'sock6',scene:{post:'s26'},mini:'photo',vase:1,disguise:'lamp',events:[{at:95,ev:'dark'}],
+day('d39',6,{tod:[.8,1],cast:['zoya','tim','violetta','captain','raisa','baron',...HOUSE],star:225,heart:{k:'midnight',n:1},photo:12,find:'sock6',scene:{post:'s26'},mini:'photo',vase:1,disguise:'lamp',events:[{at:95,ev:'dark'}],
   helpers:['max','ruby','rex','gloria','zoya','tim'],start:{toys:4,confetti:4,trash:3,puddle:2},meals:[{at:5,recipe:'salad'},{at:70,recipe:'macaroni'},{at:135,recipe:'cake'}],need:{coco:['cuddle']},
-  spawn:{n:78,every:5,kinds:['confetti','toys','trash','puddle','clothes','dust']},x:{midnight:true},bed:{wishes:0}});
+  spawn:{n:88,every:5,kinds:['confetti','toys','trash','puddle','clothes','dust']},x:{midnight:true},bed:{wishes:0}});
 /* you are everyone. No clock */
 day('d40',6,{tod:[.05,.3],coffee:0,cast:['zoya','tim','violetta',...HOUSE],star:0,heart:{k:'chores',n:1},find:'wish',scene:{post:'s27'},bed:null,
   start:{confetti:[{n:2,room:'living'},{n:2,room:'dining'}],plates:[{n:2,room:'dining'}],glass:[{n:1,room:'dining'},{n:1,room:'bedroom'}],trash:3,toys:2,ornament:2,puddle:1,beds:1,vanity:1},x:{hour:true}});
