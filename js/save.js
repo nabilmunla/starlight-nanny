@@ -16,11 +16,12 @@ const isObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
 const int=(v,a,b,d=0)=>typeof v==='number'&&isFinite(v)?SN.clamp(Math.floor(v),a,b):d;
 const num=(v,a,b,d=0)=>typeof v==='number'&&isFinite(v)?SN.clamp(v,a,b):d;
 const bit=v=>v===1||v===true?1:0;
-const word=v=>typeof v==='string'&&v.length>0&&v.length<=24&&/^[\w-]+$/.test(v);
+/* no name may be one that every object has by itself ('constructor', '__proto__'): looked up in any list, it would be found there */
+const word=v=>typeof v==='string'&&v.length>0&&v.length<=24&&/^[\w-]+$/.test(v)&&!(v in {});
 const KEY=/^[a-z][\w-]{0,23}$/i, DAY=/^(d\d{1,2}h?|e[\w-]{1,12})$/;
 /* a plain {key:value} table; val returns undefined to drop an entry */
 function table(o,re,val,max=400){const out={};if(!isObj(o))return out;let n=0;
-  for(const k of Object.keys(o)){if(k==='constructor'||!re.test(k))continue;const v=val(o[k]);if(v===undefined)continue;out[k]=v;if(++n>=max)break}
+  for(const k of Object.keys(o)){if(k in {}||!re.test(k))continue;const v=val(o[k]);if(v===undefined)continue;out[k]=v;if(++n>=max)break}
   return out}
 const owned=v=>bit(v)?1:undefined;
 /* photos, bests and "seen" marks may hold a number or a short id instead of a plain 1 */

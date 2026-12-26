@@ -172,7 +172,7 @@ SN.mech('inspect',{on:spec=>!!spec.inspect,
     if(m.rest>0&&(m.rest-=dt)<=0&&p&&p.busy==='inspect'&&!c){if(m.n)release(p);else bye(S)}
     if(m.out){if(!p.path.length){cut(S.npc,p);m.out=0;m.p=null}return}
     if(S.phase!=='day')return;
-    if(m.state==='wait'){if(m.n>0&&(m.t-=dt)<=0)announce(S);return}
+    if(m.state==='wait'){if(m.n>0){G.soon(S,'inspect',m.t,m.t-dt);if((m.t-=dt)<=0)announce(S)}return}
     if(m.state==='card'){c.t-=dt;
       if(!m.sent){if(G.isFree(p)||p.busy==='inspect'||p.busy==='play'){const r=W.def(S.P,c.room),to={x:r.x+r.w*.5,y:SN.lerp(r.floor[0],r.floor[1],.4)};seize(p,'inspect');m.rest=0;
           G.send(S,p,to,clamp(W.dist(S.P,p,to)/Math.max(1.2,c.t-.6),26,130));m.sent=1}}
@@ -266,6 +266,7 @@ SN.on('eat',({S})=>{const m=S&&S.m&&S.m.gull;if(m&&m.n>0&&m.state==='away'){m.n-
 SN.mech('rain',{on:spec=>has(spec,'rain'),
   init(S){S.m.rain={state:'dry',t:0,rest:0,wet:0}},
   /* a shower needs a pause before it, or the washing would never dry */
+  heeds:(S,e,at)=>e.ev==='rain'?S.m.rain.state==='dry'&&at>=S.m.rain.rest:undefined,
   event(S,e){const m=S.m.rain;if(e.ev!=='rain'||m.state!=='dry'||S.t<m.rest)return;m.state='cloud';m.t=A.rain.warn*S.slow;m.d=m.t;E('rain',S,{on:true,in:m.t});G.bark(S,'rain',null,true)},
   evening(S){const m=S.m.rain;if(m.state!=='dry'){m.state='dry';E('rain',S,{on:false})}},
   step(S,dt){const m=S.m.rain;
@@ -385,6 +386,7 @@ SN.mech('dark',{on:spec=>has(spec,'dark'),
   left(S){const m=S.m.dark,k=scare(S);return due(S).length*(1+k)+(isDark(m)?1+(m.asked?0:k):0)+(m.kid&&m.kid.need==='dark'?1:0)},
   later:S=>due(S).length*(1+scare(S)),
   hurry(S){const m=S.m.dark,l=due(S);if(m.state!=='light')return true;if(!l.length)return false;l[0].at=S.t;return true},
+  heeds:(S,e)=>e.ev==='dark'?S.m.dark.state==='light':undefined,
   event(S,e){const m=S.m.dark;if(e.ev!=='dark'||m.state!=='light')return;if(e.every)S.extra+=1+scare(S);m.state='flick';m.t=0;m.want=e.fuses||0;m.asked=0;m.kid=null},
   evening(S){const m=S.m.dark;if(m.state==='light')return;S.dark=0;clearDark(S);m.state='light'},
   step(S,dt){const m=S.m.dark;

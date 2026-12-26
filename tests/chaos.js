@@ -10,7 +10,9 @@
 const SN=require('./load.js')(),bot=require('./bot.js'),G=SN.sim,a=process.argv.slice(2),si=a.indexOf('--seeds');
 const seeds=si<0?4:+a[si+1],only=a.filter((v,i)=>v[0]!=='-'&&(si<0||i!==si+1)),DAY=900,HANDS=120;
 const list=SN.days.map(d=>[d,seeds]);for(const p of['mansion','yacht','villa','train','granny'])for(let n=1;n<=30;n++)list.push([SN.day.endless(p,n,SN.rng(p+n)),Math.max(1,seeds>>2)]);
-const bad={},note=(k,w)=>(bad[k]=bad[k]||[]).push(w);let runs=0,longest=0,held=0;
+/* once for each day and kind of trouble */
+let runs=0,longest=0,held=0;
+const bad={},note=(k,w)=>{const l=bad[k]=bad[k]||[];if(l.run!==runs){l.run=runs;l.push(w)}};
 const chosen=list.filter(([d])=>!only.length||only.includes(d.id)||only.includes(d.place));
 if(!chosen.length){console.error('chaos: no such day or place: '+only);process.exit(1)}
 

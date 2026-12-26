@@ -64,7 +64,7 @@ SN.place({ id:'villa',
     {id:'curtain',x:72,y:304,room:'living',tell:'curtain'},{id:'curtain2',x:186,y:304,room:'living',tell:'curtain'},{id:'sofa',x:109,y:311,room:'living',tell:'feet'},{id:'table',x:182,y:350,room:'living',tell:'feet'},
     {id:'counter',x:340,y:234,room:'kitchen',tell:'giggle'},{id:'tub',x:284,y:340,room:'bath',tell:'giggle'},
     {id:'coat',x:206,y:464,room:'gallery',tell:'feet'},{id:'sculpture',x:98,y:466,room:'gallery',tell:'giggle'}],
-  disguise:{lamp:{x:350,y:468,room:'gallery'},palm:{x:374,y:130,room:'loft'},light:{x:18,y:470,room:'gallery'}},
+  disguise:{floorlamp:{x:350,y:468,room:'gallery'},palm:{x:374,y:130,room:'loft'},light:{x:18,y:470,room:'gallery'}},
   /* fifteen outlines. candle = where a candle stands instead, if the day wants one here (not on a sofa, not in the air). x,y = foot of the thing, or the lower edge of what hangs on a wall; k = its size */
   cosy:[
     {id:'lamp1',v:'lamp',k:.8,x:178,y:109,room:'loft',stand:[0,27],hit:[0,-10,16],bub:[0,-42]},

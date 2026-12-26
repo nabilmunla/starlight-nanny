@@ -18,6 +18,7 @@
    S.goal    {k,n,max,have,ok}: at least n, or with max (or n 0) at most n of S.stats[k]
 
    EXTRA EVENTS beside the list: spawn{thing,by}, wait{thing}, sweep{thing} (picked up in passing, after its chore or pick), pay{n,thing}, horn, knock{npc}, goal, find{id,thing}
+   soon{ev} (somebody has bought the cuckoo clock: in T.soon seconds a shower, a swell, the dark, a stop, an inspection, a guest)
    Icons used in bubbles: wet basket bottle nappy cuddle boots bored tantrum plates candles stir sleep water story
    under bear scarf, and the name of the recipe.
 
@@ -27,6 +28,7 @@
                        last = nobody else had anything, so a slow start is better than none
      busy(S)           true = something is about to happen: do not hurry the machines along
      event(S,e)        an entry of spec.events is due
+     heeds(S,e,at)     false = that entry will be let pass, so do not warn of it
      pay(S,thing,c)    -> changed coins ("on air" doubles)
      work(S,dt)        true = the queue is mine this step (day 40)
      night(S)          false keeps the night from ending
@@ -131,12 +133,15 @@ function actionable(S){if(S.n.job||(S.q.length&&!S.n.idle)||(S.n.carry&&!S.n.idl
   for(const m of S.on)if(m.busy&&m.busy(S))return true;
   for(const id in S.st)if(S.st[id].dirty||S.st[id].bubble)return true;
   return false}
+/* the cuckoo clock: something that was more than five seconds away no longer is */
+const soon=(S,ev,was,left)=>{if(S.home.cuckoo&&was>T.soon&&left<=T.soon)E('soon',S,{ev})};
 function director(S,dt){
   /* the last handful: is there anything it should be kept for? */
   if(S.toSpawn>0&&S.toSpawn<=T.flow.last&&!S.tail&&S.left-S.toSpawn-open(S)<=0)S.tail=S.n.room||W.room(S.P,S.n.x,S.n.y);
   if(S.toSpawn>0&&(S.tail||open(S)<(S.toSpawn>T.flow.last?T.flow.keep:1)))S.nextSpawn=Math.min(S.nextSpawn,S.tail?T.flow.tail:T.flow.soon);     // a quick pair of hands is never left without work
   if(S.toSpawn>0&&(S.nextSpawn-=dt)<=0)S.nextSpawn=open(S)<T.mess&&mess(S)?S.spec.spawn.every*(.8+S.rnd()*.4):1;
   if(S.wait.length&&(S.waitT=(S.waitT||0)-dt)<=0){S.waitT=.5;if(open(S)<T.mess){const w=S.wait.shift();if(!spawn(S,w.k,w.o))S.wait.push(w)}}
+  for(const e of S.events)if(ask(S,'heeds',e.e,e.at)!==false)soon(S,e.e.ev,e.at-S.t+dt,e.at-S.t);
   for(const e of S.events)if(S.t>=e.at){tell(S,'event',e.e);e.at=e.e.every?S.t+e.e.every:Infinity}
   if(!S.left||actionable(S)){S.lull=0;S.fast=1;return}
   if((S.lull+=dt)<T.lull)return;
@@ -392,19 +397,21 @@ function result(S){goal(S,1);const star=!S.relaxed&&S.star?1:0,moon=S.relaxed&&S
    bark.<trigger>.<who> in js/text; at most one at a time. Uses its own random numbers, so that new
    lines never change how a day goes. The listener shows SN.lines(key)[i] over npc. */
 const WHERE={'mansion-winter':'winter'};
+/* one of them has two names and one voice */
+const VOICE={arkasha:'robot'};
 /* small talk is about nothing, or about the place; and Coco, once she has a word, says it */
 const topics=(S,on)=>on!=='idle'?[on]:['idle',WHERE[S.P.id]||S.P.id,...(S.spec.n>=25?['mama']:[])];
 const heard={};
 function bark(S,on,who,force){if(S.held||(!force&&S.now-S.said<T.bark.gap))return null;
   if(on==='idle'&&S.now-S.said<T.bark.idle)return null;
-  const about=topics(S,on),keys=w=>about.map(t=>'bark.'+t+'.'+w).filter(SN.has);
+  const about=topics(S,on),keys=w=>about.map(t=>'bark.'+t+'.'+(VOICE[w]||w)).filter(SN.has);
   let l=[];if(who)l=[who];else{l.push(S.who);for(const p of S.npc)if(!p.asleep||on==='lastAsleep')l.push(p.who)}
   l=l.filter(w=>keys(w).length);if(on==='idle'&&!l.length){S.said=S.now-T.bark.gap;return null}
   if(l.length>1)l=l.filter(w=>w!==S.spoke);if(!l.length)return null;
   const w=l[Math.floor(S.talk()*l.length)],all=[];for(const k of keys(w))SN.lines(k).forEach((_,i)=>all.push([k,i]));
   /* what was heard least comes first, over all the days of this visit: a joke is told again only when all the others are */
   const least=Math.min(...all.map(([k,j])=>heard[k+j]||0)),was=S.barked=S.barked||{},few=all.filter(([k,j])=>(heard[k+j]||0)===least),fresh=few.filter(([k,j])=>was[w]!==k+j),from=fresh.length?fresh:few,[key,i]=from[Math.floor(S.talk()*from.length)];was[w]=key+i;heard[key+i]=(heard[key+i]||0)+1;
-  S.said=S.now;S.spoke=w;S.idle=0;const p=w===S.who?S.n:npc(S,w);E('bark',S,{who:w,key,i,npc:p,room:p?W.room(S.P,p.x,p.y):null});return key}
+  S.said=S.now;S.spoke=w;S.idle=0;const p=w===S.who?S.n:npc(S,w);E('bark',S,{who:VOICE[w]||w,key,i,npc:p,room:p?W.room(S.P,p.x,p.y):null});return key}
 
 /* ---------- a sensible next step ----------
    For the pointing hand of the first days, for the test player and for posed pictures.
@@ -456,6 +463,6 @@ SN.on('pick',({S,carry:c})=>{if(S&&c&&S.n.carry===c)S.stats['carry_'+c.k]=Math.m
 SN.sim={begin,step,tap,swipe,at,hit,unqueue,clear,act,spawn,trouble,pay,chore,result,hint,
   hold(S){S.held++},free(S){S.held=Math.max(0,S.held-1)},
   /* for mechanics */
-  body,person,npc,st,send,need,soothe,mayNeed,isFree:free,isKid,work,walk,pose,stand,alive,queue,after:handsAfter,run,show,bark,refuse,clean,drop,credit,count,actionable,
+  soon,body,person,npc,st,send,need,soothe,mayNeed,isFree:free,isKid,work,walk,pose,stand,alive,queue,after:handsAfter,run,show,bark,refuse,clean,drop,credit,count,actionable,
   cap,level,loads,between,pick,shuffle,who2body};
 })(globalThis.SN=globalThis.SN||{});

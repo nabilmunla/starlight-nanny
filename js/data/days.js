@@ -56,8 +56,8 @@ day('d10',1,{tod:[.55,.95],cast:['gloria','rex','max','ruby','coco','baron','osc
 
 /* ================= 2. The yacht, summer ================= */
 /* everything rolls */
-day('d11',2,{cast:['captain','gloria','max','coco','biscuit'],star:100,heart:{k:'shine',n:3},find:'shell',scene:{pre:'s05'},events:[{at:16,ev:'swell',every:28}],
-  start:{toys:4,ball:3,sand:[{n:3,room:'deck'}],puddle:2,beds:1},need:{coco:['cuddle']},spawn:{n:54,every:6,kinds:['toys','ball','sand','toys','puddle']},bed:{wishes:1,scarf:1}});
+day('d11',2,{cast:['captain','gloria','max','coco','biscuit'],star:100,heart:{k:'shine',n:3},find:'shell',disguise:'figurehead',scene:{pre:'s05'},events:[{at:16,ev:'swell',every:28}],
+  start:{toys:4,ball:3,sand:[{n:3,room:'deck'}],puddle:2,beds:1},need:{coco:['cuddle']},spawn:{n:57,every:6,kinds:['toys','ball','sand','toys','puddle']},bed:{wishes:1,scarf:1}});
 /* both meals on deck, with a guest */
 day('d12',2,{cast:['captain','gloria','rex','max','ruby','bosun'],star:145,heart:{k:'gull',n:0},photo:3,gull:2,
   start:{sand:[{n:4,room:'deck'}],trash:3,puddle:2,toys:2,beds:1},meals:[{at:5,recipe:'macaroni'},{at:62,recipe:'macaroni'}],spawn:{n:58,every:6,kinds:['sand','trash','puddle','toys','sand']}});
@@ -68,8 +68,8 @@ day('d13',2,{cast:['captain','gloria','max','ruby','coco'],star:140,heart:{k:'we
 day('d14',2,{cast:['captain','gloria','max','ruby','coco'],star:150,heart:{k:'asked',n:4},scene:{pre:'s06'},helpers:['max','ruby'],
   start:{toys:6,clothes:4,beds:2,ball:2,puddle:3},need:{coco:['nappy']},meals:[{at:45,recipe:'macaroni'}],spawn:{n:48,every:4,kinds:['toys','clothes','toys','puddle','ball','bed']},bed:{wishes:2,scarf:1}});
 /* the children have taken the ship */
-day('d15',2,{cast:['captain','gloria','max','ruby','coco','biscuit'],star:120,heart:{k:'seek1',n:1},find:'compass',helpers:['max','ruby'],paps:2,disguise:'lifebuoy',events:[{at:50,ev:'swell',every:40}],x:{mutiny:true},
-  start:{ball:[{n:3,room:'deck'},{n:3,room:'saloon'}],trash:3,toys:2,sand:2},spawn:{n:56,every:5,kinds:['ball','ball','sand','toys','trash']},bed:{wishes:1,scarf:1}});
+day('d15',2,{cast:['captain','gloria','max','ruby','coco','biscuit'],star:120,heart:{k:'seek1',n:1},find:'compass',helpers:['max','ruby'],paps:2,disguise:'buoy',events:[{at:50,ev:'swell',every:40}],x:{mutiny:true},
+  start:{ball:[{n:3,room:'deck'},{n:3,room:'saloon'}],trash:3,toys:2,sand:2},spawn:{n:62,every:5,kinds:['ball','ball','sand','toys','trash']},bed:{wishes:1,scarf:1}});
 /* a cake, garlands, and one boy who must not see them */
 day('d16',2,{cast:['captain','gloria','rex','max','ruby'],star:170,heart:{k:'peek',n:1,max:1},find:'sock2',scene:{post:'s07'},deco:6,
   start:{toys:3,puddle:[{n:2,room:'galley'}],dust:3,trash:2},need:{bored:2},meals:[{at:30,recipe:'cake'}],spawn:{n:47,every:6,kinds:['toys','puddle','dust','trash','clothes']}});
@@ -130,8 +130,8 @@ day('d31',5,{cast:['zoya',...HOUSE],star:125,heart:{k:'hens60',n:5},find:'bell',
 day('d32',5,{cast:['zoya','gloria','max','ruby','rex'],star:155,heart:{k:'carry_basket',n:6},find:'cone',disguise:'scarecrow',frost:1,helpers:['gloria'],
   start:{clothes:[{n:6,room:'attic'},{n:4,room:'parlour'},2],mud:2},spawn:{n:32,every:7,kinds:['mud','puddle','dust','toys','clothes']},x:{fire:{sec:60}},bed:{wishes:2}});
 /* five neighbours who came to look at a film star */
-day('d33',5,{cast:['zoya','gloria','rex','max','ruby'],star:145,heart:{k:'gossip',n:5},scene:{post:'s21'},
-  start:{mud:3,trash:2,toys:2},meals:[{at:50,recipe:'jam'}],spawn:{n:39,every:8,kinds:['mud','trash','toys']},x:{guests:{n:5,every:20},apples:5}});
+day('d33',5,{cast:['zoya','gloria','rex','max','ruby'],star:145,heart:{k:'gossip',n:5},disguise:'hatstand',scene:{post:'s21'},
+  start:{mud:3,trash:2,toys:2},meals:[{at:50,recipe:'jam'}],spawn:{n:41,every:8,kinds:['mud','trash','toys']},x:{guests:{n:5,every:20},apples:5}});
 /* everybody at one table */
 day('d34',5,{cast:['zoya','tim','violetta','gloria','rex','max','ruby'],star:140,heart:{k:'dumplings',n:60},photo:9,find:'sock5',scene:{post:'s22'},helpers:['zoya'],
   start:{puddle:3,toys:3,trash:2},spawn:{n:57,every:6,kinds:['puddle','trash','toys','dust','mud']},x:{dumplings:28}});
@@ -144,13 +144,13 @@ day('d36',5,{tod:[.3,1],cast:['zoya','tim','violetta','gloria','rex','max','ruby
 
 /* ================= 6. The mansion, New Year ================= */
 /* twelve ornaments, one cat */
-day('d37',6,{cast:['robot','baron',...HOUSE],star:135,heart:{k:'treefall',n:1,max:1},photo:11,find:'peel',scene:{pre:'s25'},vase:1,helpers:['robot','max'],disguise:'snowman',
+day('d37',6,{cast:['arkasha','baron',...HOUSE],star:135,heart:{k:'treefall',n:1,max:1},photo:11,find:'peel',scene:{pre:'s25'},vase:1,helpers:['arkasha','max'],disguise:'snowman',
   start:{confetti:4,puddle:2,toys:3,trash:2},need:{coco:['cuddle'],feet:1},spawn:{n:50,every:6,kinds:['confetti','toys','trash','puddle','ornament']},x:{tree:12},bed:{wishes:2}});
 /* thirteen jars, and Granny looks into three rooms */
 day('d38',6,{cast:['zoya',...HOUSE],star:160,heart:{k:'shine',n:4},find:'key',inspect:{n:3,who:'zoya',every:38},helpers:['ruby','gloria'],
   start:{dust:4,beds:3,vanity:1,tub:1,puddle:3},meals:[{at:40,recipe:'salad'}],need:{bored:1,pets:1},spawn:{n:49,every:6,kinds:['dust','puddle','clothes','toys','bed']},x:{jars:13},bed:{wishes:2}});
 /* the big one: all of them, three dishes, a power cut, a clock that really goes to twelve */
-day('d39',6,{tod:[.8,1],cast:['zoya','tim','violetta','captain','raisa','baron',...HOUSE],star:220,heart:{k:'midnight',n:1},photo:12,find:'sock6',scene:{post:'s26'},mini:'photo',vase:1,disguise:'lamp',events:[{at:95,ev:'dark'}],
+day('d39',6,{tod:[.8,1],cast:['zoya','tim','violetta','captain','raisa','baron',...HOUSE],star:220,heart:{k:'midnight',n:1},photo:12,find:'sock6',scene:{post:'s26'},mini:'photo',vase:1,disguise:'floorlamp',events:[{at:95,ev:'dark'}],
   helpers:['max','ruby','rex','gloria','zoya','tim'],start:{toys:4,confetti:4,trash:3,puddle:2},meals:[{at:5,recipe:'salad'},{at:70,recipe:'macaroni'},{at:135,recipe:'cake'}],need:{coco:['cuddle']},
   spawn:{n:75,every:5,kinds:['confetti','toys','trash','puddle','clothes','dust']},x:{midnight:true},bed:{wishes:0}});
 /* you are everyone. No clock */

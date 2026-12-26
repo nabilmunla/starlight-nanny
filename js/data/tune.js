@@ -28,6 +28,7 @@ SN.tune={
   mess:14, needs:[2,3],                     // open at once; needs in chapter 1 and later
   busy:{rooms:3, share:.85, close:.8},      // so many rooms get most of the mess; and it is mostly made by whoever is near Dasha
   lateWash:5,                               // the last so many messes of a day are not clothes
+  soon:5,                                   // the cuckoo clock calls so long before something begins
   slow:2,                                   // without the clock, moments of reflex last this much longer
 
   /* machines */
@@ -49,8 +50,8 @@ SN.tune={
   bark:{gap:9, idle:15, show:2.6, blame:25},
 
   /* people: steps a second; heights are only for tests without a screen, on screen SN.cast.H is asked */
-  sp:{dasha:180,gloria:32,rex:36,max:44,ruby:46,coco:17,biscuit:62,baron:30,cameraman:28,editor:30,robot:30},
-  H:{dasha:58,gloria:62,rex:66,max:44,ruby:40,coco:24,tim:68,violetta:66,zoya:50,captain:60,raisa:62,cameraman:60,editor:60,biscuit:26,baron:22,oscar:18,bosun:20,robot:10},
+  sp:{dasha:180,gloria:32,rex:36,max:44,ruby:46,coco:17,biscuit:62,baron:30,cameraman:28,editor:30,robot:30,arkasha:30},
+  H:{dasha:58,gloria:62,rex:66,max:44,ruby:40,coco:24,tim:68,violetta:66,zoya:50,captain:60,raisa:62,cameraman:60,editor:60,biscuit:26,baron:22,oscar:18,bosun:20,robot:10,arkasha:10},
   /* who leaves what behind: trouble comes from somebody, not from the ceiling */
   makes:{toys:['max','ruby'],ball:['max','biscuit'],clothes:['gloria','ruby','max'],puddle:['max','biscuit'],mud:['rex','biscuit'],trash:['rex','cameraman'],cable:['cameraman'],sand:['max','biscuit','ruby'],vanity:['gloria'],tub:['gloria']}
 };

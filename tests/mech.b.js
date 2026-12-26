@@ -56,6 +56,12 @@ test('b.tea: ignored for five minutes, then the day ends all the same',()=>{cons
 const bell=(o)=>{const S=granny({guests:{n:1,first:.5}},{},o);open(S);until(S,()=>got('guest').some(d=>d.state==='ring'));return S};
 test('b.guests: bell, door, tea, gossip, and something useful left behind',()=>{const S=bell(),d=st(S,'door');ok(d.bubble==='doorbell');tapOn(S,d);rest(S);const p=who(S,'guest1');until(S,()=>p.need==='tea');tapOn(S,p);until(S,()=>p.gs==='talk',30);ok(p.instant);const c=S.coins;tapOn(S,p);eq([S.stats.gossip,S.coins],[1,c+3]);until(S,()=>!S.npc.includes(p));end(S)});
 test('b.guests: nobody opens: they come in by themselves; nobody listens: they go all the same',()=>{const S=bell(),p=who(S,'guest1'),t=S.now;until(S,()=>p.gs!=='door');near(S.now-t,B.guest.ring,.3);until(S,()=>p.need==='tea');tapOn(S,p);until(S,()=>p.gs==='talk',40);until(S,()=>!S.npc.includes(p),40);eq(S.stats.gossip||0,0)});
+test('b.guests: every one of them leaves a line of gossip, listened to or not, and all twelve are told before one is told again',()=>{const keys=()=>got('bark').filter(d=>/^gossip\./.test(d.key)),all=[];
+  for(let i=0;i<24;i++){const S=bell(),p=who(S,'guest1');until(S,()=>p.need==='tea',40);tapOn(S,p);until(S,()=>p.gs==='talk',40);eq(keys().length,0);if(i%2)tapOn(S,p);else until(S,()=>p.gs!=='talk',20);
+    const l=keys();eq(l.map(d=>[d.who,d.npc===p,d.i]),[['guest1',true,0]]);ok(SN.lines(l[0].key).length===1);all.push(l[0].key)}
+  ok([...Array(12).keys()].some(o=>new Set(all.slice(o,o+12)).size===12),'a round of twelve, wherever other cases have left off: '+all)});
+test('b.guests: the cuckoo clock knows five seconds before that somebody is on his way, and before a train stops',()=>{const S=granny({guests:{n:1,first:9}},{},{home:{cuckoo:1}});open(S);until(S,()=>got('soon').length);const t=S.now;eq(got('soon')[0].ev,'guest');until(S,()=>who(S,'guest1'));near(S.now-t,5,.11);
+  const R=train({stops:true},{},{home:{cuckoo:1}});open(R);until(R,()=>got('soon').length);const u=R.now;eq(got('soon')[0].ev,'stop');until(R,()=>R.m.stops.on);near(R.now-u,5,.11);run(R,30);eq(got('soon').length,1)});
 test('b.guests: ignored all day, at any speed',()=>{for(const rel of[false,true]){const S=granny({guests:5},{start:{toys:1}},{relaxed:rel});run(S,200);play(S,.5,1200,{blind:1,each:falling()});over(S)}});
 
 /* ---------- stops, errands ---------- */

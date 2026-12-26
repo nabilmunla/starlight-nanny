@@ -376,7 +376,11 @@ def reloads(g):
         pg.evaluate('o=>__drive(o)', {'until': until}); s = again(tag); n += 1
         if s is None: continue
         if s['done'] != int(day[1:]) - 1: bad(f'{tag}: done = {s["done"]}')
-        click(pg, '#bPlay', tag); wait(pg, "SN.screens.open==='room'", tag)
+        # the scene after an earlier day, if it was never seen, comes first; then the room. (Nothing may lie open when the next day begins)
+        click(pg, '#bPlay', tag); wait(pg, "SN.screens.open==='room'||SN.scene.id", tag)
+        if pg.evaluate('SN.scene.id'):
+            if not pg.evaluate("SN.days.some(s=>s.scene&&s.scene.post===SN.scene.id&&s.n<=SN.save.d.done)"): bad(f'{tag}: {pg.evaluate("SN.scene.id")} is not owed')
+            click(pg, '#bSkip', tag); wait(pg, "SN.screens.open==='room'&&!document.getElementById('scene')", tag)
     # in a scene before a day: shown again
     pg.evaluate("SN.test.unlockAll(40);const d=SN.save.d;d.done=10;d.relaxed=false;d.seen={room:1};SN.save.write();SN.flow.begin('d11')"); pg.wait_for_timeout(900); n += 1
     pg.touchscreen.tap(195, 260); pg.wait_for_timeout(700)
@@ -388,8 +392,8 @@ def reloads(g):
     for day, sid, num in (('d3', 's02', 3), ('d40', 's27', 40)):
         tag = f'reload in {sid}, after day {num}'; pg.reload(); ready(pg)
         if not open_day(pg, day, tag): continue
-        r = pg.evaluate('o=>__drive(o)', {})
-        wait(pg, "!!document.getElementById('bNext')", tag); pg.wait_for_timeout(300); click(pg, '#bNext', tag)
+        if num == 40: pg.evaluate("SN.sim.result&&SN.emit('over',{S:SN.flow.S,result:SN.sim.result(SN.flow.S)})")   # the finale comes before the paper, and __drive would skip it
+        else: pg.evaluate('o=>__drive(o)', {}); wait(pg, "!!document.getElementById('bNext')", tag); pg.wait_for_timeout(300); click(pg, '#bNext', tag)
         if not wait(pg, f"SN.scene.id==='{sid}'", tag): continue
         pg.wait_for_timeout(600); n += 1
         if again(tag) is None: continue
@@ -437,7 +441,7 @@ def hidden(g):
     done(c, pg, 'hidden')
     row('tab hidden', '60 s in a day (clock stood), 5 s in a scene and two small games')
 
-CANVAS = "(()=>{const c=document.getElementById('g'),V=SN.view;return[c.width,c.height,Math.round(V.vw*V.dpr),Math.round(V.vh*V.dpr),V.vw,innerWidth,V.k]})()"
+CANVAS = "(()=>{const c=document.getElementById('g'),V=SN.view;return[c.width,c.height,Math.round(V.vw*V.dpr),Math.round(V.ch*V.dpr),V.vw,document.getElementById('stage').clientWidth,V.k]})()"
 def rotation(g):
     c, pg = g.page('rotation', (390, 664), save={}, is_mobile=True); n = 0
     def turn(tag, check=True):
@@ -513,7 +517,8 @@ def taps(g):
             a, z = pts[k % len(pts)], pts[(k + 3) % len(pts)]
             touch('touchStart', [(1, a)]); touch('touchStart', [(1, a), (2, z)])
             if k % 2: touch('touchMove', [(1, (a[0] + 40, a[1])), (2, (z[0] - 40, z[1] + 20))])
-            touch('touchEnd', [(1, a)] if k % 3 else []); touch('touchEnd', []); pg.wait_for_timeout(40); n += 1
+            if k % 3: touch('touchEnd', [(1, a)])
+            touch('touchEnd', []); pg.wait_for_timeout(40); n += 1
         if pg.evaluate('SN.flow.S.q.length') > 10: bad('two fingers: queue longer than 10')
         pg.evaluate('SN.sim.clear(SN.flow.S)')
         # a finger taken away by the system

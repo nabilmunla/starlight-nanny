@@ -60,6 +60,11 @@ test('one bad field spoils only itself',()=>{const d=V.check({v:2,done:7,coins:'
   assert.equal(d.done,7);assert.equal(d.coins,0);assert.equal(d.tools.shoes,0);assert.equal(d.tools.mop,2);assert.deepEqual(d.days,{d3:{s:1,m:0,h:0,t:0,n:0}});assert.equal(d.kerchief,'dots');assert.equal(d.music,1);assert.equal(Array.from(d.ded).length,60);assert.deepEqual(d.papers,['ok']);sane(d)});
 test('no tricks with prototypes',()=>{const d=V.check(JSON.parse('{"v":2,"home":{"__proto__":{"x":1},"constructor":1},"days":{"__proto__":{"s":1}}}'));sane(d);assert.equal({}.x,undefined);assert(!Object.hasOwn(d.home,'constructor'))});
 
+/* damaged saves 7 and 38 of soak.py stopped the title: a kerchief called '__proto__' was found among the kerchiefs of any save */
+test('names that every object has are no names',()=>{for(const w of['__proto__','constructor','toString','valueOf','hasOwnProperty']){const own=JSON.parse(`{"${w}":1,"stars":1}`),d=V.load(disk({[MAIN]:JSON.stringify({v:2,done:23,kerchief:w,papers:['d1',w],seen:{radio:w}}).replace('"done"','"kerchiefs":'+JSON.stringify(own)+',"done"')}));sane(d);
+  assert.equal(d.kerchief,'dots',w);assert.deepEqual(d.kerchiefs,{stars:1});assert.deepEqual(d.papers,['d1']);assert.deepEqual(d.seen,{});
+  for(const k of['half','days','home','finds','photos','tricks','mem','best','seen','flags'])for(const bad of[own,[own],w,[w]]){const q=V.check({v:2,[k]:bad});sane(q);assert(!Object.hasOwn(q[k],w),k+' '+w)}}});
+
 /* ---------- the save as a code for another phone ---------- */
 const plain=d=>{d=V.check(d);for(const k in d.days){d.days[k].t=0;d.days[k].n=1}for(const k in d.seen)if(/^x-/.test(k))delete d.seen[k];return d};
 const through=(d,why)=>{const c=V.code(d);assert(/^[1-9A-HJ-NP-Za-km-z]{8,}$/.test(c),'letters and digits only: '+c);const r=V.read(c);assert(r.d,why||'reads its own code');assert.deepEqual(r.d,plain(d));sane(r.d);return c};

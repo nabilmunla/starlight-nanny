@@ -35,6 +35,10 @@ test('a.disguise: missed: 25 s later a kiss on the wall, which can be cleaned',(
 test('a.disguise: she does not flee while Dasha is coming, and nobody chats like a palm',()=>{const[S]=palm();const n=npc(S,'disguise');G.queue(S,n);S.n.pace=.001;run(S,60);eq(S.m.disguise.state,'here');S.n.pace=1;rest(S);eq(S.got.disguise,'palm');ok(!got('bark').some(d=>d.who==='disguise'))});
 test('a.disguise: ignored all day: a tidy house does not wait half a minute for her',()=>{const S=ignore(Object.assign({},base,{disguise:'palm',start:{toys:1}}),t=>t.k==='disguise'||t.k===1);ok(S.t<22,S.t)});
 
+test('a.disguise: the album can be filled: every mask is asked for by a day, by the name the words know, and has its place there',()=>{const masks=Object.keys(SN.dict).map(k=>(/^disguise\.(\w+)\.name$/.exec(k)||[])[1]).filter(Boolean),asked=SN.days.filter(d=>d.disguise);eq(masks.length,10);
+  eq(asked.map(d=>d.disguise).sort(),masks.slice().sort());for(const d of asked)ok(SN.places[d.place].disguise[d.disguise],d.id+' has no place for '+d.disguise);
+  for(const id in SN.places)for(const k in SN.places[id].disguise)ok(k==='sail'&&id==='_test'||masks.includes(k),id+' knows a '+k)});
+
 /* ---------- inspection ---------- */
 const visit=(o,s)=>{const S=day(Object.assign({inspect:{n:1,rooms:['play'],first:1},rooms:['play','wash','cook','eat']},s),o);put(S,'toys',360,606);return S};
 test('a.inspect: announced 12 s ahead with a card; a clean room: six coins',()=>{const S=visit();until(S,()=>S.m.inspect.card);const c=S.m.inspect.card,t=S.now;eq([c.room,c.who,c.d],['play','editor',12]);eq(got('inspect')[0].ok,null);until(S,()=>got('inspect').length>1);ok(S.now-t>=12&&S.now-t<14,S.now-t);eq([got('inspect')[1].ok,got('inspect')[1].room,S.coins,S.stats.inspect,S.left],[true,'play',6,1,1]);
@@ -58,6 +62,14 @@ test('a.swell: against the wall it only rolls to the wall; nothing ends up in on
 test('a.swell: what is in her hands stays, and a rolling toy can be caught',()=>{const S=sea(),i=put(S,'toys',130,180);until(S,()=>got('swell').length);S.m.swell.dir=1;S.n.x=115;S.n.y=181;until(S,()=>S.m.swell.t<.3);G.queue(S,i);until(S,()=>S.n.job);const x=i.x;run(S,.4);near(i.x,x,1)});
 test('a.swell: ignored all day; on the train every stop is a jolt',()=>{const S=ignore(Object.assign({},base,{events:[{at:2,ev:'swell',every:6}],start:{toys:8},spawn:{n:30,every:2,kinds:['puddle','toys']}}),()=>false);ok(got('swell').length>2);
   const Q=day({place:'train'});put(Q,'toys',Q.P.spots[0][0],Q.P.spots[0][1]);SN.emit('stop',{S:Q,on:true});run(Q,.8);ok(Q.tilt>0);run(Q,3);eq(Q.tilt,0)});
+
+/* ---------- the cuckoo clock ---------- */
+const clock=(o,home={cuckoo:1})=>{const S=day(o,{home});keep(S);return S};
+test('a.clock: calls five seconds before a swell, a shower, the dark and a visit, once each; and not at all if nobody bought it',()=>{
+  for(const[ev,o,begins]of[['swell',{events:[{at:9,ev:'swell'}]},()=>got('swell').length],['rain',{events:[{at:9,ev:'rain'}]},()=>got('rain').length],['dark',{events:[{at:9,ev:'dark'}]},S=>S.m.dark.state!=='light'],['inspect',{inspect:{n:1,first:9}},()=>got('inspect').length]]){
+    const S=clock(o);until(S,()=>got('soon').length);const t=S.now;eq(got('soon')[0].ev,ev);until(S,()=>begins(S));near(S.now-t,5,.11,ev);run(S,20);eq(got('soon').length,1,ev);const Q=clock(o,{});run(Q,30);eq(got('soon').length,0,ev)}});
+test('a.clock: honest: every swell again, but no call for a shower that will not come, nor for what begins at once',()=>{const S=clock({events:[{at:6,ev:'swell',every:20}]});run(S,60);eq(got('soon').length,3);
+  const R=clock({events:[{at:10,ev:'rain'},{at:20,ev:'rain'}]});run(R,60);eq([got('soon').length,got('rain').filter(d=>d.on).length],[1,1]);const D=clock({events:[{at:0,ev:'dark'}]});run(D,8);eq(got('soon').length,0)});
 
 /* ---------- Bosun ---------- */
 const lunch=(o,s)=>{const S=day(Object.assign({cast:['max','gloria'],gull:1,meals:[{at:0,recipe:'soup'}]},s),o);eq(S.left,3);keep(S);run(S,.05);const e=falling();until(S,()=>{if(!S.q.length&&!S.n.job){const h=G.hint(S,S.items);if(h)G.queue(S,h)}e(S);return npc(S,'bosun').instant});return S};
@@ -87,6 +99,8 @@ test('a.helper: with nowhere to put it, it goes back on the floor',()=>{const[S,
 test('a.helper: a bored child is asked first and helps later',()=>{const[S,p]=team('max',{toys:3},{need:{bored:1}});until(S,()=>p.need);run(S,.6);eq([p.bubble,p.offer],['bored',0]);tapOn(S,p);eq(S.stats.asked||0,0);rest(S);run(S,.6);eq(p.offer,1)});
 test('a.helper: with Granny in the kitchen nothing burns, and she washes up',()=>{const S=day({cast:['zoya','max'],helpers:['zoya'],meals:[{at:0,recipe:'soup'}]});keep(S);S.q=[S.st.fridge,S.st.stove];run(S,1);S.q=[S.st.fridge,S.st.stove];rest(S);until(S,()=>S.stats.meals===1,60);eq(got('burn').length,0);until(S,()=>S.st.table.state==='plates');until(S,()=>npc(S,'zoya').offer,60);tapOn(S,npc(S,'zoya'));until(S,()=>S.left===1,40)});
 test('a.helper: the robot does the floors unasked',()=>{const S=day({cast:['robot'],helpers:['robot'],start:{puddle:2,mud:1}});keep(S);until(S,()=>!S.items.some(i=>i.k!=='toys'),90);eq([S.stats.helped,S.coins,npc(S,'robot').offer||0],[3,0,0])});
+test('a.helper: the same robot with a bow tie is Arkasha: his work and his voice are the old ones',()=>{const S=day({n:37,ch:6,place:'mansion-winter',cast:['arkasha'],helpers:['arkasha'],start:{puddle:2,mud:1}});put(S,'toys',S.P.spots[0][0],S.P.spots[0][1]);until(S,()=>S.stats.helped===3,90);
+  const p=npc(S,'arkasha');run(S,120);const l=got('bark').filter(d=>d.npc===p);ok(l.length&&l.every(d=>d.who==='robot'&&SN.has(d.key)));ok(SN.day.get('d37').cast.includes('arkasha'))});
 test('a.helper: ignored all day',()=>{const S=ignore({cast:['max','ruby','gloria','rex'],helpers:['max','ruby','gloria','rex'],start:{toys:5,clothes:3,trash:2,beds:1,dust:1}},t=>t.offer);eq(S.stats.asked||0,0)});
 
 /* ---------- darkness ---------- */

@@ -291,7 +291,7 @@ mech('tea',{on:(spec,S)=>uses('tea','guests')(spec)&&!!S&&!!G.st(S,'kettle'),
     if(m.ask&&ask(S,m))return true;if(m.come.length&&!S.npc.some(p=>p.gs)){m.gt=0;return true}return S.npc.some(p=>p.gs)},
   evening(S){const m=S.m.tea;for(const p of S.npc)if(p.gs){p.instant=0;p.bubble=null;p.ring=0;leave(S,p)}if(m.door){m.door.bubble=null;m.door.ring=0;m.door.open=0}},
   tap(S,th){const m=S.m.tea;
-    if(th.gs==='talk'&&th.instant){inc(S,'gossip');G.pay(S,3,th);E('guest',S,{state:'gossip',npc:th});G.bark(S,SN.has('bark.tea.'+th.who)?'tea':'guest',th.who,true);leave(S,th);return true}
+    if(th.gs==='talk'&&th.instant){inc(S,'gossip');G.pay(S,3,th);E('guest',S,{state:'gossip',npc:th});gossip(S,th);leave(S,th);return true}
     if(th.need!=='tea'||S.q.includes(th))return;const C=S.n.carry,k=G.st(S,'kettle'),i=S.q.lastIndexOf(k),out=S.q.slice(i+1).filter(p=>p.need==='tea').length;
     if(i<0?C&&C.k==='tea'&&out<C.n:out<G.cap(S,'tea')){G.queue(S,th);return true}
     if(S.q.length>T.queue-2||(C&&!S.q.length&&C.k!=='tea'))return;G.queue(S,k);G.queue(S,th);return true},
@@ -313,18 +313,23 @@ mech('tea',{on:(spec,S)=>uses('tea','guests')(spec)&&!!S&&!!G.st(S,'kettle'),
     for(let i=m.glass.length-1;i>=0;i--){const g=m.glass[i];if((g.t-=dt)>0)continue;if(!item(S,'glass',{near:g,by:g.p}))continue;m.glass.splice(i,1);if(g.p.gs==='drink'){g.p.gs='talk';g.p.instant=1;g.p.bubble='letter';g.p.tt=0;g.p.mood='sly'}}
     if(m.ask&&(m.t-=dt)<=0)m.t=ask(S,m)?m.c.every*(.8+S.rnd()*.4):1;
     /* the door */
+    if(m.come.length)G.soon(S,'guest',m.gt,m.gt-dt);
     if(m.come.length&&(m.gt-=dt)<=0&&!S.npc.some(p=>p.gs==='door'||p.gs==='walk')&&S.npc.filter(p=>p.gs==='in'||p.need==='tea').length<2){m.gt=m.g.every;let w=m.come.shift();if(G.npc(S,w))w=[1,2,3,4,5,6,7].map(i=>'guest'+i).find(g=>!G.npc(S,g))||w;const e=S.P.entry,p=G.person(S,w,{x:e[0],y:e[1]}),d=first(S,'door','doormat');
       p.gs='walk';p.busy='guest';if(d)G.send(S,p,G.stand(S,p,d),70);m.door=d}
     for(const p of S.npc){
       if(p.gs==='walk'&&!p.path.length){p.gs='door';p.tt=0;p.pose='wave';E('guest',S,{state:'ring',npc:p});if(!m.door)enter(S,m,p);else m.door.bubble='doorbell'}
       else if(p.gs==='door'){p.tt+=dt;if(!S.relaxed){m.door.ring=Math.min(1,p.tt/B.guest.ring);if(p.tt>=B.guest.ring)enter(S,m,p)}}           // "Don't get up!"
       else if(p.gs==='in'&&!p.path.length&&G.mayNeed(S)){want(S,m,p);p.gs='want'}
-      else if(p.gs==='talk'){p.tt+=dt;p.ring=Math.min(1,p.tt/(B.guest.talk*S.slow));if(p.ring>=1){G.pay(S,3,p);E('guest',S,{state:'left',npc:p});leave(S,p)}}}
+      else if(p.gs==='talk'){p.tt+=dt;p.ring=Math.min(1,p.tt/(B.guest.talk*S.slow));if(p.ring>=1){G.pay(S,3,p);E('guest',S,{state:'left',npc:p});gossip(S,p);leave(S,p)}}}
     if(m.door&&m.door.open>0&&(m.door.open-=dt)<=0)m.door.open=0}});
 /* a guest on his way counts for three from the first minute; gs: walk door in want drink talk bye */
 function ask(S,m){if(!G.mayNeed(S))return false;const l=m.riders.filter(p=>!p.need&&!m.glass.some(g=>g.p===p)&&(p!==m.last||m.riders.length<2));const p=l.length?G.pick(S,l):null;if(!p)return false;m.last=p;m.ask--;want(S,m,p);return true}
 function enter(S,m,p){const d=m.door;if(d){d.bubble=null;d.ring=0;d.open=1.4}p.gs='in';p.pose=null;const s=G.pick(S,seats(S).filter(s=>!/bed|nurs|loft/.test(s.room)))||seats(S)[0],t=first(S,'table');
   E('guest',S,{state:'in',npc:p});G.bark(S,'guest',p.who);if(s)sitDown(S,p,s);else{p.busy='guest';p.sits=spotBy(S,t||S.n);G.send(S,p,p.sits,52)}}
+/* nobody goes without having told something; what has been heard least comes first, over all the days of this visit */
+const told={};
+function gossip(S,p){const l=[];for(let i=1;SN.has('gossip.'+i);i++)l.push('gossip.'+i);if(!l.length)return;const least=Math.min(...l.map(k=>told[k]||0)),few=l.filter(k=>(told[k]||0)===least),key=few[Math.floor(S.talk()*few.length)];
+  told[key]=least+1;S.said=S.now;S.spoke=p.who;S.idle=0;E('bark',S,{who:p.who,key,i:0,npc:p,room:p.room})}
 function leave(S,p){p.instant=0;p.bubble=null;p.ring=0;p.gs='bye';p.need=null;p.pose=null;p.sits=null;p.busy='guest';G.send(S,p,{x:S.P.entry[0],y:S.P.entry[1]},72)}
 
 /* ================= 7.20 STOPS =================
@@ -340,7 +345,7 @@ mech('stops',{on:uses('stops'),
     if(S.phase!=='day')return;const C=S.n.carry;
     if(!m.on&&C&&(C.k==='trash'||C.k==='bag')&&bins(S).length&&bins(S).every(s=>s.n>=B.stop.bin))m.t=Math.min(m.t,8);        // no hands stay tied for long
     const was=m.t;m.t-=m.on?dt:dt*S.fast;
-    if(!m.on){if(was>B.stop.warn&&m.t<=B.stop.warn){E('whistle',S,{in:B.stop.warn});G.bark(S,'stop','raisa')}
+    if(!m.on){G.soon(S,'stop',was,m.t);if(was>B.stop.warn&&m.t<=B.stop.warn){E('whistle',S,{in:B.stop.warn});G.bark(S,'stop','raisa')}
       if(m.t<=0){m.on=1;m.t=m.c.stay;m.count++;inc(S,'stops');E('stop',S,{on:true});loosen(S)}return}
     if(was>4&&m.t<=4)E('whistle',S,{in:4});
     if(m.t>0)return;
