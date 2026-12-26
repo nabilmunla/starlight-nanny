@@ -84,8 +84,9 @@ function ask(S,t,clock){const who=t.who||S.who,job=t.job,o=copt;o.k=1;o.dir=t.di
   o.wear=t.wear||null;o.res=res;return who}
 /* a place may show somebody elsewhere: art.lift(t) -> {y,k size}|null */
 const high=(S,t)=>S.P.art&&S.P.art.lift?S.P.art.lift(t):null;
+let footY=0,size=1;const foot=(S,t)=>{const u=high(S,t);footY=u?u.y:t.y;return size=u?u.k:1};
 const inBed=(S,t)=>SN.stations.inBed&&SN.stations.inBed(S,t);
-function person(x,S,t,clock){if(inBed(S,t))return;const who=ask(S,t,clock),u=high(S,t);if(u){if(u.k<.05)return;copt.k*=u.k}puppet(x,who,t.x,u?u.y:t.y,copt)}
+function person(x,S,t,clock){if(inBed(S,t))return;const who=ask(S,t,clock);if(foot(S,t)<.05)return;copt.k*=size;puppet(x,who,t.x,footY,copt)}
 function puppet(x,who,X,Y,o){if(animal(who))SN.animals.draw(x,who,X,Y,o);else SN.cast.draw(x,who,X,Y,o)}
 /* Somebody with light on the side the light comes from, and round the one the player leads a thin cream line.
    A small sheet, half as fine as the screen, takes the silhouettes of these people, a cell each; the outline, moved aside
@@ -102,9 +103,9 @@ const shade=()=>SN.spr('render/shade',44,16,22,8,x=>K.contact(x,0,0,20,6.6,.5));
 /* Who gets an edge: those in the most light. But nothing about it may jump from one frame to the next: it comes and goes in a
    third of a second, whoever has one gives it up only for somebody in clearly more light, and it turns to a new lamp slowly. */
 const lit=new WeakMap(),LT=[],stands=[];let seen=0;
-function actors(x,S,clock){used=0;const M=x.getTransform(),q=Math.hypot(M.a,M.b),lean=Math.abs(S.tilt||0)*.03,dt=SN.clamp(clock-seen,0,.1),near=Math.min(1,dt*8);seen=clock;res=q/(1+lean);
+function actors(x,S,clock){used=0;const M=x.getTransform(),q=Math.hypot(M.a,M.b),lean=Math.abs(S.tilt||0)*.03,dt=SN.clamp(clock-seen,0,.1),near=Math.min(1,dt*5);seen=clock;res=q/(1+lean);
   let most=SN.render.low>0?0:SN.render.edges-1,want=0,have=0;
-  for(let i=0;i<n;i++){const t=list[i],me=t===S.n;slot[i]=-1;LT[i]=null;stands[i]=!t.paint&&(me||t.type==='npc')&&!LIE[t.anim]&&!inBed(S,t)&&!high(S,t);if(!stands[i]){const o=lit.get(t);if(o)o.w=0;continue}
+  for(let i=0;i<n;i++){const t=list[i],me=t===S.n;slot[i]=-1;LT[i]=null;stands[i]=!t.paint&&(me||t.type==='npc')&&!LIE[t.anim]&&!inBed(S,t)&&foot(S,t)>.05;if(!stands[i]){const o=lit.get(t);if(o)o.w=0;continue}
     const L=SN.light.on(S,t.x,t.y);let o=lit.get(t);if(!o){o={w:-1,on:true,rank:0,a:L.a,dx:L.dx,sun:L.sun,col:''};lit.set(t,o)}
     o.a+=(L.a-o.a)*near;o.dx+=(L.dx-o.dx)*near;o.sun+=(L.sun-o.sun)*near;o.col=o.sun>.3?'#FFF6D8':L.col;if(me){o.w=1;slot[i]=used++;LT[used-1]=o;continue}
     if(!most){o.w=0;continue}o.rank=L.a+(o.w>0?.15:0);o.on=true;want++;if(o.w>0)have++}
@@ -116,19 +117,19 @@ function actors(x,S,clock){used=0;const M=x.getTransform(),q=Math.hypot(M.a,M.b)
   /* a ship that leans is drawn a little larger: the cells are made for the most it can be, once, not anew in every frame */
   if(CW<wide(q)||CH<tall(q)||CW>wide(q)*1.1||sheet.height<rows*CH/2){const W=CW=wide(lean?res*1.03:q),h=CH=tall(lean?res*1.03:q),r=Math.max(2,rows);sheet.width=edge.width=W*COLS/2;sheet.height=edge.height=h*r/2;lead.width=rim.width=W;lead.height=rim.height=h}
   const W=CW,h=CH,g=sheet.getContext('2d'),e=edge.getContext('2d'),d=q/2;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,sheet.width,rows*h/2);
-  for(let i=0;i<n;i++){const k=slot[i];if(k<0)continue;const t=list[i],cx=k%COLS*W/2,cy=(k/COLS|0)*h/2;PX[k]=Math.round(M.a*t.x+M.c*t.y+M.e-BX.l*q);PY[k]=Math.round(M.b*t.x+M.d*t.y+M.f-BX.t*q);
-    const who=ask(S,t,clock);copt.shadow=false;crop(k,who,copt,q);
-    if(t===S.n){const f=lead.getContext('2d'),r=rim.getContext('2d'),a=CX[k],b=CY[k],w1=CW1[k],h1=CH1[k];f.setTransform(1,0,0,1,0,0);f.clearRect(0,0,W,h);f.setTransform(M.a,M.b,M.c,M.d,M.e-PX[k],M.f-PY[k]);puppet(f,who,t.x,t.y,copt);
+  for(let i=0;i<n;i++){const k=slot[i];if(k<0)continue;const t=list[i],cx=k%COLS*W/2,cy=(k/COLS|0)*h/2;foot(S,t);const Y=footY;PX[k]=Math.round(M.a*t.x+M.c*Y+M.e-BX.l*q);PY[k]=Math.round(M.b*t.x+M.d*Y+M.f-BX.t*q);
+    const who=ask(S,t,clock);copt.k*=size;copt.shadow=false;crop(k,who,copt,q);
+    if(t===S.n){const f=lead.getContext('2d'),r=rim.getContext('2d'),a=CX[k],b=CY[k],w1=CW1[k],h1=CH1[k];f.setTransform(1,0,0,1,0,0);f.clearRect(0,0,W,h);f.setTransform(M.a,M.b,M.c,M.d,M.e-PX[k],M.f-PY[k]);puppet(f,who,t.x,Y,copt);
       r.globalCompositeOperation='copy';r.drawImage(lead,a,b,w1,h1,a,b,w1,h1);r.globalCompositeOperation='source-in';r.fillStyle='#FFF6E0';r.fillRect(a,b,w1,h1);GO1[0]=1.15*q;
       g.setTransform(1,0,0,1,0,0);g.drawImage(lead,a,b,w1,h1,cx+a/2,cy+b/2,w1/2,h1/2)}
-    else{g.setTransform(M.a/2,M.b/2,M.c/2,M.d/2,(M.e-PX[k])/2+cx,(M.f-PY[k])/2+cy);puppet(g,who,t.x,t.y,copt)}
+    else{g.setTransform(M.a/2,M.b/2,M.c/2,M.d/2,(M.e-PX[k])/2+cx,(M.f-PY[k])/2+cy);puppet(g,who,t.x,Y,copt)}
     const o=LT[k];DX[k]=o.dx;LA[k]=Math.min(.95,o.a*.72)*o.w;SB[k]=o.sun;COL[k]=o.col}
   e.setTransform(1,0,0,1,0,0);e.globalCompositeOperation='source-over';e.clearRect(0,0,edge.width,rows*h/2);
   for(let i=0;i<n;i++){const k=slot[i];if(k<0)continue;const w1=CW1[k]/2,h1=CH1[k]/2,cx=(k%COLS*W+CX[k])/2,cy=((k/COLS|0)*h+CY[k])/2;e.globalCompositeOperation='source-over';e.drawImage(sheet,cx,cy,w1,h1,cx,cy,w1,h1);e.globalCompositeOperation='source-atop';e.fillStyle=COL[k];e.fillRect(cx,cy,w1,h1);
     e.globalCompositeOperation='destination-out';e.drawImage(sheet,cx,cy,w1,h1,cx-DX[k]*(1.5+SB[k]*1.3)*d,cy+(1.1+SB[k]*.5)*d,w1,h1)}}
 const zoom={sx:1,sy:1};
-function actor(x,S,t,k,clock){const who=t.who||S.who;zoom.sx=zoom.sy=animal(who)?.8:H(who)<30?.62:.92;SN.put(x,shade(),t.x,t.y,zoom);
-  if(t!==S.n){ask(S,t,clock);copt.shadow=false;puppet(x,who,t.x,t.y,copt);if(k<0||LA[k]<=.01)return}
+function actor(x,S,t,k,clock){const who=t.who||S.who;foot(S,t);const y=footY;zoom.sx=zoom.sy=(animal(who)?.8:H(who)<30?.62:.92)*size;SN.put(x,shade(),t.x,y,zoom);
+  if(t!==S.n){ask(S,t,clock);copt.k*=size;copt.shadow=false;puppet(x,who,t.x,y,copt);if(k<0||LA[k]<=.01)return}
   const a=CX[k],b=CY[k],W=CW1[k],h=CH1[k],X=PX[k]+a,Y=PY[k]+b;x.save();x.setTransform(1,0,0,1,0,0);if(t===S.n){for(let i=0;i<8;i++)x.drawImage(rim,a,b,W,h,X+Math.cos(i*.7854)*GO1[0],Y+Math.sin(i*.7854)*GO1[0],W,h);x.drawImage(lead,a,b,W,h,X,Y,W,h)}
   if(LA[k]>.01){x.globalAlpha=LA[k];x.drawImage(edge,(k%COLS*CW+a)/2,((k/COLS|0)*CH+b)/2,W/2,h/2,X,Y,W,h)}x.restore()}
 /* standing scenery is copied pixel on pixel too */

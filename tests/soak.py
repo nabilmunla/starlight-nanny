@@ -523,8 +523,8 @@ def taps(g):
         pg.evaluate('SN.sim.clear(SN.flow.S)')
         # a finger taken away by the system
         touch('touchStart', [(1, pts[0])]); touch('touchCancel', []); pg.wait_for_timeout(100)
-        a = pg.evaluate('SN.flow.S.q.length'); pg.touchscreen.tap(*pg.evaluate("(()=>{const S=SN.flow.S,V=SN.view,i=S.items.find(i=>!S.q.includes(i));return[V.ox+i.x*V.k,V.oy+(i.y-6)*V.k]})()")); pg.wait_for_timeout(100)
-        if pg.evaluate('SN.flow.S.q.length') <= a: bad('after a cancelled touch the next tap does nothing')
+        a = pg.evaluate("(()=>{window.__heard=0;for(const e of['queue','refuse','unqueue'])SN.on(e,()=>__heard++);return 0})()"); pg.touchscreen.tap(*pg.evaluate("(()=>{const S=SN.flow.S,V=SN.view,i=S.items.find(i=>!S.q.includes(i));return[V.ox+i.x*V.k,V.oy+(i.y-6)*V.k]})()")); pg.wait_for_timeout(100)
+        if pg.evaluate('__heard') <= a: bad('after a cancelled touch the next tap gets no answer')   # a full pair of hands may refuse the job
         r = pg.evaluate('o=>__drive(o)', {})
         if r.get('stuck'): bad(f'two fingers: day stuck {r["stuck"]}')
     # taps while one picture melts into the next, and while pages turn
@@ -538,6 +538,10 @@ def taps(g):
     for _ in range(120):
         touch('touchStart', [(1, (100, 300))]); touch('touchStart', [(1, (100, 300)), (2, (300, 300))]); touch('touchEnd', []); pg.wait_for_timeout(60)
         if not pg.evaluate('!!SN.scene.id'): break
+    # a browser makes no click of two fingers at once, so the scene may still be there: then single taps must lead out of it
+    for _ in range(80):
+        if not pg.evaluate('!!SN.scene.id'): break
+        pg.touchscreen.tap(195, 300); pg.wait_for_timeout(250)
     pg.wait_for_timeout(800)
     if pg.evaluate('window.__s') != 1: bad(f'frantic taps through s01: done called {pg.evaluate("window.__s")} times')
     done(c, pg, 'taps')
