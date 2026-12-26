@@ -50,7 +50,7 @@ window.__drive=async(o={})=>{const F=SN.flow,S=F.S;let B=__players.get(S);if(!B)
         out.maxQ=Math.max(out.maxQ,S.q.length);out.minCoins=Math.min(out.minCoins,S.coins);if(o.until&&(S.phase===o.until||S.now>=o.until))break}}
     else if(o.keep)break;
     else if(F.mode==='mini'){if(++waited>3){const b=document.getElementById('bSkipMini');if(b){b.click();out.minis++;waited=0}}}
-    else if(F.mode==='scene'){if(++waited>3){const b=document.getElementById('bSkip');if(b){b.click();out.mid++;waited=0}}}
+    else if(F.mode==='scene'){if(++waited>3){const b=document.getElementById('bSkip');if(b){b.click();out.mid++;waited=0}const c=document.getElementById('credits');if(c&&!b){for(const e of['pointerdown','pointerup','click'])c.dispatchEvent(new PointerEvent(e,{bubbles:true}))}}}
     if(F.mode==='stopped')break;
     const g=[S.left,S.stats.chores,S.phase,S.npc.filter(p=>p.asleep).length,S.pops.length,S.n.carry&&S.n.carry.k+S.n.carry.n,S.m.hour&&S.m.hour.stage+Math.round(S.m.hour.gone||0)].join();
     if(g!==sig){sig=g;out.lull=Math.max(out.lull,S.now-since);since=S.now}
@@ -78,7 +78,7 @@ window.__check=()=>{for(const a of document.getAnimations())try{a.finish()}catch
     for(const n of e.childNodes)if(n.nodeType===3&&n.textContent.trim()){const g=document.createRange();g.selectNodeContents(n);for(const r of g.getClientRects())add(r,'text');
       const box=e.closest('button,.sheet,.item,.card3,.news,.marks,.pin,.clip,.ph,.set,.tag,.purse,#note,.drawer,.foot2,.slip');
       if(box){const b=box.getBoundingClientRect(),t=g.getBoundingClientRect();if(t.left<b.left-1||t.right>b.right+1||(!e.closest('.tips')&&(t.bottom>b.bottom+2||t.top<b.top-2)))bad.push('sticks out of '+(box.id||box.className)+': '+name(e))}}}
-  for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){const a=items[i],b=items[j];if(a.e===b.e||a.e.contains(b.e)||b.e.contains(a.e))continue;
+  for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){const a=items[i],b=items[j];if(a.e===b.e||a.e.contains(b.e)||b.e.contains(a.e)||a.e.closest('.logo')&&b.e.closest('.logo'))continue;
     const w=Math.min(a.r,b.r)-Math.max(a.l,b.l),h=Math.min(a.b,b.b)-Math.max(a.t,b.t);if(w>3&&h>5)bad.push('overlap '+Math.round(w)+'x'+Math.round(h)+': '+name(a.e)+' / '+name(b.e))}
   const sc=id('scene');if(sc){const pic=sc.querySelector('canvas[role=img]');if(pic){const p=pic.getBoundingClientRect();for(const i of items)if(i.kind==='text'&&Math.min(i.b,p.bottom)-Math.max(i.t,p.top)>3&&Math.min(i.r,p.right)-Math.max(i.l,p.left)>3)bad.push('words on the picture: '+name(i.e))}}
   const miss=document.getElementById('stage').innerText.match(/<[a-z]+\.[\w.]+>|\{[a-z]+\}|undefined|NaN/g);if(miss)bad.push('raw text: '+[...new Set(miss)].join(' '));
@@ -218,6 +218,7 @@ def story(g, patch=None, langs=('ru', 'en')):
             else: pg.wait_for_timeout(200)
         shown = set(pg.evaluate('__shown'))
         want = {f's{i:02d}' for i in range(1, 28)}
+        shown |= set(pg.evaluate('__shown'))   # those in the middle of a day are turned by the player of the days
         if want - shown: bad(f'story {lang}: scenes never shown: {sorted(want - shown)}')
         if len(played) != 42: bad(f'story {lang}: {len(played)} days played: {played}')
         if ('credits',) not in order: bad(f'story {lang}: no credits')

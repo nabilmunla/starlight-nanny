@@ -356,7 +356,8 @@ function today(S,dt){
   /* the sun follows the work more than the clock, and never goes back */
   const want=SN.lerp(r[0],r[1],S.relaxed||!sp.star?done:.6*done+.4*SN.clamp(S.t/sp.star,0,1));
   S.tod+=SN.clamp(want-S.tod,0,dt*.06);
-  const mid=sp.scene&&sp.scene.mid;if(mid&&!S.mid&&done>=(mid.at==null?.5:mid.at)&&!S.n.job){S.mid=1;show(S,'scene',mid.id||mid);return}
+  /* 's18' or {id,at}: a string has a method called at, so ask what it is first */
+  const mid=sp.scene&&sp.scene.mid,own=typeof mid==='object';if(mid&&!S.mid&&done>=(own&&mid.at!=null?mid.at:.5)&&!S.n.job){S.mid=1;show(S,'scene',own?mid.id:mid);return}
   if(sp.lim&&!S.relaxed&&!S.fainted&&S.t>sp.lim){S.fainted=1;E('faint',S);bark(S,'faint')}
   if(S.left>0||S.n.job)return;
   for(const m of S.on)if(m.ready&&m.ready(S)===false)return;

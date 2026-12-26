@@ -185,6 +185,9 @@ test('bedtime: the scarf glows at the dressing table; a hug alone does not help'
 test('bedtime: the lullaby comes when all are in bed, then eyes close one by one',()=>{const S=bed({wishes:2,lullaby:1,scarf:1});play(S);eq(S.phase,'over');eq(got('asleep').length,3);eq(got('wish').filter(d=>d.done).map(d=>d.kind),['scarf'])});
 test('bedtime: nobody to put to bed: it is simply night',()=>{const S=day({cast:['gloria']});run(S,8);eq(S.phase,'over')});
 
+/* ---------- scenes in the middle ---------- */
+test('a scene in the middle of a day really starts, once, given as a name or with its own moment',()=>{for(const mid of['s18',{id:'s18',at:.2}]){const l=[],off=SN.on('scene',d=>{l.push(d.id);d.done({score:.6})});const S=day({start:{toys:6},scene:{mid}});play(S);off();eq(l,['s18'])}});
+
 /* ---------- robustness ---------- */
 test('mechanics: a day survives without any one of the optional ones',()=>{const all=Object.assign({},SN.mechs);for(const k in all){if(k==='bed'||k==='family')continue;delete SN.mechs[k];try{const S=day({ch:2,cast:['coco','max','ruby','rex','gloria','biscuit','oscar'],start:{toys:3,clothes:3,trash:1},spawn:{n:3,every:7,kinds:['toys']},need:{coco:2,bored:2,pets:2,feet:2},meals:[{at:5,recipe:'soup'}],bed:{wishes:1,scarf:1}});play(S);eq(S.phase,'over','without '+k)}finally{for(const q in SN.mechs)delete SN.mechs[q];Object.assign(SN.mechs,all)}}});
 test('mechanics: a later one is asked first and may take the queue over',()=>{let used=0;SN.mech('zz',{on:s=>s.x&&s.x.zz,act(S,who,th){if(th.k==='toys')return[.1,()=>{used++;G.drop(S,th);G.chore(S,th)},'clap']},pay:(S,th,c)=>c*2,event(S,e){used+=e.ev==='zz'?10:0}});const S=day({start:{toys:1},x:{zz:1},events:[{at:0,ev:'zz'}]});play(S);delete SN.mechs.zz;eq([used,S.coins],[11,4])});
