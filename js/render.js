@@ -10,14 +10,20 @@
 
    What a painting may have besides ARCHITECTURE 3:
      parts:[fn(x,opt),...]         base in pieces, for prepare(); base() must do the same as all of them in order
-     props:[{id,x,y,z?,w,h,ax,ay,paint(x,opt),when?(S)}]  scenery that people can walk behind; sorted by y or z
+     props:[{id,x,y,z?,w,h,ax,ay,paint(x,opt),when?(S),fade?(S)->0..1}]  scenery that people can walk behind; sorted by y or z
+     warm:true                     the base is painted twice, the second time with opt.variant 'warm', and every room
+                                   (also P.halls) crossfades by S.rooms[id].warm 0..1; halls and what lies outside the
+                                   rooms by the mean of all rooms. Window holes must be the same in both. Things in front()
+                                   that differ belong into props with fade: S=>S.rooms.living.warm (or 1- that).
+                                   art.amb(room,S,L) gives a room its own ambient; the light map follows warmth by itself.
+                                   For scenes: SN.render.picture(id,r,q,{warm:0..1}).
    Pictures reach from -125 to 745 upwards and downwards: a tall phone sees 124 units above and below the field. */
 (function(SN){'use strict';
 const K=SN.kit, TOP=-125, BOT=745;
 const animal={biscuit:1,baron:1,oscar:1,bosun:1,robot:1,hen1:1,hen2:1,hen3:1,hen4:1,hen5:1,kitten1:1,kitten2:1,kitten3:1,kitten4:1,gull:1,fish:1};
 let cur=null, sum=0, cnt=0, prev=0;
 const artOf=P=>{if(!P.art&&P.base){P.art=SN.places[P.base]&&SN.places[P.base].art}return P.art};
-const optOf=(P,area)=>({variant:P.variant||null,rnd:SN.rng(P.base||P.id),low:SN.render.low,area});   // area {x,y,w,h}: what will be seen, the rest need not be painted
+const optOf=(P,area,v)=>({variant:v||P.variant||null,rnd:SN.rng(P.base||P.id),low:SN.render.low,area});   // area {x,y,w,h}: what will be seen, the rest need not be painted
 const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
 
 /* the piece of the world that can be seen: exact in width, generous in height (Safari's bar slides) */
@@ -34,11 +40,12 @@ const empty=f=>!f||String(f).replace(/\s/g,'').length<18;
 /* the big pictures are painted at the exact scale of the screen: then they are copied, not resampled */
 const scale=()=>Math.min(3,SN.view.k*SN.view.dpr);
 function start(P){const A=artOf(P),q=scale(),a=area(),o=optOf(P,a),[bc,bx]=sized(a,q);
-  const job={P,q,a,base:bc,props:{},front:null,tiles:null,low:o.low,steps:(A.parts||[A.base]).map(f=>()=>{bx.save();f.call(A,bx,o);bx.restore()})};
+  const job={P,q,a,base:bc,twin:null,props:{},front:null,tiles:null,low:o.low,steps:(A.parts||[A.base]).map(f=>()=>{bx.save();f.call(A,bx,o);bx.restore()})};
+  if(A.warm){const[wc,wx]=sized(a,q),w=optOf(P,a,'warm');job.twin=wc;for(const f of A.parts||[A.base])job.steps.push(()=>{wx.save();f.call(A,wx,w);wx.restore()})}
   job.steps.push(()=>{if(empty(A.front))return;const[fc,fx]=sized(a,q);A.front(fx,optOf(P,a));job.front=fc;job.tiles=tilesOf(fc,q)});
   return job}
 const fits=(c,P)=>c&&c.P===P&&Math.abs(c.q/scale()-1)<.081&&(()=>{const a=area();return a.x>=c.a.x&&a.x+a.w<=c.a.x+c.a.w})();
-const wipe=c=>{if(!c)return;c.base.width=0;for(const k in c.props)c.props[k].width=0;c.props={};if(c.front)c.front.width=0};
+const wipe=c=>{if(!c)return;c.base.width=0;if(c.twin)c.twin.width=0;for(const k in c.props)c.props[k].width=0;c.props={};if(c.front)c.front.width=0};
 let job=null;
 function ready(P){if(fits(cur,P))return cur;if(!fits(job,P)){wipe(job);job=start(P)}while(job.steps.length)job.steps.shift()();
   if(cur&&cur.P!==P)leave(cur.P);wipe(cur);cur=job;job=null;return cur}
@@ -53,6 +60,14 @@ function blit(x,c,img,tiles){const V=SN.view,s=V.k*V.dpr;if(Math.abs(c.q-s)<.002
     if(!tiles)x.drawImage(img,0,0);else for(let i=0;i<tiles.length;i+=4)x.drawImage(img,tiles[i],tiles[i+1],tiles[i+2],tiles[i+3],tiles[i],tiles[i+1],tiles[i+2],tiles[i+3]);x.restore()}
   else x.drawImage(img,c.a.x,c.a.y,c.a.w,c.a.h)}
 
+/* the warm twin over the cold base, room by room; what is left over goes first, at the mean */
+function warmth(S){let a=0,m=0;for(const r of S.P.rooms)if(!r.out){a+=S.rooms[r.id].warm||0;m++}return m?a/m:0}
+function twin(x,c,S){const P=S.P,V=SN.view,s=V.k*V.dpr,q=c.q,e=Math.abs(q-s)<.002&&!c.tilted,m=warmth(S),part=(r,w)=>{if(w<.005)return;x.globalAlpha=Math.min(1,w);
+    const X=Math.max(0,Math.round((r.x-c.a.x)*q)),Y=Math.max(0,Math.round((r.y-c.a.y)*q)),W=Math.min(c.twin.width,Math.round((r.x+r.w-c.a.x)*q))-X,H=Math.min(c.twin.height,Math.round((r.y+r.h-c.a.y)*q))-Y;if(W<1||H<1)return;
+    if(e){x.save();x.setTransform(1,0,0,1,Math.round(V.ox*V.dpr+c.a.x*s),Math.round(V.oy*V.dpr+c.a.y*s));x.drawImage(c.twin,X,Y,W,H,X,Y,W,H);x.restore()}else x.drawImage(c.twin,X,Y,W,H,c.a.x+X/q,c.a.y+Y/q,W/q,H/q)};
+  if(m>.005){x.save();x.beginPath();x.rect(c.a.x,c.a.y,c.a.w,c.a.h);for(const r of P.rooms)if(!r.out)x.rect(r.x,r.y,r.w,r.h);x.clip('evenodd');part(c.a,m);x.restore()}
+  for(const r of P.rooms)if(!r.out)part(r,S.rooms[r.id].warm||0);x.globalAlpha=1}
+
 /* ---------- things ---------- */
 const list=[], zed=[];let n=0;
 function push(t,z){let i=n++;while(i>0&&zed[i-1]>z){zed[i]=zed[i-1];list[i]=list[i-1];i--}zed[i]=z;list[i]=t}
@@ -63,13 +78,31 @@ function person(x,S,t,clock){if(SN.stations.inBed&&SN.stations.inBed(S,t))return
   const at=job?job.thing:t.to||(S.q[0]&&t===S.n?S.q[0]:null);if(at&&at.x!=null){const dx=at.x-t.x,dy=at.y-t.y-10,m=Math.hypot(dx,dy)||1;look[0]=dx/m;look[1]=dy/m;o.look=look}
   o.hold=t.carry||t.hold||null;o.tool=job&&tools[t.anim]||t.tool||null;o.shadow=true;o.lean=S.tilt||0;
   const f=t.outfit;outfit.kerchief=f&&f.kerchief||(SN.save&&SN.save.d&&SN.save.d.kerchief)||'dots';outfit.hat=t.hat||f&&f.hat||null;outfit.moustache=t.moustache||f&&f.moustache||null;outfit.coat=t.coat||f&&f.coat||null;o.outfit=outfit;
-  if(animal[who]&&SN.animals&&SN.animals.draw){o.wear=t.wear||null;SN.animals.draw(x,who,t.x,t.y,o)}else SN.cast.draw(x,who,t.x,t.y,o)}
+  o.wear=t.wear||null;const me=t===S.n;
+  if(LIE[o.anim]||!SN.light.on||SN.render.low>0&&!me){puppet(x,who,t.x,t.y,o);return}lit(x,S,who,t.x,t.y,o,me)}
+function puppet(x,who,X,Y,o){if(animal[who]&&SN.animals&&SN.animals.draw)SN.animals.draw(x,who,X,Y,o);else SN.cast.draw(x,who,X,Y,o)}
+/* Somebody with light on the side the light comes from, and round the one the player leads a thin cream line.
+   The puppet goes onto a canvas of its own first; its outline moved aside and cut out of itself leaves the lit edge. */
+const LIE={sleep:1,faint:1,tantrum:1,inbed:1},BX={l:42,r:42,t:92,b:13};let pc=null,sc=null,ec=null;
+const shade=()=>SN.spr('render/shade',44,16,22,8,x=>K.contact(x,0,0,20,6.6,.5));
+function lit(x,S,who,X,Y,o,me){const M=x.getTransform(),q=Math.hypot(M.a,M.b),W=Math.ceil((BX.l+BX.r)*q),Hh=Math.ceil((BX.t+BX.b)*q),L=SN.light.on(S,X,Y);
+  if(!pc){pc=canvas(W,Hh);sc=canvas(W,Hh);ec=canvas(W/2,Hh/2)}
+  if(pc.width!==W||pc.height!==Hh){pc.width=sc.width=W;pc.height=sc.height=Hh;ec.width=Math.ceil(W/2);ec.height=Math.ceil(Hh/2)}
+  const px=Math.round(M.a*X+M.c*Y+M.e-BX.l*q),py=Math.round(M.b*X+M.d*Y+M.f-BX.t*q),g=pc.getContext('2d');
+  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.clearRect(0,0,W,Hh);g.setTransform(M.a,M.b,M.c,M.d,M.e-px,M.f-py);o.shadow=false;puppet(g,who,X,Y,o);
+  const k=animal[who]?.8:H(who)<30?.62:.92;SN.put(x,shade(),X,Y,{sx:k,sy:k});
+  x.save();x.setTransform(1,0,0,1,px,py);
+  if(me){const h=sc.getContext('2d');h.globalCompositeOperation='copy';h.drawImage(pc,0,0);h.globalCompositeOperation='source-in';h.fillStyle='#FFF6E0';h.fillRect(0,0,W,Hh);const d=1.15*q;for(let i=0;i<8;i++)x.drawImage(sc,Math.cos(i*.7854)*d,Math.sin(i*.7854)*d)}
+  x.drawImage(pc,0,0);
+  if(L.a>.05){const e=ec.getContext('2d'),w=ec.width,h=ec.height,d=q*.5;e.globalCompositeOperation='copy';e.drawImage(pc,0,0,w,h);e.globalCompositeOperation='source-in';e.fillStyle=L.sun>.3?'#FFF6D8':L.col;e.fillRect(0,0,w,h);
+    e.globalCompositeOperation='destination-out';e.drawImage(pc,-L.dx*(1.5+L.sun*1.3)*d,(1.1+L.sun*.5)*d,w,h);x.globalAlpha=Math.min(.95,L.a*.72);x.drawImage(ec,0,0,W,Hh)}
+  x.restore()}
 /* standing scenery is copied pixel on pixel too */
 let direct=null;
 function still(x,c,t){let p=c.props[t.id];const q=c.q;if(!p){const w=canvas(Math.ceil(t.w*q),Math.ceil(t.h*q)),g=w.getContext('2d');g.scale(q,q);g.translate(t.ax,t.ay);t.paint(g);p=c.props[t.id]=w}
-  const V=SN.view;x.save();x.setTransform(1,0,0,1,Math.round(V.ox*V.dpr+(t.x-t.ax)*q),Math.round(V.oy*V.dpr+(t.y-t.ay)*q));x.drawImage(p,0,0);x.restore()}
-function thing(x,S,t,clock,P){if(t.paint){if(direct){still(x,direct,t);if(t.live)t.live(x,S,clock);return}
-    const s=SN.spr(P.id+'/prop/'+t.id,t.w,t.h,t.ax,t.ay,t.paint);SN.put(x,s,t.x,t.y);if(t.live)t.live(x,S,clock);return}
+  const V=SN.view;x.save();x.setTransform(1,0,0,1,Math.round(V.ox*V.dpr+(t.x-t.ax)*q),Math.round(V.oy*V.dpr+(t.y-t.ay)*q));if(t.fade)x.globalAlpha=t.a;x.drawImage(p,0,0);x.restore()}
+function thing(x,S,t,clock,P){if(t.paint){if(t.fade&&(t.a=SN.clamp(t.fade(S),0,1))<.01)return;if(direct){still(x,direct,t);if(t.live)t.live(x,S,clock);return}
+    const s=SN.spr(P.id+'/prop/'+t.id,t.w,t.h,t.ax,t.ay,t.paint);SN.put(x,s,t.x,t.y,t.fade?{a:t.a}:null);if(t.live)t.live(x,S,clock);return}
   switch(t.type){
     case'station':SN.stations.draw(x,S,t,clock);return;
     case'item':iopt.v=t.v;iopt.age=S.t-t.born;iopt.glint=t.glint||0;iopt.clock=clock;iopt.t=t;SN.items.mess(x,t.k,t.x,t.y,iopt);return;
@@ -81,27 +114,39 @@ const PINK='#F45F8A',SUN='#FFC936';
 const badge=(i,hot)=>SN.spr('render/q'+i+(hot?'h':''),18,18,9,9,x=>{K.contact(x,0,1.4,8,7,.4);K.el(x,0,0,6.4,6.4,K.rad(x,-2,-2.6,10,[0,hot?'#FFE9A0':'#FF9FB8'],[.55,hot?SUN:PINK],[1,hot?'#E89A1E':'#C9376B']),'#FFF6E6',1.4);K.el(x,0,0,7.2,7.2,null,'#4A1F3D',.7);
   x.fillStyle=hot?'#4A1F3D':'#fff';x.font='900 '+(i>9?7.5:9)+'px Rubik,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(i,0,.6)});
 const aim=()=>SN.spr('render/aim',44,20,22,10,x=>{for(const[w,c,a]of[[4.4,'#FFF6E6',.35],[2.2,SUN,1]]){x.globalAlpha=a;K.el(x,0,0,17,6.6,null,c,w)}});
-function dial(x,X,Y,p){x.lineCap='round';x.beginPath();x.arc(X,Y,7.4,0,6.2832);x.fillStyle='rgba(74,31,61,.78)';x.fill();x.lineWidth=3;x.strokeStyle='rgba(255,246,230,.35)';x.beginPath();x.arc(X,Y,4.9,0,6.2832);x.stroke();
-  x.strokeStyle=SUN;x.beginPath();x.arc(X,Y,4.9,-1.5708,-1.5708+6.2832*p);x.stroke()}
+/* how far a machine is: a cream face and one clear wedge, like a kitchen timer */
+const face=()=>SN.spr('render/dial',20,20,10,10,x=>{K.contact(x,0,1.6,9,8,.35);K.el(x,0,0,7.4,7.4,K.rad(x,-2,-2.4,12,[0,'#FFFFFF'],[1,'#F3E4CC']),'#4A1F3D',1.2)});
+function dial(x,X,Y,p){SN.put(x,face(),X,Y);x.fillStyle='#2FA9AE';x.beginPath();x.moveTo(X,Y);x.arc(X,Y,5.6,-1.5708,-1.5708+6.2832*Math.max(.02,p));x.closePath();x.fill();x.fillStyle='#4A1F3D';x.beginPath();x.arc(X,Y,1.1,0,6.2832);x.fill()}
 const H=who=>SN.cast.H(who);
 /* where the bubble or mark of a thing goes */
 const spot=[0,0];
 function markAt(S,t){const P=S.P;if(t.type==='station'){const d=P.stations[t.id];spot[0]=t.x+d.hit[0]+(d.size?Math.min(16,d.size[0]*.42):12);spot[1]=t.y+d.hit[1]-Math.min(16,(d.size?d.size[1]:28)*.42)}
   else if(t.type==='npc'||t.who){spot[0]=t.x+13;spot[1]=t.y-H(t.who)*.86}else{spot[0]=t.x+11;spot[1]=t.y-17}}
+/* A bubble makes way for the one the player leads: a little up when it only touches her head, otherwise to the side.
+   It never goes further than a finger's width, so a tap on it still finds its owner. */
+const BK=.85,off=[0,0],away=new WeakMap(),reachX=15,GO=24;
+function dodge(S,t,X,Y){const n=S.n;let gx=0,gy=0;if(!n.hidden&&!LIE[n.anim]){const h=H(n.who||S.who),top=n.y-h-1,bot=n.y+2,R=11.5,low=Y+R+6.5,dx=X-n.x,over=reachX+R+1-Math.abs(dx);
+    if(over>0&&low>top&&Y-R<bot){const up=low-top;if(up<=13)gy=-up;else gx=(dx>=0||X<30?1:-1)*Math.min(GO,over)*Math.min(1,up/6)}}
+  let o=away.get(t);if(!o)away.set(t,o=[gx,gy]);const k=S.still?1:.16;o[0]+=(gx-o[0])*k;o[1]+=(gy-o[1])*k;off[0]=o[0];off[1]=o[1]}
+/* the ring round what comes next lies on the floor, under everybody */
+function ring(x,S,clock){const f=S.q[0];if(!f||S.phase==='over')return;x.globalAlpha=.7+.25*Math.sin(clock*5);const d=f.type==='station'?S.P.stations[f.id]:null,k=1+.05*Math.sin(clock*5);SN.put(x,aim(),f.x,d&&d.z?d.z+2:f.y+1,{sx:k,sy:k});x.globalAlpha=1}
 function unlit(x,S,clock){const P=S.P,A=P.art,V=SN.view,l=Math.max(-40,-V.ox/V.k)+15,r=Math.min(440,(V.vw-V.ox)/V.k)-15;
-  const f=S.q[0];if(f&&S.phase!=='over'){x.globalAlpha=.6+.25*Math.sin(clock*5);const d=f.type==='station'?P.stations[f.id]:null,k=1+.05*Math.sin(clock*5);SN.put(x,aim(),f.x,d&&d.z?d.z+2:f.y+1,{sx:k,sy:k});x.globalAlpha=1}
   if(A.over)A.over(x,S,clock);
+  for(const t of S.items)if(flat(t)&&t.ring>0&&t.ring<1)dial(x,t.x,t.y-26,t.ring);
   for(let i=0;i<n;i++){const t=list[i];if(t.paint||t===S.n)continue;
-    if(t.bubble){const d=t.type==='station'?P.stations[t.id].bub:null,bx=SN.clamp(t.x+(d?d[0]:0),l,r),by=t.y+(d?d[1]:-H(t.who||'dasha')-15);bopt.ring=t.ring||0;bopt.col=t.ringCol||null;bopt.shape=t.shape||null;bopt.clock=clock;SN.items.bubble(x,bx,by,t.bubble,bopt)}
+    if(t.bubble){const d=t.type==='station'?P.stations[t.id].bub:null,bx=SN.clamp(t.x+(d?d[0]:0),l,r),by=t.y+(d?d[1]:-H(t.who||'dasha')-15);bopt.ring=t.ring||0;bopt.col=t.ringCol||null;bopt.shape=t.shape||null;bopt.clock=clock;dodge(S,t,bx,by);x.save();x.translate(SN.clamp(bx+off[0],l,r),by+off[1]);x.scale(BK,BK);SN.items.bubble(x,0,0,t.bubble,bopt);x.restore()}
     else if(t.ring>0&&t.ring<1){if(t.type==='station'){const d=P.stations[t.id];dial(x,t.x+d.hit[0],t.y+d.hit[1]-(d.size?d.size[1]*.5:14)-8,t.ring)}else dial(x,t.x,t.y-(t.who?H(t.who)+10:26),t.ring)}}
   for(let i=S.q.length-1;i>=0;i--){const t=S.q[i];markAt(S,t);SN.put(x,badge(i+1,i===0),spot[0],spot[1]+(i?0:Math.sin(clock*4)*.8))}}
 
 /* ---------- the frame ---------- */
 function watch(){const now=performance.now(),d=now-prev;prev=now;if(d>250||d<=0){sum=cnt=0;return}sum+=d;cnt++;
   if(sum>2000){const a=sum/cnt;sum=cnt=0;if(a>20&&SN.render.low<2){SN.render.low++;SN.emit('slow',{level:SN.render.low,ms:a})}}}
-function field(x,S,clock,P,A){n=0;
+/* what is only a stain has no height: it lies under everybody's feet (or SN.item(k,{flat:1})) */
+const FLAT={mud:1,puddle:1,prints:1};
+const flat=t=>FLAT[t.k]||SN.itemKinds[t.k]&&SN.itemKinds[t.k].flat;
+function field(x,S,clock,P,A){n=0;for(const t of S.items)if(flat(t))thing(x,S,t,clock,P);
   for(const id in S.st){const st=S.st[id],d=P.stations[id];push(st,d&&d.z||st.y)}
-  for(const t of S.items)push(t,t.z||t.y);for(const t of S.npc)if(!t.hidden)push(t,t.z||t.y+.1);for(const t of S.pops||[])push(t,t.z||t.y);if(!S.n.hidden)push(S.n,S.n.z||S.n.y+.15);
+  for(const t of S.items)if(!flat(t))push(t,t.z||t.y);for(const t of S.npc)if(!t.hidden)push(t,t.z||t.y+.1);for(const t of S.pops||[])push(t,t.z||t.y);if(!S.n.hidden)push(S.n,S.n.z||S.n.y+.15);
   if(A.props)for(const t of A.props)if(!t.when||t.when(S))push(t,t.z||t.y);
   for(let i=0;i<n;i++)thing(x,S,list[i],clock,P)}
 /* The bars lie over the picture. Where there is air above the house, the picture moves up until the garden
@@ -113,7 +158,7 @@ function settle(x){const V=SN.view;if(V.top!=null||V.settled===V.oy)return;   //
 function frame(x,S,clock=0){settle(x);const P=S.P,A=artOf(P),c=ready(P),L=SN.light.at(S.tod);if(!S.still)watch();
   SN.light.build(S,P,clock);
   const t=S.tilt||0;c.tilted=t;if(t){x.save();x.translate(200,310);x.rotate(t*(S.calm?.005:.028));x.scale(1+Math.abs(t)*.03,1+Math.abs(t)*.03);x.translate(-200,-310)}
-  A.sky(x,S,L,clock);blit(x,c,c.base);if(A.live)A.live(x,S,clock);if(SN.home&&SN.home.travel)SN.home.travel(x,S,clock);
+  A.sky(x,S,L,clock);blit(x,c,c.base);if(c.twin)twin(x,c,S);SN.light.floor(x,S,P);if(A.live)A.live(x,S,clock);if(SN.home&&SN.home.travel)SN.home.travel(x,S,clock);ring(x,S,clock);
   direct=!t&&Math.abs(c.q-SN.view.k*SN.view.dpr)<.002?c:null;field(x,S,clock,P,A);direct=null;if(c.front)blit(x,c,c.front,c.tiles);
   SN.light.multiply(x,S,P);SN.light.glow(x,S,P,clock);unlit(x,S,clock);if(t)x.restore();SN.fx.draw(x)}
 
@@ -124,12 +169,14 @@ function blank(P,o){const st={};for(const id in P.stations){const d=P.stations[i
 function picture(id,r,q,o={}){let P=SN.places[id];if(o.variant&&SN.places[id+'-'+o.variant])P=SN.places[id+'-'+o.variant];const A=artOf(P),S=blank(P,o),L=SN.light.at(S.tod),op=optOf(P,r);
   const mkc=()=>{const c=canvas(r.w*q,r.h*q),x=c.getContext('2d');x.scale(q,q);x.translate(-r.x,-r.y);return[c,x]},[out,x]=mkc(),[b,bx]=mkc();A.base(bx,op);
   const V=SN.view,old=V.q;if(o.sharp!==false&&q>old*1.15){SN.spr.free('');V.q=Math.min(q,5)}
-  SN.light.build(S,P,0);A.sky(x,S,L,0);x.drawImage(b,r.x,r.y,r.w,r.h);b.width=0;if(A.live)A.live(x,S,0);field(x,S,0,P,A);
+  SN.light.build(S,P,0);A.sky(x,S,L,0);x.drawImage(b,r.x,r.y,r.w,r.h);b.width=0;
+  if(A.warm&&o.warm>0){const[w,wx]=mkc();A.base(wx,optOf(P,r,'warm'));x.globalAlpha=o.warm;x.drawImage(w,r.x,r.y,r.w,r.h);x.globalAlpha=1;w.width=0}
+  SN.light.floor(x,S,P);if(A.live)A.live(x,S,0);field(x,S,0,P,A);
   if(!empty(A.front)){const[f,fx]=mkc();A.front(fx,optOf(P,r));x.drawImage(f,r.x,r.y,r.w,r.h);f.width=0}
   SN.light.multiply(x,S,P);SN.light.glow(x,S,P,0);if(V.q!==old){V.q=old;SN.spr.free('')}SN.light.drop();return out}
 
 SN.stations.sleepers=true;
 SN.render={BAR,frame,prepare,picture,low:0,
   drop(){if(cur)leave(cur.P);wipe(cur);wipe(job);cur=job=null},
-  bytes(){let b=SN.light.bytes?SN.light.bytes():0;for(const c of[cur,job])if(c){b+=c.base.width*c.base.height*4;if(c.front)b+=c.front.width*c.front.height*4;for(const k in c.props)b+=c.props[k].width*c.props[k].height*4}const A=cur&&cur.P.art;return b+(A&&A.bytes?A.bytes():0)}};
+  bytes(){let b=SN.light.bytes?SN.light.bytes():0;for(const c of[cur,job])if(c){b+=c.base.width*c.base.height*4;if(c.twin)b+=c.twin.width*c.twin.height*4;if(c.front)b+=c.front.width*c.front.height*4;for(const k in c.props)b+=c.props[k].width*c.props[k].height*4}const A=cur&&cur.P.art;return b+(A&&A.bytes?A.bytes():0)}};
 })(globalThis.SN=globalThis.SN||{});

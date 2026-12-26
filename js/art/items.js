@@ -58,7 +58,9 @@ const puddle=(x,d,c,c2,drop)=>{const p=path(x,d,rad(x,-3,-7,18,[0,lt(c,.55)],[.4
   for(const[a,b,r]of drop){const q=`M${a} ${b-r*2}q${r*1.7} ${r*2} 0 ${r*2.9}q${-r*1.7} ${-r*.9} 0 ${-r*2.9}z`;path(x,q,lin(x,a-r,b,a+r,b,[0,lt(c,.6)],[1,c]),INK,IW*.8)}};
 O.puddle=[-17,-17,34,19,x=>puddle(x,PUD,'#4DB9EA','#2077B8',[[-10.6,-12,1.9],[11.4,-13,1.6]])];
 O.puddle2=[-17,-17,34,19,x=>puddle(x,PUD2,'#4DB9EA','#2077B8',[[4,-14,1.9]])];
-O.jamspill=[-17,-17,34,19,x=>{puddle(x,PUD,'#E0395E','#8E1638',[[10.8,-13,1.8]]);for(const[a,b]of[[-8,-3.6],[5,-6.6],[1,-2]])E(x,a,b,1.7,1.4,'#A01C42',{lw:IW*.5,under:0})}];
+O.jamspill=[-17,-15,34,17,x=>{puddle(x,'M-6 -5.4Q-1 -8 4 -6.8Q10 -8.4 13.4 -5.4Q16.8 -2.6 12.8 -.6Q8 1.6 3.6 .2Q-2 1.8 -5 -.6Q-8.6 -2.4 -6 -5.4z','#E0395E','#8E1638',[]);for(const[a,b]of[[4,-3.6],[10,-3]])E(x,a,b,1.7,1.4,'#A01C42',{lw:IW*.5,under:0});
+  at(x,-3.4,-5.6,-1.45,1,g=>{R(g,-5.8,-11.6,11.6,12.4,2.8,'#C4264C',{side:1,light:.35});W(g,'M-3.6 -9.6v7',1.3,.8);K.rr(g,-3.4,-8.6,6.8,4.8,.8,'#FFF6E6',INK,IW*.5);F(g,heart(0,-6.2,1.4),'#E2394A');E(g,0,1,5.6,1.8,'#8E1638',{under:0,lw:IW*.85})});
+  at(x,13,-10.4,.35,1,g=>{E(g,0,0,3.4,3.2,'#FFF6E6',{under:0,lw:IW*.85});L(g,'M-2 -1.4h4M-2.4 .8h4.8','#E9425E',1)})}];
 O.milkspill=[-17,-17,34,19,x=>puddle(x,PUD2,'#FFFDF6','#D5CDEB',[[4,-14,1.9]])];
 O.foam=[-15,-15,30,16,x=>{for(const[a,b,r]of[[-9,-4,5],[9,-4,5],[-3,-6,6.4],[4.6,-7,5.6],[-1,-3,5]])E(x,a,b,r,r*.9,'#F7A9BC',{rim:.9})}];
 const heap=(x,c)=>{S(x,'M-15 -.8Q-13 -4.4 -9 -6Q-5.4 -12.4 -.6 -12.6Q4.6 -12 7.6 -6.6Q13 -4.4 15 -.8Q8 1 0 .8Q-8 1 -15 -.8z',-15,-13,30,14,c,{light:.45});const q=SN.rng(5);for(let i=0;i<46;i++){const a=q()*24-12,b=-q()*(10-Math.abs(a)*.75)-.6;F(x,el(a,b,.42),i%3?al(dk(c,.5),.55):'rgba(255,253,235,.95)')}};
@@ -71,16 +73,23 @@ const paw=(x,X,Y,r,s=1)=>at(x,X,Y,r,s,g=>{S(g,'M-3.6 .6Q-3.4 -3.4 0 -3.6Q3.4 -3.
 O.paws=[-16,-22,32,25,x=>{paw(x,-9.4,-1.8,-.1,1.08);paw(x,1,-11.4,.2,1.08);paw(x,10.6,-2.6,.25,1.08)}];
 
 /* ================= dust, cable, shards, rubbish ================= */
-O.dust=[-13.5,-18,27,19,x=>{const c='#B8A7CC';
-  S(x,'M-11.6 -3.4Q-14 -7.4 -9.6 -9Q-10 -13.4 -5.2 -13.2Q-2.6 -17.4 2 -14.8Q7 -16.4 8 -11.8Q12.6 -10.6 11.4 -6Q12.8 -1.2 7.6 -.8Q4.6 1.6 .6 0Q-3.6 1.8 -6.4 -.6Q-10.8 .2 -11.6 -3.4z',-12,-17,24,18,c,{round:1,light:.5});
-  for(const d of['M-9 -4q2 1.6 4 .4','M-7 -11q2.6 -1.4 4 .4','M3 -12.6q2.4 -.6 3.4 1.4','M5 -3q2.6 .6 3.6 -1.4','M-12 -9l-2 -2.4M9.6 -13l1.8 -2.4M-1 -16.6l-.6 -2'])L(x,d,al('#6B5486',.6),.8);eyes(x,-.4,-7,3,1.35);blush(x,-.4,-4.4,5,2);L(x,'M-1.8 -4.2q1.4 1.2 2.8 0',INK,.8)}];
+O.dust=[-15,-17,30,18,x=>{const c='#9C93A4';
+  /* a grey bunny of fluff: tufts and hairs all round, a crumb, a hair and a button caught in it */
+  for(let i=0;i<20;i++){const a=i/20*TAU+.15,r=i%2?1.22:1.08,X=Math.cos(a)*10*r,Y=-6.4+Math.sin(a)*6.2*r;L(x,`M${Math.cos(a)*8} ${-6.4+Math.sin(a)*5}Q${X*.95} ${Y+1.4} ${X+(i%3-1)*1.4} ${Y}`,INK,1.7)}
+  let d='';const n=13;for(let i=0;i<=n;i++){const a=i/n*TAU,r=1+((i*7)%4)*.06,X=Math.cos(a)*10*r,Y=-6.4+Math.sin(a)*6*r;if(!i)d=`M${X} ${Y}`;else{const b=(i-.5)/n*TAU;d+=`Q${Math.cos(b)*12.4} ${-6.4+Math.sin(b)*7.8} ${X} ${Y}`}}
+  S(x,d+'z',-12,-14,24,14,c,{round:1,light:.42,dark:.3});for(let i=0;i<20;i++){const a=i/20*TAU+.15,r=i%2?1.2:1.06,X=Math.cos(a)*10*r,Y=-6.4+Math.sin(a)*6.2*r;L(x,`M${Math.cos(a)*7.6} ${-6.4+Math.sin(a)*4.6}Q${X*.95} ${Y+1.4} ${X+(i%3-1)*1.4} ${Y}`,i%2?'#B9B0C0':'#8A8094',.8)}
+  for(const q of['M-7 -8q3 -3.4 6 -.8t5 -1.4','M-8 -4.4q4 2.6 8 .4t7 .6','M-2 -10.4q3 -1.4 5 .4','M2 -6.4q2.6 -1.6 5 .2'])L(x,q,'rgba(74,58,88,.55)',.8);for(const q of['M-6 -6.4q3 -1.6 5 .6','M1 -3.4q3 -.8 5 .2'])L(x,q,'rgba(255,255,255,.6)',.9);
+  F(x,el(-5.6,-10,.9)+el(-1.4,-2.6,.8),'#D9A05A');for(const q of[-1,1])F(x,el(-2+q*2.5,-6.4,.8,1),INK)}];
 O.web=[-14,-20,28,21,x=>{const g=(w,c)=>{L(x,'M-13 -19L11 -1M-13 -19L-9 -1M-13 -19L13 -12M-13 -19L1 -1',c,w);for(const k of[.35,.62,.9])L(x,`M${-13+4*k} ${-19+18*k}Q${-13+7*k} ${-19+13*k} ${-13+14*k} ${-19+18*k}Q${-13+16*k} ${-19+13*k} ${-13+24*k} ${-19+18*k}Q${-13+19*k} ${-19+9*k} ${-13+26*k} ${-19+7*k}`,c,w)};g(2.2,al(INK,.75));g(.9,'#F6F0FF');at(x,6,-6,.1,1,q=>{for(const s of[-1,1])L(q,`M0 0Q${s*4} -4 ${s*5.4} 0M0 0Q${s*4} -1 ${s*4.6} 3`,INK,1);E(q,0,0,3.2,2.9,'#6B4F8C');eyes(q,0,.2,1.2,.75)})}];
 O.kiss=[-12,-17,24,18,x=>{at(x,0,-8,-.18,1,g=>{const c='#E0315C';S(g,'M-10.6 -.4Q-6 -6.8 -2.6 -6.4Q-.6 -6.2 0 -5Q.6 -6.2 2.6 -6.4Q6 -6.8 10.6 -.4Q5 -2.2 0 -1.4Q-5 -2.2 -10.6 -.4z',-11,-7,22,7,c,{under:0,lw:IW*.9});S(g,'M-10.6 .8Q-5 0 0 .6Q5 0 10.6 .8Q5 7.4 0 7.2Q-5 7.4 -10.6 .8z',-11,0,22,8,c,{under:0,lw:IW*.9});for(const a of[-6,-3,3,6])L(g,`M${a} -4.6v2M${a*.9} 2v3`,'rgba(255,235,240,.65)',.7)})}];
 O.cable=[-16.5,-18,33,20,x=>{const c='#6A45B0';rope(x,'M-14 -3Q-15.6 -9 -8 -10Q2 -11 2.6 -5.4Q2.4 -.6 -4 -1Q-10.4 -1.6 -9 -7.6Q-6.6 -15 1.6 -14.6Q10.6 -13.6 9.4 -6.4Q8 -.6 2.6 -1.8',c,2.6);rope(x,'M2.6 -1.8Q-2.6 -4.6 1 -9Q6.4 -13.6 12 -9.6',c,2.6);
   at(x,-14,-3,.5,1,g=>{L(g,'M-1.4 3.4v2.6M1.4 3.4v2.6',INK,1.5);L(g,'M-1.4 3.4v2.4M1.4 3.4v2.4','#E9DDBE',.6);R(g,-3,-1.4,6,5,1.4,'#F58A3A',{under:0})});at(x,12.6,-9.4,-.5,1,g=>{R(g,-2.8,-3.6,6,7,2,'#F58A3A',{under:0});F(g,el(.2,0,1.3),'#FFF1C4')})}];
-O.shards=[-16,-20,32,21,x=>{const c='#4FC0C4';S(x,'M-13.4 -1.4Q-14 -8.6 -6.8 -11.4L-3.6 -7.4L-6.6 -4.4L-3 -.6Q-9 1.6 -13.4 -1.4z',-14,-12,11,13,c);S(x,'M3.4 -.8L5.6 -5.4L3 -8.8L9.6 -12Q15 -7.6 13 -1Q8 1 3.4 -.8z',3,-12,12,13,c);S(x,'M-3 -10.4L1.6 -17.4L6 -12.4L1 -9.4z',-3,-17,9,8,c,{under:0});S(x,'M-2 -1L.4 -6.4L2.6 -1.2z',-2,-7,5,6,'#FFF6E6',{under:0});
-  W(x,'M-11.8 -4.4q.4 -3.4 3.6 -5',1.1,.9);L(x,'M-11.6 -2.2q3.4 1 6.4 .4','#FFC936',1.2);L(x,'M5.4 -1.8q3.4 .8 6.4 0','#FFC936',1.2);F(x,el(8.6,-6.4,1.9),'#FFF6E6');F(x,el(8.6,-6.4,.8),'#FFC936');
-  at(x,-8,-12,-.5,1,g=>{L(g,'M4 8L0 0','#3E8E50',1.5);for(let i=0;i<6;i++){const a=i*1.047;F(g,el(Math.cos(a)*2.6,Math.sin(a)*2.6,1.9),INK)}for(let i=0;i<6;i++){const a=i*1.047;F(g,el(Math.cos(a)*2.4,Math.sin(a)*2.4,1.6),'#F45F8A')}F(g,el(0,0,1.5),'#FFC936')})}];
+O.shards=[-17,-20,34,21,x=>{const c='#4FC0C4',pc=(d,X,Y,w,h,o)=>S(x,d,X,Y,w,h,c,{light:.45,...o});
+  /* the belly of the vase with its broken rim, a big curved piece with the same gold line, splinters, the flower */
+  const d='M-15 -9.4L-11.8 -7L-10 -12.6L-6.2 -8L-3.4 -11.4L-1 -6.4L1.6 -8Q2.4 -1.2 -2.4 -.4H-10.4Q-15.6 -1.6 -15 -9.4z';const p=pc(d,-15,-13,17,13);inside(x,p,()=>{L(x,'M-15 -5Q-7 -2.4 2 -5','#FFC936',1.5);L(x,'M-14 -2.8Q-7 -.6 1 -2.8','#FFF1C4',.8)});W(x,'M-13 -6.4q-.2 2 .8 3.6',1.2,.9);
+  const e='M4.6 -1.6L3.6 -6L7.4 -10.4L10 -8.4L14.8 -9.6L15.4 -3.6L11.6 .6L8.6 -.8z',q=pc(e,3,-11,13,12);inside(x,q,()=>{L(x,'M3 -4.4Q9 -7.4 16 -5.4','#FFC936',1.5);L(x,'M4 -2Q9 -5 16 -3','#FFF1C4',.8)});
+  pc('M9 -17.4L12.6 -14.8L8 -12.8z',8,-18,5,5,{under:0});pc('M14.4 -14.6L16.4 -12L13.4 -11.8z',13,-15,3,3,{under:0,lw:IW*.8});
+  at(x,1.4,-15,.95,.9,g=>{L(g,'M0 3V9.4','#3E8E50',1.6);for(const u of[INK,'#F45F8A'])for(let i=0;i<6;i++){const a=i*1.047;F(g,el(Math.cos(a)*2.5,Math.sin(a)*2.5,u===INK?2.2:1.6),u)}F(g,el(0,0,1.5),'#FFC936')})}];
 O.wad=[-7,-13,14,14,x=>{S(x,'M-6 -3.4L-5 -9.4L-.6 -11.8L4.4 -10.4L6.2 -5L3.4 -.6L-3.4 -.2z',-6,-12,12,12,'#FFF9EE',{light:.5});for(const d of['M-4.6 -8.8L-1 -6.4L4 -9.8','M-1 -6.4L-2 -1','M-1 -6.4L5.4 -4.6'])L(x,d,al('#8A6E9C',.7),.7)}];
 O.banana=[-12,-15,24,16,x=>{const c='#FFCB2E';for(const d of['M-.6 -11Q-9.6 -9.6 -11 -1.4Q-8.4 1 -6.8 -1.4Q-5.4 -5.4 -.8 -6.4z','M.8 -11Q9.6 -9.6 11 -1.4Q8.4 1 6.8 -1.4Q5.4 -5.4 .8 -6.4z'])S(x,d,-11,-11,22,11,'#FFF1B8',{under:0});S(x,'M-3.4 -9.6Q-4.4 -3.6 -2.8 .2Q0 1.6 2.8 .2Q4.4 -3.6 3.4 -9.6Q2 -14.4 0 -14.4Q-2 -14.4 -3.4 -9.6z',-4,-14,8,15,c);F(x,'M-1.4 -14.6h2.8l-.4 2.2h-2z','#7A5030');L(x,'M-1.2 -8.6Q-1.8 -4 -.8 -1M1.6 -7.6v3',al('#A06A14',.7),.7)}];
 O.core=[-6,-15,12,16,x=>{L(x,'M.4 -11.4q.4 -2.4 2 -3','#6B4226',1.3);S(x,'M-5 -10.6Q-2.4 -12.6 .2 -11.2Q3 -12.6 5 -10.6Q2 -5.8 4.8 -.8Q2 1 0 .2Q-2 1 -4.8 -.8Q-2 -5.8 -5 -10.6z',-5,-12,10,12,'#FFF3D0');F(x,'M-5 -10.6Q-2.4 -12.6 .2 -11.2Q3 -12.6 5 -10.6L4 -9Q0 -10 -4 -9z','#E9425E');F(x,'M-4.8 -.8Q-2 1 0 .2Q2 1 4.8 -.8L3.6 -2.4Q0 -1.4 -3.6 -2.4z','#E9425E');L(x,'M-5 -10.6Q-2.4 -12.6 .2 -11.2Q3 -12.6 5 -10.6Q2 -5.8 4.8 -.8Q2 1 0 .2Q-2 1 -4.8 -.8Q-2 -5.8 -5 -10.6z',INK,IW);F(x,el(-.9,-5.8,.6,1)+el(.9,-5.4,.6,1),'#6B4226')}];
@@ -112,7 +121,9 @@ O.eggs3=[-13,-16,26,17,x=>{use(x,'egg',-6.4,-.6,.86,-.2);use(x,'egg',6.4,-.6,.86
 const teaglass=(x,full)=>{ /* a glass in its metal holder */ R(x,-5.6,-15,11.2,14.6,[1,1,2.6,2.6],full?'#D9762A':'#DDF1F2',{light:full?.2:.6,under:0});if(full){F(x,el(0,-14.6,5,1.5),'#F2A24A');F(x,el(1.6,-14.4,2.4,1),'#FFE27A')}else F(x,'M-4.8 -3.6h9.6v1.4q-4.8 2 -9.6 0z','#C9742E');W(x,'M-3.6 -13v5.6',1.3,.9);
   S(x,'M-6.4 -8.6H6.4L6 -1.2Q0 1.4 -6 -1.2z',-6.4,-8.6,12.8,9,'#D9A441',{side:1,light:.6});L(x,'M6.2 -7.6Q11.4 -7.4 10.4 -4Q9.6 -1.6 6 -2.6',INK,3);L(x,'M6.2 -7.6Q11.4 -7.4 10.4 -4Q9.6 -1.6 6 -2.6','#F2C777',1.3);F(x,star(0,-4.4,2.4),'#FFF1C4')};
 O.tea=[-7,-24,18,25,x=>{teaglass(x,1);steam(x,0,-16.4,7)}];
-O.glass=[-7,-24,18,25,x=>{L(x,'M-2 -14L3.6 -22.6',INK,2.4);L(x,'M-2 -14L3.6 -22.6','#EDF2F6',1.1);teaglass(x,0)}];
+O.glass=[-8,-19,16,20,x=>{S(x,'M-6.4 -17.4H6.4L5 -.8Q0 1 -5 -.8z',-6.4,-17.4,13,18,'#DCEDEE',{under:0,light:.5,dark:.2});F(x,'M-5.2 -5.4Q0 -3.4 5.2 -5.4L4.7 -1.4Q0 .1 -4.7 -1.4z','#C98A5A');E(x,0,-17.2,6.4,1.8,'#F4FBFC',{under:0,lw:IW*.8});
+  /* thumb marks, a lip mark, a tide line */ for(const[a,b,r]of[[-2.4,-10,.3],[2.4,-8,-.2]])at(x,a,b,r,1,g=>{F(g,el(0,0,1.9,2.4),'rgba(255,255,255,.75)');L(g,el(0,0,1.1,1.5),al('#7A6A90',.5),.5)});L(x,'M1.6 -14.8q1.6 .8 3 -.2','#E0315C',1.6);L(x,'M-5.6 -12.4q2 1.6 3.4 .4t3 .8',al('#8A6A5A',.6),.8);W(x,'M-4.6 -14.6l.5 5',1.1,1)}];
+O.glassTea=[-7,-24,18,25,x=>{L(x,'M-2 -14L3.6 -22.6',INK,2.4);L(x,'M-2 -14L3.6 -22.6','#EDF2F6',1.1);teaglass(x,0)}];
 O.plate=[-13,-8,26,10,x=>{E(x,0,-3.4,12.4,4.2,'#FFFDF6',{light:.6});F(x,el(0,-3.8,8,2.3),al('#B9A7D0',.35));for(const[a,b]of[[-3,-4],[2,-3.4],[4.4,-4.4]])F(x,el(a,b,1.2,.7),'#C97A3A')}];
 O.plates=[-13,-19,28,20,x=>{for(let i=0;i<4;i++){E(x,(i%2)*1.2-.6,-3.4-i*2.7,12,3.6,i%2?'#CFE6F4':'#FFFDF6',{light:.5,lw:IW*.85})}F(x,el(-.4,-12,7.4,1.8),al('#B9A7D0',.4));F(x,el(-2,-12.2,1.5,.7)+el(2.6,-11.8,1.2,.6),'#C97A3A');at(x,4,-13,1.1,1,g=>{L(g,'M0 0L0 -8.6',INK,2.2);L(g,'M0 0L0 -8.6','#E6ECF2',1)})}];
 const MOUS=[g=>S(g,'M0 -4Q-3 -8.6 -8 -7Q-12 -5.6 -13.4 -9.4Q-15 -1.6 -8 -.8Q-2.6 -.4 0 -2.8Q2.6 -.4 8 -.8Q15 -1.6 13.4 -9.4Q12 -5.6 8 -7Q3 -8.6 0 -4z',-14,-9,28,9,'#4A2A22',{light:.4}),   // handlebar
@@ -135,6 +146,19 @@ O.hat=[-14,-15,28,16,x=>{S(x,'M-7 -4Q-7.4 -13.4 0 -13.6Q7.4 -13.4 7 -4z',-7,-14,
 O.book=[-12,-15,24,16,x=>{S(x,'M-11 -12Q-5 -14 0 -11Q5 -14 11 -12V-1.4Q5 -3.4 0 -.4Q-5 -3.4 -11 -1.4z',-11,-14,22,14,'#C9577C');S(x,'M-9.6 -12.8Q-4.6 -14.4 0 -11.4V-2Q-4.6 -4.6 -9.6 -3z',-10,-14,10,12,'#FFF9EC',{under:0,lw:IW*.6});S(x,'M9.6 -12.8Q4.6 -14.4 0 -11.4V-2Q4.6 -4.6 9.6 -3z',0,-14,10,12,'#FFF3DC',{under:0,lw:IW*.6});for(const b of[-10,-8,-6])L(x,`M-8 ${b}q3 -1 6 .6M8 ${b}q-3 -1 -6 .6`,al('#8A6E9C',.6),.6)}];
 O.wood=[-14,-16,28,17,x=>{const g=(X,Y,r)=>{R(x,X-1,Y-r,17,2*r,r*.7,'#A8683E');E(x,X,Y,r,r,'#F0CE98',{lw:IW*.8,under:0});L(x,el(X,Y,r*.55),al('#A8683E',.8),.6);F(x,el(X,Y,r*.15),'#A8683E')};g(-8,-4,4);g(-4,-4,4);g(-7,-11,4);L(x,'M4 -9.6l5 -.4M3 -3l5 .6',al('#5A2C1C',.6),.7)}];
 O.feather=[-6,-16,14,17,x=>{S(x,'M-3.6 -1Q-6 -11 4 -15.4Q8.6 -8 1 -2.6z',-5,-15,12,14,'#E9425E',{under:0});L(x,'M-5 .4Q-1 -7 4 -14',INK,.8)}];
+O.shoes=[-15,-13,30,14,x=>{use(x,'shoe',-3.4,-2.2,.94);use(x,'shoe',3,0,.94)}];
+O.shoesClean=O.shoes;
+const crate=(x,back)=>{R(x,-13,-13,26,5,.8,'#6B4634',{light:0,rim:0,under:0});back(x);R(x,-14,-10,28,10,1,'#D8A872',{tex:g=>{L(g,'M-14 -5H14',al('#7A4A24',.6),.8);for(const a of[-10.6,10.6])L(g,`M${a} -10V0`,al('#7A4A24',.5),.8)}})};
+O.crateGarland=[-16,-24,32,25,x=>crate(x,g=>{for(const[a,b,r,c]of[[-9,-13,-.2,'#E9425E'],[-3,-15,.1,'#FFC936'],[3.4,-14,-.1,'#5AA85C'],[9,-13,.25,'#3E8EDB']])at(g,a,b,r,1,q=>S(q,'M-3.6 -5h7.2L0 5z',-4,-5,8,10,c,{under:0,lw:IW*.8}));L(g,'M-13 -17Q-6 -22 0 -19.4T13 -17',INK,1.4)})];
+O.crateOrn=[-16,-26,32,27,x=>crate(x,g=>{use(g,'ornament',-8,-7,.66);use(g,'ornament2',0,-9,.7);use(g,'ornament3',8,-7,.66)})];
+O.crateJam=[-16,-25,32,26,x=>crate(x,g=>{for(const a of[-8.4,8.4])use(g,'jam',a,-6,.66);use(g,'jam',0,-7,.72)})];
+O.lanternOff=[-9,-26,18,27,x=>{L(x,'M-5 -18Q0 -29 5 -18',INK,1.8);S(x,'M-6 -18.6H6L4 -22H-4z',-6,-22,12,4,'#3F6B7A',{under:0});R(x,-6,-18,12,14.6,1.4,'#8D98AC',{light:.5,under:0});R(x,-1.6,-10,3.2,6,.6,'#F0E6D2',{under:0,lw:IW*.6});L(x,'M0 -10v-2',INK,1);W(x,'M-4 -15.6v7',1.2,.7);R(x,-7.4,-4,14.8,3.6,1.2,'#3F6B7A',{under:0});L(x,'M-3.6 -18V-4M3.6 -18V-4',INK,.7)}];
+const fbox=(x,on)=>{R(x,-9,-20,18,19.6,1.8,on?'#8E9BB0':'#6A7488');K.rr(x,-6.4,-17.6,12.8,14.6,1,on?'#4B5468':'#2E3446',INK,IW*.6);S(x,'M2 -16.6L-4 -9.4H-.4L-1.8 -4L4 -11.6H.4z',-4,-17,8,13,on?'#FFC936':'#7A7F90',{under:0,lw:IW*.8});F(x,el(6.6,-1.9,.9),on?'#7FE07A':'#E9425E')};
+O.fuseBox=[-10,-21,20,22,x=>fbox(x,1)];O.fuseBoxOff=[-10,-21,20,22,x=>fbox(x,0)];
+O.garlandHung=[-19,-15,38,16,x=>{L(x,'M-18 -13Q0 0 18 -13',INK,1.4);[['#E9425E',-13.4],['#FFC936',-7],['#5AA85C',0],['#3E8EDB',7],['#F58FB4',13.4]].forEach(([c,a])=>{const y=-13+(1-a*a/324)*6.4;S(x,`M${a-3} ${y}h6l-3 7.4z`,a-3,y,6,7,c,{under:0,lw:IW*.75})});for(const a of[-18,18])E(x,a,-13,1.5,1.5,'#FFF6E6',{under:0,lw:IW*.7})}];
+/* washing frozen stiff: it stands by itself */
+O.stiff=[-15,-25,30,26,x=>{const ice='#CFE6F6';S(x,'M-13.6 -20L-9 -22.6Q-6 -20.4 -3 -22.6L2.6 -20L1 -15.4L-1.6 -16.4L-1 -.4H-11L-10.4 -16.4L-13 -15.4z',-14,-23,17,22,ice);S(x,'M1.4 -17.6H11.4L13.4 -.4H8L6.6 -9.6L5.4 -.4H0z',0,-18,14,18,'#BFD4F2');for(const q of['M-9 -13l3.4 3.4M-7 -6l3 3M4 -14l3 3','M10 -7l1.4 1.6'])W(x,q,1.1,1);for(const a of[-9,-4,3,11])S(x,`M${a-1.2} -.6h2.4l-1.2 ${a%2?2:1.6}z`,a-1,-1,3,3,'#EAF6FF',{under:0,lw:IW*.5});F(x,star(-12.6,-9,2.2,.25,6)+star(13,-13,2,.25,6),'#FFFFFF')}];
+O.mugChip=[-10,-15,22,16,x=>{O.mug[4](x);F(x,'M-6.4 -13.8L-4.4 -10.6L-2.4 -13.8z','#FFFDF6');L(x,'M-6.4 -13.4L-4.4 -10.6L-2.4 -13.4',INK,IW*.8);L(x,'M-4.4 -10.6l1 2.4 -1.2 1.8',al(INK,.6),.6)}];
 /* costume hunt */
 O.crown=[-12,-17,24,18,x=>{S(x,'M-10 -1.6L-11.4 -12.4L-5.4 -7.6L0 -15.4L5.4 -7.6L11.4 -12.4L10 -1.6Q0 1.4 -10 -1.6z',-11,-15,22,15,'#FFC936',{light:.5});for(const[a,b]of[[-11.4,-12.8],[0,-15.6],[11.4,-12.8]])E(x,a,b,1.7,1.7,'#E9425E',{lw:IW*.7,under:0});L(x,'M-10 -4.4Q0 -1.6 10 -4.4',dk('#FFC936',.35),.8);for(const[a,c]of[[-5.4,'#3E8EDB'],[0,'#E9425E'],[5.4,'#5AA85C']])E(x,a,-4+Math.abs(a)*-.06,1.5,1.5,c,{lw:IW*.5,under:0})}];
 O.branch=[-14,-16,28,17,x=>{L(x,'M-12 -1Q0 -4 11 -13',INK,3.4);L(x,'M-12 -1Q0 -4 11 -13','#8E5A38',1.7);for(const[a,b,r]of[[-5,-2.6,-2],[-4,-2.6,.3],[1,-5,-1.9],[2.6,-5.6,.3],[6,-9,-2],[8,-10.4,.1],[10.6,-12.6,-.9]])K.leaf(x,a,b,8,6,{rot:r,col:'#5AA85C',ink:1,lw:IW*.75})}];
@@ -346,10 +370,10 @@ const several=(x,name,n,k,dx=7)=>{const m=Math.min(n,8);for(let i=m-1;i>=0;i--){
 /* what lies in the arms, hands at 0,0. A name that is not here is taken from O, standing on the hands */
 const C={
   clothes:(x,n)=>armful(x,n), wet:(x,n)=>{armful(x,n);for(const[a,b]of[[-9,10],[2,12],[10,9]])path(x,`M${a} ${b-2.4}q2 2.4 0 3.8q-2 -1.4 0 -3.8z`,'#4DB9EA',INK,IW*.6)},
-  basket:(x,n)=>carryBasket(x,0,8,.92,n), frozen:(x,n)=>{for(let i=0;i<Math.min(n,3);i++)at(x,-6+i*6,6,(i-1)*.14,1,g=>{S(g,'M-7 -22H7L6.4 0H-6.4z',-7,-22,14,22,['#CDE6F6','#F7D0DE','#E4DCF6'][i]);L(g,'M-4 -16l3 3M2 -9l3 3M-3 -5l2 2','#fff',1.1)})},
+  basket:(x,n)=>carryBasket(x,0,8,.92,n), wetbasket:(x,n)=>{carryBasket(x,0,8,.92,n);for(const[a,b]of[[-8,11],[0,13],[8,11]])path(x,`M${a} ${b-2.4}q2 2.4 0 3.8q-2 -1.4 0 -3.8z`,'#4DB9EA',INK,IW*.6)}, frozen:(x,n)=>{for(let i=0;i<Math.min(n,3);i++)at(x,-6+i*6,6,(i-1)*.14,1,g=>{S(g,'M-7 -22H7L6.4 0H-6.4z',-7,-22,14,22,['#CDE6F6','#F7D0DE','#E4DCF6'][i]);L(g,'M-4 -16l3 3M2 -9l3 3M-3 -5l2 2','#fff',1.1)})},
   trash:(x,n)=>sack(x,n), bag:(x,n)=>sack(x,n), nappy:x=>use(x,'nappyUsed',0,6,1), cleannappy:x=>use(x,'nappy',0,6,.95), bottle:x=>use(x,'bottle',0,8,.95),
   food:(x,n,l)=>{const a=(l&&l.length?l:['veg']).slice(0,3),m=a.length;a.forEach((f,i)=>use(x,FOOD[f]||'veg',(i-(m-1)/2)*9.5,4+(i%2)*1.4,m>1?.78:.95,(i-(m-1)/2)*.1))},
-  plates:x=>use(x,'plates',0,7,.92), glass:(x,n)=>tray(x,g=>{for(let i=0;i<Math.min(n,4);i++)use(g,'glass',(i-(Math.min(n,4)-1)/2)*8,4,.7)}), tea:(x,n)=>tray(x,g=>{for(let i=0;i<Math.min(n,4);i++)use(g,'tea',(i-(Math.min(n,4)-1)/2)*(n>3?6.6:9),4,n>3?.62:.78)}),
+  plates:x=>use(x,'plates',0,7,.92), glass:(x,n)=>tray(x,g=>{for(let i=0;i<Math.min(n,4);i++)use(g,'glass',(i-(Math.min(n,4)-1)/2)*(n>3?6.8:8.4),4,n>3?.6:.72)}), mixed:(x,n,l)=>{const m=Math.min(l.length,4),k=m>2?.62:.78;for(const i of m>2?[2,3,0,1]:[0,1]){if(i>=m)continue;const f=O[l[i]]?l[i]:'gift',b=O[f],row=i>1?1:0,c=row?m-2:Math.min(m,2),q=(row?i-2:i)-(c-1)/2,z=Math.min(k,15/b[2]*(m>2?1:1.15),19/b[3]);use(x,f,q*(m>2?12:14)-(b[0]+b[2]/2)*z,6-row*9,z,q*.08)}}, mugchip:x=>use(x,'mugChip',0,6,.9), tea:(x,n)=>tray(x,g=>{for(let i=0;i<Math.min(n,4);i++)use(g,'tea',(i-(Math.min(n,4)-1)/2)*(n>3?6.6:9),4,n>3?.62:.78)}),
   water:x=>use(x,'water',0,8,.9), bucket:x=>use(x,'bucket',0,12,.95), wood:x=>use(x,'wood',0,8,1), apples:(x,n)=>several(x,'apple',n,.62), apple:(x,n)=>several(x,'apple',n,.62), eggs:(x,n)=>several(x,'egg',n,.66,8),egg:(x,n)=>several(x,'egg',n,.66,8),
   ornament:(x,n)=>{for(let i=Math.min(n,5)-1;i>=0;i--)use(x,['ornament','ornament2','ornament3'][i%3],(i-(Math.min(n,5)-1)/2)*8,6-(i%2)*4,.66)}, ornaments:(x,n)=>C.ornament(x,n),
   jam:(x,n)=>{const m=Math.min(n,3);for(let i=0;i<m;i++)use(x,'jam',(i-(m-1)/2)*11,7,.74)}, jar:(x,n)=>C.jam(x,n), suitcase:x=>use(x,'suitcase',0,18,.95), hen:x=>use(x,'hen',0,8,1), pies:x=>use(x,'pies',0,8,1),
@@ -360,7 +384,7 @@ for(const k in DISH)C['dish:'+k]=x=>use(x,DISH[k],0,8,.95);
 /* ================= names the simulation uses ================= */
 const MESS={toys:['blocks','car','duck','rings','dino','train'],ball:['ball','ball2'],puddle:['puddle','puddle2'],sand:['sand','sand2'],mud:['mud'],paws:['paws'],prints:['mud'],dust:['dust','web'],cable:['cable'],shards:['shards'],
   clothes:['dress','shirt','jeans','gown','jumper','tights'],trash:['trash','trash2','trash3'],jam:['jamspill'],sticky:['jamspill'],milk:['milkspill'],kiss:['kiss'],foam:['foam'],
-  apple:['apple'],apples:['apple'],egg:['egg'],glass:['glass'],plate:['plates'],plates:['plates'],moustache:['mous1','mous2','mous3','mous4','mous5'],mous:['mous1','mous2','mous3','mous4','mous5'],ornament:['ornament','ornament2','ornament3'],
+  apple:['apple'],apples:['apple'],egg:['egg'],glass:['glass'],shoes:['shoes'],plate:['plates'],plates:['plates'],moustache:['mous1','mous2','mous3','mous4','mous5'],mous:['mous1','mous2','mous3','mous4','mous5'],ornament:['ornament','ornament2','ornament3'],
   suitcase:['suitcase'],confetti:['confetti'],party:['confetti'],hat:['hat'],book:['book'],books:['books']};
 const list=k=>MESS[k]||(O[k]?[k]:['question']);
 const vname=(k,v)=>{if(k==='puddle'&&v===9)return'jamspill';const l=list(k);if(typeof v==='string'){if(O[v])return v;if(MESS[v])return MESS[v][0]}return l[((v|0)%l.length+l.length)%l.length]};
@@ -368,11 +392,19 @@ O.question=[-9,-20,18,21,x=>at(x,0,-10,0,1,I.question)];
 const ALIAS={food:'hunger',eat:'hunger',meal:'hunger',plates:'dish',toys:'blocks',ball:'ball',mud:'mud',puddle:'puddle',clothes:'dress',laundry:'dress',basket:'basketIcon',prints:'mud',cry:'cry',nap:'sleep',bedtime:'sleep',zzz:'sleep',tired:'sleep',hug:'cuddle',talk:'cuddle',boots:'boots',feet:'boots',nappy:'nappy',vaseshelf:'vase',
   eggs:'friedeggs',helper:'hand',help:'hand',quiet:'shh',noise:'shh',talk2:'cuddle',look:'underbed',sock:'sock',thirsty:'water',drink:'water',glass:'glass',power:'bolt',dark:'bolt',lights:'bolt',fuses:'fuse',wood:'wood',ready:'check',candles:'cake',stir:'spoon',under:'underbed',tantrum:'angry',dinner:'hunger',kiss:'kiss',done:'check',ok:'check',time:'clock',limit:'clock',tidy:'broom',left:'broom',job:'broom',
   moustache:'mous1',shutter:'camera',film:'onair',tv:'onair',visitor:'inspect',magazine:'inspect',jolt:'suitcase',case:'suitcase',egg:'egg',money:'coin',gust:'swell',tilt:'swell',shop:'bag',album:'photo',map:'postcard',home:'door',guest:'doorbell',stop:'whistle',train2:'whistle',frost:'cold',snow:'cold',vegetables:'veg',potatoes:'potato',carrots:'carrot',meat:'filling',apples:'apples',jar:'jam',biscuit:'dog',baron:'cat',oscar:'parrot',bosun:'gull',coco:'baby',hens:'hen',arkasha:'robot',pot:'pot',play:'activity',rocket:'activity',game:'activity',kitchen:'pot',nursery:'blocks',bath:'tub',bedroom:'wardrobe',living:'fireplace',dining:'table',seek:'eye',question:'question','!':'warn','?':'question',decor:'garland',dress:'dress',cosy:'cushion',photo:'photo',mute:'shh',bin:'bin',perch:'parrot',hunt:'inspect',costume:'crown',peace:'panel',correct:'panel',mimic:'disguise',dirt:'mud',clean:'broom',tubs:'tub',chair:'seat',train:'train',tree:'tree',ornaments:'ornament'};
-const icName=n=>{n=String(n);if(n.startsWith('dish:'))return DISH[n.slice(5)]||'soup';if(/^mous\d$/.test(n))return n;if(/^moustache\d$/.test(n))return'mous'+n.slice(9);if(I[n])return n;return ALIAS[n]||(O[n]?n:MESS[n]?MESS[n][0]:'question')};
+/* people as signs: a round portrait from cast.js, painted when it is first asked for */
+const FACES='dasha gloria rex max ruby coco tim violetta zoya captain raisa cameraman editor guest1 guest2 guest3 guest4 guest5 guest6 guest7'.split(' ');
+for(const w of FACES)if(!I[w])I[w]=x=>{const c=document.createElement('canvas');c.width=c.height=160;SN.cast.portrait(c,w,{});const d=el(0,0,9.2);path(x,d,lin(x,0,-9,0,9,[0,'#FFF6E6'],[1,'#F2D3C4']));inside(x,d,()=>x.drawImage(c,-9.6,-9.2,19.2,19.2));L(x,d,INK,IW);c.width=0};
+Object.assign(I,{berth:x=>{I.bed(x);at(x,5.6,-5.4,0,.46,I.moon)},anchor:x=>{const d='M0 -5V8.4M-4 -2.4H4M-8 1.6Q-7.4 8.2 0 8.4Q7.4 8.2 8 1.6';L(x,d,INK,4.2);L(x,d,'#5B7FB8',1.9);E(x,0,-7,2.2,2.2,'#5B7FB8',{under:0,lw:IW*.8})},roof:x=>{S(x,'M-9.6 .6L0 -8.8L9.6 .6z',-10,-9,20,10,'#C4505F',{under:0});R(x,-7,.4,14,8,.6,'#F6E7D0');E(x,0,4,2.4,2.4,'#A9DDEB',{under:0,lw:IW*.7})},statue:x=>{R(x,-6,5,12,4,.6,'#C9D1DC',{under:0});S(x,'M-4 5.4Q-6.4 -1 -2.4 -3.4Q-3 -8.8 0 -8.8Q3 -8.8 2.4 -3.4Q6.4 -1 4 5.4z',-6,-9,12,14,'#FFFDF8',{dark:.18})}});
+/* the rooms of all places, for the inspection card */
+const ROOMS={attic:'roof',loft:'roof',kids:'blocks',star:'vanity',galley:'pot',hold:'anchor',deck:'sun',gallery:'statue',diner:'table',c1:'berth',c2:'berth',c3:'berth',c4:'berth',c5:'berth',vest:'kettle',platform:'whistle',veranda:'activity',cellar:'jars',yard:'apple',garden:'hedge',hall:'doormat'};
+Object.assign(ALIAS,ROOMS,{saloon:'seat',parlour:'tea'});
+const icName=n=>{n=String(n);if(n.startsWith('room:'))n=ROOMS[n.slice(5)]||n.slice(5);if(n.startsWith('dish:'))return DISH[n.slice(5)]||'soup';if(/^mous\d$/.test(n))return n;if(/^moustache\d$/.test(n))return'mous'+n.slice(9);if(I[n])return n;return ALIAS[n]||(O[n]?n:MESS[n]?MESS[n][0]:'question')};
 
 /* ================= sprites ================= */
 const H=Object.create(null);
 /* a mess with its shadow */
+const bareSprite=n=>H['w'+n]||(H['w'+n]=(([X,Y,w,h,p])=>SN.spr('item/bare/'+n,w+4,h+4,-X+2,-Y+2,x=>{IW=1.25;p(x)}))(O[n]));
 const messSprite=n=>H['m'+n]||(H['m'+n]=(([X,Y,w,h,p])=>SN.spr('item/mess/'+n,w+8,h+9,-X+4,-Y+4,x=>{IW=1.25;const flat=h<20&&/spill|puddle|mud|paws|kiss/.test(n);if(!flat&&!/^(dust|web|kiss)$/.test(n))contact(x,(X+w/2)*.4,.4,w*.54,3.8,.5);if(/spill|puddle/.test(n))contact(x,0,-3.4,w*.56,h*.44,.3);if(n==='mud'||n==='paws')halo(x,X,Y,w,h,p,1.15,.62);p(x)}))(O[n]));
 /* the silhouette of a painting, spread r units outwards in one colour: twelve shifted copies */
 const halo=(x,X,Y,w,h,p,r,a,col='#FFF3D6',cut)=>{const q=SN.view.q||2,c=document.createElement('canvas');c.width=Math.ceil((w+4)*q);c.height=Math.ceil((h+4)*q);const g=c.getContext('2d');g.scale(q,q);g.translate(2-X,2-Y);p(g);
@@ -381,8 +413,9 @@ const halo=(x,X,Y,w,h,p,r,a,col='#FFF3D6',cut)=>{const q=SN.view.q||2,c=document
 /* the warm edge that shows a mess in the dark */
 const rimSprite=n=>H['r'+n]||(H['r'+n]=(([X,Y,w,h,p])=>SN.spr('item/rim/'+n,w+12,h+12,-X+6,-Y+6,x=>{IW=1.25;halo(x,X,Y,w,h,p,2.6,.22,'#FFC774',1);halo(x,X,Y,w,h,p,1.1,.8,'#FFD99A',1)}))(O[n]));
 const heldSprite=(c)=>{let k=c.k,n=c.n||1;if(k==='trash'&&n===1&&c.list&&c.list[0]==='nappy')k='nappy';if(k==='dinner'||k==='jar')k='dish:'+(c.recipe||(k==='jar'?'jam':'soup'));else if(k==='food')k='food:'+(c.list||[]).slice(0,3).map(f=>f.k||f).join('+');else if(k==='dish'||k==='meal')k='dish:'+(c.v||c.recipe||'soup');else if(k==='mous'||k==='moustache')k='mous'+(typeof c.v==='number'?c.v+1:c.v||1);
+  if(c.stiff)k='frozen';else if(c.wet)k='wetbasket';else if(c.chipped)k='mugchip';else if(c.cosy&&c.list&&c.list.length>1)k='mixed:'+c.list.slice(0,4).join('+');
   const key=k+'/'+(k==='bottle'?1:Math.min(n,9));let s=H['h'+key];if(s)return s;
-  const fn=k.startsWith('food:')?x=>C.food(x,n,k.slice(5).split('+').filter(Boolean)):C[k]?x=>C[k](x,n,c.list):O[k]?x=>use(x,k,0,8,Math.min(1,22/Math.max(O[k][2],O[k][3]))):x=>use(x,'gift',0,8,.8);
+  const fn=k.startsWith('food:')?x=>C.food(x,n,k.slice(5).split('+').filter(Boolean)):k.startsWith('mixed:')?x=>C.mixed(x,n,k.slice(6).split('+')):C[k]?x=>C[k](x,n,c.list):O[k]?x=>use(x,k,0,8,Math.min(1,22/Math.max(O[k][2],O[k][3]))):x=>use(x,'gift',0,8,.8);
   return H['h'+key]=SN.spr('item/held/'+key,44,58,22,36,x=>{IW=1.15;fn(x)})};
 const icSprite=n=>H['i'+n]||(H['i'+n]=SN.spr('item/icon/'+n,24,24,12,12,x=>{IW=1.35;if(I[n])I[n](x);else{const[X,Y,w,h,p]=O[n],k=Math.min(20.6/w,20.6/h);at(x,-(X+w/2)*k,-(Y+h/2)*k,0,k,p)}}));
 const toolSprite=n=>H['t'+n]||(H['t'+n]=(([X,Y,w,h,p])=>SN.spr('item/tool/'+n,w+4,h+4,-X+2,-Y+2,x=>{IW=1.15;p(x)}))(T[n]));
@@ -411,7 +444,8 @@ const PAP=n=>H['p'+n]||(H['p'+n]=SN.spr('item/pap/'+n,40,40,20,38,x=>{IW=1.2;con
   const y=tim&&!s?-8:-17;R(x,-7.6,y-5,15.2,9.6,1.8,'#3E4657',{under:0});R(x,-3,y-7,6,2.6,.8,'#5E6B80',{under:0,lw:IW*.8});E(x,0,y-.2,4,4,'#A9DDEB',{under:0});E(x,0,y-.2,1.9,1.9,'#2E3A58',{lw:IW*.5,under:0});F(x,el(5.4,y-3,1),'#E9334E');W(x,`M-1.8 ${y-1.6}q.6 -1.2 1.8 -1.4`,.9,1);
   for(const q of[-1,1])E(x,q*8,y+.6,2.3,2.6,'#FFDCC0',{under:0,lw:IW*.9})}));
 const pap=(x,S,t,clock)=>{const up=t.up==null?1:SN.clamp(t.up,0,1),s=S&&S.P&&S.P.rooms.some(r=>r.id==='deck'),k=(t.who==='tim'?'tim':t.v|0)+(s?'/s':'/');if(up<=0)return;
-  const e=SN.ease.out(up);x.save();x.beginPath();x.rect(t.x-24,t.y-64,48,64);x.clip();SN.put(x,PAP(k),t.x+Math.sin(clock*2.2+t.x)*.8,t.y+8-e*20,opt(1,1,Math.sin(clock*1.7+t.x)*.04,1));x.restore()};
+  const e=SN.ease.out(up);x.save();x.beginPath();x.rect(t.x-24,t.y-64,48,64);x.clip();SN.put(x,PAP(k),t.x+Math.sin(clock*2.2+t.x)*.8,t.y+8-e*20,opt(1,1,Math.sin(clock*1.7+t.x)*.04,1));if(t.wet)for(let i=0;i<5;i++){const v=(clock*1.5+i*.23)%1;x.fillStyle='rgba(120,200,240,'+(1-v).toFixed(2)+')';x.beginPath();x.ellipse(t.x-9+i*4.5,t.y-32*e+v*18,1,1.7,0,0,7);x.fill()}x.restore()};
+const DRY={k:'basket',n:3};
 const P0={};                                                         // one reusable option object: nothing is made per frame
 const opt=(sx,sy,rot,a)=>{P0.sx=sx;P0.sy=sy;P0.rot=rot;P0.a=a;return P0};
 SN.items={O,ICONS:I,TOOLS:T,brush:{el,S,E,R,L,F,W,rope,star,heart,at,use,eyes,blush,steam,dots,bars,cube,wheel,sock,rocket,carryBasket,paw2,ink(v){if(v)IW=v;return IW}},
@@ -425,14 +459,28 @@ SN.items={O,ICONS:I,TOOLS:T,brush:{el,S,E,R,L,F,W,rope,star,heart,at,use,eyes,bl
   pop(x,S,t,clock=0){
     if(t.k==='pap'||t.k==='photographer')return pap(x,S,t,clock);
     if(t.who){SN.cast.draw(x,t.who,t.x,t.y,t);return}
-    SN.put(x,messSprite(vname(t.k,t.v)),t.x,t.y-Math.abs(Math.sin(clock*1.6))*1.2)},
+    const X=t.x,Y=t.y,k=t.k;
+    if(k==='garland'){if(t.ghost)SN.put(x,bareSprite('garlandHung'),X,Y,opt(1,1,0,.22+.08*Math.sin(clock*3)));else SN.put(x,bareSprite('garlandHung'),X,Y,opt(1,1,Math.sin(clock*1.3+X)*.02,1));return}
+    if(k==='lantern'&&!t.hunt){SN.put(x,messSprite(t.lit?'lantern':'lanternOff'),X,Y);return}
+    if(k==='fuse'){SN.put(x,messSprite(t.lit||t.glow?'fuseBox':'fuseBoxOff'),X,Y);return}
+    if(k==='gift'){SN.put(x,messSprite(t.free?'gift':t.orn?'crateOrn':'crateGarland'),X,Y);return}
+    if(k==='jam'&&t.jars){SN.put(x,messSprite('crateJam'),X,Y);return}
+    if(t.stiff){const u=t.bubble?1:t.ring||0;if(u>=1){SN.put(x,heldSprite(DRY),X,Y-8);return}SN.put(x,messSprite('stiff'),X,Y,opt(1+u*.12,1-u*.3,Math.sin(clock*2)*.03*u,1));
+      for(let i=0;i<3;i++){const v=(clock*.8+i/3)%1;x.fillStyle='rgba(96,178,226,'+(u*(1-v)).toFixed(2)+')';x.beginPath();x.arc(X-8+i*8,Y-6+v*6,.9,0,7);x.fill()}return}
+    if(k==='suitcase'&&t.own){SN.put(x,messSprite('suitcase'),X,Y);SN.items.icon(x,t.own,X,Y-9,12);if(t.n>=t.max)SN.items.icon(x,'check',X+10,Y-18,11);return}
+    if(t.shelf||t.hunt||t.shawl){SN.put(x,bareSprite(vname(k,t.v)),X,Y,t.shelf?opt(.8,.8,0,1):undefined);return}
+    SN.put(x,messSprite(vname(k,t.v)),X,Y-(t.glow?Math.abs(Math.sin(clock*1.6))*1.2:0))},
   /* its light, which must not be dimmed by the night: fx.js draws it last */
-  aura(x,t,clock){const g=.3+.12*Math.sin(clock*3.1);x.save();x.globalCompositeOperation='lighter';SN.put(x,K.glow(26,'#FFB85A'),t.x,t.y-9,opt(1,1,0,g));x.restore();
+  aura(x,t,clock){if(t.who)return;const lit=t.lit||t.k==='fuse';
+    if(t.ghost){SN.put(x,rimSprite('garlandHung'),t.x,t.y,opt(1,1,0,.55+.3*Math.sin(clock*3)));return}
+    if(t.k==='lantern'&&!t.lit&&!t.hunt){SN.put(x,rimSprite('lanternOff'),t.x,t.y,opt(1,1,0,.6+.3*Math.sin(clock*3)));return}
+    const g=(lit?.5:.3)+.12*Math.sin(clock*3.1);x.save();x.globalCompositeOperation='lighter';SN.put(x,K.glow(26,'#FFB85A'),t.x,t.y-9,opt(1,1,0,g));x.restore();if(lit)return;
     for(let i=0;i<3;i++){const u=(clock*.45+i/3)%1,a=i*2.1+t.x,z=Math.sin(u*3.1416)*.7;SN.put(x,glint(),t.x+Math.cos(a)*13,t.y-6-u*16,opt(z,z,u,Math.min(1,z*1.5)))}},
   rim(x,k,X,Y,o={}){SN.put(x,rimSprite(vname(k,o.v)),X,Y,o.a==null||o.a===1?undefined:opt(1,1,0,o.a))},
   size(k,v){return O[vname(k,v)]},
   held(x,c,X,Y,o){if(!c)return;SN.put(x,heldSprite(c),X,Y,o)},
   tool(x,n,X,Y,o){if(T[n])SN.put(x,toolSprite(n),X,Y,o)},
+  canHold:k=>!!(C[k]||O[k]||DISH[k]||/^(food|dinner|jar|dish|meal|moustache)$/.test(k)),
   hasIcon:n=>icName(n)!=='question',
   icon(x,n,X,Y,size=20,o){const k=size/20;SN.put(x,icSprite(icName(n)),X,Y,opt(k,k,o&&o.rot||0,o&&o.a!=null?o.a:1))},
   bubble(x,X,Y,icon,o={}){const sh=o.shape||(icon==='bored'?'cloud':icon==='sleep'?'sleep':READY[icon]?'ready':'speech');

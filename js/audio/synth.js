@@ -58,7 +58,7 @@ function held(f,o){ // o: L loop s, A attack part s, tabs [soft,bright], reeds [
     const bend=i=>{let e=(i-vf)/(.2*SR);e=e<0?0:e>1?1:e;return D*e*SIN[(vp+i*vi)&(TN-1)]};let w0=D?bend(0):0;p+=w0+M;
     for(let s0=0;s0<n;s0+=32){const s1=Math.min(n,s0+32),w1=D?bend(s1):0,st=inc+(w1-w0)/(s1-s0);w0=w1;const mixing=s0<A0&&soft!==full;
       for(let i=s0;i<s1;i++){const j=p|0,u=p-j,z=j&(M-1);let y=full[z]+(full[z+1]-full[z])*u;
-        if(mixing){const s=soft[z]+(soft[z+1]-soft[z])*u;let m=i/(o.att*1.8*SR);m=m>1?1:m*m;y=s+(y-s)*m}
+        if(mixing){const s=soft[z]+(soft[z+1]-soft[z])*u;let m=i/(o.att*1.5*SR);m=m>1?1:m*m;y=s+(y-s)*m}
         out[i]+=y*a;p+=st}
       if(p>=4*M)p-=2*M}
   });

@@ -170,11 +170,23 @@ on('knock',({S,npc})=>{const R=npc&&S.P.rooms.find(q=>q.id===npc.room);if(!R)ret
 on('pap',({state,thing:t})=>{if(!t)return;if(state==='flash'||state==='shot')add('flash',t.x,t.y-20);else if(state==='wet'||state==='soaked')add('splash',t.x,t.y-18,{n:12});else add('leaves',t.x,t.y-8,{n:4})});
 on('vase',({S,state})=>{const v=S&&S.P.vase;if(!v)return;if(state==='broken')add('dust',v.x,S.P.stations.vaseshelf?S.P.stations.vaseshelf.y:v.y,{n:8});else if(state==='saved')add('sparkle',v.x,v.y-4)});
 on('disguise',({state,thing:t})=>{if(!t)return;if(state==='sneeze'||state==='caught'){add('dust',t.x,t.y-30,{n:9});add('bang',t.x,t.y-60)}});
-on('correct',({ok,thing:t})=>t&&add(ok?'sparkle':'dust',t.x,t.y-30));
+on('correct',({ok,thing:t})=>t&&ok!=null&&add(ok?'sparkle':'dust',t.x,t.y-30));
 on('find',({thing:t})=>{if(!t)return;add('gleam',t.x,t.y-10);add('star',t.x,t.y,{n:3})});
 on('hen',({home,npc,thing})=>{const t=npc||thing;if(t)add('feather',t.x,t.y,{n:home?2:3})});
 on('goal',({S})=>{add('gleam',headX(S),headY(S)+8);add('heart',headX(S),headY(S),{n:1,k:1.5})});
 on('asleep',({npc})=>{if(npc)add('zzz',npc.x+8,npc.y-44,{n:3})});
 on('faint',({S})=>{const g=S.npc.find(p=>p.who==='gloria');if(g)add('star',g.x,g.y-50,{n:4,k:.8})});
+/* chapters 2 to 6 */
+const near=t=>t&&t.y-topOf(t);
+on('fuse',({ok,thing:t})=>{if(!t)return;add(ok?'sparkle':'bang',t.x,near(t));if(ok)add('gleam',t.x,near(t))});
+on('gull',({state,npc:p})=>{if(p&&(state==='shoo'||state==='stole'))add('puff',p.x,p.y-8,{n:6})});
+on('robot',({ate,npc:p})=>p&&(ate?add('puff',p.x,p.y-6,{n:4}):add('heart',p.x,p.y-14)));
+on('tree',({S,state})=>{const t=Object.values(S.st).find(q=>q.k==='tree');if(!t)return;if(state==='fall')add('leaves',t.x,t.y-20,{n:9});else if(state==='saved')add('sparkle',t.x,t.y-50)});
+on('deco',({S,left})=>{if(left)return;for(const t of S.pops)if(t.k==='garland')add('confetti',t.x,t.y,{n:7})});
+on('midnight',({S})=>{for(let i=0;i<7;i++)add('firework',50+(i*83)%310,-10+(i*37)%70,{i,delay:i*.35,n:16});for(const p of S.npc)if(!p.asleep&&!p.hidden)add('confetti',p.x,p.y-50,{n:6})});
+on('shove',({thing:t})=>t&&add('puff',t.x,t.y,{n:4,k:.8}));
+on('inspect',({ok,npc:p})=>{if(p&&ok)add('star',p.x,near(p))});
+on('guest',({state,npc:p})=>{if(p&&(state==='tea'||state==='gossip'))add('heart',p.x,near(p))});
+on('stir',({S,level})=>{if(level<100)return;const p=S.npc.find(q=>q.who==='dasha'&&q.asleep)||S.npc.find(q=>q.asleep);if(p)add('bang',p.x,p.y-H1(p.who)*.7)});
 on('refuse',({S,why})=>word(SN.t('say.'+why),S.n.x,S.n.y-H1(S.who)-10));
 })(globalThis.SN=globalThis.SN||{});

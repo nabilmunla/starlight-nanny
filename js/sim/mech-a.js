@@ -354,10 +354,12 @@ SN.mech('helpers',{on:spec=>!!(spec.helpers&&spec.helpers.length),
       if(h.state==='salute'){if((h.t-=dt)<=0){h.state='work';p.run=auto?46:A.helper.sp;p.hand=A.helper.hand;if(!auto)G.bark(S,'helper',h.who,true)}continue}
       if(h.state==='work'){h.work+=dt;const l=h.list;
         for(let i=l.length-1;i>0;i--)if(l[i].type==='item'&&S.q.includes(l[i]))l.splice(i,1); // she will do that one herself
+        const q=S.n.job&&S.n.job.thing;
+        if(q&&q===l[0]&&q.type==='station'){p.job=p.cur=null;p.path=[];p.mv=0;p.anim='idle';continue} // two at one stove make two dinners: she waits, then looks again
         G.work(S,p,l,dt);p.room=W.room(S.P,p.x,p.y);p.face=p.job?'smile':'joy';
-        const c=p.carry,meal=c&&(c.k==='dinner'||c.k==='plates');if(h.work>40&&!meal){l.length=0;p.job=null}
+        const c=p.carry,meal=c&&(c.k==='dinner'||c.k==='plates'||c.k==='jar');if(h.work>40&&!meal){l.length=0;p.job=null}
         if(l.length||p.job)continue;
-        if(meal){const t=G.st(S,c.k==='dinner'?'table':'dish')||G.st(S,'sink');if(t){l.push(t);continue}}
+        if(meal){const t=(c.to||(c.k==='dinner'?['table']:['dish','sink'])).map(k=>G.st(S,k)).find(Boolean);if(t){l.push(t);continue}}
         putDown(S,p);free(S,h);h.state='rest';h.t=auto?A.helper.robot:rest;E('helper',S,{who:h.who,state:'done',npc:p});continue}
       const idle=G.isFree(p)||p.busy==='play';
       if(h.state==='rest'){

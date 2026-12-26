@@ -83,6 +83,8 @@ function quad(x,who,X,Y,o){const R=Q[who],t=o.t!=null?o.t:o.clock!=null?o.clock:
   else if(an==='sleep'){mode='curl';sy=1+.03*sin(tt*1.6);eyes='shut'}
   else if(an==='push'){mode='sit';const u=o.p?sm(min(1,o.p*1.2)):.5+.5*sin(tt*2.4);bx=.6*u;hr=.03;P.reach=u;eyes='open'}
   else if(an==='jump'){const u=o.p||(tt*.9)%1;jump=-24*4*u*(1-u);rot=-.5+1*u;for(let i=0;i<4;i++)lg[i]=(i<2?5:-5)*sin(u*PI);tail=-.6+.9*u;mo=R.wag?'open':'shut';eyes=R.wag?'joy':'round'}
+  /* up a tree or a curtain, all claws */
+  else if(an==='climb'){const w=sin(tt*9);rot=-1.15+.04*w;jump=-4;hr=.5;lg[0]=5+2*w;lg[1]=5-2*w;lg[2]=-2-2*w;lg[3]=-2+2*w;tail=.7*sin(tt*3);eyes='wide'}
   else if(an==='shake'){const w=sin(tt*34);rot=.05*w;hr=.3*w;hy=.4;eyes='shut';tail=.5*w;bx=.8*w}
   else if(an==='eat'){hy=12+.8*abs(sin(tt*9));hx=2.6;hr=.42;rot=.12;by=1;eyes='shut';tail=R.wag?.3*sin(tt*14):.1*sin(tt*2)}
   else if(an==='freeze'){if(R.wag){jump=-7;rot=-.25;for(let i=0;i<4;i++)lg[i]=i<2?6:-6;mo='open'}eyes='wide';tail=-.4}
@@ -183,7 +185,7 @@ function fish(x,who,X,Y,o){const f=FISH[who]||FISH.fish1,t=(o.t!=null?o.t:o.cloc
 
 /* ================= the robot: Quiet, later Arkasha ================= */
 function robot(x,who,X,Y,o){const t=(o.t!=null?o.t:o.clock!=null?o.clock:now()),k=o.k||1,dir=o.dir<0?-1:1,M=x.getTransform(),q=tierOf(hypot(M.a,M.b)*k),an=o.anim||'idle',home=who==='arkasha',wear=o.wear||NONE,go=an==='walk'||an==='run'||an==='angry',mad=an==='angry'||o.face==='angry',
-    jig=go?.35*sin(t*(mad?46:24)):0,face=an==='sleep'||o.face==='sleep'?'sleep':mad?'angry':o.face==='joy'||o.face==='love'?'joy':o.face==='o'?'o':(t%4.3)<.13?'blink':'smile';
+    jig=go?.35*sin(t*(mad?46:24)):0,face=an==='sleep'||o.face==='sleep'?'sleep':an==='freeze'?'o':mad?'angry':o.face==='joy'||o.face==='love'?'joy':o.face==='o'?'o':(t%4.3)<.13?'blink':'smile';
   const g=(key,w,h,ax,ay,f)=>part('robot',q,key,w,h,ax,ay,f);
   if(o.shadow!==false)SN.put(x,shadow(),X,Y+.4,{sx:k*.98,sy:k*.8});x.save();x.translate(X+(go?jig*.5:0),Y+(go?abs(jig)*-.5:0));x.scale(k*dir,k);
   /* brushes turn at both front corners */
@@ -200,10 +202,18 @@ function robot(x,who,X,Y,o){const t=(o.t!=null?o.t:o.clock!=null?o.clock:now()),
   if(wear.moustache)put(x,part('tool',q,'tache1',24,14,12,6,TACHE[1]),0,-6.6,0,.6,.6);if(wear.hat&&HAT[wear.hat])put(x,part('tool',q,'hat'+wear.hat,54,48,24,34,HAT[wear.hat]),0,-9.4,0,.72,.72);x.restore()}
 
 const kind=w=>Q[w]?quad:BIRD[w]?bird:FISH[w]?fish:w==='robot'||w==='arkasha'?robot:null;
+/* words that only people know, said to an animal */
+const BOX={},BLANK={k:1,dir:1,ph:0,p:0,t:null,clock:null,wear:null,face:null,look:null,id:null,shadow:true},SAME={
+  quad:{carry:'walk',tiptoe:'walk',cheer:'wag',clap:'wag',dance:'wag',wave:'wag',kneel:'push',wipe:'push',doze:'sleep',inbed:'sleep',faint:'sleep',shiver:'shake'},
+  bird:{climb:'walk',carry:'walk',tiptoe:'walk',cheer:'fly',clap:'fly',dance:'talk',wave:'fly',shout:'talk',doze:'sleep',inbed:'sleep',kneel:'eat',shiver:'shake'},
+  robot:{climb:'walk',mop:'walk',wipe:'walk',sweep:'walk',carry:'walk',tiptoe:'walk',doze:'sleep'}};
 const NAME={hen:'hen5',kitten:'kitten1',fish:'fish1',quiet:'robot',gull:'bosun',parrot:'oscar',dog:'biscuit'};
 SN.animals={names:[...Object.keys(Q),...Object.keys(BIRD),...Object.keys(FISH),'robot','arkasha'],
+  /* what each kind can act; anything else looks like idle */
+  anims:{quad:'idle walk run sit sleep push ride jump shake eat freeze climb wag talk'.split(' '),bird:'idle walk run sit sleep push jump shake eat fly talk freeze'.split(' '),robot:'idle walk run sleep angry freeze'.split(' ')},
   is:w=>!!kind(NAME[w]||w),
   H:w=>{w=NAME[w]||w;return Q[w]?Q[w].H:BIRD[w]?BIRD[w].H:FISH[w]?12:20},
-  draw(x,who,X,Y,o){const w=NAME[who]||who;(kind(w)||quad)(x,kind(w)?w:'biscuit',X,Y,o||NONE)},
+  draw(x,who,X,Y,o){const w=NAME[who]||who,f=kind(w)||quad,n=o&&SAME[f===quad?'quad':f===bird?'bird':'robot'][o.anim];
+    if(!n)f(x,kind(w)?w:'biscuit',X,Y,o||NONE);else{Object.assign(BOX,BLANK,o);BOX.anim=n;f(x,w,X,Y,BOX)}},
   portrait(cv,who,o={}){const x=cv.getContext('2d'),h=cv.height,H=SN.animals.H(who),k=(o.k||1)*h/(H*1.16);x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,h);SN.animals.draw(x,who,cv.width/2,h*.96,{shadow:false,t:1,...o,k})}};
 })(globalThis.SN=globalThis.SN||{});

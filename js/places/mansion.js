@@ -41,14 +41,14 @@ const def={ id:'mansion',
     vaseshelf:{kind:'vaseshelf',room:'living',x:377,y:316,size:[36,49],stand:[-4,12],hit:[0,-24,18],bub:[0,-66]},
     /* kitchen: each is a piece of one long counter, the painting fills the gaps */
     fridge:{kind:'fridge',room:'kitchen',x:20,y:484,size:[31,63],stand:[5,12],hit:[0,-32,18],bub:[1,-72]},
-    stove:{kind:'stove',room:'kitchen',x:54,y:484,size:[36,42],stand:[0,12],hit:[0,-22,17],bub:[0,-58]},
+    stove:{kind:'stove',room:'kitchen',x:54,y:484,size:[36,42],stand:[0,12],hit:[0,-22,17],bub:[0,-66]},
     warmer:{kind:'warmer',room:'kitchen',x:86,y:484,size:[24,46],stand:[0,12],hit:[0,-26,15],bub:[0,-58]},
     coffee:{kind:'coffee',room:'kitchen',x:117,y:484,size:[26,53],stand:[0,12],hit:[0,-28,15],bub:[0,-64]},
     dish:{kind:'dish',room:'kitchen',x:152,y:484,size:[40,46],stand:[0,12],hit:[0,-20,18],bub:[0,-58]},
     bin:{kind:'bin',room:'kitchen',x:20,y:553,size:[23,27],stand:[17,0],hit:[0,-11,15],bub:[2,-40]},
     bowl:{kind:'bowl',room:'kitchen',x:55,y:554,size:[20,9],stand:[16,0],hit:[0,-5,14],bub:[0,-26]},
     /* dining room; eat = chairs round the table: dx, dy, dir */
-    table:{kind:'table',room:'dining',x:302,y:524,size:[92,40],stand:[0,10],hit:[0,-18,25],bub:[0,-64],
+    table:{kind:'table',room:'dining',x:302,y:524,size:[92,40],stand:[0,10],hit:[0,-18,25],bub:[-31,-55],
       eat:[[-32,-17,1],[11,-17,-1],[-11,-17,1],[32,-17,-1],[-50,-3,1],[50,-3,-1]]},
     sideboard:{kind:'sideboard',room:'dining',x:362,y:482,size:[52,42],stand:[0,13],hit:[0,-18,19],bub:[0,-52]},
     doormat:{kind:'doormat',room:'hall',x:200,y:554,size:[30,8],stand:[0,0],hit:[0,-3,15],bub:[0,-24]}},
@@ -93,7 +93,8 @@ const def={ id:'mansion',
   fire:{x:338,y:306,room:'living'},
   /* what is neither a room nor outside, for the light; and where the house lights the garden at night */
   halls:{hall:{id:'hall',x:182,y:56,w:36,h:506,line:56},attic:{id:'attic',x:136,y:6,w:128,h:48,line:44}},
-  porch:[[200,576,58],[100,580,44],[300,580,44]] };
+  porch:[[200,576,58],[100,580,44],[300,580,44]],
+  spill:[[80,124,573,598,-.35],[232,276,573,598,-.35]] };
 SN.place(def);
 /* Chapter 6: the same house and the same coordinates, in snow, with a fir tree in the armchair's corner.
    Its painting is winter.art.js; until that sets SN.places['mansion-winter'].art, the painting of `base` is used. */

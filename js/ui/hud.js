@@ -24,7 +24,7 @@ const dpr=()=>Math.min(2.5,Math.max(1.5,devicePixelRatio||1));
 const el=(tag,cls,parent,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;if(parent)parent.append(e);return e};
 function canvas(w,h,parent,cls){const c=el('canvas',cls||'',parent),q=dpr();c.width=Math.max(1,Math.round(w*q));c.height=Math.max(1,Math.round(h*q));const x=c.getContext('2d');x.scale(q,q);return[c,x]}
 /* an icon at any size: painted, not scaled up from the small sprite of the field */
-function drawIcon(x,name,X,Y,s){const M=SN.items,B=M.brush,f=M.ICONS[name],o=M.O[name];
+function drawIcon(x,name,X,Y,s){const M=SN.items;if(!M)return;const B=M.brush,f=M.ICONS[name],o=M.O[name];
   if(f){x.save();x.translate(X,Y);x.scale(s/22,s/22);B.ink(1.35);f(x);x.restore()}
   else if(o){const[a,b,w,h]=o,k=Math.min(20.6/w,20.6/h);x.save();x.translate(X,Y);x.scale(s/22,s/22);B.ink(1.35);B.at(x,-(a+w/2)*k,-(b+h/2)*k,0,k,o[4]);x.restore()}
   else M.icon(x,name,X,Y,s*.92)}
@@ -118,7 +118,7 @@ function sky(S){const w=sun.clientWidth,h=46;if(w<40)return;if(w!==sunW){sunW=w;
   x.save();x.setLineDash([2,4.5]);x.lineCap='round';x.lineWidth=1.8;x.strokeStyle='rgba(74,31,61,.55)';x.beginPath();for(let i=0;i<=24;i++)x.lineTo(arcX(w,i/24),arcY(h,i/24));x.stroke();x.restore();
   drawIcon(x,'moon',arcX(w,1),arcY(h,1)-1,clock?19:22);
   if(clock)drawIcon(x,late&&!won?'starOff':'star',arcX(w,STAR),arcY(h,STAR)-2,won?30:24);
-  if(day||!won){const X=arcX(w,p),Y=arcY(h,p);x.fillStyle=rad(x,X,Y,17,[0,'rgba(255,240,170,.95)'],[1,'rgba(255,220,120,0)']);x.fillRect(X-17,Y-17,34,34);oval(x,X,Y,7.4,7.4,rad(x,X-2.4,Y-2.6,11,[0,'#FFF9D0'],[.5,'#FFD34E'],[1,'#F29A2E']),INK,1.5)}}
+  if(day){const X=arcX(w,p),Y=arcY(h,p);x.fillStyle=rad(x,X,Y,17,[0,'rgba(255,240,170,.95)'],[1,'rgba(255,220,120,0)']);x.fillRect(X-17,Y-17,34,34);oval(x,X,Y,7.4,7.4,rad(x,X-2.4,Y-2.6,11,[0,'#FFF9D0'],[.5,'#FFD34E'],[1,'#F29A2E']),INK,1.5)}}
 
 /* what a thing in the list looks like */
 function face(t){if(t.type==='item'){const l=SN.items.kinds&&SN.items.kinds[t.k];return l?t.k==='puddle'&&t.v===9?'jamspill':typeof t.v==='number'?l[t.v%l.length]:l[0]:t.k}
