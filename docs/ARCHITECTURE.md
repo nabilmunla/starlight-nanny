@@ -241,6 +241,14 @@ SN.save.fromV1(obj) -> data        // table in DESIGN 12
 
 Written after each day, purchase and setting. Before writing, the last good text goes to `starlight-nanny-2b`. A save that fails to parse is replaced by the copy, then by version 1's save, then by a new one. `starlight-nanny` is never written.
 
+```js
+SN.save.code() -> 'A4Ef...'        // the save for another phone, about 60 letters and digits; best times and tries stay behind
+SN.save.read(text) -> {d} | {why:'empty'|'bad'|'new'}     SN.save.bring(d)   // d takes the place of the game, which is put aside
+SN.save.kept() -> data | null      SN.save.undo()                            // the game put aside ('starlight-nanny-2old'), once
+```
+
+The lists in `save.js` that the code is built on are a format: changing or reordering them needs a new `VER`. New things in the save need no change there. `seen['x-...']` (what this phone was asked or told) never travels.
+
 ---
 
 ## 6. Drawing kit
@@ -324,7 +332,9 @@ SN.test.screen('title'|'room'|'map'|'shop'|'album'|'card'|'evening'|'pause',args
 SN.test.scene(id,panel)  SN.test.mini(id)  SN.test.unlockAll()  SN.test.errors // caught errors
 ```
 
-`?lang=en&day=d13` also work.
+`?lang=en&day=d13` also work. Further screens for tests: `settings tips old ded look tuesday week code move bring moved home`.
+
+Day 40 ends in another order: s27, credits, evening card, room. A scene that is still owed because the page was closed after a day is shown at the next Play. `SN.env` {ios, icon, app, safari} says where the page is open.
 
 ---
 
@@ -344,6 +354,10 @@ Measured for reference on the test machine (software drawing, 1090x1690 px): bas
 
 ---
 
+10. **No flicker.** Setting a canvas's `width` or `height` empties it: do it only in the task that paints the whole picture right after. The main canvas is resized by `apply()` in `main.js` alone, at the head of the one animation frame. It has a size in px and is never stretched; the stage crops it. A height that slides (Safari's bar) moves nothing: the picture is laid out for `100svh`, the canvas is `100lvh` tall, and only a height that stood still for 200 ms counts. No CSS transition, opacity or `will-change` on anything that lies over the whole canvas while playing; one picture melts into the next inside the canvas. A page after a page and a card after a card replace each other in one frame.
+
+---
+
 ## 12. Tests
 
 Run everything with `bash tests/all.sh`; it stops at the first failure. Chrome: `/usr/bin/google-chrome` through Python Playwright, fonts blocked with `route('**/fonts.g*', abort)`, one browser at a time.
@@ -359,6 +373,7 @@ Run everything with `bash tests/all.sh`; it stops at the first failure. Chrome: 
 | `bot.js` | B1, D4 | Automatic player: `node tests/bot.js [day] [--think 1.2] [--runs 6]`; table of times against par; every day finishes, with and without the clock |
 | `shots.py` | A1 | Screens to `/home/claude/t/shots`: `shots.py d5 --t 40 --tod .7 --size 390x664 --lang ru` |
 | `play.py` | C3 | Real taps on a real page: day 1 and day 2 from the title to the evening card, no console errors |
+| `flicker.py` | C3 | Looks at every frame of busy days, sliding browser bars and all screens: no empty canvas, no brightness that jumps for one frame; `--keep` saves the bad ones |
 | `perf.py` | B2 | The budgets of section 11, busiest day of each place |
 
 ---

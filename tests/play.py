@@ -162,7 +162,7 @@ def main():
             def end_day(pg, day):
                 pg.evaluate("d=>{for(const k in SN.scenes)if(k!=='s27')SN.save.d.seen[k]=1;SN.flow.card(d)}", day); shown(pg, 'card'); pg.wait_for_timeout(900); pg.tap('#bGo'); pg.wait_for_function("SN.flow.mode==='play'"); pg.evaluate(over)
             for name, ua, card in ('Safari', SAFARI, True), ('Chrome on an iPhone', IOS + 'CriOS/137.0 Mobile/15E148 Safari/604.1', False), ('a computer', None, False):
-                c, pg = page(name, ua=ua); pg.evaluate("window.ASKED=0;try{navigator.storage.persist=()=>{ASKED++;return Promise.reject(new Error('no'))}}catch(e){}"); say(not pg.evaluate("!!document.querySelector('.note2')"), name + ' is taken for a messenger')
+                c, pg = page(name, ua=ua); pg.evaluate("window.ASKED=0;try{navigator.storage.persist=()=>{ASKED++;return Promise.reject(new Error('no'))}}catch(e){};0"); say(not pg.evaluate("!!document.querySelector('.note2')"), name + ' is taken for a messenger')
                 for day in 'd1', 'd2':
                     end_day(pg, day); shown(pg, 'evening'); pg.tap('#bNext')
                     if card and day == 'd1':
