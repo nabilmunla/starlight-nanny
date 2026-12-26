@@ -6,7 +6,7 @@ A cosy time-management game for phones, in Russian and English. Dasha becomes a 
 
 - 40 days of story in five places, two half-days with a surprise, and an endless mode
 - Illustrated scenes, an album, a room to furnish, four small games
-- With the clock or without it: nothing is lost by taking your time
+- With the clock or without it. Without it, nothing is lost by taking your time
 - No accounts, no ads, no purchases, nothing sent anywhere
 
 ## On an iPhone
@@ -15,7 +15,7 @@ Open the link in Safari, tap Share, then **Add to Home Screen**, and play from t
 
 ## A dedication
 
-Hold a finger on the moon on the title screen for three seconds and type a line. It stays on that phone and appears once, at the very end.
+Hold a finger on the moon on the title screen for three seconds and type a line. It appears at the very end and then stays in the album. Giving the game away? Type it on their phone, or send the code that follows with the link.
 
 ## Files
 

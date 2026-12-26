@@ -136,6 +136,8 @@ button:focus{outline:0}button:focus-visible,input:focus-visible{outline:3px soli
 .drawer .btn.sun{min-height:66px;flex-direction:column;gap:3px}
 .drawer .btn.sun small{font:700 14px/1.1 var(--text);color:#7A4A12}
 .nav{display:flex;gap:9px}
+/* a small phone: the drawer steps back, so that she is seen in her own room; words go up to the ceiling */
+@media(max-height:600px){.drawer{padding:12px 14px calc(8px + var(--sb));gap:8px}.drawer .btn{min-height:46px!important;padding-top:4px;padding-bottom:6px}.drawer .btn.sun{min-height:52px!important}.nav .btn{min-height:56px!important;padding:4px 2px 6px}.room .whisper{margin:6px 0 auto;font-size:19px}}
 .nav .btn{flex:1 1 0;min-width:0;flex-direction:column;gap:2px;padding:7px 2px 9px;font-size:14px;min-height:72px}
 .dot{position:absolute;right:-4px;top:-5px;width:20px;height:20px;border-radius:50%;background:var(--pink);box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--ink);animation:throb 1.4s ease-in-out infinite}
 .whisper{position:relative;isolation:isolate;align-self:center;max-width:300px;padding:10px 18px 12px;font:600 21px/1.08 var(--hand);text-align:center;margin:auto 0 14px;animation:rise .6s .5s both}

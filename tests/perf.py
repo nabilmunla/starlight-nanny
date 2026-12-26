@@ -46,14 +46,14 @@ def main():
                 pg.route('**/fonts.g*/**', lambda r: r.abort()); pg.goto('file://' + shots.ROOT + '/index.html'); pg.wait_for_function('window.SN&&SN.test')
                 places = places or [q for q in pg.evaluate("Object.keys(SN.places).filter(k=>SN.days.some(d=>d.place===k))") if not want or q in want]
                 if i >= len(places): pg.close(); break
-                q = places[i]; soft = 'STAND-IN' in open(f'{shots.ROOT}/js/places/{q}.art.js', encoding='utf8').read() if os.path.exists(f'{shots.ROOT}/js/places/{q}.art.js') else False
+                q = places[i]
                 r = pg.evaluate(JS, q); pg.close()
                 if not r: continue
                 over = [f'{k} {r[k]:.1f} over {LIM[k]}' for k in ('script', 'flushed', 'paint', 'sprites') if r[k] > LIM[k]]
                 if r['pictures'] > LIM['base'] + LIM['front'] + 3.5: over.append(f"pictures {r['pictures']:.1f} MB")
                 over += r['errors']
-                print(f"perf {q} ({r['day']}): script {r['script']:.1f} ms, flushed {r['flushed']:.1f} ms, painting {r['paint']:.0f} ms, machine x{r['slow']:.1f} slower, main {r['main']:.1f} MB, pictures {r['pictures']:.1f} MB, sprites {r['sprites']:.1f} MB in {r['n']}" + (' (stand-in)' if soft else '') + (': ' + '; '.join(over) if over else ''))
-                if over and (strict or not soft): bad.append(q)
+                print(f"perf {q} ({r['day']}): script {r['script']:.1f} ms, flushed {r['flushed']:.1f} ms, painting {r['paint']:.0f} ms, machine x{r['slow']:.1f} slower, main {r['main']:.1f} MB, pictures {r['pictures']:.1f} MB, sprites {r['sprites']:.1f} MB in {r['n']}" + (': ' + '; '.join(over) if over else ''))
+                if over: bad.append(q)
         finally: b.close()
     if bad: sys.exit('perf: FAILED ' + ', '.join(bad))
     print('perf: ok')

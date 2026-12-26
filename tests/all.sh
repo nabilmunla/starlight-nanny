@@ -1,9 +1,9 @@
 #!/bin/bash
-# Everything, quick checks first; stops at the first failure. Files other tasks have not written yet are skipped.
+# Everything, quick checks first; stops at the first failure.
 #   bash tests/all.sh          bash tests/all.sh quick   (no browser)
 set -e
 cd "$(dirname "$0")"
-run(){ [ -e "$2" ] || { echo "-- $2: not there yet"; return 0; }; echo "== $*"; "$@"; }
+run(){ echo "== $*"; "$@"; }
 run node load.js
 run node save.js
 run node text.js

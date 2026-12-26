@@ -124,6 +124,7 @@ SN.text({
 'ui.help.title':['Подсказки','Tips'],
 
 /* ---------- the game moves to another phone ---------- */
+'ui.move.gift':['Дарите игру? Скопируйте код и отправьте его вместе со ссылкой: посвящение переедет вместе с ним. На том телефоне: «У меня есть код».','Giving the game away? Copy the code and send it with the link: the dedication travels with it. On the other phone: “I have a code”.'],
 'ui.move.title':['Перенести игру','Move your game'],
 'ui.move.text':['Чтобы играть дальше на другом телефоне, скопируйте этот код и вставьте его там.','To carry on playing on another phone, copy this code and paste it there.'],
 'ui.move.icon':['Скопируйте код, откройте игру со значка и нажмите там «У меня есть код».','Copy the code, open the game from its icon and tap ‘I have a code’ there.'],
@@ -157,7 +158,7 @@ SN.text({
 
 /* ---------- the card behind the moon ---------- */
 'ui.ded.title':['Для кого эта игра?','Who is this game for?'],
-'ui.ded.text':['Одна строчка. Она останется в этом телефоне и появится в самом конце.','One line. It stays on this phone and turns up at the very end.'],
+'ui.ded.text':['Одна строчка. Она появится в самом конце.','One line. It turns up at the very end.'],
 'ui.ded.place':['Напишите здесь','Write it here'],
 
 /* ---------- an ordinary Tuesday ---------- */

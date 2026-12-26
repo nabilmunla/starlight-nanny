@@ -216,7 +216,7 @@ Cut whole things, in this order, and keep the rest at full quality: DESIGN 13's 
 
 ## Review 1
 
-A fresh engineer read the code of commit 8fcc80c and proved every bug below by script or on the page. The scripts are in `/tmp/rev`; nothing in the game was changed. Lines are those of that commit. Dead code is in `BLOAT.md`.
+A fresh engineer read the code of commit 8fcc80c and proved every bug below by script or on the page. The proof scripts were not kept; two became `tests/chaos.js` and `tests/play.py tabs`. Lines are those of that commit. Dead code is in `BLOAT.md`.
 
 **What held.** All 42 days and 150 Tuesdays, played by a child with ten fingers for a while and then by the test player: 3,180 runs without an error, a lost job or a day that does not end, once bug 1 is out of the way. No find was missed in 30 runs of every day. No word, scene, photograph, recipe, room or helper that a day asks for is missing, except in bugs 6 and 7. The only reads of a name that is also a built-in method of a string or list were looked at one by one: `mid.at` was the last wrong one. 200 damaged saves, the move by code and version 1's saves are fine.
 

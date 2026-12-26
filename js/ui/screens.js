@@ -177,7 +177,7 @@ function title(o){const s=open('title','clear title'),words=T('ui.name').split('
 
 /* one line, for one person, kept on this phone */
 function ded(){const s=open('ded','dim'),c=el('div','sheet',s);skin(c,'card');el('h2','',c,T('ui.ded.title'));el('p','small',c,T('ui.ded.text'));const i=el('input','field',c);i.maxLength=60;i.value=d().ded||'';i.placeholder=T('ui.ded.place');i.setAttribute('aria-label',T('ui.ded.title'));i.autocomplete='off';i.enterKeyHint='done';
-  const done=()=>{d().ded=i.value.replace(/\s+/g,' ').trim().slice(0,60);SN.save.write();i.blur();SN.flow.title()};i.addEventListener('keydown',e=>{if(e.key==='Enter')done()});c.append(btn(T('ui.btn.keep'),done,{cls:'sun',id:'bKeep'}))}
+  const done=()=>{d().ded=i.value.replace(/\s+/g,' ').trim().slice(0,60);SN.save.write();i.blur();if(d().ded&&!SN.save.begun())return move({back:SN.flow.title,gift:1});SN.flow.title()};i.addEventListener('keydown',e=>{if(e.key==='Enter')done()});c.append(btn(T('ui.btn.keep'),done,{cls:'sun',id:'bKeep'}))}
 
 /* ================= two questions of the first evening ================= */
 function clock(pick){const s=open('clock','dim'),c=el('div','sheet',s);skin(c,'card');el('h2','',c,T('ui.clock.title'));
@@ -329,7 +329,7 @@ function tips(id,back){const s=open('tips','dim'),c=el('div','sheet tall',s);ski
 
 /* ================= the game moves to another phone =================
    o: {back, icon} icon: the code is for the same phone, for the game on the Home Screen */
-function move(o){const s=open('move','dim'),c=el('div','sheet move',s),V=SN.save,mine=V.begun();skin(c,'card');el('h2','',c,T('ui.move.title'));const say=el('p','small',c,T(!mine?'ui.move.into':o.icon?'ui.move.icon':'ui.move.text'));say.setAttribute('aria-live','polite');
+function move(o){const s=open('move','dim'),c=el('div','sheet move',s),V=SN.save,mine=V.begun()||!!d().ded;skin(c,'card');el('h2','',c,T('ui.move.title'));const say=el('p','small',c,T(o.gift?'ui.move.gift':!mine?'ui.move.into':o.icon?'ui.move.icon':'ui.move.text'));say.setAttribute('aria-live','polite');
   if(mine){const t=el('textarea','field code',c);t.readOnly=true;t.rows=1;t.value=V.code();t.id='mvOut';t.spellcheck=false;t.setAttribute('aria-label',T('ui.move.code'));t.style.height=Math.min(112,t.scrollHeight+2)+'px';
     const all=()=>{try{t.focus({preventScroll:true});t.select();t.setSelectionRange(0,t.value.length)}catch(e){}};t.addEventListener('click',all);
     const b=btn(T('ui.btn.copy'),()=>{const w=b.querySelector('span'),yes=()=>{if(!b.isConnected)return;w.textContent=T('ui.btn.copied');after(2200,()=>{w.textContent=T('ui.btn.copy')})},

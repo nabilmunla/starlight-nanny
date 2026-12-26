@@ -7,7 +7,7 @@ It follows the casual time-management games of the late 2000s: one whole house c
 ## A day
 
 1. Somebody says something they should not have said, and one new thing appears.
-2. Tap whatever is wrong. Dasha remembers up to nine things and works through them.
+2. Tap whatever is wrong. Dasha remembers up to ten things and works through them.
 3. The fun is in the order: start the wash, warm the bottle, pick up what lies on the way.
 4. When the house is quiet, evening comes, and the children want one last thing each.
 5. The newspaper has its own idea of what happened. Dasha's tea is cold again.

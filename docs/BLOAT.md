@@ -32,7 +32,7 @@ One line per group: what, where, evidence, verdict. "Nobody" means: no caller, n
 | Words `ui.wait ui.shop.poor ui.btn.room mem.m1..m6.title` | `text/ui.js`, `text/story.js` | Nobody |
 | Colours `--paper --cream --leaf --wood` | `css/style.css:6` | Nobody. No other unused rule, class, id or animation |
 | `STAND-IN` softness in two tests; "not there yet" in two others | `tests/place.js:8,44`, `tests/perf.py:48-55`, `tests/all.sh:6`, `tests/mech.js:51` | No stand-in is left. A lost test file must fail, not be skipped |
-| `tests/bot-v1.js`, `tests/blank.py` | `tests/` | Neither is called. The numbers of the first are in `BASELINE.md`, the second is a part of `flicker.py` |
+| `tests/bot-v1.js` (gone; `tests/blank.py` was kept after all and runs in `all.sh`: it is the only test that sees what is painted, not only what is drawn) | `tests/` | Neither is called. The numbers of the first are in `BASELINE.md`, the second is a part of `flicker.py` |
 
 ## Merge
 
