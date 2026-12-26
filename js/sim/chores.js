@@ -1,18 +1,19 @@
 /* The work itself: base messes, washing, rubbish, coffee. DESIGN 7.1.
    Kinds of items may be cleaned on the spot (sec, anim) or taken along (take).
+   near: one tap does those beside it too; pass: swept up in passing, with empty hands.
    Station act() returns [seconds, effect, anim], a reason, or null = nothing here to tap. */
 (function(SN){'use strict';
 const T=SN.tune, G=SN.sim, E=(n,S,d)=>SN.emit(n,Object.assign({S},d));
 
 /* ---------- messes ---------- */
-SN.item('toys',{sec:.7,anim:'kneel',pay:2,noise:3});
-SN.item('ball',{sec:.7,anim:'kneel',pay:2,noise:3});
-SN.item('puddle',{sec:1.3,anim:'mop',pay:2,noise:5});
-SN.item('sand',{sec:1.3,anim:'mop',pay:2,noise:5});
-SN.item('mud',{sec:1.4,anim:'mop',pay:2,noise:5});
+SN.item('toys',{sec:.7,near:1,pass:1,anim:'kneel',pay:2,noise:3});
+SN.item('ball',{sec:.7,near:1,pass:1,anim:'kneel',pay:2,noise:3});
+SN.item('puddle',{sec:1.3,near:1,anim:'mop',pay:2,noise:5});
+SN.item('sand',{sec:1.3,near:1,anim:'mop',pay:2,noise:5});
+SN.item('mud',{sec:1.4,near:1,anim:'mop',pay:2,noise:5});
 SN.item('dust',{sec:.9,anim:'dust',pay:2,noise:3});
-SN.item('cable',{sec:.9,anim:'kneel',pay:2,noise:3});
-SN.item('shards',{sec:1.1,anim:'wipe',pay:2,noise:7});
+SN.item('cable',{sec:.9,near:1,pass:1,anim:'kneel',pay:2,noise:3});
+SN.item('shards',{sec:1.1,near:1,anim:'wipe',pay:2,noise:7});
 SN.item('clothes',{take:'clothes',sec:.3,anim:'kneel',pay:3,noise:3});
 SN.item('trash',{take:'trash',sec:.3,anim:'kneel',pay:2,noise:3});
 
@@ -39,7 +40,8 @@ const basket=(S,b,s)=>{b.carry={k:'basket',n:s.n,list:[]};s.n=0;s.state='idle';s
 
 SN.station('washer',{patient:1,
   init(S,s){s.pile=0},
-  step(S,s){const d=G.st(S,'dryer');s.bubble=s.state==='done'&&(!d||d.state==='idle')?'wet':null;fill(S,s)},
+  /* they stand side by side: what is washed tips over into an empty dryer by itself, nobody walks for that */
+  step(S,s){const d=G.st(S,'dryer');if(d)pass(S);s.bubble=s.state==='done'&&(!d||d.state==='idle')?'wet':null;fill(S,s)},
   act(S,who,s){const b=hands(S,who),C=b.carry,has=C&&C.k==='clothes',d=G.st(S,'dryer'),move=canPass(s,d);
     if(has||(move&&!C))return[.5,()=>{pass(S);
       if(has&&b.carry){s.pile+=b.carry.n;E('drop',S,{carry:b.carry,thing:s});b.carry=null}

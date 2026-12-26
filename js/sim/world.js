@@ -8,14 +8,15 @@ const hyp=Math.hypot, cache=new WeakMap();
 function plan(P){let G=cache.get(P);if(G&&G.nodes===P.nodes&&G.links===P.links&&G.doors===P.doors)return G;
   const ids=Object.keys(P.nodes),N=ids.length,at=ids.map(k=>P.nodes[k]),ix={};ids.forEach((k,i)=>ix[k]=i);
   const D=at.map((_,i)=>at.map((_,j)=>i===j?0:Infinity)),nx=at.map(()=>at.map(()=>-1)),kind=at.map(()=>at.map(()=>null));
-  const links=P.links.map(l=>({a:ix[l[0]],b:ix[l[1]],kind:l[2]||null}));
+  const links=P.links.map(l=>({a:ix[l[0]],b:ix[l[1]],kind:l[2]||'hall'}));
   for(const l of links){const d=hyp(at[l.a][0]-at[l.b][0],at[l.a][1]-at[l.b][1])*cost(l.kind);
     if(d<D[l.a][l.b]){D[l.a][l.b]=D[l.b][l.a]=d;nx[l.a][l.b]=l.b;nx[l.b][l.a]=l.a;kind[l.a][l.b]=kind[l.b][l.a]=l.kind}}
   for(let k=0;k<N;k++)for(let i=0;i<N;i++)for(let j=0;j<N;j++)if(D[i][k]+D[k][j]<D[i][j]-1e-9){D[i][j]=D[i][k]+D[k][j];nx[i][j]=nx[i][k]}
   const doors={};for(const d of P.doors)(doors[d.room]=doors[d.room]||[]).push({x:d.at[0],y:d.at[1],n:ix[d.node]});
   const rooms={};for(const r of P.rooms)rooms[r.id]=r;
   G={nodes:P.nodes,links:P.links,doors:P.doors,at,D,nx,kind,seg:links,door:doors,rooms};cache.set(P,G);return G}
-const cost=k=>k==='ladder'?1/SN.tune.ladder:1;
+/* halls and stairs are for hurrying, ladders are not: how much longer a unit takes than on a room's floor */
+const cost=k=>k==='ladder'?1/SN.tune.ladder:k==='hall'?1/SN.tune.hall:1;
 
 const room=(P,x,y)=>{for(const r of P.rooms)if(x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h)return r.id;return'hall'};
 const def=(P,id)=>plan(P).rooms[id]||null;
@@ -24,7 +25,7 @@ const def=(P,id)=>plan(P).rooms[id]||null;
 function onLink(G,x,y){let best=null,bd=Infinity;
   for(const s of G.seg){const[ax,ay]=G.at[s.a],[bx,by]=G.at[s.b],l=(bx-ax)**2+(by-ay)**2,t=l?SN.clamp(((x-ax)*(bx-ax)+(y-ay)*(by-ay))/l,0,1):0,px=ax+(bx-ax)*t,py=ay+(by-ay)*t,d=hyp(px-x,py-y);
     if(d<bd-1e-6){bd=d;best={x:px,y:py,s}}}
-  if(!best&&G.at.length)best={x:G.at[0][0],y:G.at[0][1],s:{a:0,b:0,kind:null}};
+  if(!best&&G.at.length)best={x:G.at[0][0],y:G.at[0][1],s:{a:0,b:0,kind:'hall'}};
   return best}
 /* ways from a point into the network: through each door, or along the link it stands on */
 function ways(G,p,rm){const d=G.door[rm];
@@ -33,7 +34,8 @@ function ways(G,p,rm){const d=G.door[rm];
   const c=hyp(o.x-p.x,o.y-p.y),via=c>3?o:null;
   return[...new Set([o.s.a,o.s.b])].map(n=>({n,c:c+hyp(G.at[n][0]-o.x,G.at[n][1]-o.y)*cost(o.s.kind),via,kind:o.s.kind,s:o.s}))}
 
-/* the way from a to b as points to walk through; `link` says how the last leg to that point is walked */
+/* the way from a to b as points to walk through; `link` says how the last leg to that point is walked:
+   'hall', 'ladder', or nothing inside a room */
 function route(P,a,b){const G=plan(P),ra=room(P,a.x,a.y),rb=room(P,b.x,b.y),end={x:b.x,y:b.y};
   if(ra===rb&&G.door[ra])return[end];
   const A=ways(G,a,ra),B=ways(G,b,rb);let best=null,bc=Infinity;

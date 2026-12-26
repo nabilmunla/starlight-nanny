@@ -13,7 +13,8 @@
    What a mechanic can put on the bars without knowing this file:
      S.card={icon,items:[{icon,got:0|1|2,n}]}   an errand or recipe card at the lower right (null = none).
                                                 got 2 done, 1 in hand, 0 to do. SN.sim.recipe is asked by itself
-     S.cosy={have,need}, S.noise=0..100         a gauge under the top bar
+     SN.sim.list(S)                             the same place: [{icon,done}]
+     S.cosy={have,need}, S.noise=0..100, S.m.inspect.card   a gauge under the top bar
    Tips (help.<id>) come up when what they are about is on screen: see WHEN. */
 (function(SN){'use strict';
 const $=id=>document.getElementById(id),K=SN.kit,{lin,rad,path,rr,el:oval,soft,grain,inside}=K,al=SN.alpha,dk=SN.dk,lt=SN.lt,T=SN.t,clamp=SN.clamp;
@@ -139,17 +140,24 @@ function tickets(S){const q=S.q,n=q.length,fit=n>room?room-1:n;
 function carry(S){const c=S.n.carry,k=c?c.k+c.n+(c.recipe||'')+(c.list||[]).map(f=>f.k||f).join():'';if(!set('carry',k))return;
   handX.clearRect(0,0,50,50);handN.hidden=!c||c.n<2;if(!c)return;handN.textContent=c.n;handX.save();handX.translate(25,28);handX.scale(1.3,1.3);SN.items.held(handX,c,0,0);handX.restore();hand.classList.remove('pop');void hand.offsetWidth;hand.classList.add('pop')}
 
+const clean=e=>e.replaceChildren(...e.querySelectorAll('.skin'));   // everything but the paper
 function ing(name,got,px=24){const d=el('div','ing'+(got?'':' no'));d.append(icon(name,px));if(got===2)d.append(icon('check',15));return d}
-function aim(S){let card=S.card;const g=S.goal,r=!card&&S.phase==='day'&&SN.sim.recipe&&SN.sim.recipe(S);if(r)card={icon:r.id,items:r.state==='need'?r.need.map(n=>({icon:n.k,got:n.got})):[],r:r.state};
-  if(card){const k='c'+card.icon+(card.r||'')+(card.items||[]).map(i=>i.icon+(i.got|0)+(i.n||'')).join();if(!set('aim',k))return;goal.replaceChildren(...goal.querySelectorAll('.skin'));goal.append(icon(card.icon||'letter',30));for(const i of(card.items||[]).slice(0,3))goal.append(ing(i.icon,i.got|0,card.items.length>2?21:24));return}
+function aim(S){let card=S.card;const todo=!card&&S.phase==='day'&&SN.sim.list&&SN.sim.list(S);
+  /* errands, costumes, bags: what to look for, with ticks; two rows when there are many */
+  if(todo&&todo.length){const k='l'+todo.map(i=>i.icon+(i.done?1:0)).join();if(!set('aim',k))return;clean(goal);goal.hidden=false;goal.classList.toggle('two',todo.length>3);const l=todo.length>6?todo.filter(i=>!i.done).concat(todo.filter(i=>i.done)).slice(0,6):todo;for(const i of l){const d=ing(i.icon,i.done?2:1,todo.length>3?21:25);if(i.done)d.classList.add('ok');goal.append(d)}return}
+  goal.classList.remove('two');const g=S.goal,r=!card&&S.phase==='day'&&SN.sim.recipe&&SN.sim.recipe(S);if(r)card={icon:r.id,items:r.state==='need'?r.need.map(n=>({icon:n.k,got:n.got})):[],r:r.state};
+  if(card){const k='c'+card.icon+(card.r||'')+(card.items||[]).map(i=>i.icon+(i.got|0)+(i.n||'')).join();if(!set('aim',k))return;clean(goal);goal.append(icon(card.icon||'letter',30));for(const i of(card.items||[]).slice(0,3))goal.append(ing(i.icon,i.got|0,card.items.length>2?21:24));return}
   if(!g.k){if(set('aim','-'))goal.hidden=true;return}
-  const max=g.max||g.n===0,have=Math.floor(g.have||0),txt=max?g.n?have+'/'+g.n:'':Math.min(have,g.n)+'/'+g.n;if(!set('aim',g.k+txt+g.ok))return;
-  goal.hidden=false;goal.replaceChildren(...goal.querySelectorAll('.skin'));goal.append(icon(max&&!g.ok?'heartOff':'heart',30));if(max?g.ok&&!g.n:g.ok)goal.append(icon('check',22));else if(txt)el('span','',goal,txt)}
+  const max=g.max||g.n===0,have=Math.floor(g.have||0),txt=max?g.n&&g.ok?have+'/'+g.n:'':Math.min(have,g.n)+'/'+g.n;if(!set('aim',g.k+txt+g.ok))return;
+  goal.hidden=false;clean(goal);goal.append(icon(max&&!g.ok?'heartOff':'heart',30));if(max?g.ok&&!g.n:g.ok)goal.append(icon('check',22));else if(txt)el('span','',goal,txt)}
 goal.addEventListener('click',()=>{const k=S0&&'day.'+S0.id+'.heart';if(k&&SN.has(k))note({icon:'heart',text:T('ui.goal.is',{x:T(k)}),sec:3.4})});
 
-function gauges(S){const loud=S.noise!=null,c=!loud&&S.cosy;if(!loud&&!c){if(set('gauge',''))gauge.hidden=true;return}
+function gauges(S){const v=S.m.inspect&&S.m.inspect.card;
+  /* the inspection: who is coming, to which room, and how soon */
+  if(v){const k='v'+v.room+Math.ceil(v.t/v.d*40);if(!set('gauge',k))return;if(set('gkind','v'+v.room)){clean(gauge);gauge.append(icon('inspect',26),icon('room:'+v.room,30));gauge.bar=el('i','',gauge)}gauge.hidden=false;gauge.classList.toggle('loud',v.t<4);gauge.bar.style.setProperty('--p',clamp(v.t/v.d,0,1).toFixed(2));return}
+const loud=S.noise!=null,c=!loud&&S.cosy;if(!loud&&!c){if(set('gauge',''))gauge.hidden=true;return}
   const p=loud?S.noise/100:c.have/Math.max(1,c.need),k=(loud?'n':'c')+Math.round(p*50)+(c?c.have:'');if(!set('gauge',k))return;
-  if(set('gkind',loud?'n':'c')){gauge.replaceChildren(...gauge.querySelectorAll('.skin'));gauge.append(icon(loud?'shh':'cushion',24));gauge.bar=el('i','',gauge);gauge.num=el('span','',gauge)}
+  if(set('gkind',loud?'n':'c')){clean(gauge);gauge.append(icon(loud?'shh':'cushion',24));gauge.bar=el('i','',gauge);gauge.num=el('span','',gauge)}
   gauge.hidden=false;gauge.bar.style.setProperty('--p',clamp(p,0,1).toFixed(2));gauge.num.textContent=c?c.have+'/'+c.need:'';gauge.num.hidden=!c;gauge.classList.toggle('loud',loud&&p>.7)}
 
 /* ================= words in the field ================= */
@@ -164,9 +172,10 @@ function speak(b,dt){if(b.t<=0)return;b.t-=dt;if(b.t<=0){b.o.hidden=true;return}
   const p=b.npc;if(p)place(b,sx(p.x),sy(p.y-(p.asleep||p.bed?26:H(p.who||S0.who))-(p.bubble?34:3)));else place(b,sx(b.X),sy(b.Y))}
 
 const chain=el('div','fly',over);chain.id='chain';chain.hidden=true;const chainD=el('div','',chain);chainD.append(icon('note',17));const chainN=el('span','',chainD);
-function ribbon(S){const n=S.chain.n;if(n<3||S.phase!=='day'){if(set('chain',0))chain.hidden=true;return}
+function ribbon(S){const n=S.chain.n;if(n<3||S.phase!=='day'||S.m.hour){if(set('chain',0))chain.hidden=true;return}
   if(set('chain',n)){chain.hidden=false;chainN.textContent=n;chain.classList.toggle('big',n>=16);chainD.classList.remove('pop');void chainD.offsetWidth;chainD.classList.add('pop')}
-  const x=Math.round(Math.min(sx(S.n.x+9),V().vw-54)),y=Math.round(sy(S.n.y-H(S.who))-15);chain.style.transform=`translate3d(${x}px,${y}px,0)`}
+  /* beside her, never over the kerchief; on the other side when the wall is near */
+  const r=sx(S.n.x+17),x=Math.round(r+52>V().vw?sx(S.n.x-17)-50:r),y=Math.round(sy(S.n.y-H(S.who)*.5)-12);chain.style.transform=`translate3d(${x}px,${y}px,0)`}
 
 /* ================= the pointing hand ================= */
 const finger=el('div','fly',over);finger.id='hand';finger.hidden=true;finger.append(icon('finger',58));
@@ -200,7 +209,7 @@ const WHEN={
   trash:S=>S.t>9&&has(S,'trash'), coffee:S=>S.t>20&&(st(S,'coffee')||{}).state==='done', dinner:S=>!!(st(S,'table')||{}).bubble, burn:S=>(st(S,'stove')||{}).state==='done',
   pap:S=>S.pops.some(p=>p.k==='pap'), bored:S=>need(S,'bored'), tantrum:S=>need(S,'tantrum'), bowl:S=>dirty(S,'bowl'), perch:S=>dirty(S,'perch'), vase:S=>S.npc.some(p=>p.who==='baron'&&p.instant),
   dust:S=>has(S,'dust')||dirty(S,'vanity')||dirty(S,'tub'), rain:S=>S.rain>0, dark:S=>S.dark>.3, lantern:S=>S.dark>.3, lullaby:()=>false, flip:()=>false, seek:()=>false, cosy:S=>!!S.cosy, quiet:S=>S.noise!=null,
-  gull:S=>S.npc.some(p=>p.who==='bosun'), robot:S=>S.npc.some(p=>p.who==='robot'), hen:S=>S.npc.some(p=>/^hen/.test(p.who)), helper:S=>S.npc.some(p=>p.offer), swell:S=>Math.abs(S.tilt)>.2 };
+  gull:S=>S.npc.some(p=>p.who==='bosun'), robot:S=>S.npc.some(p=>p.who==='robot'), hen:S=>S.npc.some(p=>/^hen/.test(p.who)), mug:S=>!!S.m.hour&&S.m.hour.stage==='mug', quiethour:S=>!!S.m.hour, inspect:S=>!!(S.m.inspect&&S.m.inspect.card), helper:S=>S.npc.some(p=>p.offer), swell:S=>Math.abs(S.tilt)>.2 };
 const SIGN={tap:'finger',queue:'blocks',swipe:'hand',unqueue:'question',bedtime:'sleep',laundry:'washer',chain:'note',shine:'star',coco:'baby',lullaby:'moon',feet:'doormat',trash:'bin',coffee:'coffee',dinner:'soup',burn:'burnt',pap:'photographer',bored:'bored',tantrum:'angry',bowl:'bowl',vase:'vase',night:'cat',dust:'duster',perch:'parrot',inspect:'inspect',disguise:'disguise',onair:'onair',ladder:'arrow',swell:'swell',gull:'gull',line:'line',rain:'rain',helper:'hand',seek:'eye',cake:'cake',deco:'garland',peek:'eye',dark:'candle',lantern:'lantern',cosy:'cushion',robot:'robot',peace:'panel',gloria:'crown',hide:'curtain',flip:'pancakes',crooked:'cushion',fuse:'fuse',party:'lamp',tea:'tea',stop:'whistle',moustache:'mous2',quiet:'shh',errand:'pies',apple:'apple',jam:'jam',hen:'hen',washtub:'washtub',frost:'cold',door:'doorbell',table:'dumpling',hunt:'crown',fire:'fire',pack:'suitcase',tree:'tree',jars:'jars',salad:'salad',midnight:'clock',quiethour:'shh',mug:'mug'};
 /* three things lying close enough for one stroke of the finger */
 function row(S){let best=null,bs=1e9;const l=S.items.filter(i=>!S.q.includes(i));for(const a of l){const near=l.filter(b=>b.room===a.room).sort((p,q)=>Math.hypot(p.x-a.x,p.y-a.y)-Math.hypot(q.x-a.x,q.y-a.y)).slice(0,3);if(near.length<2)continue;
@@ -234,7 +243,7 @@ SN.hud={sign:SIGN,
   touched(swept){this.first=false;if(swept){G.swiped=true;G.path=null;if(slip&&slip.key==='swipe')slipT=Math.min(slipT,.8)}},
   note,
   update(S,dt=0){if(!on)return;if(S!==S0)this.reset(S);
-    const bed=S.phase==='bed'||S.phase==='evening',kids=bed?S.npc.filter(p=>SN.sim.isKid(p)&&!p.asleep).length:S.left;
+    const bed=(S.phase==='bed'||S.phase==='evening')&&!!S.spec.bed,kids=bed?S.npc.filter(p=>SN.sim.isKid(p)&&!p.asleep).length:S.left;
     if(set('mode',bed)){broom.replaceChildren(icon(bed?'sleep':'broom',30))}
     if(set('left',kids)){leftN.textContent=kids;bump(left)}
     if(set('coins',S.coins)){coinN.textContent=S.coins;bump(purse)}

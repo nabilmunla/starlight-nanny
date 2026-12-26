@@ -148,8 +148,8 @@ function unlit(x,S,clock){const P=S.P,A=P.art,V=SN.view,l=Math.max(-40,-V.ox/V.k
   if(A.over)A.over(x,S,clock);
   for(const t of S.items)if(flat(t)&&t.ring>0&&t.ring<1)clockFor(x,S,t,t.x,t.y-26);
   for(let i=0;i<n;i++){const t=list[i];if(t.paint||t===S.n)continue;
-    if(t.bubble){const d=t.type==='station'?P.stations[t.id].bub:null,bx=SN.clamp(t.x+(d?d[0]:0),l,r),by=t.y+(d?d[1]:-H(t.who||'dasha')-15);bopt.ring=t.ring||0;bopt.col=t.ringCol||null;bopt.shape=t.shape||null;bopt.clock=clock;dodge(S,t,bx,by);x.save();x.translate(SN.clamp(bx+off[0],l,r),by+off[1]);x.scale(BK,BK);SN.items.bubble(x,0,0,t.bubble,bopt);x.restore()}
-    else if(t.ring>0&&t.ring<1){if(t.type==='station'){const d=P.stations[t.id];clockFor(x,S,t,t.x+d.hit[0],t.y+d.hit[1]-(d.size?d.size[1]*.5:14)-8)}else clockFor(x,S,t,t.x,t.y-(t.who?H(t.who)+10:26))}}
+    if(t.bubble){const d=t.type==='station'?P.stations[t.id].bub:null,bx=SN.clamp(t.x+(d?d[0]:0),l,r),by=t.y+(d?d[1]:t.type==='pop'?(t.who||t.k==='pap'?-46:-34):-H(t.who||'dasha')-15);bopt.ring=t.ring||0;bopt.col=t.ringCol||null;bopt.shape=t.shape||null;bopt.clock=clock;dodge(S,t,bx,by);x.save();x.translate(SN.clamp(bx+off[0],l,r),by+off[1]);x.scale(BK,BK);SN.items.bubble(x,0,0,t.bubble,bopt);x.restore()}
+    else if(t.ring>0&&t.ring<1){if(t.type==='station'){const d=P.stations[t.id];clockFor(x,S,t,t.x+d.hit[0],t.y+d.hit[1]-(d.size?d.size[1]*.5:14)-8)}else clockFor(x,S,t,t.x,t.y-(t.type==='pop'?44:t.who?H(t.who)+10:26))}}
   for(let i=S.q.length-1;i>=0;i--){const t=S.q[i];if(!i&&S.n.job&&S.n.job.thing===t)continue;markAt(S,t);   // at work the dial says it
     SN.put(x,badge(i+1,i===0),spot[0],spot[1]+(i?0:Math.sin(clock*4)*.8))}}
 

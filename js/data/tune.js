@@ -3,10 +3,14 @@
 (function(SN){'use strict';
 SN.tune={
   /* Dasha */
-  walk:112, shoes:12, ladder:.7,            // units a second, per level; ladders are slower
+  walk:165, shoes:12, ladder:.8, hall:1.4,  // units a second, per level; ladders are slower, stairs and halls quicker
+  run:{k:1.35, far:90, queue:3},             // she runs when the way is longer than this, or so many things are waiting
+  reach:[7,4],                              // she stops this much short of a mess, of a station
+  near:{r:46, most:2, k:.7},                // one tap also does so many of the same kind this close by, each in this share of its time
+  sweep:17,                                 // and what lies this close to her feet on the way
   coffee:{sec:9, beans:3, k:1.45, refill:22},
   mop:.15, wash:.2, cook:.2,                // shorter by this share per level
-  cap:{clothes:[4,2], trash:[3,1], food:[3,1]}, // in one go, more per basket level
+  cap:{clothes:[6,2], trash:[5,1], food:[3,1]}, // in one go, more per basket level
   queue:10, doubleTap:.28,                  // a second tap this soon is a slip of the thumb, not "cancel"
   waitFor:1.5,                              // a machine that needs less than this is worth standing at
 
@@ -16,8 +20,9 @@ SN.tune={
   day:15, star:20, heart:10,
 
   /* trouble */
-  lull:1,                                   // nothing to do for this long: the next trouble comes now
-  fast:2.5,                                 // and if there is none: machines and eaters hurry up, nobody watches a dryer
+  flow:{keep:3, soon:.7},                   // fewer open messes than this: the next one is on its way
+  lull:.6,                                  // nothing to do for this long: the next trouble comes now
+  fast:4,                                   // and if there is none: machines and eaters hurry up, nobody watches a dryer
   mess:14, needs:[2,3],                     // open at once; needs in chapter 1 and later
   busy:{rooms:3, share:.75, close:.6},      // so many rooms get most of the mess; and it is mostly made by whoever is near Dasha
   lateWash:2,                               // the last so many messes of a day are not clothes
@@ -42,7 +47,7 @@ SN.tune={
   bark:{gap:9, idle:15, show:2.6},
 
   /* people: steps a second; heights are only for tests without a screen, on screen SN.cast.H is asked */
-  sp:{dasha:112,gloria:32,rex:36,max:44,ruby:46,coco:17,biscuit:62,baron:30,cameraman:28,editor:30,robot:30},
+  sp:{dasha:150,gloria:32,rex:36,max:44,ruby:46,coco:17,biscuit:62,baron:30,cameraman:28,editor:30,robot:30},
   H:{dasha:58,gloria:62,rex:66,max:44,ruby:40,coco:24,tim:68,violetta:66,zoya:50,captain:60,raisa:62,cameraman:60,editor:60,biscuit:26,baron:22,oscar:18,bosun:20,robot:10},
   /* who leaves what behind: trouble comes from somebody, not from the ceiling */
   makes:{toys:['max','ruby'],ball:['max','biscuit'],clothes:['gloria','ruby','max'],puddle:['max','biscuit'],mud:['rex','biscuit'],trash:['rex','cameraman'],cable:['cameraman'],sand:['max','biscuit','ruby'],vanity:['gloria'],tub:['gloria']}

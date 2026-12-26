@@ -128,12 +128,13 @@ function actionable(S){if(S.n.job||(S.q.length&&!S.n.idle)||(S.n.carry&&!S.n.idl
   for(const id in S.st)if(S.st[id].dirty||S.st[id].bubble)return true;
   return false}
 function director(S,dt){
+  if(S.toSpawn>0&&open(S)<T.flow.keep)S.nextSpawn=Math.min(S.nextSpawn,T.flow.soon);     // a quick pair of hands is never left without work
   if(S.toSpawn>0&&(S.nextSpawn-=dt)<=0)S.nextSpawn=open(S)<T.mess&&mess(S)?S.spec.spawn.every*(.8+S.rnd()*.4):1;
   if(S.wait.length&&(S.waitT=(S.waitT||0)-dt)<=0){S.waitT=.5;if(open(S)<T.mess){const w=S.wait.shift();if(!spawn(S,w.k,w.o))S.wait.push(w)}}
   for(const e of S.events)if(S.t>=e.at){tell(S,'event',e.e);e.at=e.e.every?S.t+e.e.every:Infinity}
   if(!S.left||actionable(S)){S.lull=0;S.fast=1;return}
   if((S.lull+=dt)<T.lull)return;
-  if(hurry(S)){S.lull=-1.5;S.fast=1}else{S.lull=T.lull;S.fast=T.fast}}
+  if(hurry(S)){S.lull=-1;S.fast=1}else{S.lull=T.lull;S.fast=T.fast}}
 function hurry(S){
   if(S.wait.length){const w=S.wait.shift();if(!spawn(S,w.k,Object.assign({},w.o,{force:1})))spawn(S,'toys',{force:1});return true}
   const l=shuffle(S,S.on.filter(m=>m.hurry));if(S.toSpawn>0)l.splice(Math.floor(S.rnd()*(l.length+1)),0,null);
@@ -203,11 +204,13 @@ function stand(S,b,th){
   if(th.x+s*WIDE<lo||th.x+s*WIDE>hi)s=-s;
   return{x:th.x+s*WIDE,y:th.y+1}}
 const alive=(S,th)=>th.type==='item'?S.items.includes(th):th.type==='npc'?S.npc.includes(th)&&!!(th.need||th.offer):th.type==='pop'?S.pops.includes(th):true;
-const speed=(S,b)=>b===S.n?((S.spec.walk||T.walk)+T.shoes*level(S,'shoes'))*(b.boost>0?T.coffee.k:1)*(b.spring>0?T.chain.springK:1)*b.pace:(b.run||b.sp)*b.pace;
+/* she walks from toy to toy, and runs when the way is long or the list is */
+const hurries=(S,b)=>b.path.length>0&&!S.spec.walk&&(S.q.length>=T.run.queue||b.far>T.run.far);
+const speed=(S,b)=>b===S.n?((S.spec.walk||T.walk)+T.shoes*level(S,'shoes'))*(b.hurry?T.run.k:1)*(b.boost>0?T.coffee.k:1)*(b.spring>0?T.chain.springK:1)*b.pace:(b.run||b.sp)*b.pace;
 function walk(b,sp,dt){let d=sp*dt,went=0;b.climb=0;
-  while(d>1e-9&&b.path.length){const q=b.path[0],k=q.link==='ladder'?T.ladder:1,dx=q.x-b.x,dy=q.y-b.y,m=hyp(dx,dy),can=d*k;if(Math.abs(dx)>1)b.dir=dx>0?1:-1;if(k<1)b.climb=1;
+  while(d>1e-9&&b.path.length){const q=b.path[0],k=q.link==='ladder'?T.ladder:q.link==='hall'?T.hall:1,dx=q.x-b.x,dy=q.y-b.y,m=hyp(dx,dy),can=d*k;if(Math.abs(dx)>1)b.dir=dx>0?1:-1;if(q.link==='ladder')b.climb=1;
     if(m<=can){b.x=q.x;b.y=q.y;b.path.shift();d-=m/k;went+=m}else{b.x+=dx/m*can;b.y+=dy/m*can;went+=can;d=0}}
-  b.mv=b.path.length||went>.01?1:0;b.ph+=went/7}
+  b.mv=b.path.length||went>.01?1:0;b.ph+=went/(b.hurry?9:7)}
 
 /* a mess that can be done with empty hands and leaves them empty */
 const plain=th=>th.type==='item'?!(SN.itemKinds[th.k]||{}).take:th.type==='station'?!!th.dirty:th.type==='npc'?!th.hands&&th.need!=='bed':false;
@@ -221,29 +224,49 @@ function meanwhile(S,b,q){const t=ready(q[0]);if(t===Infinity||q.length<2||act(S
   if(t-eta>3&&q[1]!==q[0]&&alive(S,q[1])&&Array.isArray(act(S,b.who||S.who,q[1]))){q.push(q.shift());return true}
   return false}
 
+/* ---------- a generous pair of hands: walking is not the game ----------
+   stretch   she stops as soon as she can reach, not when her toes touch the mark
+   neighbour one tap does the mess and up to two of the same kind beside it, in one stop
+   sweep     what lies on her way is picked up without stopping: more of what she carries, and with
+             empty hands anything a foot can push together. Not where somebody sleeps: there every noise is chosen */
+const hush=S=>!!S.m.quiet;
+function stretch(S,b,th){let d=0,x=b.x,y=b.y;for(const p of b.path){d+=hyp(p.x-x,p.y-y);x=p.x;y=p.y}b.far=d;
+  const l=b.path,e=l[l.length-1],o=l[l.length-2]||b,m=e?hyp(e.x-o.x,e.y-o.y):0,r=th.type==='item'?T.reach[0]:T.reach[1];if(!e||e.link||m<1)return;
+  if(m<=r){if(l.length<2){l.length=0}return}e.x-=(e.x-o.x)/m*r;e.y-=(e.y-o.y)/m*r}
+const loose=(S,i)=>!i.free&&!i.roll&&!(i.type!=='item')&&!S.npc.some(p=>p.job&&p.job.thing===i);
+function neighbour(S,th,q){if(hush(S)||q.length>=T.queue||(q[0]&&q[0].type==='npc'))return null;const n=th.by===S.n?th.turn+1:1;if(n>T.near.most)return null;
+  const d=SN.itemKinds[th.k]||{},from=n>1?th.from:th;if(!d.near&&!d.take)return null;
+  if(d.take){if(!cap(S,d.take))return null;let k=(S.n.carry?S.n.carry.n:0)+1;for(const o of q)if(o.type==='item'&&(SN.itemKinds[o.k]||{}).take===d.take)k++;if(k>=cap(S,d.take))return null}
+  let best=null,bd=T.near.r;for(const i of S.items){if(i===th||i.k!==th.k||i.room!==th.room||!loose(S,i)||q.includes(i))continue;const e=hyp(i.x-from.x,i.y-from.y);if(e<bd){bd=e;best=i}}
+  if(best){best.by=S.n;best.turn=n;best.from=from;best.tapAt=-9}return best}
+function sweep(S,b,to){if(hush(S)||S.phase!=='day'||S.who!=='dasha')return;const C=b.carry;
+  for(const i of S.items){if(i===to||Math.abs(i.x-b.x)>T.sweep||Math.abs(i.y-b.y)>T.sweep||!loose(S,i))continue;const d=SN.itemKinds[i.k]||{};
+    if(C?!(d.take===C.k&&C.n<cap(S,C.k)):!d.pass)continue;const a=act(S,S.who,i);if(!Array.isArray(a))continue;a[1]();E('sweep',S,{thing:i});return}}
+
 /* one step of body b with its list q */
 function work(S,b,q,dt){const me=b===S.n,who=b.who||S.who;
   if(b.job){const j=b.job,th=j.thing;j.t+=dt;if(th.type!=='npc')th.ring=SN.clamp(j.t/j.sec,0,1);
     if(j.t<j.sec)return;
     b.job=null;b.cur=null;b.anim='idle';if(th.type!=='npc')th.ring=0;q.shift();
-    if(alive(S,th)){j.fn();if(me&&S.chain.n)S.chain.gap=Math.min(S.chain.gap,Math.max(0,gap(S)-T.chain.keep))}
+    if(alive(S,th)){const near=me&&th.type==='item'?neighbour(S,th,q):null;j.fn();if(me&&S.chain.n)S.chain.gap=Math.min(S.chain.gap,Math.max(0,gap(S)-T.chain.keep));if(near&&!alive(S,th))q.unshift(near)}
     return}
   while(q.length&&!alive(S,q[0])){q.shift();b.cur=null;b.path=[]}
   const th=q[0];
   if(!th){b.cur=null;walk(b,speed(S,b),dt);b.anim=pose(b);return}
   if(b.cur!==th||hyp(b.cx-th.x,b.cy-th.y)>6){
     if(meanwhile(S,b,q)){b.cur=null;return work(S,b,q,dt)}
-    b.cur=th;b.cx=th.x;b.cy=th.y;b.idle=0;b.path=W.route(S.P,b,stand(S,b,th))}
-  walk(b,speed(S,b),dt);b.anim=pose(b);
+    b.cur=th;b.cx=th.x;b.cy=th.y;b.idle=0;b.path=W.route(S.P,b,stand(S,b,th));if(me)stretch(S,b,th)}
+  if(me)b.hurry=hurries(S,b);
+  walk(b,speed(S,b),dt);b.anim=pose(b);if(me&&b.path.length)sweep(S,b,th);
   if(b.path.length)return;
   const a=act(S,who,th);
-  if(Array.isArray(a)){b.idle=0;b.job={thing:th,sec:a[0]/(b.hand||1),t:0,fn:a[1],anim:a[2]||'kneel'};b.anim=b.job.anim;b.mv=0;
+  if(Array.isArray(a)){b.idle=0;b.job={thing:th,sec:a[0]/(b.hand||1)*(me&&th.by===S.n?T.near.k:1),t:0,fn:a[1],anim:a[2]||'kneel'};b.anim=b.job.anim;b.mv=0;
     if(Math.abs(th.x-b.x)>2)b.dir=th.x>b.x?1:-1;E('start',S,{thing:th,sec:b.job.sec,who});return}
   if(a==='wait'&&ready(th)<Infinity){if(!b.idle){b.idle=1;E('wait',S,{thing:th})}
     if((b.look=(b.look||0)-dt)<=0){b.look=.25;if(meanwhile(S,b,q)){b.cur=null;b.idle=0}}
     return}
   q.shift();b.cur=null;if(a&&me)refuse(S,a,th)}
-const pose=b=>b.mv?b.climb?'climb':b.carry?'carry':b.run>70?'run':'walk':b.pose||'idle';
+const pose=b=>b.mv?b.climb?'climb':b.carry?'carry':b.run>70||b.hurry?'run':'walk':b.pose||'idle';
 /* say.<why>; until the words have a line of their own for it, the nearest one that exists */
 const LIKE={washfirst:'full',needstove:'full',many:'busy',needbear:'later',needfood:'nofood',nothungry:'nofood'};
 function refuse(S,why,th){while(why&&!SN.has('say.'+why))why=LIKE[why]||(why==='nothing'?null:'nothing');why=why||'nothing';E('refuse',S,{why,thing:th});if(why==='full')bark(S,'fullhands')}
@@ -339,7 +362,7 @@ function evening(S){const sp=S.spec;goal(S,1);
   S.n.boost=0;S.chain.gap=0;
   for(const p of S.npc)if(p.busy==='listen'){p.busy=null;p.pose=null;p.mood=null}
   tell(S,'evening');E('evening',S);
-  if(sp.mini)show(S,'mini',sp.mini.id||sp.mini,r=>{S.stats.mini=r&&r.score})}
+  if(sp.mini)show(S,'mini',sp.mini.id||sp.mini,r=>{S.stats.mini=r&&r.score;if((sp.mini.id||sp.mini)==='seek')pay(S,Math.round((r&&r.score||0)*8))},sp.mini.opts)}
 function dusk(S,dt){S.eve+=dt;S.tod=Math.max(S.tod,SN.lerp(S.dusk,1,SN.ease.io(SN.clamp(S.eve/T.bed.dusk,0,1))));
   if(S.eve>=T.bed.dusk){S.tod=1;S.phase='bed';S.still=0;tell(S,'bedtime');bark(S,'bedtime')}}
 /* the night ends when every mechanic lets it, after two seconds of nothing */
@@ -353,7 +376,8 @@ function show(S,ev,id,done,opts){S.held++;let over=false;const fin=r=>{if(over)r
 /* ---------- the day's small goal and the result ---------- */
 function goal(S,end){const g=S.goal;if(!g.k)return;g.have=S.stats[g.k]||0;const max=g.max||g.n===0,ok=max?g.have<=g.n:g.have>=g.n;
   if(ok&&!g.ok&&!max)E('goal',S);g.ok=ok;if(end)g.end=1}
-function result(S){const star=!S.relaxed&&S.star?1:0,moon=S.relaxed&&S.star?1:0,heart=S.goal.k&&S.goal.ok?1:0;
+/* the heart of a lullaby is won after dark, so the goal is looked at once more */
+function result(S){goal(S,1);const star=!S.relaxed&&S.star?1:0,moon=S.relaxed&&S.star?1:0,heart=S.goal.k&&S.goal.ok?1:0;
   return{star,moon,heart,time:S.t,coins:S.coins,bonus:(S.fainted?0:T.day)+(star||moon?T.star:0)+(heart?T.heart:0),scan:S.scan,tree:S.got.tree||0,disguise:S.got.disguise||null,find:S.got.find||null,stats:S.stats,fainted:S.fainted}}
 
 /* ---------- talk ----------
@@ -375,14 +399,29 @@ function bark(S,on,who,force){if(S.held||(!force&&S.now-S.said<T.bark.gap))retur
 
 /* ---------- a sensible next step ----------
    For the pointing hand of the first days, for the test player and for posed pictures.
-   With something queued already, only what is certain to work after it. */
+   With something queued already it thinks on from the end of the list: what will be in her hands then? */
+function handsAfter(S){let H=S.n.carry;const Z=undefined;
+  for(const o of S.q){const k=H?H.k:null,d=o.type==='item'?SN.itemKinds[o.k]||{}:null;
+    if(d&&d.take){if(k&&k!==d.take)return Z;H={k:d.take,n:(H?H.n:0)+1,list:(H&&H.list||[]).concat(o.k)}}
+    else if(d||o.type==='station'&&o.dirty)continue;
+    else if(o.type==='npc'){if(o.need==='bored'||o.need==='cuddle'||o.need==='tantrum'||o.need==='dark'||o.need==='bed')continue;
+      if(o.need==='bottle'&&k==='bottle')H=null;else if(o.need==='nappy'&&!k)H={k:'trash',n:1,list:['nappy']};else return Z}
+    else if(o.type!=='station')return Z;
+    else if(o.k==='coffee')continue;
+    else if(k==='clothes'&&(o.k==='washer'||o.k==='washtub')||k==='trash'&&o.k==='bin'||k==='basket'&&!H.wet&&!H.stiff&&o.k==='wardrobe'||k==='glass'&&(o.k==='sink'||o.k==='dish')||k==='food'&&o.k==='stove'||k==='plates'&&o.k==='dish'||k==='dinner'&&o.k==='table')H=null;
+    else if(!k&&o.k==='dryer'&&o.state==='done')H={k:'basket',n:o.n,list:[]};
+    else if(!k&&o.k==='washer'&&o.state==='done'&&!st(S,'line'))continue;
+    else if(!k&&o.k==='warmer'&&o.state==='idle')continue;
+    else return Z}
+  return H}
+const wash=th=>th.k==='washer'||th.k==='dryer'||th.k==='line';
 function hint(S,skip){if(S.held||S.phase==='evening'||S.phase==='over')return null;
-  const C=S.n.carry,last=S.q[S.q.length-1],from=last||S.n;let best=null,bs=Infinity;
+  const own=S.n.carry,C=S.q.length?handsAfter(S):own;if(C===undefined)return null;
+  S.n.carry=C;try{return choose(S,skip,C)}finally{S.n.carry=own}}
+function choose(S,skip,C){const last=S.q[S.q.length-1],from=last||S.n;let best=null,bs=Infinity;
   const urgent=!C&&S.npc.some(p=>p.need&&p.hands);  // a hungry baby needs free hands, not a pile of shirts
   const more=k=>C&&C.k===k&&C.n<cap(S,k)&&S.items.some(i=>i.k===k&&!S.q.includes(i));
-  const try1=th=>{if(S.q.includes(th)||(skip&&skip.includes(th)))return;
-    if(last){if(!plain(last)&&!(last.type==='item'))return;if(foresee(S,th)||!(plain(th)||th.type==='item'))return;
-      const t=(SN.itemKinds[last.k]||{}).take;if(last.type==='item'&&t?th.k!==last.k:!plain(th))return}
+  const try1=th=>{if(S.q.includes(th)||(skip&&skip.includes(th))||wash(th)&&!C&&S.q.some(wash))return;
     if(th.wish==='scarf'&&!(C&&C.k==='scarf')||!Array.isArray(act(S,S.who,th)))return;
     let d=W.dist(S.P,from,stand(S,from,th));
     if(th.type==='npc'||th.type==='pop')d*=.5-.3*th.ring;
@@ -390,7 +429,7 @@ function hint(S,skip){if(S.held||S.phase==='evening'||S.phase==='over')return nu
     if(th.type==='item'&&!C&&!plain(th)&&S.items.some(i=>i.room===th.room&&plain(i)&&!i.free&&!S.q.includes(i)))d+=70;
     if(urgent&&th.type==='item'&&!plain(th))d+=150;
     if(th.type==='station'){if(th.k==='coffee'){if(S.n.boost>0||S.left<6||C)return;d+=30}
-      else if((th.k==='washer'&&more('clothes'))||(th.k==='bin'&&more('trash')))d+=250;
+      else if(((th.k==='washer'||th.k==='washtub')&&more('clothes'))||(th.k==='bin'&&more('trash')))d+=250;
       else if(th.warn||th.k==='warmer')d*=.3;else if(C&&!th.dirty)d*=.6}
     if(d<bs){bs=d;best=th}};
   for(const p of S.npc)if(p.need)try1(p);for(const p of S.pops)try1(p);

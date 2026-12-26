@@ -442,7 +442,7 @@ for(const k in M)M[k].n=line(M[k].n)[0];
 
 /* ---------- the player: one per engine ---------- */
 const MOOD={busy:0,coffee:0,tod:0,dark:0,cosy:null,asleep:0,layers:0,idle:0};
-const MIX={mansion:1.16,yacht:1.11,villa:1.33,train:1.19,granny:1.46,winter:1.2,night:1.32,title:1.19,finale:1.32,credits:1.19,tender:1.26,comic:1.16,sneaky:1.16,triumph:1.11,storm:0.91,hush:1.55,bridge:1.32}; /* piece loudness, measured by tests/audio.py */
+const MIX={mansion:1.16,yacht:1.11,villa:1.2,train:1.07,granny:1.46,winter:1.2,night:1.32,title:1.19,finale:1.25,credits:1.19,tender:1.34,comic:1.16,sneaky:1.16,triumph:1.11,storm:0.91,hush:1.55,bridge:1.32}; /* piece loudness, measured by tests/audio.py */
 class Player{
   constructor(E,o){this.E=E;this.mood=Object.assign({},MOOD);this.cur=null;this.old=[];this.name='none';this.tr=0;this.o=o||{};this.log=this.o.log?[]:null;this.sense=null}
   start(name,t,fade,o){const d=T[name],dk=this.E.deck(fade?0:1);if(d.mix)dk.mix=d.mix;const g=MIX[name]==null?1:MIX[name];dk.level=g;

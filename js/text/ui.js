@@ -124,6 +124,14 @@ SN.text({
 'ui.tue.where':['Где сегодня вторник?','Where is it Tuesday today?'],
 'ui.tue.best':['Рекорд: {n}','Best: {n}'],
 
+/* ---------- reasons that only some days need ---------- */
+'say.nothungry':['Коко пока не голодна.','Coco isn’t hungry yet.'],
+'say.many':['Десять дел. Больше не запомню.','Ten jobs. I can’t remember more.'],
+'say.linebusy':['На верёвке нет места.','No room on the line.'],
+'say.linefirst':['Мокрое. Сначала на верёвку.','Still wet. The line first.'],
+'say.thaw':['Замёрзло. Пусть оттает.','Frozen stiff. Let it thaw.'],
+'say.nowash':['Стирать пока нечего.','Nothing to wash yet.'],
+
 /* ---------- other ---------- */
 'ui.goal.done':['Есть! {x}','Done! {x}'],
 'ui.goal.is':['Маленькая цель: {x}','Today’s small goal: {x}'],
