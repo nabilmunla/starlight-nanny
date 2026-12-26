@@ -47,8 +47,8 @@ function paintLight(j,g){const p=j.p,l=p.light||{},x=j.map.getContext('2d'),y=j.
 function cropSteps(j){const p=j.p,b=p.back,base=SN.places[b.place],P=b.variant&&SN.places[b.place+'-'+b.variant]||base,A=P.art||base.art,z=b.zoom||2,q=j.q;
   const r={x:b.at[0]-(W/2+M)/z,y:b.at[1]-(H/2+M)/z,w:(W+2*M)/z,h:(H+2*M)/z},to=(x,s)=>x.setTransform(s*z,0,0,s*z,-r.x*s*z,-r.y*s*z);
   const st={},rooms={};for(const id in P.stations){const d=P.stations[id];st[id]=Object.assign({id,type:'station',k:d.kind,x:d.x,y:d.y,room:d.room,state:'idle',n:0,t:0,d:0,dirty:0,ring:0,bubble:null},b.st&&b.st[id])}for(const m of P.rooms)rooms[m.id]={n:0,shineAt:-99,warm:b.warm||0};
-  const S=j.S=Object.assign({id:'scene',still:1,P,t:9,tod:p.tod||0,phase:'day',rnd:SN.rng(1),n:{x:-900,y:0,dir:1,hidden:1},who:'dasha',q:[],items:[],npc:b.npc||[],pops:[],st,rooms,stats:{},m:{},dark:0,tilt:0,rain:0,spec:{x:{}},home:{},tools:{},vase:0},b.S),L=SN.light.at(S.tod);
-  let tmp,tx;const opt={variant:P.variant||null,rnd:SN.rng(P.base||P.id),low:0,area:r},hit=(m,g=6)=>m.x-g<r.x+r.w&&m.x+m.w+g>r.x&&m.y-g<r.y+r.h&&m.y+m.h+g>r.y,room=n=>P.rooms.find(m=>m.id===n);
+  const S=j.S=Object.assign({id:'still',still:1,P,t:9,tod:p.tod||0,phase:'day',rnd:SN.rng(1),n:{x:-900,y:0,dir:1,hidden:1},who:'dasha',q:[],items:[],npc:b.npc||[],pops:[],st,rooms,stats:{},m:{},dark:0,tilt:0,rain:0,spec:{x:{}},home:{},tools:{},vase:0},b.S),L=SN.light.at(S.tod);
+  let tmp,tx;const opt={variant:P.variant||null,rnd:SN.rng(P.base||P.id),low:0},hit=(m,g=6)=>m.x-g<r.x+r.w&&m.x+m.w+g>r.x&&m.y-g<r.y+r.h&&m.y+m.h+g>r.y,room=n=>P.rooms.find(m=>m.id===n);
   const seen=f=>{const m=room(f.name);return m?hit(m):f.name==='roof'?r.y<60:/^(street|garden)$/.test(f.name)?r.y+r.h>556:true};
   const S1=[()=>{tmp=canvas(j.base.width,j.base.height);tx=tmp.getContext('2d');to(tx,q)}];
   for(const f of (A.parts||[A.base]).filter(seen))S1.push(()=>{tx.save();f.call(A,tx,opt);tx.restore()});
@@ -72,7 +72,7 @@ const free=j=>{if(j)for(const k of['base','map','glow','over','front'])drop(j[k]
 const val=(v,T)=>typeof v==='function'?v(T):v,RAW={draw:1};
 function actor(x,c,T,p){if(c.when&&!c.when(T))return;const o={},t=T.t;for(const n in c)o[n]=RAW[n]?c[n]:val(c[n],T);
   let X=o.x,Y=o.y,k=o.k||2.2;const a=o.at||0,d=o.dur||1.4;
-  if(o.from){const u=T.calm?1:clamp((t-a)/d,0,1),e=o.ease?SN.ease[o.ease](u):u<.8?u*1.111:1-(1-u)*(1-u)*2.775;const F=o.from,D=Math.hypot(X-F[0],Y-F[1]);X=lerp(F[0],X,min(1,e));Y=lerp(F[1],Y,min(1,e));if(u<1&&t>=a){o.ph=D*min(1,e)/(7*k);o.anim=o.go||'walk';o.mv=1}else if(t<a&&o.before)o.anim=o.before}
+  if(o.from){const u=clamp(((T.calm?T.rest:t)-a)/d,0,1),e=o.ease?SN.ease[o.ease](u):u<.8?u*1.111:1-(1-u)*(1-u)*2.775;const F=o.from,D=Math.hypot(X-F[0],Y-F[1]);X=lerp(F[0],X,min(1,e));Y=lerp(F[1],Y,min(1,e));if(u<1&&t>=a){o.ph=D*min(1,e)/(7*k);o.anim=o.go||'walk';o.mv=1}else if(t<a&&o.before)o.anim=o.before}
   o.k=k;o.t=(o.t0||0)+(o.t==null?t+3:o.t);o.clock=o.t;if(o.talk==null&&T.line>=0&&T.who===(o.voice||c.who))o.talk=true;delete o.from;delete o.at;delete o.when;delete o.clip;
   x.save();if(c.clip){const q=val(c.clip,T);x.beginPath();x.rect(q[0],q[1],q[2],q[3]);x.clip()}if(o.a!=null)x.globalAlpha=o.a;if(o.rot){x.translate(X,Y);x.rotate(o.rot);x.translate(-X,-Y)}
   if(o.sx||o.sy){x.translate(X,Y);x.scale(o.sx||1,o.sy||1);x.translate(-X,-Y)}
@@ -111,7 +111,7 @@ const mote=()=>SN.spr('scene/mote',6,6,3,3,x=>{x.fillStyle=rad(x,0,0,3,[0,'#FFFD
 /* ================= time and words ================= */
 const PLAIN={letter:1,note:1,telegram:1},keyOf=(id,n)=>(/^m\d/.test(id)?'mem.':'scene.')+id+'.'+n;
 const spoken=s=>clamp(s.length*.05,.7,2.8);
-function clockOf(p,lines){const T={t:0,line:-1,n:0,said:lines.length===0,calm:!!SN.calm,who:null,starts:[],l:i=>T.starts[i]!=null&&T.t>=T.starts[i]?T.t-T.starts[i]:-1};let a=p.delay==null?.45:p.delay;
+function clockOf(p,lines){const T={t:0,line:-1,n:0,said:lines.length===0,calm:!!SN.calm,rest:p.still==null?99:p.still,who:null,starts:[],l:i=>T.starts[i]!=null&&T.t>=T.starts[i]?T.t-T.starts[i]:-1};let a=p.delay==null?.45:p.delay;
   for(const l of lines){T.starts.push(a);a+=spoken(l.text)+(p.gap||.5)}T.end=a;
   T.go=t=>{T.t=t;T.n=0;T.line=-1;T.who=null;for(let i=0;i<lines.length;i++)if(t>=T.starts[i]){T.n=i+1;if(t<T.starts[i]+spoken(lines[i].text)){T.line=i;T.who=lines[i].who}}T.said=T.n===lines.length&&T.line<0};
   T.rush=()=>{for(let i=0;i<T.starts.length;i++)if(T.starts[i]>T.t)T.starts[i]=T.t;T.end=T.t+.3};return T}

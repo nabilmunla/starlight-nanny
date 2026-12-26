@@ -6,7 +6,7 @@
    grass, well, coop, wood, swan. 1 = everything white, more falling quietly.
    fire: S.m.fire.cold 0..1 frosts the windows; a day without that mechanic has a warm oven all day.
 
-   What to look for: the forty buckets of the telegram (there are exactly forty, see PAILS), the height marks on
+   What to look for: the forty buckets of the telegram (there are exactly forty; the last one stands outside the gate, for whoever passes), the height marks on
    the parlour's door post, a dentist's chair that has retired together with its dentist, a cuckoo clock that is
    always wrong, felt boots on the oven, a swan that used to be a tyre. */
 (function(SN){'use strict';
@@ -155,7 +155,7 @@ function attic(x){const r=room('attic'),w=win('attic'),R=R0('at');
   /* the oil lamp: glass, wick, a shade of milk glass. It has never been late */
   contact(x,190,60.8,6,1.2,.35);path(x,'M185.6 60.6q-.6 -4.4 4.4 -4.4t4.4 4.4z','#7FA6A2','#4E6E6C',.5);rr(x,188,53.6,4,2.8,.6,'#D9BE7A','#8A6A3A',.4);path(x,'M187.6 53.6q-1.4 -4.4 1 -7.6v-4.4h2.8v4.4q2.4 3.2 1 7.6z','rgba(255,246,214,.75)','rgba(140,120,96,.7)',.4);path(x,'M190 53q-1.8 -2 0 -5q1.8 3 0 5z','#FFD98A');path(x,'M184 49.4q1 -6 3.6 -7h4.8q2.6 1 3.6 7z',lin(x,184,0,196,0,[0,'#F6E3B4'],[.4,'#FFFBEA'],[1,'#E3C48E']),'#A98A5E',.4);
   path(x,loftD(),null,dk(LOG2,.35),1);
-  for(const[a,b,k,q]of[[108,64.6,.62,1],[139.6,77,.7,0],[310,72,.8,3],[246,77.6,.66,2],[78,96,.95,3],[320,98,.95,0]])pail(x,a,b,k,q)}
+  for(const[a,b,k,q]of[[108,64.6,.62,1],[139.6,77,.7,0],[310,72,.8,3],[246,77.6,.66,2],[78,96,.95,3],[320,98,.95,0],[302,79,.72,1]])pail(x,a,b,k,q)}
 
 /* ================= parlour ================= */
 /* the carpet on the wall: it was meant for the floor, but who would step on such beauty */
@@ -218,7 +218,7 @@ function kitchen(x){const r=room('kitchen'),w=win('kitchen'),R=R0('ki');
   /* onions and garlic by the chimney, where it is dry */
   garlic(x,308.6,137,3,'#D9A25E',.82);garlic(x,331,118,5,'#EFE3D2',.8);
   ragrug(x,216,247,148,16,2);
-  for(const[a,b,k,q]of[[206.5,214,.9,0],[331.6,205.6,.8,1],[308,212,.86,3],[364.6,206,.7,2]])pail(x,a,b,k,q)}
+  for(const[a,b,k,q]of[[206.5,214,.9,0],[331.6,205.6,.8,1],[308,212,.86,3],[364.6,206,.7,2],[326,148.6,.55,1]])pail(x,a,b,k,q)}
 /* The white oven. Granny calls it "she". One body: mouth, hob with an iron door, chimney, and on top the
    warm shelf with a quilt, felt boots, and a baron who has requisitioned it */
 function ovenBody(x){const c=LIME,L=dk(c,.36);x.translate(-252,-206);contact(x,252,207,54,5,.5);
@@ -245,7 +245,7 @@ function ovenBody(x){const c=LIME,L=dk(c,.36);x.translate(-252,-206);contact(x,2
   /* oven fork, poker, a birch broom */
   for(const[a,b,z]of[[210.6,206,-.02],[207.4,206,.03]]){line(x,`M${a} ${b}L${a+z*60} 146`,dk('#A9764C',.35),1.9);line(x,`M${a} ${b}L${a+z*60} 146`,'#B98A5E',1.2)}path(x,'M209.6 147q-3.4 -1.4 -2.4 -5.4M209.4 147q3.4 -1.4 2.4 -5.4',null,'#4E4A56',1.2);
   /* on the warm shelf: quilt, pillow, felt boots */
-  K.cloth(x,211,130.4,39,7.4,{pattern:'patch',step:4.4,flare:.4,lw:.5,line:'#8A5A66',rnd:R0('ovq')});rr(x,238,125.6,12.4,6,2.8,lin(x,0,125,0,132,[0,'#fff'],[1,'#DDD3E4']),'#A892B0',.5);at(x,249,137,0,.0,()=>{});boots(x,205.6,137.4,.72,'#8E8A8E');
+  K.cloth(x,211,130.4,39,7.4,{pattern:'patch',step:4.4,flare:.4,lw:.5,line:'#8A5A66',rnd:R0('ovq')});rr(x,238,125.6,12.4,6,2.8,lin(x,0,125,0,132,[0,'#fff'],[1,'#DDD3E4']),'#A892B0',.5);boots(x,205.6,137.4,.72,'#8E8A8E');
   /* a string over the hob: mittens, somebody's sock */
   line(x,'M253 141Q262 146 272 141','#B59A6E',.6);for(const[a,c]of[[258,'#C4697A'],[263,'#C4697A'],[267.4,'#6F93A6']]){path(x,`M${a-1.7} 143.4h3.4v5.4q0 2.2 -1.8 2.2t-1.8 -2.2z`,lin(x,a-2,0,a+2,0,[0,lt(c,.25)],[1,dk(c,.12)]),dk(c,.45),.4);line(x,`M${a-1.6} 144.6h3.2`,'#F6E9D6',.7)}}
 
@@ -265,8 +265,7 @@ function veranda(x){const r=room('veranda'),R=R0('ve');
   garlic(x,49,287,6,'#C4503E',.62);
   line(x,'M91 274v8','#6E5A4A',.8);K.lamp(x,82,276,18,20,{kind:'pendant',col:'#F2DDB0',col2:'#8FB6CC',shadow:false});
   sewing(x,67,345);
-  /* wellingtons, a birch broom, an umbrella that belongs to the postman */
-  for(const[a,c]of[[134.5,'#5E8A78'],[163.5,'#8A6A4A']]){}
+  /* a birch broom, for the floor and for the postman's dog */
   at(x,167.4,345,.04,1,x=>{line(x,'M0 0V-34','#A9764C',1.4);path(x,'M-1 -12q-3.4 6 -4 13h7.4q-.4 -7 -2 -13z',lin(x,-4,0,4,0,[0,'#D9BC7A'],[1,'#A9854A']),'#7E5E3A',.5);for(const q of[-2,0,1.8])line(x,`M${q*.4} -10L${q} 0`,'#8E6A3A',.45);line(x,'M-1.6 -10.4h3','#C4506A',1.2)});
   ragrug(x,60,378,104,15,3);
   /* newspapers on the floor, apples on the newspapers: they must not touch, or they talk each other into rotting */
@@ -303,8 +302,6 @@ function cellar(x){const r=room('cellar'),w=win('cellar'),R=R0('ce');
   for(const[y,X,W]of[[294,308,44],[306,304,88],[318,304,88],[330,304,88]]){jars(x,X+1,y,W-2,R,{s:.92});wood(x,X-1,y,W+2,2.4,'#A9764C',{r:.4})}for(const a of[303,346,391.6])wood(x,a,284+(a>350?12:0),2.4,50-(a>350?12:0),'#966540',{side:true,r:.3});
   /* braid of garlic, the bulb's wire, a cat door for mice */
   garlic(x,266,281,6,'#E3D6C6',.9);garlic(x,274,281,4,'#D9A25E',.9);line(x,'M300 274v10','#5E4A44',.9);K.lamp(x,295.4,283,9.2,13,{kind:'bulb',shadow:false});
-  /* potatoes behind boards */
-  contact(x,212,346,0.1,.1,0);
   for(const[a,b,k,q]of[[268,346,.9,1],[262,340,0,0],[209,372,1,0],[388,372,1,3],[306,345,.86,2],[386,350,.9,0]])if(k)pail(x,a,b,k,q)}
 function barrel(x,k=1,c='#A9784E'){contact(x,0,.8,16*k,4,.5);shape(x,'M-12 -28Q-16 -14 -12 -1Q0 2.4 12 -1Q16 -14 12 -28Q0 -30 -12 -28z',-15,-29,30,30,{col:c,side:true,lw:.8,tex:g=>{for(let i=-2;i<3;i++)line(g,`M${i*5.4} -29Q${i*7} -14 ${i*5.4} 1`,al(dk(c,.6),.45),.6);K.fibres(g,-15,-29,30,30,R0('ba'+k),'v',.12)}});
   for(const b of[-23,-7])line(x,`M${b<-20?-13.4:-13.8} ${b}Q0 ${b+3.4} ${b<-20?13.4:13.8} ${b}`,'#6E6A78',2);for(const b of[-23.5,-7.5])line(x,`M-12.6 ${b}Q0 ${b+3.4} 12.6 ${b}`,'rgba(255,255,255,.35)',.5);
@@ -323,7 +320,7 @@ function yard(x){const R=R0('ya');
   x.save();x.beginPath();x.rect(-6,404,412,20);x.clip();x.fillStyle='#9A8E8A';x.fillRect(-6,404,412,20);for(let j=0;j<3;j++)for(let i=0;i<32;i++){const a=-4+i*13.4+(j%2)*6.6+R()*2,b=407.4+j*6.8,c=mix(['#A39E9E','#B0A294','#8E8E98'][R()*3|0],'#9A8E8A',.2);rr(x,a-6,b-2.8,12,5.8,2.6,lin(x,0,b-3,0,b+3,[0,lt(c,.34)],[1,dk(c,.16)]),al(dk(c,.5),.5),.4)}grain(x,-6,404,412,20,.6);x.restore();
   x.fillStyle=lin(x,0,404,0,411,[0,'rgba(58,18,56,.4)'],[1,'rgba(58,18,56,0)']);x.fillRect(-6,404,412,7);soft(x,'M-3 425H403','#3a1238',9,.42);
   /* trodden path from the porch to the gate, planks over the wettest place */
-  const d='M172 436C170 470 184 500 178 540C174 574 176 600 178 640H224C222 604 226 576 218 544C208 506 206 470 202 436z';soft(x,d,'#7E6A4A',5,.3);path(x,d,lin(x,0,436,0,640,[0,'#B79A76'],[1,'#C9AE88']));inside(x,d,()=>{for(let i=0;i<70;i++){const a=170+R()*56,b=436+R()*200;el(x,a,b,1+R()*1.8,.6+R()*.6,R()<.5?'rgba(110,80,60,.24)':'rgba(255,240,206,.4)')}for(const s of[0,1])soft(x,s?'M203 436C207 470 208 506 218 544C226 576 222 604 224 640':'M172 436C170 470 184 500 178 540C174 574 176 600 178 640','#6E5A3A',4,.3);grain(x,166,436,64,210,.7)});
+  const d='M172 436C170 470 184 500 178 540C174 574 176 600 178 656H224C222 604 226 576 218 544C208 506 206 470 202 436z';soft(x,d,'#7E6A4A',5,.3);path(x,d,lin(x,0,436,0,640,[0,'#B79A76'],[1,'#C4A882']));inside(x,d,()=>{for(let i=0;i<70;i++){const a=170+R()*56,b=436+R()*200;el(x,a,b,1+R()*1.8,.6+R()*.6,R()<.5?'rgba(110,80,60,.24)':'rgba(255,240,206,.4)')}for(const s of[0,1])soft(x,s?'M203 436C207 470 208 506 218 544C226 576 222 604 224 640':'M172 436C170 470 184 500 178 540C174 574 176 600 178 640','#6E5A3A',4,.3);grain(x,166,436,64,210,.7)});
   for(const[a,b,q]of[[197,548,.03],[199,555.4,-.02],[198,563,.02]])at(x,a,b,q,1,x=>wood(x,-19,-3,38,5.4,'#B0906A',{r:.6}));
   /* what is left of the kitchen garden: ridges, a row of cabbages that like the frost */
   for(let j=0;j<2;j++){const y=589+j*13,n=26;let d=`M-44 ${y+1}`;for(let i=0;i<=n;i++)d+=`L${-44+i*7.4} ${y-1.6-R()*2.4-sin(i/n*3)*1.2}`;d+='q6 3 1 7';for(let i=n;i>=0;i--)d+=`L${-44+i*7.4} ${y+6.6+R()*2}`;path(x,d+'z',lin(x,0,y-4,0,y+9,[0,'#9A7C5E'],[.35,'#8A6C52'],[1,'#765C48']),al('#5E463A',.35),.4);for(let i=0;i<90;i++){const a=-42+R()*188,b=y-1+R()*8;el(x,a,b,.7+R()*1.3,.5+R()*.6,R()<.5?'rgba(255,232,196,.26)':'rgba(58,24,40,.24)')}for(let i=0;i<34;i++){const a=-42+R()*190;line(x,`M${a} ${y+(R()<.5?-2:8)}l${R()*2-1} -${2+R()*3}`,R()<.5?'#8E8A4E':'#B9AE6E',.6)}}
@@ -348,7 +345,7 @@ function yardThings(x){const R=R0('yt');
   /* the late bed: marigolds and asters; frost has not found them yet */
   x.save();x.translate(0,-13);contact(x,318,606,40,6,.24);{const e='M286 604q32 -9 66 0q3 8 -4 10q-30 5 -60 0q-6 -4 -2 -10z';path(x,e,lin(x,0,598,0,616,[0,'#7E5E4A'],[1,'#8E6C52']),'#6E4E3E',.5);grain(x,284,596,72,20,.7);for(let i=0;i<15;i++){const a=287+i*4.6,q=60;el(x,a,600+abs(a-318)*.03,2.6,1.7,rad(x,a-1,599,3,[0,'#F6F2EA'],[1,'#C9BFC4']),'#8E8492',.35)}
     for(let i=0;i<26;i++){const a=290+R()*58,b=604+R()*8,c=['#D98A3A','#E0B04A','#9A7AB4','#C9708A'][R()*4|0];K.leaf(x,a,b,4,1.6,{rot:-1.9+R(),col:'#7E8E52',lw:.2});for(let k=0;k<6;k++)dot(x,a+cos(k*1.05)*1.3,b-3.4+sin(k*1.05)*1.1,.9,c);dot(x,a,b-3.4,.7,'#F6E3A4')}}x.restore();
-  for(const[a,b,k,q]of[[160,438,1,3],[214,441,.94,0],[150,433,.86,1],[236,438.6,.0,0],[74,446.6,0,1],[82,430,.8,2],[50,558,1.05,3],[10,561,1,0],[357,580,1.05,3],[392,578,1,1],[162,598,1.1,0],[240,598,1.1,3]])if(k)pail(x,a,b,k,q)}
+  for(const[a,b,k,q]of[[160,438,1,3],[214,441,.94,0],[150,433,.86,1],[205,412.4,.62,1],[6,470,1,1],[395,456,.95,0],[82,430,.8,2],[50,558,1.05,3],[10,561,1,0],[357,580,1.05,3],[392,578,1,1],[162,598,1.1,0],[240,598,1.1,3],[156,652,1.1,3]])if(k)pail(x,a,b,k,q)}
 function cabbage(x,X,Y,k){at(x,X,Y,0,k,x=>{contact(x,0,1,9,2.4,.35);const c='#9DB48E';for(const[a,r]of[[-2.6,8],[-.6,8],[-1.9,7.4],[-1.25,7.6]])K.leaf(x,0,-1,r,6,{rot:a,col:dk(c,.1),lw:.35});el(x,0,-4.2,4.8,4.4,rad(x,-1.6,-6,7,[0,lt(c,.5)],[.6,c],[1,dk(c,.22)]),dk(c,.4),.45);line(x,'M0 -8.4Q-1 -4 0 0M0 -6q-3 0 -4 2M0 -6q3 0 4 2','rgba(246,250,232,.7)',.5)})}
 function pumpkin(x,X,Y,k){at(x,X,Y,0,k,x=>{contact(x,0,.4,9,2.4,.42);const c='#D08A44';for(const[a,w]of[[-4.6,4],[4.6,4],[-2.4,4],[2.4,4],[0,3.4]])el(x,a,-4.6,w,4.8,rad(x,a-1,-6.6,6.4,[0,lt(c,.4)],[.6,c],[1,dk(c,.28)]),al(dk(c,.5),.55),.4);path(x,'M-1 -9q0 -2.4 1.8 -3l.8 1q-1 .6 -.8 2.2z','#8E9A5E','#5E6A3E',.4)})}
 /* the street side: a blue fence, the gate stands open. Below it the lane, a puddle, and the neighbour's geese */
@@ -493,7 +490,7 @@ function yardSnow(x){const R=R0('ysn');x.fillStyle=lin(x,0,-216,0,130,[0,'rgba(2
   for(let i=0;i<26;i++){const a=-40+R()*480,b=-170+R()*300,q=26+R()*30;x.save();x.translate(a,b);x.scale(1,.22);x.fillStyle=rad(x,0,0,q,[0,R()<.55?'rgba(168,182,222,.34)':'rgba(255,255,255,.8)'],[1,'rgba(240,244,252,0)']);x.fillRect(-q,-q,2*q,2*q);x.restore()}
   x.save();x.translate(0,-604);yardThings(x);x.restore();
   /* every heap of apples has a hat on, and so has the block */
-  for(const[a,b,w]of[[160,421,13],[214,423.6,12],[150,417.6,11],[82,416,11],[50,541,14],[10,544,13],[357,563,14],[392,561,13],[162,579.6,14],[240,580,14],[300,426,15],[311,432,12],[12,428,14],[290,434.6,9],[21,433.6,10],[96,438.6,12]])cap(x,a-w/2,b-604,w,3.6,'h'+a);
+  for(const[a,b,w]of[[160,421,13],[214,423.6,12],[150,417.6,11],[82,416,11],[50,541,14],[10,544,13],[357,563,14],[392,561,13],[162,579.6,14],[240,580,14],[6,454,13],[395,441,12],[156,634,14],[300,426,15],[311,432,12],[12,428,14],[290,434.6,9],[21,433.6,10],[96,438.6,12]])cap(x,a-w/2,b-604,w,3.6,'h'+a);
   for(let i=0;i<8;i++)cap(x,-40+i*21+(i%2)*3,-16+(i%2)*1.8,8,2.6,'k'+i);
   /* grass still looks out */
   for(let i=0;i<150;i++){const a=-40+R()*480,b=-166+R()*290;line(x,`M${a} ${b}l${R()*2-1} -${2+R()*3}`,R()<.5?'rgba(150,144,88,.7)':'rgba(196,180,120,.7)',.6)}
@@ -519,8 +516,7 @@ function live(x,S,clock){const low=SN.render.low,sn=lies(S),eve=SN.light.at(S.to
   SN.put(x,s1('pend',8,22,4,1,g=>{line(g,'M0 0V15','#8A6A3A',.7);el(g,0,16,2.5,2.5,rad(g,-.8,15.2,3.4,[0,'#FFF3C4'],[.6,'#E0B45A'],[1,'#9A6A2C']),'#7E5A2C',.4)}),72.4,138.4,pose(1,1,sin(clock*3)*.2,1));
   for(const[a,b]of[[68.6,3],[76.4,-3]])SN.put(x,s1('cone',5,16,2.5,1,g=>{line(g,'M0 0V8','#8A6A3A',.5);path(g,'M-1.4 8h2.8q1 3 -1.4 6q-2.4 -3 -1.4 -6z','#8E5E40','#5E3A34',.35)}),a,138.4,pose(1,1+.06*sin(clock*.2+b),0,1));
   {const u=clock%23;if(u<4.2){const out=min(1,min(u,4.2-u)*4),q=abs(sin(u*3.6));SN.put(x,s1('cuckoo',12,9,2,5,g=>{shape(g,'M0 1.6q-.6 -4 2.6 -4.4q1 -1.8 2.6 -1.4q2 .6 1.6 2.6q-.4 3 -3 3.4z',0,-4.4,7,6,{col:'#8FA6B4',lw:.45});path(g,'M6.4 -3l2.6 .8 -2.6 .8z','#E0A24A','#8A5A2A',.3);dot(g,5,-2.8,.45,'#3A2A38')}),71.4,122.6,pose(out*1.1,1.1,-.22*q,1))}}
-  /* 3 the Baron's shelf over the oven: when he is not on duty, he is here */
-  let cat=false;for(const p of S.npc)if(p.who==='baron'&&!p.hidden)cat=true;S.catHere=0;
+  /* 3 is the Baron on his warm shelf, drawn with the oven below */
   if(SN.fx&&low<1){
   /* 4 chimney smoke, thick when the fire is fed */
   const f=burning(S),k=S.phase==='over'?.5:1;if(f>.02)for(let i=0;i<5;i++){const u=(clock*.1+i/5)%1;SN.put(x,puffS(),290+u*26+sin(clock*.6+i)*2,-36-u*62,pose(.7+u*2,.7+u*1.8,0,sin(u*3.14)*.75*k*(.5+f*.5)))}
@@ -542,7 +538,7 @@ function glow(x,S,L,clock){if(S.phase==='over'&&!L)return;const sun=L.sun*(1-(S.
   if(sun>.04)for(let i=0;i<GLASS.length;i++)for(let q=0;q<4;q++){const w=GLASS[i],X=w.x+(q+.5)*w.w/4+L.slant*42,Y=352+L.reach*16;if(X>4&&X<166)SN.put(x,patch((q+i*2)%5),X,Y,pose(.86,.9,0,min(1,sun*1.5)))}
   /* the open house pours lamplight over the near half of the yard */
   if(L.lamp>.3&&!(S.dark>.6)){const n=(L.lamp-.3)/.7;
-    if(S.phase!=='over'){const g=s1('spill',240,90,120,8,g=>{g.save();g.scale(1,.62);g.fillStyle=rad(g,0,0,118,[0,'rgba(255,176,96,.62)'],[.45,'rgba(255,160,84,.3)'],[1,'rgba(255,150,80,0)']);g.fillRect(-120,-2,240,140);g.restore()},1);for(const[a,k]of[[84,1],[300,.9],[186,.8]])SN.put(x,g,a,426,pose(k,k,0,n*.62))}}
+    if(S.phase!=='over'){const g=s1('spill',240,90,120,8,g=>{g.save();g.scale(1,.62);g.fillStyle=rad(g,0,0,118,[0,'rgba(255,176,96,.62)'],[.45,'rgba(255,160,84,.3)'],[1,'rgba(255,150,80,0)']);g.fillRect(-120,-2,240,140);g.restore()},1);for(const[a,k]of[[84,1],[300,.95]])SN.put(x,g,a,426,pose(k,k,0,n*.62))}}
   /* the mouth of the oven and the iron door */
   const f=burning(S)*(S.phase==='over'?.4:1)*(.85+.15*sin(clock*8)*sin(clock*3.1));if(f>.03){const g=K.glow(30,'#FF8A3C');SN.put(x,g,228,182,pose(1,.9,0,f*lerp(.4,.85,L.lamp)));}
   /* the television: evening film, blue on the tablecloth */
@@ -594,7 +590,7 @@ const patchwork=(x,X,Y,w,h,z,cols,R)=>{for(let j=0;j*z<h;j++)for(let i=0;i*z<w;i
 const kidQuilt=id=>s1('kid/q'+id,46,34,23,26,x=>{const t=KID[id],L=mix(dk(t.c,.55),INK,.5),d='M-16.6 -21Q0 -23.4 16.6 -21L17.6 -4Q0 -1.4 -17.6 -4z',p=path(x,d,t.cols[1]);inside(x,d,()=>{patchwork(x,-18,-22,36,22,6,t.cols,R0('kq'+id));for(const q of[-10,0,9])soft(x,`M${q} -19Q${q+2} -10 ${q+1} -2`,'#5E2A50',2,.35);x.fillStyle=lin(x,0,-20,0,-2,[0,'rgba(255,250,232,.25)'],[.5,'rgba(255,250,232,0)'],[1,'rgba(58,18,56,.2)']);x.fillRect(-19,-24,38,24)});path(x,p,null,L,1.05);
   shape(x,'M-17 -21.6Q0 -24.6 17 -21.6L17 -16.6Q0 -19 -17 -16.6z',-17,-24,34,8,{col:t.p,lw:.95,line:L,dark:.12});for(const s of[-1,1])wood(x,s*17.6-1.8,-13,3.6,13,t.c,{side:true,line:L,lw:.95,r:1});wood(x,-17,-6,34,3.6,t.c,{line:L,lw:.95})});
 const kidMess=id=>s1('kid/m'+id,56,58,26,50,x=>{const t=KID[id];SN.put(x,kidBack(id),0,0);rr(x,-15,-22,30,17,2,'#FBF6FF','#8E7E98',.8);for(const q of[-8,2,9])soft(x,`M${q} -21q3 6 -1 14`,'#8d7bb8',1.6,.4);at(x,-8,-27,-.4,1,x=>shape(x,rd(-9,-4.6,18,9.2,4),-9,-5,18,10,{col:t.p,lw:1.05,line:INK}));
-  const d='M-9 -19Q0 -25 9 -20Q19 -22 23 -13Q25 -3 19 1Q10 4 4 0Q-3 4 -9 0Q-13 -5 -8 -9Q-14 -13 -9 -19z';inside(x,d,()=>{x.save();x.rotate(-.28);patchwork(x,-16,-26,46,38,6,t.cols,R0('km'+id));x.restore();for(const q of['M-2 -21Q3 -12 -3 -1','M10 -20Q9 -10 14 -1'])soft(x,q,'#4E2A50',2.8,.55)});path(x,d,null,INK,1.15);wood(x,-19.4,-13,3.6,13,t.c,{side:true,line:INK,lw:.95,r:1});SN.items.held&&0});
+  const d='M-9 -19Q0 -25 9 -20Q19 -22 23 -13Q25 -3 19 1Q10 4 4 0Q-3 4 -9 0Q-13 -5 -8 -9Q-14 -13 -9 -19z';inside(x,d,()=>{x.save();x.rotate(-.28);patchwork(x,-16,-26,46,38,6,t.cols,R0('km'+id));x.restore();for(const q of['M-2 -21Q3 -12 -3 -1','M10 -20Q9 -10 14 -1'])soft(x,q,'#4E2A50',2.8,.55)});path(x,d,null,INK,1.15);wood(x,-19.4,-13,3.6,13,t.c,{side:true,line:INK,lw:.95,r:1})});
 const LIE={k:1,dir:1,anim:'inbed',ph:0,p:0,face:'sleep',look:null,hold:null,tool:null,shadow:false,clock:0};
 /* the good cups behind glass; between them, photographs: a wedding, a brigade of dentists, a girl with no front teeth */
 const buffet=()=>s1('buffet',56,60,28,54,x=>{const c='#96603F',L=mix(dk(c,.55),INK,.5);contact(x,0,.8,26,4,.5);for(const s of[-1,1])wood(x,s*18-2,-4,4,4,dk(c,.2),{r:.4});
@@ -634,7 +630,6 @@ const doorS=()=>s1('irondoor',30,20,15,16,x=>{K.metal(x,-12.4,-15.2,24.8,15.2,{c
 const emberS=()=>s1('ember',30,14,15,9,x=>{x.fillStyle=rad(x,0,0,13,[0,'rgba(255,190,96,.95)'],[.5,'rgba(255,120,50,.6)'],[1,'rgba(255,90,40,0)']);x.save();x.scale(1,.55);x.fillRect(-14,-14,28,28);x.restore()},3);
 const foamS=()=>s1('foam',24,13,12,10,x=>{for(const[a,b,r]of[[-6,-1.6,3.6],[6,-1.6,3.6],[-2.4,-3.6,4.4],[3,-4.2,4.2],[0,-1.6,4]])el(x,a,b,r,r*.85,rad(x,a-1,b-1.4,r*1.5,[0,'#FFE6EE'],[1,'#F28AA8']),INK,.8)});
 const heartS=()=>s1('heart',10,9,5,7,x=>path(x,'M0 1q-5 -3.2 -3 -6q2 -2 3 .8q1 -2.8 3 -.8q2 2.8 -3 6z','#F45F8A','#fff',.9));
-const dashS=()=>s1('tablecloth',104,46,52,40,x=>{});
 const inIt=(S,st)=>st.who&&SN.stations.sleepers&&S.npc?S.npc.find(p=>(p.id===st.who||p.who===st.who)&&(p.bed===st.id||p.asleep)):null;
 const station={
   bed(x,S,st,c){const j=jolt(st.id,c);if(KID[st.id]){if(st.dirty){SN.put(x,kidMess(st.id),st.x,st.y,pose(1+j,1-j,0,1));return}SN.put(x,kidBack(st.id),st.x,st.y,pose(1+j,1-j,0,1));const p=inIt(S,st);if(p){LIE.clock=c;LIE.face=p.asleep?'sleep':p.face||'tired';SN.cast.draw(x,p.who,st.x,st.y-22,LIE)}SN.put(x,kidQuilt(st.id),st.x,st.y,pose(1+j,(1-j)*(p?1+sin(c*1.5)*.012:1),0,1));return}

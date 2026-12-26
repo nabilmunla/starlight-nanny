@@ -246,7 +246,8 @@ SN.mech('gull',{on:spec=>!!spec.gull||(spec.cast||[]).includes('bosun'),
   step(S,dt){const m=S.m.gull,p=m.p,t=G.st(S,'table');
     if(m.state==='away'){m.n=Math.min(m.n,toServe(S));return}
     if(m.state==='wait'){if((m.t-=dt)>0)return;m.state='fly';m.t=0;p.hidden=0;p.anim='fly';m.from=[p.x,p.y];
-      const z=S.P.stations[t.id].size;m.to=[t.x+(t.x>SN.W/2?-20:20),t.y-(z?z[1]*.78:27)];p.z=t.y+.4;p.dir=m.to[0]>p.x?1:-1;E('gull',S,{state:'land',npc:p});return}
+      const z=S.P.stations[t.id].size;/* on the end of the table that Dasha is not hiding, and in front of whoever sits there */
+      m.to=[t.x+(S.n.x>t.x||S.n.x===t.x&&t.x>SN.W/2?-1:1)*(z?z[0]*.34:30),t.y-(z?z[1]*.78:27)];p.z=t.y+6;p.dir=m.to[0]>p.x?1:-1;E('gull',S,{state:'land',npc:p});return}
     if(m.state==='fly'||m.state==='off'){m.t=Math.min(1,m.t+dt/.6);const u=SN.ease.out(m.t);p.x=SN.lerp(m.from[0],m.to[0],u);p.y=SN.lerp(m.from[1],m.to[1],u);if(m.t<1)return;
       if(m.state==='off'){m.state='away';p.anim='idle';p.z=null;p.hidden=S.P.mast?0:1;return}
       m.state='sit';p.anim='idle';p.dir=t.x>p.x?1:-1;p.instant=1;p.bubble='gull';p.ring=0;G.bark(S,'gull');return}

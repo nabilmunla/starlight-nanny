@@ -5,7 +5,7 @@
    Day 1 goes straight from the two questions to the prologue: the room is where the prologue ends.
    A scene before a day comes before its card, because the card is the first line of the day itself.
 
-   SN.view {vw,vh,k,ox,oy,dpr,q,top}: css px of the stage; k css px per unit; the field starts at ox,oy.
+   SN.view {vw,vh,k,ox,oy,dpr,q,top,st,sb}: css px of the stage; st, sb the safe areas; k css px per unit; the field starts at ox,oy.
    The field is fitted for every place anew: everything that can be tapped lies between the bars, and
    the painting (from -40 to 440 and from -125 to 745) covers the rest.
 
@@ -27,7 +27,7 @@ function fit(P){where=P||where;const V=SN.view,cs=getComputedStyle(probe),st=par
   /* never wider than the painting, never taller; a very long phone may lose 8 units at the sides */
   const k=clamp(Math.min(vw/400,(B0-T0)/(b-a)),Math.max(vw/478,vh/868),Math.max(vw/384,vh/868));
   let oy=(T0+B0)/2-(a+b)/2*k;oy=clamp(oy,vh-744*k,124*k);
-  V.k=k;V.ox=(vw-400*k)/2;V.oy=oy;V.top=st+54;const q=Math.min(2.75,k*V.dpr);if(Math.abs(q/V.q-1)>.08){V.q=q;SN.spr.free('')}dirty=true}
+  V.k=k;V.ox=(vw-400*k)/2;V.oy=oy;V.top=st+54;V.st=st;V.sb=sb;const q=Math.min(2.75,k*V.dpr);if(Math.abs(q/V.q-1)>.08){V.q=q;SN.spr.free('')}dirty=true}
 function size(){const V=SN.view,vw=Math.max(1,stage.clientWidth),vh=Math.max(1,stage.clientHeight),dpr=Math.min(devicePixelRatio||1,3,Math.sqrt(cap/(vw*vh)));
   if(V.vw!==vw||V.vh!==vh||V.dpr!==dpr){V.vw=vw;V.vh=vh;V.dpr=dpr;const w=Math.round(vw*dpr),h=Math.round(vh*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}}
   fit();SN.hud.fit();if(back!=='none')draw()}

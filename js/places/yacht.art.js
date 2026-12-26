@@ -34,7 +34,7 @@ function hull(x){const R=R0('hull');
   path(x,'M391 206Q392 340 380 450T374 548',null,'#6E4E44',2.2);path(x,'M390.7 206Q391.7 340 379.7 450T373.7 548',null,'#D9B98A',1.2);
   at(x,374,558,.12,1,g=>{path(g,'M-6 -4q0 -7 7 -7t7 6',null,'#5E3A34',3);path(g,'M-6 -4q0 -7 7 -7t7 6',null,'#A8744E',1.6);shape(g,'M-12 6Q-11 -4 2 -5H11V6z',-12,-5,23,11,{col:'#6E7A8E',lw:.8});K.metal(g,-13,5.4,24.6,2.6,{col:'#A9B6C4',dir:'v',r:.8,lw:.4})});
   /* the bow leans out over the water, with a spar and a lady who looks familiar */
-  {const d='M385 111Q404 122 422 134Q416 176 401 232L397 262L399 172z';shape(x,d,385,111,37,150,{col:WHITE,lw:.9,dark:.16,line:'#5E4668'});inside(x,d,()=>{for(let i=0;i<9;i++)path(x,`M384 ${120+i*15}Q404 ${128+i*14} 424 ${142+i*11}`,null,'rgba(90,60,90,.2)',.6);path(x,'M398 199Q408 193 420 180',null,NAVY,8);path(x,'M398 203.6Q408 198 420 185',null,'#F0CE8A',1.1)});path(x,'M385 111Q404 122 422 134',null,'#8E5A38',3);path(x,'M385 110.4Q404 121.4 422 133.4',null,'#D9A877',1.4);
+  {const d='M385 111Q404 122 422 134Q419 170 404 196L397 214L399 172z';shape(x,d,385,111,37,150,{col:WHITE,lw:.9,dark:.16,line:'#5E4668'});inside(x,d,()=>{for(let i=0;i<9;i++)path(x,`M384 ${120+i*15}Q404 ${128+i*14} 424 ${142+i*11}`,null,'rgba(90,60,90,.2)',.6);path(x,'M398 199Q408 193 420 180',null,NAVY,8);path(x,'M398 203.6Q408 198 420 185',null,'#F0CE8A',1.1)});path(x,'M385 111Q404 122 422 134',null,'#8E5A38',3);path(x,'M385 110.4Q404 121.4 422 133.4',null,'#D9A877',1.4);
    path(x,'M390 120L446 88',null,'#6E4634',6);path(x,'M390 120L446 88',null,'#B98250',4.4);path(x,'M390 119L446 87',null,'rgba(255,226,180,.6)',.9);path(x,'M440 91L203 -58M440 93L416 160',null,'rgba(122,92,82,.8)',.7);
    at(x,424,142,.42,1,g=>{shape(g,'M-6 4Q-8 -6 -2 -10Q5 -11 6 -4Q7 8 -1 22Q-8 14 -6 4z',-8,-11,15,33,{col:'#D9A441',lw:.8});el(g,1,-14,4.4,4.8,rad(g,0,-15,7,[0,'#FFF0BE'],[.5,'#E3B24A'],[1,'#A87632']),'#8A5A2A',.7);path(g,'M-3 -13Q-8 -8 -6 2Q-3 -4 -1 -10z','#F0C860','#8A5A2A',.6);path(g,'M4 -7Q12 -10 14 -17',null,'#8A5A2A',3);path(g,'M4 -7Q12 -10 14 -17',null,'#E3B24A',1.8);star(g,14.6,-19.4,4,'#FFE9A0','#8A5A2A',.6)})}
   /* rudder and screw */
@@ -411,9 +411,9 @@ const AIR=['saloon','galley'].flatMap(wins),SEEN={kids:wins('kids'),star:wins('s
 function waterlight(x,S,clock){const L=SN.light.at(S.tod),dk1=1-(S.dark||0),day=(1-L.lamp*.72)*(1-(S.dark||0)*.5),sun=L.sun*(1-(S.rain||0))*dk1;x.globalCompositeOperation='screen';
   if(sun>.03)for(const w of AIR){const r=room(w.room),cx=w.x+w.w/2,cy=w.y+w.h/2,Y=r.line+27,X=cx+L.slant*(Y-cy)*.62;if(X>r.x+r.w-12)continue;x.globalAlpha=Math.min(1,sun*1.05);SN.put(x,spot(L.t>.5?1:0),X,Y,{sx:1+L.slant*.3});if(!SN.render.low){x.globalAlpha=sun*.24;SN.put(x,ray(),cx,cy,{rot:-Math.atan(L.slant*.62)})}}
   /* 'lighter' costs half of 'screen', and these lights are faint */
-  x.globalAlpha=1;x.globalCompositeOperation='lighter';const n=net(),b=beam();for(const r of dim){x.save();x.beginPath();x.rect(r.x,r.y,r.w,r.h);x.clip();const cx=r.x+r.w/2,cy=r.y+r.h/2,k=r.id==='hold'?1.3:1;
-    SN.put(x,n,cx+sin(clock*.31+r.x)*9,cy+cos(clock*.23+r.x)*6,{a:.3*k*day,sx:1.02+.1*sin(clock*.5+r.x),sy:1.06+.14*sin(clock*.37)});
-    for(const w of SEEN[r.id])SN.put(x,b,w.x+w.w/2,w.y+w.h*.5,{a:(.36+.07*sin(clock*.7+w.x))*(.3+.7*day),rot:.05*sin(clock*.4)});x.restore()}
+  x.globalAlpha=1;x.globalCompositeOperation='lighter';const n=net(),b=beam();for(const r of dim){if(SN.render.low&&r.id!=='hold')continue;x.save();x.beginPath();x.rect(r.x,r.y,r.w,r.h);x.clip();const cx=r.x+r.w/2,cy=r.y+r.h/2,k=r.id==='hold'?1.3:1;
+    SN.put(x,n,cx+sin(clock*.31+r.x)*9,cy+cos(clock*.23+r.x)*6,{a:.13*k*day,sx:1.02+.1*sin(clock*.5+r.x),sy:1.06+.14*sin(clock*.37)});
+    for(const w of SEEN[r.id])SN.put(x,b,w.x+w.w/2,w.y+w.h*.5,{a:(.24+.05*sin(clock*.7+w.x))*(.3+.7*day),rot:.05*sin(clock*.4)});x.restore()}
   x.globalAlpha=1;x.globalCompositeOperation='source-over'}
 const wetDeck=(x,S)=>{const s=s1('wet',400,70,0,0,g=>{inside(g,'M14 2H385L399 69H1z',()=>{const R=R0('wet');for(let i=0;i<40;i++){const X=R()*400,Y=6+R()*60,w=8+R()*26;el(g,X,Y,w,w*.09,'rgba(220,236,250,.4)')}g.fillStyle='rgba(60,70,120,.16)';g.fillRect(0,0,400,70)})},1.4);SN.put(x,s,0,124,{a:Math.min(1,S.rain*1.2)})};
 

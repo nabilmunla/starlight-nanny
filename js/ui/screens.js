@@ -104,9 +104,11 @@ function house(x,glass,lit){const R=SN.rng('front'),W='#F3E1C6',H=-150;
   /* knotted sheets */
   let y=-96,a=-32;const cols=['#F4F2FA','#CFE0F4','#F6D3DC','#F4F2FA','#D8EBCF'];shape(x,rd(-44,-99,26,4,1),-44,-99,26,4,{col:'#FFF3DF',lw:.6});for(let i=0;i<5;i++){const b=y+18,q=-32+Math.sin(i*2.1)*2.4,c=cols[i];shape(x,`M${a-1.4} ${y}Q${a-6} ${y+8} ${q-1.4} ${b}H${q+1.4}Q${a+6} ${y+8} ${a+1.4} ${y}z`,a-5,y,10,18,{col:c,lw:.7,line:'#7A7098'});oval(x,q,b,2.3,2,c,'#7A7098',.7);y=b;a=q}}
 
-function titleArt(x,h,info){const R=SN.rng('title'),G=h-206,snow=d().done>=36&&d().done<40,k=clamp((h-330)/250,1.02,1.34);
+/* the moon is a button too, so both places ask here; units */
+const moonY=h=>(SN.view.st||0)*400/SN.view.vw+(h<680?58:clamp(h*.262,170,232)-(SN.view.st?40:0)),low=()=>(SN.view.sb||0)*400/SN.view.vw;
+function titleArt(x,h,info){const R=SN.rng('title'),G=h-206-low(),snow=d().done>=36&&d().done<40,k=clamp((h-330)/250,1.02,1.34);
   x.fillStyle=lin(x,0,0,0,G+20,[0,'#1F2559'],[.34,'#4A4A93'],[.62,'#93699F'],[.82,'#E28F8C'],[1,'#FFCB8F']);x.fillRect(0,0,400,h);starry(x,R,110,400,G*.7);
-  const mx=info.mx=322,my=info.my=h<680?58:clamp(h*.262,170,232);
+  const mx=info.mx=322,my=info.my=moonY(h);
   for(const[r,a]of[[96,.2],[56,.3]]){x.fillStyle=rad(x,mx,my,r,[0,`rgba(255,240,196,${a})`],[1,'rgba(255,240,196,0)']);x.fillRect(mx-r,my-r,2*r,2*r)}
   oval(x,mx,my,29,29,rad(x,mx-9,my-10,46,[0,'#FFFEF2'],[.55,'#FFF0C0'],[1,'#E9BE84']));for(const[a,b,r]of[[-9,-7,5],[7,6,7],[-5,12,3.4],[12,-11,3.4],[-15,5,2.6]]){oval(x,mx+a,my+b,r,r*.9,'rgba(214,166,120,.32)');oval(x,mx+a+.7,my+b+.9,r*.8,r*.7,'rgba(255,248,220,.35)')}
   cloud(x,70,G*.46,1.5,'rgba(196,150,190,.55)','rgba(240,170,160,.12)');cloud(x,250,G*.58,1.1,'rgba(230,160,170,.5)','rgba(255,200,170,.1)');cloud(x,372,G*.7,1.4,'rgba(250,180,160,.5)','rgba(255,210,170,.1)');
@@ -145,7 +147,7 @@ function liveTitle(x,b,t){const{G,k,snow}=b.info,h=b.h;
   /* smoke, and somebody still up */
   for(let i=0;i<4;i++){const u=(t*.09+i/4)%1;SN.put(x,SN.spr('ui/smoke',30,30,15,15,g=>{g.fillStyle=rad(g,0,0,14,[0,'rgba(255,236,226,.55)'],[1,'rgba(255,236,226,0)']);g.fillRect(-15,-15,30,30)}),200+70*k+Math.sin(u*5+i)*5+u*16,G+6-214*k-u*62,opt(.35+u,0,(1-u)*Math.min(1,u*6)*.8))}
   x.save();x.globalCompositeOperation='screen';for(const[a,s,q]of[[-74,-118,0],[74,-118,2],[-71,-42,4],[71,-42,1]])SN.put(x,K.glow(46,'#FF9A45'),200+a*k,G+6+s*k,opt(1,0,.13+.07*Math.sin(t*2.1+q)+.05*Math.sin(t*5.3+q*2)));x.restore();
-  const X=238,Y=h-168;contact(x,X+4,Y+1,34,8,.5);contact(x,X+58,Y+1,24,6,.5);SN.put(x,SN.spr('ui/case',34,34,17,17,g=>{drawIcon(g,'suitcase',0,0,33)}),X+56,Y-20,opt(1.36,0,1));
+  const X=238,Y=h-168-low();contact(x,X+4,Y+1,34,8,.5);contact(x,X+58,Y+1,24,6,.5);SN.put(x,SN.spr('ui/case',34,34,17,17,g=>{drawIcon(g,'suitcase',0,0,33)}),X+56,Y-20,opt(1.36,0,1));
   Object.assign(dollO,{k:1.86,dir:1,anim:t%11>8.4?'wave':'idle',face:t%11>8.4?'joy':'smile',shadow:false,outfit:{kerchief:d().kerchief}});SN.cast.draw(x,'dasha',X,Y,dollO);
   for(let i=0;i<9;i++){const u=t*.22+i*1.7,a=200+Math.sin(u*1.3+i)*180,y=G+40+Math.sin(u+i*2.4)*56+(i%3)*22,z=Math.pow(.5+.5*Math.sin(t*1.6+i*1.9),2);if(snow){const f=(t*.05+i/9)%1;SN.put(x,K.glow(5,'#FFFFFF'),(i*47+Math.sin(t*.6+i)*22)%400,f*h,opt(1,0,.9));continue}SN.put(x,K.glow(8,'#E9F58A'),a,y,opt(.9,0,z*.9))}}
 
@@ -165,7 +167,7 @@ function draw(x,mode,t){const V=SN.view,b=ground(mode,mode==='title'?titleArt:ro
 
 /* ================= title ================= */
 function title(o){const s=open('title','clear title'),words=T('ui.name').split(' '),g=el('div','logo v',s);for(const w of words)el('span','',g,w);
-  const V=SN.view,k=V.vw/400,h=V.vh/k,m=el('div','',s);m.id='moon';m.setAttribute('role','button');m.setAttribute('aria-label',T('ui.aria.moon'));m.style.left=322*k+'px';m.style.top=(h<680?58:clamp(h*.262,170,232))*k+'px';
+  const V=SN.view,k=V.vw/400,h=V.vh/k,m=el('div','',s);m.id='moon';m.setAttribute('role','button');m.setAttribute('aria-label',T('ui.aria.moon'));m.style.left=322*k+'px';m.style.top=moonY(h)*k+'px';
   let held=0;const up=()=>{clearTimeout(held);m.classList.remove('held')};m.addEventListener('pointerdown',()=>{SN.audio.unlock();m.classList.add('held');held=setTimeout(()=>{up();fx('moon');ded()},3000)});for(const e of['pointerup','pointerleave','pointercancel'])m.addEventListener(e,up);
   const f=el('div','foot',s);f.append(btn(T('ui.btn.play'),o.play,{cls:'sun',id:'bPlay'}));const r=el('div','row',f);
   const snd=btn('',()=>{const on=!(d().music||d().fx);d().music=d().fx=on?1:0;SN.audio.set({music:d().music,fx:d().fx});SN.save.write();snd.style.opacity=on?1:.55;snd.setAttribute('aria-pressed',on)},{cls:'round',icon:'note',px:30,say:T('ui.aria.sound'),id:'bSound'});snd.style.opacity=d().music||d().fx?1:.55;

@@ -42,7 +42,7 @@
      crate:{x,y,room}              the box of ornaments / of jars
      shelves:[{x,y,sx,sy,room,k}]  ten small things a cat can push off; k = mug book picture flowers candle glass...
      nap:{x,y,room,dir}            the armchair of day 40, near the middle of the picture; around:[[x,y],..] = where the
-                                   family gathers in the end
+                                   family gathers in the end; the first is Coco's, the second is Gloria's with the mug
    Stations used by kind: box panel dock fireplace kettle door seat sink bin kiosk platbin well washtub line coop woodpile fire
      tree sideboard shelf cupboard; the room 'platform' exists only while the train stands.
 
@@ -422,8 +422,8 @@ mech('quiet',{on:uses('quiet','hour'),
     if(S.n.boost>0&&S.n.mv)S.noise+=B.quiet.coffee*dt;
     if(!m.hold)S.noise=Math.max(0,S.noise-B.quiet.drain*dt);
     if(m.pet){const p=m.pet;p.ring+=dt/(B.quiet.hush*S.slow);if(p.ring>=1||p.need){if(!p.need)S.noise+=B.quiet.call;hushed(m);p.anim='talk'}}
-    else if((m.t-=dt)<=0){m.t=G.between(S,B.quiet.pet);const l=S.npc.filter(p=>(p.who==='oscar'||p.who==='biscuit')&&!p.need&&!p.busy&&!p.instant&&!p.asleep&&!p.task);
-      if(l.length&&!m.hold){const p=m.pet=G.pick(S,l);p.instant=1;p.bubble='shh';p.ring=0;p.pose=p.who==='biscuit'?'wag':'talk'}}
+    else if(!m.mute&&(m.t-=dt)<=0){m.t=G.between(S,B.quiet.pet);const l=S.npc.filter(p=>(p.who==='oscar'||p.who==='biscuit')&&!p.need&&!p.busy&&!p.instant&&!p.asleep&&!p.task);
+      if(l.length){const p=m.pet=G.pick(S,l);p.instant=1;p.bubble='shh';p.ring=0;p.pose=p.who==='biscuit'?'wag':'talk'}}
     if(S.noise>=100)stir(S,m);
     else if(S.noise>=B.quiet.warn&&!m.warned){m.warned=1;E('stir',S,{level:B.quiet.warn});G.bark(S,'quietWarn')}
     else if(S.noise<50)m.warned=0}});
@@ -607,7 +607,7 @@ mech('tree',{on:(spec,S)=>uses('tree')(spec)&&!!S&&!!G.st(S,'tree'),
   evening(S){const m=S.m.tree;if(m.cat)down(S,m)},
   tap(S,th){const m=S.m.tree;if(m.st!=='sway'||(th!==m.cat&&th.k!=='tree'))return;m.st='up';down(S,m);G.pay(S,2,G.st(S,'tree'));inc(S,'treesaved');E('tree',S,{state:'saved'});G.bark(S,'vaseSaved','baron',true);return true},
   step(S,dt){const m=S.m.tree,t=G.st(S,'tree');if(S.phase!=='day'||frozen(S))return;
-    t.bubble=m.st==='down'?'tree':m.st==='sway'?'cat':S.n.carry&&S.n.carry.k==='ornament'?'ornament':null;m.crate.bubble=m.box>0&&!S.n.carry&&m.st!=='down'?'ornament':null;m.crate.free=m.box?0:1;
+    t.bubble=m.st==='down'?'tree':m.st!=='up'?null:S.n.carry&&S.n.carry.k==='ornament'?'ornament':null;m.crate.bubble=m.box>0&&!S.n.carry&&m.st!=='down'?'ornament':null;m.crate.free=m.box?0:1;
     m.rest=Math.max(0,(m.rest||0)-dt);
     if(m.st==='up'&&!m.rest&&m.climbs.length&&m.hung>=m.climbs[0]){const p=G.npc(S,'baron');if(!p){m.climbs.shift();return}if(!G.isFree(p))return;m.climbs.shift();m.cat=p;m.st='come';p.busy='tree';p.pose=null;p.seat=null;G.send(S,p,G.stand(S,p,t),130);G.bark(S,'treeWarn','baron',true)}
     else if(m.st==='come'&&!m.cat.path.length){const p=m.cat;m.st='sway';m.t=0;p.own=1;p.x=t.x;p.y=t.y;p.z=t.y+.4;p.anim='climb';p.instant=1;p.bubble='cat';t.instant=1;E('tree',S,{state:'sway'});G.bark(S,'treeWarn',S.who,true)}
@@ -728,12 +728,18 @@ mech('hour',{on:uses('hour'),
     if(m.stage==='mug'||m.stage==='end')S.said=S.now;                    // and now nobody says a word
     if(frozen(S))return;const total=S.total||24,did=1-S.left/total,open=S.items.some(i=>!i.free)||S.pops.some(t=>t.dear)||Object.values(S.st).some(s=>s.dirty)||m.crew.some(p=>p.task)||S.toSpawn||S.wait.length;
     if(m.stage==='mess'&&m.later.length&&(did>=(PERSONAL.find(p=>p[0]===m.later[0])||[0,0])[1]||!open)){const k=m.later.shift(),p=spotBy(S,m.nap,d.room);pop(S,k,p,{dear:1,glow:1})}
-    else if(m.stage==='mess'&&!m.later.length&&!open){m.stage='kettle';m.k.bubble='kettle';gather(S,m)}
+    else if(m.stage==='mess'&&!m.later.length&&!open){m.stage='kettle';m.k.bubble='kettle';gather(S,m);if(S.m.quiet){hushed(S.m.quiet);S.m.quiet.mute=1}}
     if(m.stage==='mug')mug(S,m,dt);
     if(m.stage==='end'&&(m.t-=dt)<=0)finish(S,m)}});
-/* a place by the chair: left and right in turn, further and further, on the floor of that room */
-function around(S,m,i){const a=S.P.around,r=W.def(S.P,m.d.room);if(a&&a[i])return{x:a[i][0],y:a[i][1]};const k=(i>>1)+1,s=i%2?1:-1;if(!r)return{x:m.nap.x+s*24*k,y:m.nap.y+4};
-  let x=m.nap.x+s*(10+20*k);if(x<r.x+12||x>r.x+r.w-12)x=m.nap.x-s*(20+20*k);return{x:SN.clamp(x,r.x+12+i*3,r.x+r.w-12-i*3),y:SN.clamp(m.nap.y+6+(i%3)*9,r.floor[0]+4,r.floor[1])}}
+/* places round the chair, the nearest first; nobody stands on anybody, nobody stands before her. 0 is Coco's, 1 is for the mug */
+function ring(S,m){const a=S.P.around,r=W.def(S.P,m.d.room),n=m.nap,l=[];if(a&&a.length)return a.map(p=>({x:p[0],y:p[1]}));if(!r)return[{x:n.x-26,y:n.y+4},{x:n.x+26,y:n.y+4}];
+  const all=[],lo=r.floor[0]+4,hi=r.floor[1];for(const y of[SN.clamp(n.y+5,lo,hi),SN.clamp(n.y+27,lo,hi),hi])for(let x=r.x+14;x<=r.x+r.w-14;x+=4){const dx=Math.abs(x-n.x);if(dx<26&&y<n.y+58)continue;all.push({x,y,c:Math.max(0,dx-26)+Math.abs(y-n.y-5)*1.3})}
+  all.sort((p,q)=>p.c-q.c);const d=S.P.doors.find(o=>o.room===r.id),side=d&&d.at[0]<n.x?-1:1,front=(q,p)=>Math.abs(q.x-p.x)<24&&p.y>q.y&&p.y<q.y+(q===l[0]?34:58);
+  /* the mug comes from the side of the door; nobody hides it, or Coco */
+  const by=s=>all.find(p=>(p.x-n.x)*s>0&&p.y<n.y+12),mug=by(side)||by(-side)||all[0];l.push(by(side===(mug.x>n.x?1:-1)?-side:side)||all[1]||mug,mug);
+  for(const gap of[25,19,13])for(const p of all)if(l.length<12&&!l.some((q,i)=>Math.abs(q.x-p.x)<gap&&Math.abs(q.y-p.y)<17||i<2&&front(q,p)))l.push(p);
+  return l}
+const around=(S,m,i)=>{const l=m.ring||(m.ring=ring(S,m));return l[i%l.length]};
 function gather(S,m){let i=2;for(const p of m.crew)if(!p.task&&p!==m.g&&p.busy!=='mat'){const s=around(S,m,i++);p.path=W.route(S.P,p,s);p.near=1}}
 const tiptoe=(S,p,dt)=>{G.walk(p,(p.busy==='mat'?70:B.hour.tip)*p.pace,dt);p.room=W.room(S.P,p.x,p.y);p.anim=p.mv?p.busy==='mat'?'walk':'tiptoe':'idle'};
 const face=(p,at)=>{if(Math.abs(at.x-p.x)>3)p.dir=at.x>p.x?1:-1};
@@ -770,7 +776,7 @@ function credit(S,m,p,th,j){p.task=null;p.rest=0;m.done++;th.noise=j[2];p.mood='
 function boil(S,m,p,k,sec){const q=S.m.quiet;if(q){q.hold=1;S.noise=Math.max(S.noise*.9,SN.clamp(k.t/sec,0,1)*96)}m.k.bubble=null;
   if(k.t>sec*.6)for(const o of m.crew)if(o!==p&&!o.path.length)o.anim='freeze';if(k.t<sec)return;
   if(q)q.hold=0;S.noise=20;const i=S.q.indexOf(m.k);if(i>=0)S.q.splice(i,1);p.task=null;m.g=p;take(S,p,m.k,{k:'mug',chipped:1});G.chore(S,{type:'station',k:'kettle',x:m.k.x,y:m.k.y,room:m.k.room,def:{},noise:0},{pay:3});
-  m.stage='mug';m.wait=0;m.step=0;m.hold=0;p.instant=1;p.need='mug';gather(S,m);const s=around(S,m,m.d.dir>0?1:0);p.path=W.route(S.P,p,s);
+  m.stage='mug';m.wait=0;m.step=0;m.hold=0;p.instant=1;p.need='mug';gather(S,m);const s=around(S,m,1);p.path=W.route(S.P,p,s);
   /* what is left of the lullaby lies along her way, a note every few steps; the last one is the mug on the table */
   m.way=Math.max(1,W.dist(S.P,p,s));m.gone=0;m.from=S.chain.n;m.notes=Math.max(0,32-S.chain.n);m.sung=0}
 /* a finger on her keeps her going; it need not follow her. Lifted, she waits, and nothing is spilt */

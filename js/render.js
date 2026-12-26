@@ -6,6 +6,7 @@
                                    in pieces, one per timer tick, so that a scene can go on playing
    SN.render.picture(id,{x,y,w,h},q,{tod,variant,S}) -> canvas: a lit piece of a place, q pixels per unit, for scenes
    SN.render.drop()                when leaving a place
+   SN.render.edges 4               how many people, the player's included, get an edge of light; 1 is the cheapest
    SN.render.low 0|1|2             set by itself on a slow phone: 1 = fewer live details (event 'slow' {level})
 
    What a painting may have besides ARCHITECTURE 3:
@@ -86,12 +87,12 @@ function puppet(x,who,X,Y,o){if(animal[who]&&SN.animals&&SN.animals.draw)SN.anim
 /* Somebody with light on the side the light comes from, and round the one the player leads a thin cream line.
    All puppets go onto one sheet first, a cell each, and are read back from it only once: a canvas that is painted and
    read in turns is copied by the browser every time. The outline, moved aside and cut out of itself, leaves the lit edge. */
-const LIE={sleep:1,faint:1,tantrum:1,inbed:1},BX={l:42,r:42,t:92,b:13},COLS=2,MANY=4;
+const LIE={sleep:1,faint:1,tantrum:1,inbed:1},BX={l:42,r:42,t:92,b:13},COLS=2;
 let sheet=null,edge=null,rim=null,CW=0,CH=0,used=0;const slot=[],PX=[],PY=[],DX=[],GO1=[],LA=[],SB=[],COL=[];
 const shade=()=>SN.spr('render/shade',44,16,22,8,x=>K.contact(x,0,0,20,6.6,.5));
 function actors(x,S,clock){used=0;const M=x.getTransform(),q=Math.hypot(M.a,M.b);for(let i=0;i<n;i++){const t=list[i],me=t===S.n;slot[i]=-1;if(t.paint||!me&&t.type!=='npc'||!SN.light.on||SN.render.low>0&&!me||LIE[t.anim]||inBed(S,t))continue;slot[i]=used++}
   /* more people than cells: those in the least light go without an edge */
-  while(used>MANY){let w=-1,a=9;for(let i=0;i<n;i++)if(slot[i]>=0&&list[i]!==S.n){const L=SN.light.on(S,list[i].x,list[i].y).a;if(L<a){a=L;w=i}}if(w<0)break;slot[w]=-1;used--}
+  while(used>Math.max(1,SN.render.edges)){let w=-1,a=9;for(let i=0;i<n;i++)if(slot[i]>=0&&list[i]!==S.n){const L=SN.light.on(S,list[i].x,list[i].y).a;if(L<a){a=L;w=i}}if(w<0)break;slot[w]=-1;used--}
   used=0;for(let i=0;i<n;i++)if(slot[i]>=0)slot[i]=used++;
   if(!used)return;const W=Math.ceil((BX.l+BX.r)*q/2)*2,h=Math.ceil((BX.t+BX.b)*q/2)*2,rows=Math.ceil(used/COLS);
   if(!sheet){sheet=canvas(1,1);edge=canvas(1,1);rim=canvas(1,1)}
@@ -190,7 +191,7 @@ function picture(id,r,q,o={}){let P=SN.places[id];if(o.variant&&SN.places[id+'-'
   SN.light.multiply(x,S,P);SN.light.glow(x,S,P,0);if(V.q!==old){V.q=old;SN.spr.free('')}SN.light.drop();return out}
 
 SN.stations.sleepers=true;
-SN.render={BAR,frame,prepare,picture,low:0,
+SN.render={BAR,frame,prepare,picture,low:0,edges:4,
   drop(){if(cur)leave(cur.P);wipe(cur);wipe(job);cur=job=null},
   bytes(){let b=SN.light.bytes?SN.light.bytes():0;if(sheet)b+=(sheet.width*sheet.height+edge.width*edge.height+rim.width*rim.height)*4;for(const c of[cur,job])if(c){b+=c.base.width*c.base.height*4;if(c.twin)b+=c.twin.width*c.twin.height*4;if(c.front)b+=c.front.width*c.front.height*4;for(const k in c.props)b+=c.props[k].width*c.props[k].height*4}const A=cur&&cur.P.art;return b+(A&&A.bytes?A.bytes():0)}};
 })(globalThis.SN=globalThis.SN||{});

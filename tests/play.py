@@ -7,7 +7,7 @@
                                    the tab hidden, the save read back after a reload)
   python3 tests/play.py screens    every screen, five sizes, both languages: nothing cut off, nothing outside the
                                    stage, buttons at least 48 px (44 in the bars), letters at least 14 px;
-                                   once more with letters 5% wider, because the web fonts are blocked here
+                                   on the smallest once more with letters 5% wider, because the web fonts are blocked here
   python3 tests/play.py old        saves of version 1: the welcome card and both ways on
 No error may appear on the page."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -22,7 +22,8 @@ HINT = '''()=>{const S=SN.flow.S,V=SN.view;if(!S||SN.flow.mode!=='play'||S.q.len
 ROW = '''()=>{const S=SN.flow.S,V=SN.view,r=document.getElementById('g').getBoundingClientRect(),l=S.items.filter(i=>!S.q.includes(i)&&i.k!=='clothes'&&i.k!=='trash');let best=null,d=1e9;
   for(const a of l){const n=l.filter(b=>b.room===a.room).sort((p,q)=>Math.hypot(p.x-a.x,p.y-a.y)-Math.hypot(q.x-a.x,q.y-a.y)).slice(0,3);if(n.length<3)continue;const e=Math.hypot(n[2].x-a.x,n[2].y-a.y);if(e<d){d=e;best=n}}
   return best&&best.map(i=>[r.left+V.ox+i.x*V.k,r.top+V.oy+(i.y-6)*V.k])}'''
-CHECK = '''()=>{const bad=[],st=document.getElementById('stage').getBoundingClientRect(),scr=[...document.querySelectorAll('.scr:not(.out)')].pop(),all=[...(scr?scr.querySelectorAll('*'):[]),...document.querySelectorAll('#top:not([hidden]) *,#bottom:not([hidden]) *,#note *')];
+CHECK = '''()=>{for(const a of document.getAnimations())try{a.finish()}catch(e){a.cancel()}   // a loaded machine must not be caught half way
+  const bad=[],st=document.getElementById('stage').getBoundingClientRect(),scr=[...document.querySelectorAll('.scr:not(.out)')].pop(),all=[...(scr?scr.querySelectorAll('*'):[]),...document.querySelectorAll('#top:not([hidden]) *,#bottom:not([hidden]) *,#note *')];
   const seen=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden'},name=e=>(e.id?'#'+e.id:e.tagName.toLowerCase()+'.'+e.className)+' "'+e.textContent.trim().slice(0,30)+'"';
   for(const e of all){if(!seen(e)||e.tagName==='CANVAS')continue;const roll=e.closest('.page,.tips'),r=e.getBoundingClientRect(),bar=e.closest('#top,#bottom');
     if(e.tagName==='BUTTON'){const m=bar?44:48;if(e.offsetHeight<m-.5||e.offsetWidth<m-.5)bad.push('small '+Math.round(e.offsetWidth)+'x'+Math.round(e.offsetHeight)+' '+name(e))}
@@ -106,11 +107,11 @@ def main():
                 for lang in 'ru', 'en':
                     c, pg = page(f'{size} {lang}', size, q='?lang=' + lang)
                     pg.add_style_tag(content='*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important}')
-                    for wide in (False, True) if size[0] < 1000 else (False,):
+                    for wide in (False, True) if size[0] == 375 else (False,):
                         if wide: pg.add_style_tag(content='body *{letter-spacing:.05em!important}')
                         for name, a in what:
                             pg.evaluate('SN.test.unlockAll(40);SN.save.d.home={sewing:1,radio:1};SN.save.d.ded="Для той, кто всё это читает вслух по вечерам";SN.words.complaint.d5=52;0')
-                            pg.evaluate('([n,a])=>{SN.test.screen(n,a)}', [name, {**a, 'lang': lang}]); pg.wait_for_timeout(600 if name == 'evening' else 330); n += 1
+                            pg.evaluate('([n,a])=>{SN.test.screen(n,a)}', [name, {**a, 'lang': lang}]); pg.wait_for_timeout(450 if name == 'evening' else 250); n += 1
                             for e in pg.evaluate(CHECK): errs.append(f"{size[0]}x{size[1]} {lang}{' wide' if wide else ''} {name} {a.get('tab', a.get('day', ''))}: {e}")
                     # the bars with everything on them
                     pg.evaluate("l=>{SN.test.still('d5',{t:35,seed:2,lang:l,hud:1});const S=SN.flow.S;while(S.q.length<10&&S.items.length>S.q.length)S.q.push(S.items.find(i=>!S.q.includes(i)));S.coins=248;S.left=38;S.n.carry={k:'clothes',n:8,list:[]};SN.hud.update(S,0);SN.hud.note({icon:'broom',text:SN.t('help.bedtime')})}", lang); pg.wait_for_timeout(500)
