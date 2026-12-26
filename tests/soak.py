@@ -100,7 +100,9 @@ class Game:
 
 def watch(pg, tag):
     pg.on('pageerror', lambda e: bad(f'{tag}: page error: {e}'))
-    pg.on('console', lambda m: bad(f'{tag}: console: {m.text}') if m.type == 'error' else None)
+    # two notes of the browser itself in a locked frame, not faults: no wake lock there, and no fonts for an origin 'null'
+    known = lambda t: 'frame' in tag and ('screen-wake-lock' in t or "from origin 'null'" in t and '/fonts/' in t or t == 'Failed to load resource: net::ERR_FAILED')
+    pg.on('console', lambda m: bad(f'{tag}: console: {m.text}') if m.type == 'error' and not known(m.text) else None)
 def ready(pg, lib=True):
     pg.wait_for_function('window.SN&&SN.test&&SN.flow', timeout=30000); pg.wait_for_timeout(150)
     if lib: pg.evaluate(LIB)

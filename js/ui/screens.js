@@ -20,7 +20,11 @@ const after=(ms,f)=>timers.push(setTimeout(f,ms));
    the other appeared, the bright picture behind would shine through both for a moment. A page over anything else fades in over what is there */
 const kind=c=>c&&(/\b(full|dim)\b/.exec(c)||[])[0];
 function hide(next){for(const t of timers)clearTimeout(t);timers=[];const o=cur,k=kind(next);cur=null;if(!o)return;if(k&&k===kind(o.className))return bin(o);o.classList.add('out');if(k==='full')o.classList.add('under');
-  for(const e of o.querySelectorAll('[id]'))e.removeAttribute('id');o.inert=true;setTimeout(()=>bin(o),SN.calm?0:k==='full'?320:210)}
+  for(const e of o.querySelectorAll('[id]'))e.removeAttribute('id');o.inert=true;
+  /* until the new page has fully appeared, not a time counted from the tap: an album full of photos takes a slow phone longer to paint
+     than the whole change lasts, and the old page would be gone before the new one covers it */
+  const end=()=>{if(!o.gone){o.gone=true;bin(o)}};
+  requestAnimationFrame(()=>{const n=cur;setTimeout(end,1500);if(SN.calm)end();else if(k==='full'&&n)n.addEventListener('animationend',e=>{if(e.target===n)end()});else setTimeout(end,210)})}
 function open(name,cls){const k=kind(cls),stay=k&&cur&&k===kind(cur.className);hide(cls);since=performance.now();cur=el('div','scr '+cls+(stay?' stay':''));cur.dataset.name=name;root.append(cur);return cur}
 /* pictures on a page: those in sight are there from the first frame, the others follow one by one */
 function gallery(p,l){const from=p.scrollTop,to=from+(p.clientHeight||900);let i=0;for(const[e,paint]of l)if(e.offsetTop<to&&e.offsetTop+e.offsetHeight>from)paint();else after(60*++i,paint)}

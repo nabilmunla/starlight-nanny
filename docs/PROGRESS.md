@@ -25,6 +25,10 @@
 - Light edges vanished in Low Power Mode. Started: 30 frames a second were taken for a slow phone. Quality now changes only between days.
 - Children missing from their beds, for one evening of the clean-up. Started: a flag removed as unused that the renderer read.
 
+- A slide of the finger to the right threw the player out of the page in Chrome. Started: the body allowed sideways panning, which Chrome reads as "back". `tests/swipe.py`.
+- From the room to the album the screen showed neither page for some frames. Started: the old page was removed by a clock that ran while the new one was still being painted. It now goes when the new one has appeared. `tests/cover.py`.
+- An error after the sound had been refused twice. Started: rebuilding asked for sounds without a kit. It uses the same way in as everything else.
+
 ## Review 1 and the clean-up
 
 All 18 bugs fixed. Dead code out: see BLOAT.md; not done from its list: unused pictures and exports inside the painting files, about 5 KB, harmless. Kept on purpose: everything marked "keep" there.

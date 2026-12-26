@@ -373,6 +373,8 @@ Run everything with `bash tests/all.sh`; it stops at the first failure. Chrome: 
 | `shots.py` | A1 | Screens to `/tmp/starlight/shots`: `shots.py d5 --t 40 --tod .7 --size 390x664 --lang ru` |
 | `play.py` | C3 | Real taps on a real page: day 1 and day 2 from the title to the evening card, no console errors |
 | `flicker.py` | C3 | Looks at every frame of busy days, sliding browser bars and all screens: no empty canvas, no brightness that jumps for one frame; `--keep` saves the bad ones |
+| `swipe.py` | C3 | A sideways slide never leaves the page; the lists scroll under a finger |
+| `cover.py` | C3 | While pages change, one of them always covers the picture |
 | `perf.py` | B2 | The budgets of section 11, busiest day of each place |
 
 ---

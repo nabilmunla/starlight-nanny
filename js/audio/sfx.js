@@ -194,7 +194,7 @@ function revive(type){if(hidden())return;if(!ctx){if(made)unlock();return}
 function rebuild(){const c=ctx,was=PL?PL.name:'none',loops=Object.keys(looped).filter(k=>!looped[k].own);
   clearInterval(timer);timer=0;ctx=E=PL=deck=null;quiet(()=>c.close());
   looped={};clockAt={};recent=[];askedAt=sAt=act=0;if(givenAt!==1e9)givenAt=0;want=was==='none'?null:was;wantO=null;
-  unlock();if(E)for(const k of loops)looped[k]={voice:E.shot(painted(X[k],k,0),{v:X[k].g,loop:true,fade:.5}),own:false}}
+  unlock();if(E)for(const k of loops)loopOn(k,1,false)}
 
 /* what the state says, unless the game has just said otherwise */
 function sense(){const m=PL.mood;if(S){const kids=S.npc?S.npc.filter(p=>p.k==='max'||p.k==='ruby'||p.k==='coco'||p.who==='max'||p.who==='ruby'||p.who==='coco'):[];

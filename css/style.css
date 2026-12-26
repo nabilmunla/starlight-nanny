@@ -9,7 +9,7 @@
   --spring:cubic-bezier(.3,1.5,.5,1)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{position:fixed;inset:0;height:100%;width:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#2B1730}
-body{color:var(--ink);font:500 16px/1.35 var(--text);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation;
+body{color:var(--ink);font:500 16px/1.35 var(--text);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:none;
   background:radial-gradient(120% 90% at 50% 30%,#5B2F52 0,#3A1D3A 55%,#241229 100%)}
 canvas{display:block;-webkit-user-drag:none}
 [hidden]{display:none!important}
