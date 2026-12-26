@@ -200,6 +200,7 @@ button:focus{outline:0}button:focus-visible,input:focus-visible{outline:3px soli
 textarea.field{display:block;resize:none;overflow:hidden}
 .field.code{font:500 16px/1.25 ui-monospace,Menlo,Consolas,monospace;min-height:48px;padding:11px 12px;-webkit-touch-callout:default;touch-action:auto}
 textarea.code{word-break:break-all;text-align:left}.field.code::placeholder{font-family:var(--text);color:#8A6A7C}
+.move .row>.btn{flex:1 1 auto;padding-left:4px;padding-right:4px}
 .sheet .part{margin-top:4px;color:var(--ink);font-weight:700}.sheet .no{color:#B3243F;font-weight:700}
 .novel.two{flex-direction:column;align-items:flex-start;gap:3px;padding:10px 8px 12px 11px;font-size:15px}.novel.two p{flex:none;font-weight:700}
 .note2{margin:12px auto 0;width:fit-content;max-width:290px;padding:8px 14px 9px;border-radius:14px;background:rgba(43,23,60,.72);font:700 14px/1.25 var(--text);letter-spacing:0;color:#FFF3D8;text-shadow:none;text-wrap:balance}

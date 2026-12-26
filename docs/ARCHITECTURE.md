@@ -349,12 +349,9 @@ Day 40 ends in another order: s27, credits, evening card, room. A scene that is 
 7. First picture within a second: `core`, `kit`, `cast`, title painting only; other places are painted when needed.
 8. If the average frame is over 20 ms for 2 s: first drop half the `live` details, then lower the pixel cap to 1.6e6. Never drop the light.
 9. Total download under 1.2 MB before compression, fonts excluded.
+10. **No flicker.** Setting a canvas's `width` or `height` empties it: do it only in the task that paints the whole picture right after. The main canvas is resized by `apply()` in `main.js` alone, at the head of the one animation frame. It has a size in px and is never stretched; the stage crops it. A height that slides (Safari's bar) moves nothing: the picture is laid out for `100svh`, the canvas is `100lvh` tall, and only a height that stood still for 200 ms counts. No CSS transition, opacity or `will-change` on anything that lies over the whole canvas while playing; one picture melts into the next inside the canvas. A page after a page and a card after a card replace each other in one frame.
 
 Measured for reference on the test machine (software drawing, 1090x1690 px): base picture 0.7 ms, light map `multiply` 8 ms, a second full blend 8 ms, 60 sprites 0.8 ms, 150 rotated puppet parts 7 ms. Version 1's day 12 takes 19.9 ms. Budget for version 2: **script time per frame at most 4 ms, with drawing flushed at most 34 ms** on that machine. A phone's GPU does the blending almost for free.
-
----
-
-10. **No flicker.** Setting a canvas's `width` or `height` empties it: do it only in the task that paints the whole picture right after. The main canvas is resized by `apply()` in `main.js` alone, at the head of the one animation frame. It has a size in px and is never stretched; the stage crops it. A height that slides (Safari's bar) moves nothing: the picture is laid out for `100svh`, the canvas is `100lvh` tall, and only a height that stood still for 200 ms counts. No CSS transition, opacity or `will-change` on anything that lies over the whole canvas while playing; one picture melts into the next inside the canvas. A page after a page and a card after a card replace each other in one frame.
 
 ---
 
