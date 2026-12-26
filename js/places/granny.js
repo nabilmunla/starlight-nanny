@@ -68,7 +68,7 @@ SN.place({ id:'granny',
     [224,364,'cellar'],[262,364,'cellar'],[300,364,'cellar'],[338,364,'cellar'],[376,364,'cellar'],[243,396,'cellar'],[281,396,'cellar'],[319,396,'cellar'],[357,396,'cellar'],
     [78,480,'yard'],[186,484,'yard'],[86,526,'yard'],[146,518,'yard'],[206,530,'yard'],[244,536,'yard'],[290,534,'yard'],[332,514,'yard'],
     [62,571,'yard'],[112,564,'yard'],[156,556,'yard'],[196,573,'yard'],[238,573,'yard'],[282,573,'yard'],[322,556,'yard']],
-  dust:[{x:247,y:44,sx:247,sy:90,room:'attic'},{x:42,y:132,sx:44,sy:216,room:'parlour'},
+  dust:[{x:245,y:39,sx:245,sy:90,room:'attic'},{x:42,y:132,sx:44,sy:216,room:'parlour'},
     {x:346,y:127,sx:346,sy:217,room:'kitchen'},{x:68,y:290,sx:70,sy:357,room:'veranda'},
     {x:322,y:300,sx:322,sy:358,room:'cellar'}],
   /* photographers here come out of the leaves, the pumpkins and from behind the tree. There is no hose, there is a dentist */

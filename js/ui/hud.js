@@ -173,7 +173,7 @@ const PET={baron:1,biscuit:1,oscar:1,bosun:1,peace:1,robot:1};
 const bubble=id=>{const o=el('div','fly',over);o.id=id;o.hidden=true;const d=el('div','',o);return{o,d,t:0,w:0,h:0,X:0,Y:0,npc:null}};
 const bark=bubble('bark'),no=bubble('refuse');
 function talk(b,text,sec){b.d.textContent=text;b.o.classList.remove('bye');b.o.hidden=false;b.d.style.animation='none';void b.d.offsetWidth;b.d.style.animation='';b.w=b.d.offsetWidth;b.h=b.d.offsetHeight;b.t=sec;b.last=''}
-function place(b,X,Y){const v=V(),half=b.w/2,x=clamp(X,half+8,Math.max(half+8,v.vw-half-8)),y=Math.max(Y-b.h-9,v.top+4),k=Math.round(x-half)+','+Math.round(y);if(k===b.last)return;b.last=k;b.o.style.transform=`translate3d(${Math.round(x-half)}px,${Math.round(y)}px,0)`;b.d.style.setProperty('--tail',Math.round(clamp(X-x,-half+16,half-16))+'px')}
+function place(b,X,Y){const v=V(),half=b.w/2,x=clamp(X,half+8,Math.max(half+8,v.vw-half-8)),y=Math.max(Y-b.h-9,v.top+4),k=Math.round(x-half)+','+Math.round(y);if(k===b.last)return;b.last=k;b.o.style.transform=`translate(${Math.round(x-half)}px,${Math.round(y)}px)`;b.d.style.setProperty('--tail',Math.round(clamp(X-x,-half+16,half-16))+'px')}
 function speak(b,dt){if(b.t<=0)return;b.t-=dt;if(b.t<=0){b.o.hidden=true;return}if(b.t<.22&&!b.o.classList.contains('bye'))b.o.classList.add('bye');
   const p=b.npc;if(p)place(b,sx(p.x),sy(p.y-(p.asleep||p.bed?26:H(p.who||S0.who))-(p.bubble?34:3))-(p===S0.n&&!chain.hidden?27:0));else place(b,sx(b.X),sy(b.Y))}
 
@@ -184,7 +184,7 @@ function ribbon(S){const n=S.chain.n;if(n<3||S.phase!=='day'||S.m.hour){if(set('
   const v=V(),w=chain.offsetWidth||46,t=S.n.job?S.n.job.thing:S.q[0],h=t&&t.x!=null?SN.sim.hit(S,t):null,X=sx(S.n.x),top=Math.max(v.top+3,sy(S.n.y-H(S.who))-29),d=h?h.x-S.n.x:0;
   if(h&&Math.abs(d)>5)lean=d>0?-1:1;else if(!h)lean=0;else if(!lean)lean=S.n.x<SN.W/2?1:-1;
   let x=X-w/2+lean*w*.3;if(h&&lean)for(const[a,b,r]of t.bubble?[[h.x,h.y,h.r],[h.bx,h.by,15]]:[[h.x,h.y,h.r]]){const Y=sy(b),R=r*v.k+3;if(Y+R>top&&Y-R<top+26)x=lean<0?Math.min(x,sx(a)-R-w):Math.max(x,sx(a)+R)}
-  if(x<8||x>v.vw-w-8)x=clamp(X-w/2,8,v.vw-w-8);const k=Math.round(x)+'px,'+Math.round(top)+'px';if(k!==chain.at){chain.at=k;chain.style.transform=`translate3d(${k},0)`}}
+  if(x<8||x>v.vw-w-8)x=clamp(X-w/2,8,v.vw-w-8);const k=Math.round(x)+'px,'+Math.round(top)+'px';if(k!==chain.at){chain.at=k;chain.style.transform=`translate(${k})`}}
 
 /* ================= the pointing hand ================= */
 const finger=el('div','fly',over);finger.id='hand';finger.hidden=true;finger.append(icon('finger',58));
@@ -197,7 +197,7 @@ function guide(S,dt){const now=S.now;let to=null,drag=null;
   finger.hidden=false;finger.classList.toggle('drag',!!drag);let X,Y;
   if(drag){const n=drag.length-1,u=(G.t%2.1)/1.7,p=SN.ease.io(clamp(u,0,1))*n,i=Math.min(n-1,Math.floor(p)),a=where(S,drag[i]),b=where(S,drag[i+1]);X=SN.lerp(a[0],b[0],p-i);Y=SN.lerp(a[1],b[1],p-i);finger.style.opacity=u>1.08?0:1}
   else{[X,Y]=where(S,to);finger.style.opacity=1;G.to=to}
-  finger.style.transform=`translate3d(${Math.round(sx(X))}px,${Math.round(sy(Y))}px,0)`;G.y=sy(Y)}
+  finger.style.transform=`translate(${Math.round(sx(X))}px,${Math.round(sy(Y))}px)`;G.y=sy(Y)}
 /* how long somebody may stand and think before the hand comes: the first evening of day 1 sooner than day 30 */
 const calm=S=>{const n=S.spec.n||99;return S.phase==='bed'?n<3?2.5:7:n===1?3:n<6?6:n<11?11:20};
 

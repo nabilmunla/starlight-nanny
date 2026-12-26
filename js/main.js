@@ -4,8 +4,10 @@
    scene before the day, once -> day card -> play -> evening paper -> scene after it, once -> room.
    Day 1 goes straight from the two questions to the prologue: the room is where the prologue ends.
    A scene before a day comes before its card, because the card is the first line of the day itself.
+   Day 40 ends the other way round: s27, the credits, and only then the paper with "Tea: hot."
+   Once after a finished day: storage is asked to stay; in Safari on an iPhone, how to put the game on the Home Screen.
 
-   SN.view {vw,vh,k,ox,oy,dpr,q,top,st,sb}: css px of the stage; st, sb the safe areas; k css px per unit; the field starts at ox,oy.
+   SN.view {vw,vh,lay,ch,k,ox,oy,dpr,q,top,st,sb}: css px of the stage (vh, lay, ch: see apply()); st, sb the safe areas; k css px per unit; the field starts at ox,oy.
    The field is fitted for every place anew: everything that can be tapped lies between the bars, and
    the painting (from -40 to 440 and from -125 to 745) covers the rest.
 
@@ -19,36 +21,70 @@ let S=null,mode='title',back='title',clock=0,last=0,dirty=true,wait=0,cap=2.6e6,
 const D=()=>SN.save.d,DAY=id=>typeof id==='string'?SN.day.get(id):id;
 
 /* ================= size ================= */
-SN.view={vw:0,vh:0,k:1,dpr:1,q:2,ox:0,oy:0,top:56};
+SN.view={vw:0,vh:0,lay:0,ch:0,k:1,dpr:0,q:2,ox:0,oy:0,top:56};
 const probe=document.createElement('div');probe.style.cssText='position:absolute;visibility:hidden;pointer-events:none;width:0;height:0;padding:var(--st) 0 var(--sb)';stage.append(probe);
 /* the part of a place where something can happen: from the highest bubble to the lowest foot */
 function reach(P){if(P.reach)return P.reach;let a=1e9,b=0;for(const id in P.stations){const s=P.stations[id];a=Math.min(a,s.y+s.bub[1]-14);b=Math.max(b,s.y+s.hit[1]+s.hit[2])}
   for(const s of P.spots){a=Math.min(a,s[1]-34);b=Math.max(b,s[1]+6)}for(const h of P.hedge||[]){a=Math.min(a,h.y-36);b=Math.max(b,h.y+2)}for(const s in P.slots||{})a=Math.min(a,P.slots[s][1]-6);return P.reach=[Math.max(0,a),Math.min(618,b)]}
-function fit(P){where=P||where;const V=SN.view,cs=getComputedStyle(probe),st=parseFloat(cs.paddingTop)||0,sb=parseFloat(cs.paddingBottom)||0,vw=V.vw,vh=V.vh,[a,b]=where?reach(where):[56,604],T0=st+53,B0=vh-sb-66;
+/* Where the picture lies for a height of h. It has to cover h, or what the painting has */
+function fit(P){where=P||where;const V=SN.view,cs=getComputedStyle(probe),st=parseFloat(cs.paddingTop)||0,sb=parseFloat(cs.paddingBottom)||0,vw=V.vw,vh=V.lay,[a,b]=where?reach(where):[56,604],T0=st+53,B0=vh-sb-66;
   /* never wider than the painting, never taller; a very long phone may lose 8 units at the sides */
   const k=clamp(Math.min(vw/400,(B0-T0)/(b-a)),Math.max(vw/478,vh/868),Math.max(vw/384,vh/868));
-  let oy=(T0+B0)/2-(a+b)/2*k;oy=clamp(oy,vh-744*k,124*k);
-  V.k=k;V.ox=(vw-400*k)/2;V.oy=oy;V.top=st+54;V.st=st;V.sb=sb;const q=Math.min(2.75,k*V.dpr);if(Math.abs(q/V.q-1)>.08){V.q=q;SN.spr.free('')}dirty=true}
-function size(){const V=SN.view,vw=Math.max(1,stage.clientWidth),vh=Math.max(1,stage.clientHeight),dpr=Math.min(devicePixelRatio||1,3,Math.sqrt(cap/(vw*vh)));
-  if(V.vw!==vw||V.vh!==vh||V.dpr!==dpr){V.vw=vw;V.vh=vh;V.dpr=dpr;const w=Math.round(vw*dpr),h=Math.round(vh*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}}
-  fit();SN.hud.fit();if(back!=='none')draw()}
-let sizing=0;addEventListener('resize',()=>{cancelAnimationFrame(sizing);sizing=requestAnimationFrame(size)});
-SN.on('slow',({level})=>{if(level>1&&cap>2e6){cap=1.6e6;setTimeout(size,0)}});
+  let oy=(T0+B0)/2-(a+b)/2*k;oy=clamp(oy,vh-744*k,124*k);glide=null;
+  V.k=k;V.ox=(vw-400*k)/2;V.oy=oy;V.top=st+54;V.st=st;V.sb=sb;fine();dirty=true}
+/* the sprites follow the scale. Whoever calls this paints the whole picture in the same task */
+function fine(){const V=SN.view,q=Math.min(2.75,V.k*V.dpr);if(Math.abs(q/V.q-1)>.08){V.q=q;SN.spr.free('')}}
+/* Nothing may flicker (tests/flicker.py):
+   - Setting the width or height of a canvas empties it. Only apply() does that to ours, and paints the whole picture before it
+     returns. It runs at the head of the one animation frame there is, never in one of its own.
+   - Safari's bar changes the height in every frame while it slides. The canvas has a size of its own, in px, hung from the top
+     left corner: nothing stretches, the stage crops. It is as tall as the stage can become (100lvh), or gets some spare at the
+     first sign of growing. The place, the title and the room are laid out for the smallest height (100svh), so the bar
+     uncovers garden and moves nothing. Only when the height has been still for 200 ms is it taken as the new one; if that does change
+     the layout (a browser without svh, a window made smaller) the picture glides there.
+   V.vh: the height of the stage as last settled; V.lay: the one the picture is laid out for; V.ch: of the canvas. */
+const ruler=h=>{const e=document.createElement('div');e.style.cssText='position:absolute;visibility:hidden;pointer-events:none;width:0;height:'+h;stage.append(e);return e},svh=ruler('100svh'),lvh=ruler('100lvh');
+let stale=true,pend=0,since=0,glide=null,thin=false;
+function tend(now){const V=SN.view,vw=Math.max(1,stage.clientWidth),vh=Math.max(1,stage.clientHeight);
+  if(vw!==V.vw||Math.abs(vh-V.vh)>120||thin&&mode!=='play')return apply(vw,vh);
+  if(vh!==pend){pend=vh;since=now;if(vh>V.ch)canvasTo(vw,vh+90,true);return}
+  if(now-since<200)return;stale=false;if(vh!==V.vh)apply(vw,vh,true)}
+function canvasTo(vw,ch,paint){const V=SN.view,dpr=Math.min(devicePixelRatio||1,3,Math.sqrt(cap/(vw*ch))),keep=paint&&V.dpr;V.ch=ch;if(!keep||Math.abs(dpr/keep-1)>.08)V.dpr=dpr;
+  const w=Math.round(vw*V.dpr),h=Math.round(ch*V.dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}cv.style.width=vw+'px';cv.style.height=ch+'px';if(paint&&back!=='none')draw()}
+function apply(vw,vh,soft){const V=SN.view,was=V.lay,k=V.k,oy=V.oy;stale=false;thin=false;pend=vh;
+  /* is the bar what is sliding here? then 100svh and 100lvh differ, and the stage is as tall as the window */
+  const s=svh.offsetHeight,l=lvh.offsetHeight,bar=s>200&&l>s&&l-s<=160&&vh>=s-1&&vh<=l+1&&Math.abs(vh-innerHeight)<2;
+  const lay=bar?s:vh,moved=soft&&lay!==was,go=()=>{V.vw=vw;V.vh=vh;V.lay=lay;canvasTo(vw,bar?l:vh);fit();
+    if(moved&&back==='game'&&!SN.calm&&mode!=='still'){glide={t:performance.now(),k,oy,k1:V.k,oy1:V.oy};V.k=k;V.oy=oy;V.ox=(vw-400*k)/2}};
+  if(!soft)fade=0;if(moved&&back!=='game'&&mode!=='still')melt(go);else{go();draw()}
+  SN.hud.fit();B.fit();if(soft)dispatchEvent(new Event('resize'))}   // scenes and small games look at the settled size when they hear this
+/* the last bit of the way after a change of height */
+function slide(){const g=glide,V=SN.view,u=Math.min(1,(performance.now()-g.t)/260),e=SN.ease.io(u);V.k=SN.lerp(g.k,g.k1,e);V.oy=SN.lerp(g.oy,g.oy1,e);V.ox=(V.vw-400*V.k)/2;dirty=true;if(u===1){glide=null;fine()}}
+addEventListener('resize',()=>{stale=true});if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{stale=true}).observe(stage);
+/* a slow phone gets a coarser canvas, but not in the middle of a day: all sprites and rooms are painted anew for it */
+SN.on('slow',({level})=>{if(level>1&&cap>2e6){cap=1.6e6;thin=stale=true}});
 
 /* ================= the picture ================= */
-function draw(){const V=SN.view;
+function draw(){const V=SN.view,vh=V.vh;
   if(back==='title'||back==='room')B.draw(x,back,clock);
-  else if(S){const s=V.k*V.dpr;x.setTransform(s,0,0,s,V.ox*V.dpr,V.oy*V.dpr);SN.render.frame(x,S,clock);if(mode==='play'){x.setTransform(V.dpr,0,0,V.dpr,0,0);touches()}}}
-/* one picture melts into the next */
-function melt(change){if(!cv.width)return change();vc.width=Math.max(1,cv.width>>1);vc.height=Math.max(1,cv.height>>1);vx.imageSmoothingQuality='high';vx.drawImage(cv,0,0,vc.width,vc.height);vc.style.transition='none';vc.style.opacity=1;change();draw();void vc.offsetWidth;vc.style.transition='';vc.style.opacity=0;clearTimeout(melt.t);melt.t=setTimeout(()=>{vc.width=vc.height=1},520)}
+  else if(S){const s=V.k*V.dpr,end=V.oy+745*V.k;x.setTransform(s,0,0,s,V.ox*V.dpr,V.oy*V.dpr);V.vh=V.ch;try{SN.render.frame(x,S,clock)}finally{V.vh=vh}
+    /* below the painting, behind the bottom bar, on a phone whose bar has slid away */
+    if(end<V.ch){x.setTransform(V.dpr,0,0,V.dpr,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.fillStyle='#3A1D3A';x.fillRect(0,end,V.vw,V.ch-end)}
+    if(mode==='play'){x.setTransform(V.dpr,0,0,V.dpr,0,0);touches()}}
+  if(fade){const u=(performance.now()-fade)/420;if(u>=1){fade=0;vc.width=vc.height=1}else{x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1-SN.ease.io(clamp(u,0,1));x.imageSmoothingEnabled=true;x.drawImage(vc,0,0,Math.round(V.vw*V.dpr),Math.round(vc.tall*V.dpr));x.globalAlpha=1}}}
+/* One picture melts into the next. The old one is laid over the new one inside the same canvas; #v only holds it and is never
+   shown: a sheet of its own over the canvas, coming and going, is what flashes on an iPhone */
+let fade=0;
+function melt(change){if(!cv.width||SN.calm){change();draw();return}const w=Math.max(1,cv.width>>1),h=Math.max(1,cv.height>>1),tall=SN.view.ch;vc.width=w;vc.height=h;vc.tall=tall;vx.imageSmoothingQuality='high';vx.drawImage(cv,0,0,w,h);change();fade=performance.now();draw()}
 const HIDDEN={map:1,shop:1,album:1,tuesday:1};
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,Math.max(0,(now-last)/1000||0));last=now;
   try{
+    if(stale)tend(performance.now());if(glide)slide();
     if(mode==='play'){clock+=dt;if(!SN.hud.waiting(S))for(let r=dt;r>1e-6&&mode==='play';r-=.05)SN.sim.step(S,Math.min(.05,r));
       if(mode!=='play')return;SN.fx.step(dt);SN.hud.update(S,dt);draw();if(!snap&&S.t>9&&S.left<S.total*.6)shoot();return}
     if(mode==='still'||HIDDEN[B.open]||mode==='scene'||mode==='mini')return;
     clock+=dt;wait-=dt;
-    if(dirty||(wait<=0&&back!=='game')||(wait<=0&&mode==='card')){wait=.03;dirty=false;draw()}
+    if(dirty||fade||(wait<=0&&back!=='game')||(wait<=0&&mode==='card')){wait=.03;dirty=false;draw()}
   }catch(e){mode='stopped';SN.fail(e,'frame');SN.hud.show(false);B.oops(()=>{back='title';flow.title()})}}
 /* what the newspaper will have behind the famous people: a very small copy of one room */
 function shoot(){const V=SN.view,g=S.npc.find(p=>p.who==='gloria'||p.who==='rex')||S.n,r=S.P.rooms.find(r=>r.id===g.room&&!r.out)||S.P.rooms[0],s=V.k*V.dpr;snap=document.createElement('canvas');snap.width=54;snap.height=30;const c=snap.getContext('2d');c.imageSmoothingQuality='high';c.drawImage(cv,V.ox*V.dpr+r.x*s,V.oy*V.dpr+r.y*s,r.w*s,Math.min(r.h,r.w*.56)*s,0,0,54,30)}
@@ -69,20 +105,26 @@ cv.addEventListener('pointermove',e=>{if(!down||e.pointerId!==down.id||mode!=='p
   for(const q of e.getCoalescedEvents&&e.getCoalescedEvents().length?e.getCoalescedEvents():[e]){const[X,Y]=pt(q);down.far=Math.max(down.far,Math.hypot(X-down.x,Y-down.y));if(down.far<12)continue;const n=S.q.length;SN.sim.swipe(S,ux(X),uy(Y),ux(down.lx),uy(down.ly));if(S.q.length>n){down.got+=S.q.length-n;SN.hud.touched(down.got>1);ring(X,Y,1)}down.lx=X;down.ly=Y;trail.push([X,Y,performance.now()]);if(trail.length>22)trail.shift()}});
 cv.addEventListener('pointerup',e=>{if(!down||e.pointerId!==down.id)return;const d=down;down=null;hold();if(S&&S.m.hour&&S.m.hour.stage==='mug'&&performance.now()-d.t>300)return;/* a tap with a trembling thumb is still a tap */if(mode==='play'&&!d.got&&d.far<26)touch(d.x,d.y)});
 for(const n of['pointercancel','lostpointercapture'])cv.addEventListener(n,e=>{if(down&&e.pointerId===down.id&&n==='pointercancel'){down=null;hold()}});
-/* no zoom, no selection, no menus; the page never moves */
-for(const n of['gesturestart','gesturechange','dblclick','contextmenu','dragstart'])document.addEventListener(n,e=>e.preventDefault(),{passive:false});
+/* no zoom, no selection, no menus, except where there are letters to copy or paste; the page never moves */
+const words=t=>!!t&&/^(INPUT|TEXTAREA)$/.test(t.tagName);
+for(const n of['gesturestart','gesturechange','dblclick','contextmenu','dragstart'])document.addEventListener(n,e=>{if(!words(e.target)||n[0]==='g')e.preventDefault()},{passive:false});
 document.addEventListener('touchmove',e=>{if(e.touches.length>1||e.target===cv)e.preventDefault()},{passive:false});
-document.addEventListener('selectstart',e=>{if(!(e.target&&e.target.tagName==='INPUT'))e.preventDefault()});
+document.addEventListener('selectstart',e=>{if(!words(e.target))e.preventDefault()});
 document.addEventListener('focusout',()=>scrollTo(0,0));
 
 /* a call, another tab, a locked phone, a turned phone: the house waits */
 const away=()=>{down=null;hold();flow.pause()};
-document.addEventListener('visibilitychange',()=>{if(document.hidden)away();else{last=performance.now();dirty=true}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)away();else{last=performance.now();dirty=stale=true}});addEventListener('pageshow',()=>{dirty=stale=true});
 addEventListener('pagehide',away);addEventListener('blur',()=>{down=null});
 if(typeof matchMedia!=='undefined'){const m=matchMedia('(orientation:landscape) and (max-height:430px) and (pointer:coarse)');m.addEventListener&&m.addEventListener('change',()=>{if(m.matches)away()})}
 let lock=null;const awake=on=>{try{if(on&&navigator.wakeLock&&!lock)navigator.wakeLock.request('screen').then(l=>{lock=l;l.addEventListener('release',()=>{lock=null})},()=>{});else if(!on&&lock)lock.release()}catch(_){}};
 
 /* ================= what comes after what ================= */
+/* where the page is open. app: inside a messenger or a social network, where saves are least safe; safari: the real one on an
+   iPhone or iPad, not from the Home Screen. Guesses by name: a wrong one costs a line of text or keeps silent */
+const env=SN.env=(()=>{const n=navigator,u=n.userAgent||'',ios=/iPhone|iPad|iPod/.test(u)||/Macintosh/.test(u)&&n.maxTouchPoints>1,icon=n.standalone===true||typeof matchMedia!=='undefined'&&matchMedia('(display-mode: standalone)').matches;
+  const app=!icon&&(/Instagram|FBAN|FBAV|FB_IAB|Telegram|WhatsApp|Viber|Snapchat|Pinterest|TikTok|musical_ly|Bytedance|MicroMessenger|VKClient|VKAndroidApp|\bLine\/|; wv\)/i.test(u)||'TelegramWebviewProxy'in globalThis||'TelegramWebview'in globalThis||ios&&/AppleWebKit/.test(u)&&!/Safari\//.test(u));
+  return{ios,icon,app,safari:ios&&!icon&&!app&&/Version\/[\d.]+.*Safari\//.test(u)&&!/CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|OPX\/|GSA\/|YaBrowser|YaApp|DuckDuckGo|Ddg\/|Brave|Focus\//.test(u)}})();
 const main=s=>/^d\d+$/.test(s.id);
 const next=()=>SN.days.filter(s=>main(s)&&s.n>D().done).sort((a,b)=>a.n-b.n)[0]||null;
 const over=()=>D().done>=40;
@@ -99,12 +141,14 @@ const quietly=go=>{SN.hud.show(false);B.wipe();go()};
 
 const flow=SN.flow={
   get mode(){return mode},get S(){return S},
-  title(){mode='title';awake(false);SN.hud.show(false);const go=()=>{back='title'};if(back==='title')go();else melt(go);SN.render.drop();S=null;B.title({play:flow.enter,lang:()=>flow.lang(SN.lang==='ru'?'en':'ru')});SN.audio.track('title');dirty=true},
+  title(){mode='title';awake(false);SN.hud.show(false);const go=()=>{back='title'};if(back==='title')go();else melt(go);SN.render.drop();S=null;B.title({note:env.app?T('ui.app',{b:env.ios?'Safari':'Chrome'}):null,code:SN.save.begun()?null:()=>B.move({back:flow.title}),play:flow.enter,lang:()=>flow.lang(SN.lang==='ru'?'en':'ru')});SN.audio.track('title');dirty=true},
   lang(l){SN.lang=l;D().lang=l;SN.save.write();page();B.wipe();dirty=true},
   /* Play was pressed */
   enter(){const d=D();
     if(d.flags.v1&&d.done){B.old({n:Math.min(40,d.done+1),first(){d.done=0;d.flags.v1=0;SN.save.write();flow.enter()},on(){d.flags.v1=0;SN.save.write();flow.enter()}});return}
     if(d.relaxed==null){B.clock(v=>{d.relaxed=v;SN.save.write();flow.enter()});return}
+    /* the page was closed between a day and the scene after it: the scene is still owed. t: played here, not in version 1 */
+    const l=SN.days.find(s=>main(s)&&s.n===d.done),post=l&&l.scene&&l.scene.post;if(post&&!d.seen[post]&&(d.days[l.id]||{}).t){scene(post,()=>{if(l.n===40){d.flags.end=1;SN.save.write()}flow.room()});return}
     if(d.done||Object.keys(d.days).length&&d.seen.room)flow.room();else flow.begin('d1')},
   room(){const d=D(),n=next();mode='room';awake(false);SN.hud.show(false);if(back!=='room')melt(()=>{back='room'});if(SN.audio.stats().track!=='title')SN.audio.track(radio('title'),{fade:1});
     const ch=B.FIRST.filter((f,i)=>i&&d.done>=f-1).length,count=['finds','photos','tricks'].reduce((s,k)=>s+Object.keys(d[k]).length,0),h=[['d8h',8],['d20h',20]].find(([id,n])=>d.done>=n&&!d.half[id]&&DAY(id)),first=!d.seen.room,post=!first&&ch>(d.seen.map||1);
@@ -114,12 +158,14 @@ const flow=SN.flow={
       map(){d.seen.map=ch;SN.save.write();B.map({back:flow.room,day:flow.begin})},shop(){d.seen.shop=1;SN.save.write();B.shop({back:flow.room})},
       album(){d.seen.album=count;SN.save.write();B.album({back:flow.room,mem:id=>{delete d.seen[id];scene(id,()=>{d.mem[id]=1;SN.save.write();mode='room';B.album({back:flow.room,mem:()=>{}});flow.room()})}})}});dirty=true},
   tuesday(){const l=[['mansion',1],['yacht',2],['villa',3],['train',4],['granny',5]].filter(([p,c])=>SN.places[p]&&D().done>=B.FIRST[c]);B.tuesday({places:l,back:flow.room,go(place){const n=(D().best[place]||0)+1;flow.card(SN.day.endless(place,n,SN.rng(place+n+'/'+D().coins)))}})},
+  /* another game has come by its code (or the old one is back): its language, sounds and room */
+  moved(undone){const d=D();SN.lang=d.lang||SN.lang;SN.audio.set({music:d.music,fx:d.fx});SN.spr.free('');page();B.wipe();dirty=true;B.moved({undone,go:flow.enter})},
   /* a day: the scene before it, if there is one and it has not been seen, then its card */
   begin(id){const s=specOf(id);if(!s)return flow.room();scene(s.scene&&s.scene.pre,()=>flow.card(s))},
   card(id){const s=typeof id==='string'?specOf(id):id;if(!s)return flow.room();mode='card';SN.hud.show(false);start(s);S.still=1;const me=S;
     B.day(s,{go:()=>flow.play(),back:()=>D().done||D().seen.room?flow.room():flow.title(),clock(){flow.relax(!D().relaxed);B.day(s,flow.cardDo)}});flow.cardDo={go:()=>flow.play(),back:()=>D().done?flow.room():flow.title(),clock(){flow.relax(!D().relaxed);B.day(s,flow.cardDo)}};
     /* the house is painted behind the card, a piece at a time */
-    if(back==='game')draw();else SN.render.prepare(S.P,{slice:true},()=>{if(S===me&&mode==='card')melt(()=>{back='game'})})},
+    if(back==='game')melt(()=>{});else SN.render.prepare(S.P,{slice:true},()=>{if(S===me&&mode==='card')melt(()=>{back='game'})})},
   relax(v){D().relaxed=v;SN.save.write();if(S&&(mode==='card'||S.t<1)){const s=S.spec;start(s);S.still=1}else if(S){S.relaxed=v;S.slow=v?SN.tune.slow:1}},
   tune(){if(S&&mode==='pause')SN.audio.track(radio(S.phase==='day'?trackOf(S.spec):'night'));else SN.audio.track(radio('title'))},
   play(){if(!S)return;S.still=0;B.hide();quietly(()=>{if(back!=='game')melt(()=>{back='game'});mode='play';SN.hud.reset(S);SN.hud.show(true);SN.hud.update(S,0);SN.audio.track(radio(trackOf(S.spec)));awake(true);last=performance.now()})},
@@ -129,11 +175,16 @@ const flow=SN.flow={
     d.days[id]={s:o.s||r.star,m:o.m||r.moon,h:o.h||r.heart,t:o.t?Math.min(o.t,Math.round(r.time)):Math.round(r.time),n:o.n+1};if(end)delete d.days[id];
     if(half)d.half[id]=1;else if(!end)d.done=Math.max(d.done,n);else d.best[s.place]=Math.max(d.best[s.place]||0,n);
     d.coins+=r.coins+r.bonus;d.vase=clamp(S.vase|0,d.vase,9);if(r.find)d.finds[r.find]=1;if(r.disguise)d.tricks[r.disguise]=1;let photo=0;if(s.photo){photo=!d.photos[s.photo];d.photos[s.photo]=r.heart?2:d.photos[s.photo]||1}
-    const bad=r.fainted?1+SN.hash(id+d.papers.length)%10:0,tue=1+SN.hash(id+s.place)%5,news=bad?'bad'+bad:end?'tue'+tue:id,c=!end&&!bad&&SN.words.complaint&&SN.words.complaint[id],paper=p=>{const i=d.papers.indexOf(p);if(i>=0)d.papers.splice(i,1);d.papers.push(p)};paper(news);if(c)paper('c'+c);SN.save.write();
-    const key=(k,alt)=>SN.has(k)?k:alt;SN.hud.show(false);SN.audio.fx('dayend');
-    B.evening(s,r,{snap,photo,news:key('news.'+news,'news.d1'),elbow:key(end?'elbow.tue':'elbow.'+id.slice(1),'elbow.1'),tea:key(end?'tea.tue'+(1+n%3):'tea.'+id,'tea.d1'),complaint:c&&'complaint.'+c,
-      next(){scene(s.scene&&s.scene.post,()=>{if(id==='d40'){d.flags.end=1;SN.save.write()}end?flow.tuesday():flow.room()})}})}
+    const bad=r.fainted?1+SN.hash(id+d.papers.length)%10:0,tue=1+SN.hash(id+s.place)%5,news=bad?'bad'+bad:end?'tue'+tue:id,c=!end&&!bad&&SN.words.complaint&&SN.words.complaint[id],paper=p=>{const i=d.papers.indexOf(p);if(i>=0)d.papers.splice(i,1);d.papers.push(p)};paper(news);if(c)paper('c'+c);
+    const ask=!d.seen['x-keep'];d.seen['x-keep']=1;SN.save.write();if(ask)stay();
+    const key=(k,alt)=>SN.has(k)?k:alt;SN.hud.show(false);const card=()=>{mode='evening';dirty=true;SN.audio.fx('dayend');B.evening(s,r,{snap,photo,news:key('news.'+news,'news.d1'),elbow:key(end?'elbow.tue':'elbow.'+id.slice(1),'elbow.1'),tea:key(end?'tea.tue'+(1+n%3):'tea.'+id,'tea.d1'),complaint:c&&'complaint.'+c,
+      next(){const on=()=>invite(end?flow.tuesday:flow.room);id==='d40'?on():scene(s.scene&&s.scene.post,on)}})};
+    if(id==='d40')scene(s.scene&&s.scene.post,()=>{d.flags.end=1;SN.save.write();card()});else card()}
 };
+/* the browser may keep the saves for good, if it is asked. Some refuse, some do not know the question */
+function stay(){try{const p=navigator.storage&&navigator.storage.persist&&navigator.storage.persist();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+/* said once on this phone, whatever the answer */
+function invite(go){const d=D();if(!env.safari||d.seen['x-home'])return go();d.seen['x-home']=1;SN.save.write();mode='room';B.home({go})}
 SN.on('over',d=>{if(d.S===S&&mode==='play')flow.evening(d.result)});
 /* scenes and small games in the middle of a day. The engine holds the world until done() is called */
 for(const[ev,run]of[['scene',(d,f)=>SN.scene.play(d.id,f)],['mini',(d,f)=>SN.mini.open(d.id,d.opts||{},f)]])SN.on(ev,d=>{if(d.S!==S||mode!=='play'||(ev==='scene'&&D().seen[d.id]))return d.done({score:.6});
@@ -142,7 +193,7 @@ for(const[ev,run]of[['scene',(d,f)=>SN.scene.play(d.id,f)],['mini',(d,f)=>SN.min
 /* ================= test hooks (ARCHITECTURE 10) ================= */
 addEventListener('error',e=>SN.errors.push(String(e.message)));
 addEventListener('unhandledrejection',e=>SN.errors.push(String(e.reason)));
-const bare=()=>{mode='still';back='game';SN.hud.show(false);B.hide();vc.style.opacity=0},plain=o=>{if(o&&o.lang)SN.lang=o.lang};
+const bare=()=>{mode='still';back='game';SN.hud.show(false);B.hide();fade=0;glide=null},plain=o=>{if(o&&o.lang)SN.lang=o.lang};
 SN.test={errors:SN.errors,
   still(id,o={}){plain(o);bare();start(DAY(id),{seed:o.seed==null?1:o.seed,relaxed:!!o.relaxed});SN.hud.reset(S);let w=0;const end=o.t==null?20:o.t;
     while(S.t<end&&S.phase!=='over'){SN.sim.step(S,.05);SN.fx.step(.05);clock+=.05;if(!S.q.length&&!S.n.job&&(w+=.05)>=(o.think||.8)){w=0;const t=SN.sim.hint(S);if(t)SN.sim.tap(S,...(h=>[h.x,h.y])(SN.sim.hit(S,t)),8)}if(S.phase!=='day'&&S.phase!=='bed'&&S.t>=end)break}
@@ -152,7 +203,11 @@ SN.test={errors:SN.errors,
     if(n==='pause'){start(s(),{seed:1});back='game';flow.play();SN.hud.touched();flow.pause()}
     else if(n==='card'){if(a.relaxed!=null)d.relaxed=a.relaxed;back='room';flow.card(id)}
     else if(n==='evening'){SN.test.still(id,{t:a.t||30,seed:a.seed});shoot();const r=Object.assign(SN.sim.result(S),{star:1,heart:1,coins:57,bonus:45,time:74},a.result);S.tod=1;flow.evening(r)}
-    else if(n==='title')flow.title();else if(n==='clock'){flow.title();B.clock(()=>{})}else if(n==='old'){flow.title();B.old({n:6,first(){},on(){}})}else if(n==='ded'){flow.title();B.ded()}
+    else if(n==='title'){if(a.app){env.app=1;env.ios=1}flow.title()}else if(n==='code'){flow.title();B.move({back:flow.title})}
+    else if(n==='bring'){flow.room();B.bring(SN.save.check({done:12,coins:340}),{go(){},back(){}})}else if(n==='moved'){flow.room();B.moved({undone:a.undone,go(){}})}
+    else if(n==='home'){flow.room();B.home({go:flow.room})}else if(n==='move'){flow.room();B.move({back:flow.room,icon:a.icon})}
+    else if(n==='week'){const s=SN.day.endless(a.place||'mansion',3,SN.rng('q'));if(a.mods)s.mods=a.mods;flow.card(s)}
+    else if(n==='clock'){flow.title();B.clock(()=>{})}else if(n==='old'){flow.title();B.old({n:6,first(){},on(){}})}else if(n==='ded'){flow.title();B.ded()}
     else{back='title';flow.room();const o={back:flow.room,day:flow.begin,mem(){}};if(n==='tuesday')flow.tuesday();else if(n==='tips')B.tips(null,flow.room);else if(n==='look')B.look(o,1);else if(n!=='room')B[n](n==='settings'?flow.room:o,a.tab)}
     return n},
   scene(id,panel){bare();SN.scene.play(id,()=>{},{panel})},mini(id){bare();SN.mini.open(id,{},()=>{})},
@@ -166,7 +221,7 @@ function page(){document.documentElement.lang=SN.lang;document.title=T('ui.name'
 SN.save.load();const wish=ask.get('lang');
 SN.lang=wish==='ru'||wish==='en'?wish:D().lang||(/^(ru|be|uk|kk)/i.test(navigator.language||'')?'ru':'en');
 $('bPause').addEventListener('click',()=>{SN.audio.unlock();SN.audio.fx('button');flow.pause()});SN.audio.set({music:D().music,fx:D().fx});
-page();size();if(ask.get('day')&&DAY(ask.get('day'))){if(D().relaxed==null)D().relaxed=false;flow.card(ask.get('day'))}else flow.title();
+page();apply(Math.max(1,stage.clientWidth),Math.max(1,stage.clientHeight));if(ask.get('day')&&DAY(ask.get('day'))){if(D().relaxed==null)D().relaxed=false;flow.card(ask.get('day'))}else flow.title();
 /* letters painted on canvases need their fonts, which may come late or never */
 if(document.fonts&&document.fonts.load)Promise.all(['900 12px Rubik','700 12px Rubik','500 12px Rubik','400 30px Lobster','600 20px Caveat'].map(f=>document.fonts.load(f,'Да1').catch(()=>0))).then(l=>{if(l.some(f=>f&&f.length)){SN.spr.free('render/');SN.spr.free('word/');SN.hud.fit();dirty=true}});
 requestAnimationFrame(t=>{last=t;loop(t)});

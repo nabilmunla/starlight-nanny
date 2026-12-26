@@ -70,7 +70,7 @@ SN.place({ id:'train',
     [291,520,'vest'],[328,520,'vest'],[365,520,'vest'],[309,552,'vest'],[345,552,'vest'],[306,486.6,'vest'],
     [36,606,'platform'],[74,606,'platform'],[112,606,'platform'],[150,606,'platform'],[188,606,'platform'],[226,606,'platform']],
   /* cobwebs and soot: between the racks and the ceiling */
-  dust:[{x:342,y:60,sx:342,sy:135,room:'diner'},{x:96,y:222,sx:90,sy:316,room:'c1'},{x:170,y:222,sx:176,sy:316,room:'c2'},
+  dust:[{x:342,y:71,sx:342,sy:135,room:'diner'},{x:96,y:222,sx:90,sy:316,room:'c1'},{x:170,y:222,sx:176,sy:316,room:'c2'},
     {x:81,y:407,sx:81,sy:498,room:'c4'},{x:228,y:404,sx:222,sy:498,room:'c5'}],
   hedge:[],
   /* seven, for seven travellers, and none far from the boiler: the chair of the chess player's opponent and the
@@ -85,15 +85,15 @@ SN.place({ id:'train',
   slots:{lamp:[187,456],geran:[322,437],mug:[309,446],garland:[142,400,116],catbed:[104,124],radio:[187,274],cuckoo:[250,244]},
   start:[246,536],entry:[376,546],rug:[200,356],
   windows:[{x:16,y:44,w:56,h:42,room:'diner',shaft:.5},{x:88,y:44,w:56,h:42,room:'diner',shaft:.5},{x:160,y:44,w:34,h:42,room:'diner',shaft:.5},{x:224,y:44,w:32,h:24,room:'diner',shaft:0},
-    {x:46,y:225,w:44,h:40,room:'c1',shaft:.4},{x:178,y:225,w:44,h:40,room:'c2',shaft:.6},{x:301,y:225,w:36,h:36,room:'c3',shaft:.6},
-    {x:61,y:407,w:40,h:38,room:'c4',shaft:.6},{x:178,y:407,w:44,h:40,room:'c5',shaft:.4},{x:307,y:406,w:30,h:28,room:'vest',shaft:0}],
+    {x:46,y:225,w:44,h:40,room:'c1',shaft:.22},{x:178,y:225,w:44,h:40,room:'c2',shaft:.6},{x:301,y:225,w:36,h:36,room:'c3',shaft:.6},
+    {x:61,y:407,w:40,h:38,room:'c4',shaft:.6},{x:178,y:407,w:44,h:40,room:'c5',shaft:.22},{x:307,y:406,w:30,h:28,room:'vest',shaft:0}],
   lamps:[{x:80,y:67,room:'diner',floor:[70,170],r:88,g:44},{x:152,y:67,room:'diner',floor:[160,172],r:88,g:44},{x:262,y:50,room:'diner',floor:[282,168],r:96,g:44},
     {x:82,y:264,room:'c1',floor:[70,344],r:84,g:42},{x:214,y:264,room:'c2',floor:[202,344],r:84,g:42},{x:308,y:264,room:'c3',floor:[318,344],r:78,g:42},
     {x:81,y:458,room:'c4',floor:[81,526],r:72,g:38},{x:213,y:446,room:'c5',floor:[200,526],r:84,g:42},{x:347,y:414,room:'vest',floor:[330,524],r:88,g:42},
     {x:383,y:226,room:'bend1',floor:[383,330],r:52,g:22},{x:17,y:408,room:'bend2',floor:[17,512],r:52,g:22}],
   halls:{bend1:{id:'bend1',x:370,y:200,w:26,h:178,line:326},bend2:{id:'bend2',x:4,y:380,w:26,h:180,line:506}},
   porch:[[74,606,84],[200,612,84],[326,606,84]],                                  // the train's own light on the ground beside it
-  reach:[30,611] });
+  reach:[50,612] });
 /* a day without stops: nobody and nothing may end up on a platform that never comes */
 SN.on('begin',({S})=>{if(S.P&&S.P.id==='train'&&!(S.m&&S.m.stops))S.only=(S.only||S.P.rooms.map(r=>r.id)).filter(r=>r!=='platform')});
 })(globalThis.SN=globalThis.SN||{});

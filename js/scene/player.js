@@ -145,13 +145,13 @@ function caption(box,lines,mode,small){const f=small?.92:1,els=[];
 
 /* how large the picture is on this phone; the words keep their place below it */
 function measure(){const V=SN.view,cs=getComputedStyle(document.documentElement),h=V.vh,w=V.vw,small=h<600,probe=div({position:'absolute',visibility:'hidden',paddingTop:'var(--st)',paddingBottom:'var(--sb)'},document.getElementById('stage')),pc=getComputedStyle(probe),st=parseFloat(pc.paddingTop)||0,sb=parseFloat(pc.paddingBottom)||0;probe.remove();
-  const top=st+50,foot=sb+26,cap=small?120:124,ph=min(h-top-foot-cap-12,(w-28)*H/W),pw=ph*W/H,rest=h-top-foot-cap-12-ph;
+  const top=st+50,foot=sb+26,cap=small?120:124,ph=min(h-top-foot-cap-20,(w-28)*H/W),pw=ph*W/H,rest=h-top-foot-cap-20-ph;
   return{w,h,small,st,sb,foot,x:(w-pw)/2,y:top+8+rest*.42,pw,ph,cap:cap+rest*.4,q:min(2.6,pw*min(3,devicePixelRatio||1)/W)}}
 
 function build(P,n){const m=P.m,id=P.id,p=P.panels[n-1],lines=linesOf(id,n),pg={n,p,lines,T:clockOf(p,lines),el:div({position:'absolute',inset:0,overflow:'hidden',transformOrigin:'0 50%',backfaceVisibility:'hidden'})};
   const bg=document.createElement('canvas');css(bg,{position:'absolute',inset:0,width:'100%',height:'100%'});pg.el.append(bg);paper(bg,m.w,m.h,[m.x,m.y,m.pw,m.ph],n);pg.bg=bg;
   const c=pg.c=canvas(W*m.q,H*m.q);css(c,{position:'absolute',left:m.x+'px',top:m.y+'px',width:m.pw+'px',height:m.ph+'px',borderRadius:'2px'});c.setAttribute('role','img');pg.el.append(c);pg.x=c.getContext('2d',{alpha:false});
-  const cap=div({position:'absolute',left:(m.w-min(m.w-32,372))/2+'px',width:min(m.w-32,372)+'px',top:m.y+m.ph+13+'px',height:m.cap+'px',display:'flex',flexDirection:'column',justifyContent:'center',gap:'5px',textAlign:'center'},pg.el);cap.setAttribute('aria-live','polite');pg.cap=cap;
+  const cap=div({position:'absolute',left:(m.w-min(m.w-32,372))/2+'px',width:min(m.w-32,372)+'px',top:m.y+m.ph+11+'px',height:m.cap+'px',display:'flex',flexDirection:'column',justifyContent:'center',gap:'5px',textAlign:'center'},pg.el);cap.setAttribute('aria-live','polite');pg.cap=cap;
   if(!m.small||lines.length<3)cap.style.justifyContent='center';const who=lines[0]&&lines[0].who,mode=p.style||(PLAIN[who]?who:'speech');pg.els=caption(cap,lines,mode,m.small);
   const dots=div({position:'absolute',left:0,right:0,bottom:m.sb+12+'px',display:'flex',gap:'7px',justifyContent:'center',alignItems:'center'},pg.el);for(let i=1;i<=P.panels.length;i++)div({width:i===n?'9px':'7px',height:i===n?'9px':'7px',borderRadius:'50%',background:i===n?'#F45F8A':i<n?'#D9A9B4':'transparent',boxShadow:'0 0 0 1.3px '+(i===n?'#8E2F52':'#B98A94')},dots);
   const ar=pg.arrow=div({position:'absolute',right:'18px',bottom:m.sb+6+'px',width:0,height:0,borderTop:'8px solid transparent',borderBottom:'8px solid transparent',borderLeft:'13px solid #F45F8A',opacity:0,filter:'none',transition:'opacity .4s'},pg.el);
@@ -271,6 +271,10 @@ function back(x,X,Y,k,o){const t=o.t||0,go=o.anim==='walk',b=go?abs(sin((o.ph||0
     shape(g,d,-13,-15,26,25,{col:c,ink:1,lw:1.06,fill:rad(g,-4,-8,24,[0,'#ff9fb8'],[.5,c],[1,'#c9376b']),tex(){g.fillStyle='#fff6ee';for(const[a,b]of[[-7,-9],[0,-11],[7,-8],[-10,-2],[-3,-3],[4,-2],[10,-1],[-6,4],[1,4],[8,4]]){g.beginPath();g.arc(a,b,1.15,0,TAU);g.fill()}}});el(g,0,9.2,2.6,2.2,rad(g,-.6,8.6,3.4,[0,'#ff9fb8'],[1,'#c9376b']),INK,.95);
     for(let i=0;i<4;i++){const y=11+i*4,w=3.7-i*.3;shape(g,`M${-w} ${y}C${-w*1.3} ${y+3} ${-w*.4} ${y+5} 0 ${y+5.4}C${w*.4} ${y+5} ${w*1.3} ${y+3} ${w} ${y}Q0 ${y-2.4} ${-w} ${y}z`,-w-1,y-1,2*w+2,6,{col:'#5A3020',ink:1,lw:.95});path(g,`M${-w*.4} ${y+.6}q${w*.5} 1.4 ${w*.3} 3.6`,null,'rgba(255,190,130,.5)',.7)}
     }),0,-43.6,{rot:-sw*1.4});if(o.tool==='umbrella')at(x,9,-36,1,g=>SN.put(g,SN.spr('scene/umb',64,52,32,44,q=>SN.cast.brush.TOOL.umbrella[4](q)),0,0));x.restore()}
+
+/* two faces that only stagings ask for, and only of Dasha: 'hurt' is 'sad' without the drooping shoulders,
+   'moved' has the same wet eyes over a smile */
+{const A=SN.cast.rig.dasha.act=SN.cast.rig.dasha.act||{};for(const n of['idle','sit','clap']){const f0=A[n];A[n]=(P,t,ph,p,f)=>{if(f0)f0(P,t,ph,p,f);if(f==='hurt'||f==='moved'){P.eyes='sad';P.mouth=f==='hurt'?'sad':'smile'}}}}
 
 const lib={W,H,M,win,at,air,sky,moon,cloud,room,pane,beam,spr,steam,puff,spark,heart,item,thing,suitcase,form,bulb,telly,back,canvas,mote};
 SN.scene={play,photo,still,stop(){if(cur)end(cur,true)},lib,get id(){return cur&&cur.id},get panel(){return cur&&cur.n},tap(){if(cur)next(cur)}};

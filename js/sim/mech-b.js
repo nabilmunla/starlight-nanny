@@ -236,7 +236,7 @@ mech('robot',{on:spec=>!!spec.x&&!!(spec.x.cosy||spec.x.robot)&&(spec.cast||[]).
     if(m.ride>0){if((m.ride-=dt)<=0||!b)alight(S,m)}
     else if(b&&m.rest<=0&&G.isFree(b)&&hyp(b.x-p.x,b.y-p.y)<34){m.ride=B.robot.ride;off(m);b.own=1;b.path=[];b.seat=null;b.pose=null;G.bark(S,'robot','baron')}
     if(m.toy&&!S.items.includes(m.toy))off(m);
-    if(!m.toy&&m.calm<=0&&m.ride<=0){let best=null,bd=Infinity;for(const i of S.items)if(isToy(i)){const d=W.dist(S.P,p,i);if(d<bd){bd=d;best=i}}
+    if(!m.toy&&m.calm<=0&&m.ride<=0&&p.room!=='hall'){let best=null,bd=Infinity;for(const i of S.items)if(isToy(i)){const d=W.dist(S.P,p,i);if(d<bd){bd=d;best=i}}
       if(best){m.toy=best;m.way=Math.max(30,bd);m.sniff=(bd<50?2.6:B.robot.sniff)*S.slow;p.path=[];p.instant=1;p.bubble='toys';p.ring=0}}
     if(m.sniff>0){m.sniff-=dt;p.anim=m.wild?'angry':'idle';if(m.sniff<=0)p.path=W.route(S.P,p,m.toy);return}
     G.walk(p,sp*p.pace/(m.toy?S.slow:1),dt);p.room=W.room(S.P,p.x,p.y);p.anim=m.wild?'angry':p.mv?'walk':'idle';

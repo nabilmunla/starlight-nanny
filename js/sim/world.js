@@ -60,7 +60,9 @@ function floor(P,x,y){const G=plan(P),id=room(P,x,y),r=G.rooms[id];
   const o=onLink(G,x,y);return o?{x:o.x,y:o.y}:{x,y}}
 /* a random point on the floor of a room */
 function anywhere(S,id){const r=def(S.P,id);if(!r)return null;
-  return{x:r.x+18+S.rnd()*(r.w-36),y:SN.lerp(r.floor[0]+8,r.floor[1]-2,S.rnd()),room:id}}
+  let x=r.x+18+S.rnd()*(r.w-36);
+  if(r.out)for(const h of S.P.hedge||[])if(Math.abs(x-h.x)<26)x=h.x+(x<h.x&&h.x-26>r.x+10||h.x+26>r.x+r.w-10?-26:26);   // nobody strolls where a camera rises
+  return{x,y:SN.lerp(r.floor[0]+8,r.floor[1]-2,S.rnd()),room:id}}
 
 /* rooms in use today, and rooms that shone a moment ago */
 const open=(S,id)=>!S.only||S.only.includes(id);

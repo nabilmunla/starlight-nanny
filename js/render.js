@@ -18,6 +18,7 @@
                                    that differ belong into props with fade: S=>S.rooms.living.warm (or 1- that).
                                    art.amb(room,S,L) gives a room its own ambient; the light map follows warmth by itself.
                                    For scenes: SN.render.picture(id,r,q,{warm:0..1}).
+     baseTiles(cache) -> [x,y,w,h,...]  only these pixels of the base picture need copying, live() covers the rest
      item(x,S,t,clock) -> true     a mess that looks different here; tied(x,S,npc,clock): the rope round a prisoner
    Pictures reach from -125 to 745 upwards and downwards: a tall phone sees 124 units above and below the field. */
 (function(SN){'use strict';
@@ -83,8 +84,10 @@ function ask(S,t,clock){const who=t.who||S.who,job=t.job,o=copt;o.k=1;o.dir=t.di
   o.hold=t.carry||t.hold||null;o.tool=job&&tools[t.anim]||t.tool||null;o.shadow=true;o.lean=S.tilt||0;
   const f=t.outfit;outfit.kerchief=f&&f.kerchief||(SN.save&&SN.save.d&&SN.save.d.kerchief)||'dots';outfit.hat=t.hat||f&&f.hat||null;outfit.moustache=t.moustache||f&&f.moustache||null;outfit.coat=t.coat||f&&f.coat||null;o.outfit=outfit;
   o.wear=t.wear||null;o.res=res;return who}
+/* a place may show somebody elsewhere: art.lift(t) -> {y,k size}|null */
+const high=(S,t)=>S.P.art&&S.P.art.lift?S.P.art.lift(t):null;
 const inBed=(S,t)=>SN.stations.inBed&&SN.stations.inBed(S,t);
-function person(x,S,t,clock){if(inBed(S,t))return;const who=ask(S,t,clock);puppet(x,who,t.x,t.y,copt)}
+function person(x,S,t,clock){if(inBed(S,t))return;const who=ask(S,t,clock),u=high(S,t);if(u){if(u.k<.05)return;copt.k*=u.k}puppet(x,who,t.x,u?u.y:t.y,copt)}
 function puppet(x,who,X,Y,o){if(animal[who]&&SN.animals&&SN.animals.draw)SN.animals.draw(x,who,X,Y,o);else SN.cast.draw(x,who,X,Y,o)}
 /* Somebody with light on the side the light comes from, and round the one the player leads a thin cream line.
    A small sheet, half as fine as the screen, takes the silhouettes of these people, a cell each; the outline, moved aside
@@ -98,7 +101,7 @@ const NARROW={idle:1,sit:1,tea:1,read:1,write:1,think:1,cry:1,giggle:1,stir:1,fe
 function crop(k,who,o,q){const own=!animal[who]&&!o.hold&&!o.tool&&!o.outfit.hat,s=own&&NARROW[o.anim]?36:BX.l,t=own?Math.min(BX.t,H(who)+22):BX.t,b=own&&UPRIGHT[o.anim]?10:BX.b;
   CX[k]=Math.floor((BX.l-s)*q/2)*2;CY[k]=Math.floor((BX.t-t)*q/2)*2;CW1[k]=Math.min(CW-CX[k],Math.ceil(2*s*q/2+1)*2);CH1[k]=Math.min(CH-CY[k],Math.ceil((t+b)*q/2+1)*2)}
 const shade=()=>SN.spr('render/shade',44,16,22,8,x=>K.contact(x,0,0,20,6.6,.5));
-function actors(x,S,clock){used=0;const M=x.getTransform(),q=res=Math.hypot(M.a,M.b);for(let i=0;i<n;i++){const t=list[i],me=t===S.n;slot[i]=-1;if(t.paint||!me&&t.type!=='npc'||!SN.light.on||SN.render.low>0&&!me||LIE[t.anim]||inBed(S,t))continue;slot[i]=used++}
+function actors(x,S,clock){used=0;const M=x.getTransform(),q=res=Math.hypot(M.a,M.b);for(let i=0;i<n;i++){const t=list[i],me=t===S.n;slot[i]=-1;if(t.paint||!me&&t.type!=='npc'||!SN.light.on||SN.render.low>0&&!me||LIE[t.anim]||inBed(S,t)||high(S,t))continue;slot[i]=used++}
   /* more people than cells: those in the least light go without an edge */
   while(used>Math.max(1,SN.render.edges)){let w=-1,a=9;for(let i=0;i<n;i++)if(slot[i]>=0&&list[i]!==S.n){const L=SN.light.on(S,list[i].x,list[i].y).a;if(L<a){a=L;w=i}}if(w<0)break;slot[w]=-1;used--}
   used=0;for(let i=0;i<n;i++)if(slot[i]>=0)slot[i]=used++;
@@ -178,7 +181,7 @@ function unlit(x,S,clock){const P=S.P,A=P.art,V=SN.view,l=Math.max(-40,-V.ox/V.k
   for(const t of S.items)if(flat(t)&&t.ring>0&&t.ring<1)clockFor(x,S,t,t.x,t.y-26);
   for(const k in crowd){const c=crowd[k];if(c.n<3)continue;const y=Math.max(roof()+4,c.top-15);bopt.ring=c.ring;bopt.col=c.col;bopt.shape=c.shape;bopt.clock=clock;dodge(S,c,c.at.x,y);x.save();x.translate(SN.clamp(c.at.x+off[0],l,r),y+off[1]);SN.items.bubble(x,0,0,k.slice(c.at.id.length),bopt);x.restore()}
   for(let i=0;i<n;i++){const t=list[i];if(t.paint||t===S.n)continue;
-    if(t.bubble){if(shared(S,t))continue;const d=t.type==='station'?P.stations[t.id].bub:null,bx=SN.clamp(t.x+(d?d[0]:0),l,r),by=t.y+(d?d[1]:t.type==='pop'?(t.k==='pap'?-60:t.who?-46:-34):-H(t.who||'dasha')-15);bopt.ring=t.ring||0;bopt.col=t.ringCol||null;bopt.shape=t.shape||null;bopt.clock=clock;dodge(S,t,bx,by);x.save();x.translate(SN.clamp(bx+off[0],l,r),by+off[1]);x.scale(BK,BK);SN.items.bubble(x,0,0,t.bubble,bopt);x.restore()}
+    if(t.bubble){if(shared(S,t))continue;const d=t.type==='station'?P.stations[t.id].bub:null,bx=SN.clamp(t.x+(d?d[0]:0),l,r),by=t.y+(d?d[1]:t.type==='pop'?(t.k==='pap'?-60:t.who?-46:-34):-H(t.who||'dasha')-15)+(t.type==='npc'&&high(S,t)?high(S,t).y-t.y:0);bopt.ring=t.ring||0;bopt.col=t.ringCol||null;bopt.shape=t.shape||null;bopt.clock=clock;dodge(S,t,bx,by);x.save();x.translate(SN.clamp(bx+off[0],l,r),by+off[1]);x.scale(BK,BK);SN.items.bubble(x,0,0,t.bubble,bopt);x.restore()}
     else if(t.ring>0&&t.ring<1){if(t.type==='station'){const d=P.stations[t.id];clockFor(x,S,t,t.x+d.hit[0],t.y+d.hit[1]-(d.size?d.size[1]*.5:14)-8)}else clockFor(x,S,t,t.x,t.y-(t.type==='pop'?44:t.who?H(t.who)+10:26))}}
   for(let i=S.q.length-1;i>=0;i--){const t=S.q[i];if(!i&&S.n.job&&S.n.job.thing===t)continue;markAt(S,t);   // at work the dial says it
     SN.put(x,badge(i+1,i===0),spot[0],spot[1]+(i?0:Math.sin(clock*4)*.8))}}
@@ -206,7 +209,7 @@ function settle(x){const V=SN.view;if(V.top!=null||V.settled===V.oy)return;   //
 function frame(x,S,clock=0){settle(x);const P=S.P,A=artOf(P),c=ready(P),L=SN.light.at(S.tod);if(!S.still)watch();
   SN.light.build(S,P,clock);
   const t=S.tilt||0;c.tilted=t;if(t){x.save();x.translate(200,310);x.rotate(t*(S.calm?.005:.028));x.scale(1+Math.abs(t)*.03,1+Math.abs(t)*.03);x.translate(-200,-310)}
-  A.sky(x,S,L,clock);blit(x,c,c.base);if(c.twin)twin(x,c,S);if(A.live)A.live(x,S,clock);SN.light.floor(x,S,P);if(SN.home&&SN.home.travel)SN.home.travel(x,S,clock);ring(x,S,clock);
+  A.sky(x,S,L,clock);blit(x,c,c.base,!t&&A.baseTiles?A.baseTiles(c):null);if(c.twin)twin(x,c,S);if(A.live)A.live(x,S,clock);SN.light.floor(x,S,P);if(SN.home&&SN.home.travel)SN.home.travel(x,S,clock);ring(x,S,clock);
   direct=!t&&Math.abs(c.q-SN.view.k*SN.view.dpr)<.002?c:null;field(x,S,clock,P,A);direct=null;if(c.front)blit(x,c,c.front,c.tiles);
   SN.light.multiply(x,S,P);SN.light.glow(x,S,P,clock);unlit(x,S,clock);if(t)x.restore();SN.fx.draw(x)}
 

@@ -25,6 +25,17 @@ SN.text({
 'ui.btn.clockoff':['Выключить часы','Turn the clock off'],
 'ui.btn.clockon':['Включить часы','Turn the clock on'],
 'ui.btn.title':['На обложку','Title page'],
+'ui.btn.move':['Перенести игру','Move your game'],
+'ui.btn.havecode':['У меня есть код','I have a code'],
+'ui.btn.copy':['Скопировать код','Copy the code'],
+'ui.btn.copied':['Скопировано','Copied'],
+'ui.btn.bring':['Перенести сюда','Bring it here'],
+'ui.btn.replace':['Заменить','Replace it'],
+'ui.btn.leaveit':['Оставить как есть','Leave it as it is'],
+'ui.btn.undo':['Вернуть прежнюю','Undo the move'],
+'ui.btn.undo2':['Точно вернуть?','Really undo it?'],
+'ui.btn.getcode':['Взять код','Get the code'],
+'ui.btn.notnow':['Не сейчас','Not now'],
 
 /* ---------- how shall we play ---------- */
 'ui.clock.title':['Как играем?','How shall we play?'],
@@ -115,6 +126,38 @@ SN.text({
 'ui.radio.night':['Колыбельная','The lullaby'],
 'ui.help.title':['Подсказки','Tips'],
 
+/* ---------- the game moves to another phone ---------- */
+'ui.move.title':['Перенести игру','Move your game'],
+'ui.move.text':['Чтобы играть дальше на другом телефоне, скопируйте этот код и вставьте его там.','To carry on playing on another phone, copy this code and paste it there.'],
+'ui.move.icon':['Скопируйте код, откройте игру со значка и нажмите там «У меня есть код».','Copy the code, open the game from its icon and tap ‘I have a code’ there.'],
+'ui.move.into':['Вставьте код с другого телефона, и игра продолжится с того же места.','Paste the code from your other phone and the game will carry on from the same place.'],
+'ui.move.hand':['Код выделен. Нажмите на него и выберите «Скопировать».','The code is selected. Tap it and choose ‘Copy’.'],
+'ui.move.code':['Код вашей игры','The code of your game'],
+'ui.move.have':['Есть код с другого телефона?','Have a code from another phone?'],
+'ui.move.place':['Вставьте код сюда','Paste the code here'],
+'ui.move.empty':['Сначала вставьте код в эту строчку.','Paste the code into this line first.'],
+'ui.move.bad':['Код не подошёл. Проверьте, что он скопирован целиком.','That code doesn’t fit. Please check that you copied all of it.'],
+'ui.move.new':['Этот код из более новой игры. Закройте эту, откройте снова и попробуйте ещё раз.','This code is from a newer game. Close this one, open it again and have another go.'],
+'ui.move.same':['Это код этой же игры. Он пригодится на другом телефоне.','This is the code of this very game. It’s meant for your other phone.'],
+'ui.bring.title':['Заменить игру?','Replace the game?'],
+'ui.bring.from':['Придёт по коду','Coming with the code'],
+'ui.bring.here':['Сейчас здесь','Here now'],
+'ui.bring.days':['Пройдено дней: {n}','Days finished: {n}'],
+'ui.bring.coins':['Монет: {n}','Coins: {n}'],
+'ui.bring.text':['Нынешняя игра не пропадёт. Её можно один раз вернуть: «Настройки», «Перенести игру».','The game you have now won’t be lost. You can bring it back once: Settings, Move your game.'],
+'ui.moved.title':['С новосельем!','Welcome to your new home!'],
+'ui.moved.text':['Всё доехало: дни, монеты и покупки. Ни одной вазы не разбили.','Everything arrived: days, coins and shopping. Not one vase broken.'],
+'ui.undone.title':['Всё на месте','Back where it was'],
+'ui.undone.text':['Прежняя игра вернулась, будто никуда и не уезжала.','Your old game is back, as if it had never been away.'],
+
+/* ---------- an icon on the Home Screen, or at least a real browser. {b}: its name ---------- */
+'ui.home.title':['Няня всегда под рукой','A nanny close at hand'],
+'ui.home.why':['{b} может забыть игру, если не заходить неделю, а значок на экране «Домой» не забудет.','{b} may forget a game you haven’t opened for a week. An icon on your Home Screen won’t.'],
+'ui.home.share':['Нажмите «Поделиться». Не видно? Загляните под три точки.','Tap ‘Share’. Can’t see it? Look under the three dots.'],
+'ui.home.add':['Выберите: На экран «Домой».','Choose ‘Add to Home Screen’.'],
+'ui.home.code':['Игра со значка начнётся с начала, поэтому возьмите с собой код.','The game in the icon starts from the beginning, so take your code along.'],
+'ui.app':['Лучше откройте в {b}: там игра надёжнее вас запомнит.','Better in {b}: the game remembers you best there.'],
+
 /* ---------- the card behind the moon ---------- */
 'ui.ded.title':['Для кого эта игра?','Who is this game for?'],
 'ui.ded.text':['Одна строчка. Она останется в этом телефоне и появится в самом конце.','One line. It stays on this phone and turns up at the very end.'],
@@ -122,6 +165,7 @@ SN.text({
 
 /* ---------- an ordinary Tuesday ---------- */
 'ui.tue.where':['Где сегодня вторник?','Where is it Tuesday today?'],
+'ui.tue.mods':['В этот вторник','This Tuesday'],
 'ui.tue.best':['Рекорд: {n}','Best: {n}'],
 
 /* ---------- reasons that only some days need ---------- */

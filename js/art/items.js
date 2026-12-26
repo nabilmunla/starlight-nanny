@@ -134,7 +134,9 @@ const MOUS=[g=>S(g,'M0 -4Q-3 -8.6 -8 -7Q-12 -5.6 -13.4 -9.4Q-15 -1.6 -8 -.8Q-2.6
 MOUS.forEach((f,i)=>{O['mous'+(i+1)]=[[-15,-11,30,12],[-13,-10,26,11],[-15,-8,30,6],[-13,-12,26,14],[-13,-9,26,10]][i].concat(x=>{f(x);if(i<2)W(x,'M-7.4 -5.4q2.6 -.8 4.4 .6',.9,.55)})});
 const bauble=(x,c,k)=>{L(x,'M0 -17.6q-1.6 -3 .6 -3.4',INK,1);R(x,-2.4,-18.4,4.8,3.4,.8,'#F2C14E',{under:0,lw:IW*.8});E(x,0,-8,7.8,7.8,c,{light:.5});inside(x,el(0,-8,7.4),()=>{if(k)F(x,star(0,-7.6,4.4),'#FFF1C4');else{x.fillStyle='rgba(255,246,214,.9)';x.fillRect(-9,-9.4,18,2.6);x.fillRect(-9,-5.6,18,.9)}});F(x,'M-5 -10.6q.6 -3.4 3.8 -3.8q-.4 2.6 -3.8 3.8z','rgba(255,255,255,.85)')};
 O.ornament=[-9,-22,18,23,x=>bauble(x,'#D8344F',0)];O.ornament2=[-9,-22,18,23,x=>bauble(x,'#2F7FC4',1)];O.ornament3=[-9,-22,18,23,x=>bauble(x,'#8A4FC0',0)];
-O.suitcase=[-14,-22,28,23,x=>{L(x,'M-4 -17.6V-20.6H4V-17.6',INK,3.4);L(x,'M-4 -17.6V-20.6H4V-17.6','#8E5A38',1.5);R(x,-13,-17.6,26,16.4,2.6,'#C4683F');for(const a of[-9,7])R(x,a,-17.6,2.6,16.4,.4,'#8E4A2C',{under:0,lw:IW*.55,rim:.3});R(x,-1.8,-11.6,3.6,3,.6,'#F2C777',{under:0,lw:IW*.6});at(x,2.6,-5.6,-.15,1,g=>K.rr(g,-3,-2,6,3.6,.5,'#FFF6E6',INK,.6));for(const a of[-9,9])F(x,el(a,-.6,1.8),INK)}];
+O.suitcase=[-14,-22,28,23,x=>{const c='#2FA59E';L(x,'M-4 -17.6V-20.6H4V-17.6',INK,3.4);L(x,'M-4 -17.6V-20.6H4V-17.6','#F2B93C',1.6);R(x,-13,-17.6,26,16.4,2.6,c,{light:.45});for(const a of[-9,6.4])R(x,a,-17.6,2.8,16.4,.4,'#F2B93C',{under:0,lw:IW*.55,rim:.3});for(const a of[-9,6.4])R(x,a-.5,-11.4,3.8,2.6,.6,'#FFF1C4',{under:0,lw:IW*.5});
+  /* a sticker from a place with a sea */
+  F(x,el(1,-6.4,3.1,2.6),'#FFF6E6');L(x,el(1,-6.4,3.1,2.6),INK,.6);L(x,'M-1.2 -5.8q1.1 -1.1 2.2 0t2.2 0','#3E8EDB',.9);W(x,'M-4.6 -15.2H4.4',1.1,.6);for(const a of[-9,9])F(x,el(a,-.6,1.8),INK)}];
 O.bear=[-11,-25,22,26,x=>{const c='#CF9258',e=(a,b,r,q=r,k=c)=>E(x,a,b,r,q,k,{under:.1});e(-5.6,-2.4,3.8,2.8);e(5.6,-2.4,3.8,2.8);e(-7.4,-9,2.4,3.4);e(7.4,-9,2.4,3.4);e(0,-6.6,6.4,6.2);F(x,el(0,-5.8,3.6,3.6),'#F4D6A8');e(-5.8,-21,2.8);e(5.8,-21,2.8);F(x,el(-5.8,-21,1.3)+el(5.8,-21,1.3),'#F2B8A0');e(0,-16,7.4,6.6);F(x,el(0,-14,3.4,2.5),'#FBE6C6');eyes(x,0,-17.4,3,.95);F(x,el(0,-15,1.2,.85),INK);L(x,'M0 -14.2v1M-1.6 -12.8q1.6 1 3.2 0',INK,.6);S(x,'M-4.4 -9.8L0 -8.6L4.4 -9.8L4 -6.6L0 -8L-4 -6.6z',-4,-10,8,3,'#E9425E',{under:0,lw:IW*.7})}];
 O.scarf=[-15,-14,30,16,x=>{const c='#8ED0D6',d='M-13.6 -4Q-14.6 -11 -5.6 -11.8Q3 -12.8 7.6 -8.4Q13.6 -7 13.4 -2.6L9.6 .4Q6 -3 .6 -2.4Q-8 .6 -13.6 -4z';S(x,d,-14,-13,28,14,c,{light:.5});inside(x,d,()=>{K.folds(x,[[-10,-10,2,-2,2.6,2],[-3,-12,8,-4,2.4,2]],c,.6);L(x,'M-14 -6Q-6 -13 6 -10.4','#FFF6E6',1.2)});for(let i=0;i<4;i++){L(x,`M${13.2-i*1.2} ${-2.2+i*.9}l2 2.4`,INK,1.6);L(x,`M${13.2-i*1.2} ${-2.2+i*.9}l1.8 2.2`,'#FFF6E6',.7)}F(x,star(-4,-7.4,2.6),'#FFF1B0');F(x,star(4.4,-6,1.7),'#FFF1B0')}];
 O.shoe=[-12,-13,24,14,x=>{S(x,'M-10.6 -11.4Q-6 -12.4 -5 -8.4Q0 -7.6 4 -5Q10.8 -5 10.6 -1.4Q6 .6 -10.4 -.2Q-11.6 -5 -10.6 -11.4z',-11,-12,22,12,'#2FA9AE');F(x,el(-6,-9.8,3,1.4),dk('#2FA9AE',.4));L(x,'M-10.6 -1.6H10.4','#FFF6E6',1.3);S(x,'M-3 -8.6q2.4 -2.6 4 0q2 .6 1 2.6q-3.4 -.2 -5 -2.6z',-3,-10,6,4,'#F45F8A',{under:0,lw:IW*.7});W(x,'M3 -3.8q3 -.6 5 .6',1.1,.8)}];
@@ -405,11 +407,16 @@ const icName=n=>{n=String(n);if(n.startsWith('room:'))n=ROOMS[n.slice(5)]||n.sli
 const H=Object.create(null);
 /* a mess with its shadow */
 const bareSprite=n=>H['w'+n]||(H['w'+n]=(([X,Y,w,h,p])=>SN.spr('item/bare/'+n,w+4,h+4,-X+2,-Y+2,x=>{IW=1.25;p(x)}))(O[n]));
-const messSprite=n=>H['m'+n]||(H['m'+n]=(([X,Y,w,h,p])=>SN.spr('item/mess/'+n,w+8,h+9,-X+4,-Y+4,x=>{IW=1.25;const flat=h<20&&/spill|puddle|mud|paws|kiss/.test(n);if(!flat&&!/^(dust|web|kiss)$/.test(n))contact(x,(X+w/2)*.4,.4,w*.54,3.8,.5);if(/spill|puddle/.test(n))contact(x,0,-3.4,w*.56,h*.44,.3);if(n==='mud'||n==='paws')halo(x,X,Y,w,h,p,1.15,.62);p(x)}))(O[n]));
+/* n~ is the same on a blue floor: a wet thing needs a broad white edge there. Stains, the luggage to be tidied and lost
+   moustaches have a pale edge everywhere, so that they lie on the floor and are not part of it */
+const edgeOf=(n,b)=>/spill|puddle/.test(n)?b?[2.3,1,'#FFFFFF']:[1.5,.72,'#F6FCFF']:/^(mud|paws)$/.test(n)?[1.5,.85]:/^mous\d/.test(n)?[1.7,.95,'#FFF1D0']:n==='suitcase'?[1.2,.7]:null;
+const messSprite=n=>H['m'+n]||(H['m'+n]=(([X,Y,w,h,p],b)=>SN.spr('item/mess/'+n,w+8,h+9,-X+4,-Y+4,x=>{IW=1.25;const flat=h<20&&/spill|puddle|mud|paws|kiss/.test(n);if(!flat&&!/^(dust|web|kiss)$/.test(n))contact(x,(X+w/2)*.4,.4,w*.54,3.8,.5);if(/spill|puddle/.test(n))contact(x,0,-3.4,w*.56,h*.44,.3);const e=edgeOf(n,b);if(e)halo(x,X,Y,w,h,p,...e);p(x)}))(O[n.replace('~','')],n.endsWith('~')));
 /* the silhouette of a painting, spread r units outwards in one colour: twelve shifted copies */
 const halo=(x,X,Y,w,h,p,r,a,col='#FFF3D6',cut)=>{const q=SN.view.q||2,c=document.createElement('canvas');c.width=Math.ceil((w+4)*q);c.height=Math.ceil((h+4)*q);const g=c.getContext('2d');g.scale(q,q);g.translate(2-X,2-Y);p(g);
   g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,c.width,c.height);const cw=c.width/q,ch=c.height/q,b=document.createElement('canvas');b.width=Math.ceil((w+4+2*r)*q);b.height=Math.ceil((h+4+2*r)*q);const f=b.getContext('2d');f.scale(q,q);
   for(let i=0;i<16;i++)f.drawImage(c,r+Math.cos(i*.3927)*r,r+Math.sin(i*.3927)*r,cw,ch);if(cut){f.globalCompositeOperation='destination-out';f.drawImage(c,r,r,cw,ch)}x.globalAlpha=a;x.drawImage(b,X-2-r,Y-2-r,b.width/q,b.height/q);x.globalAlpha=1;c.width=b.width=0};
+/* rooms under water and tiled in blue */
+const WET={puddle:1,puddle2:1,milkspill:1,jamspill:1};let BLUE=null;const blue=t=>{if(!t||!t.room)return'';if(!BLUE){BLUE={bath:1,garden:1,pool:1,deck:1};for(const k in SN.places)for(const r of SN.places[k].rooms||[])if(r.amb)BLUE[r.id]=1}return BLUE[t.room]?'~':''};
 /* the warm edge that shows a mess in the dark */
 const rimSprite=n=>H['r'+n]||(H['r'+n]=(([X,Y,w,h,p])=>SN.spr('item/rim/'+n,w+12,h+12,-X+6,-Y+6,x=>{IW=1.25;halo(x,X,Y,w,h,p,2.6,.22,'#FFC774',1);halo(x,X,Y,w,h,p,1.1,.8,'#FFD99A',1)}))(O[n]));
 const heldSprite=(c)=>{let k=c.k,n=c.n||1;if(k==='trash'&&n===1&&c.list&&c.list[0]==='nappy')k='nappy';if(k==='dinner'||k==='jar')k='dish:'+(c.recipe||(k==='jar'?'jam':'soup'));else if(k==='food')k='food:'+(c.list||[]).slice(0,3).map(f=>f.k||f).join('+');else if(k==='dish'||k==='meal')k='dish:'+(c.v||c.recipe||'soup');else if(k==='mous'||k==='moustache')k='mous'+(typeof c.v==='number'?c.v+1:c.v||1);
@@ -450,7 +457,7 @@ const P0={};                                                         // one reus
 const opt=(sx,sy,rot,a)=>{P0.sx=sx;P0.sy=sy;P0.rot=rot;P0.a=a;return P0};
 SN.items={O,ICONS:I,TOOLS:T,brush:{el,S,E,R,L,F,W,rope,star,heart,at,use,eyes,blush,steam,dots,bars,cube,wheel,sock,rocket,carryBasket,paw2,ink(v){if(v)IW=v;return IW}},
   kinds:MESS,
-  mess(x,k,X,Y,o={}){const n=vname(k,o.v),s=messSprite(n),t=o.age;let sx=1,sy=1;
+  mess(x,k,X,Y,o={}){const n=vname(k,o.v),s=messSprite(WET[n]?n+blue(o.t):n),t=o.age;let sx=1,sy=1;
     if(t!=null&&t<.42&&t>=0){const u=t/.42,b=SN.ease.back(u);sx=.35+.65*b;sy=.2+.8*b+(u>.55?Math.sin((u-.55)*7)*.06:0)}
     SN.put(x,s,X,Y,sx===1?undefined:opt(sx,sy,0,1));
     if(o.glint===false)return;

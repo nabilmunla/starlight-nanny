@@ -16,8 +16,9 @@ canvas{display:block;-webkit-user-drag:none}
 /* the picture reaches 480 units wide and 870 high; beyond that there is only the evening outside */
 #stage{position:absolute;left:0;right:0;top:0;bottom:0;margin:auto;height:100vh;height:100dvh;max-height:226vw;width:min(100vw,72vh);width:min(100vw,72dvh);overflow:hidden;background:#3A1D3A;contain:strict}
 @media (min-width:500px) and (min-aspect-ratio:3/4){#stage{border-radius:22px;height:calc(100vh - 24px);height:calc(100dvh - 24px);box-shadow:0 0 0 6px #C98350,0 0 0 8px #6E3F2A,0 24px 60px rgba(0,0,0,.5)}}
-#g,#v{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-#v{pointer-events:none;transition:opacity .42s ease}
+/* main.js gives #g its size in px: it may be taller than the stage, never stretched. #v is only a store */
+#g{position:absolute;left:0;top:0;touch-action:none}
+#v{display:none}
 .skin{position:absolute;z-index:-1;pointer-events:none}
 .ic{flex:none}
 
@@ -52,7 +53,8 @@ button:focus{outline:0}button:focus-visible,input:focus-visible{outline:3px soli
 .scr.dim{background:radial-gradient(130% 100% at 50% 45%,rgba(58,18,56,.38),rgba(43,16,48,.74))}
 .scr.full{padding:0;justify-content:flex-start;align-items:stretch;background:#D9C3A4;isolation:isolate}
 .scr.clear{justify-content:flex-end}
-.scr.out{animation:gone .2s ease both;pointer-events:none}
+.scr.stay{animation:none}
+.scr.out{animation:gone .2s ease both;pointer-events:none}.scr.out.under{animation:none}.scr.out.bare{background:none}
 @keyframes fade{from{opacity:0}}@keyframes gone{to{opacity:0}}
 .sheet{position:relative;isolation:isolate;width:100%;max-width:352px;padding:26px 20px 20px;display:flex;flex-direction:column;gap:12px;text-align:center;transform-origin:50% -30px;animation:hang .62s cubic-bezier(.25,1.2,.45,1) both}
 @keyframes hang{0%{transform:translateY(-46px) rotate(-3.2deg);opacity:0}45%{transform:rotate(1.5deg);opacity:1}72%{transform:rotate(-.6deg)}100%{transform:none}}
@@ -89,6 +91,9 @@ button:focus{outline:0}button:focus-visible,input:focus-visible{outline:3px soli
 .says.many .face{width:50px;height:50px}
 .says.many .say:nth-child(even){flex-direction:row-reverse;text-align:right}
 .novel{position:relative;isolation:isolate;display:flex;align-items:center;gap:10px;text-align:left;padding:8px 12px 9px 8px}
+/* two small surprises of a Tuesday on one slip */
+.novel.mods{flex-direction:column;align-items:stretch;gap:3px;padding:8px 12px 10px}
+.novel.mods>div{display:flex;align-items:center;gap:9px}
 .novel p{font-size:15px;line-height:1.25;flex:1;min-width:0;text-wrap:pretty}.novel b{color:var(--rose)}
 .aims{display:flex;gap:8px;justify-content:center;text-align:left}
 .aims>div{position:relative;flex:1 1 auto;display:flex;gap:7px;align-items:center;font:700 14px/1.18 var(--text);min-width:0}
@@ -191,6 +196,12 @@ button:focus{outline:0}button:focus-visible,input:focus-visible{outline:3px soli
 .tip{display:flex;gap:10px;align-items:center;font-size:15px;line-height:1.28}
 .sheet.tall{max-height:100%}
 .field{width:100%;min-height:52px;padding:8px 14px;border-radius:14px;background:#FFFDF6;box-shadow:inset 0 2px 5px rgba(90,42,30,.3),0 0 0 1.5px rgba(74,31,61,.5);font:600 24px/1.1 var(--hand);-webkit-user-select:text;user-select:text;text-align:center}
+textarea.field{display:block;resize:none;overflow:hidden}
+.field.code{font:500 16px/1.25 ui-monospace,Menlo,Consolas,monospace;min-height:48px;padding:11px 12px;-webkit-touch-callout:default;touch-action:auto}
+textarea.code{word-break:break-all;text-align:left}.field.code::placeholder{font-family:var(--text);color:#8A6A7C}
+.sheet .part{margin-top:4px;color:var(--ink);font-weight:700}.sheet .no{color:#B3243F;font-weight:700}
+.novel.two{flex-direction:column;align-items:flex-start;gap:3px;padding:10px 8px 12px 11px;font-size:15px}.novel.two p{flex:none;font-weight:700}
+.note2{margin:12px auto 0;width:fit-content;max-width:290px;padding:8px 14px 9px;border-radius:14px;background:rgba(43,23,60,.72);font:700 14px/1.25 var(--text);letter-spacing:0;color:#FFF3D8;text-shadow:none;text-wrap:balance}
 
 /* ---------- bars ---------- */
 #top{position:absolute;top:calc(6px + var(--st));left:calc(8px + var(--sl));right:calc(8px + var(--sr));height:48px;display:flex;gap:6px;align-items:center;pointer-events:none;animation:down .5s cubic-bezier(.2,.9,.3,1) both}
@@ -227,7 +238,7 @@ button:focus{outline:0}button:focus-visible,input:focus-visible{outline:3px soli
 #gauge.loud i::before{background:linear-gradient(#FF9C86,#E9425E)}
 
 /* ---------- words in the field ---------- */
-.fly{position:absolute;left:0;top:0;pointer-events:none;will-change:transform}
+.fly{position:absolute;left:0;top:0;pointer-events:none}
 #bark>div,#refuse>div{position:relative;max-width:min(214px,56vw);padding:7px 12px 8px;border-radius:15px;background:linear-gradient(#fff,#FFF6E6);box-shadow:0 0 0 1.6px var(--ink),0 3px 6px rgba(58,18,56,.3);font:700 14px/1.2 var(--text);text-align:center;width:max-content;text-wrap:balance;transform-origin:50% 100%;animation:pop .34s var(--spring) both}
 #bark>div::after,#refuse>div::after{content:"";position:absolute;left:calc(50% + var(--tail,0px) - 6px);bottom:-6.4px;width:11px;height:11px;background:#FFF6E6;box-shadow:1.6px 1.6px 0 var(--ink);transform:rotate(45deg);border-radius:0 0 3px 0}
 #bark.pet>div{font:600 18px/1.05 var(--hand);font-style:italic;background:linear-gradient(#F3F1FF,#DCD8F2)}#bark.pet>div::after{background:#DCD8F2}

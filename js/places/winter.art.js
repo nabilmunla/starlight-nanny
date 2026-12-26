@@ -13,6 +13,8 @@ const dot=(x,X,Y,r,c)=>{x.fillStyle=c;x.beginPath();x.arc(X,Y,r,0,TAU);x.fill()}
 const starD=(X,Y,r,q=.46)=>{let d='';for(let k=0;k<10;k++){const a=k*.6283-1.5708,z=k%2?r*q:r;d+=(k?'L':'M')+(X+cos(a)*z).toFixed(2)+' '+(Y+sin(a)*z).toFixed(2)}return d+'z'};
 const s1=(n,w,h,ax,ay,f,q)=>SN.spr('mansion-winter/'+n,w,h,ax,ay,f,q);
 const cv=(w,h)=>{const c=document.createElement('canvas');c.width=Math.ceil(w);c.height=Math.ceil(h);return c};
+/* the tree keeps its needles inside the wall */
+if(P.stations.tree)P.stations.tree=Object.assign({},P.stations.tree,{x:366});
 const FIR='#2F6B52', SNOW='#E6EDF8', SHADE='#A3B2DA', GOLD='#E2B45C', RED='#B8414F', INK='#4A1F3D';
 
 /* ================= fir ================= */
@@ -228,7 +230,7 @@ mess('K',4,396,174,50,480,x=>{streamer(x,[74,4],[170,5,12],'#6FB3A6')});
 mess('D',222,396,174,60,480,x=>{streamer(x,[10,4],[80,16,9],'#D9657F');streamer(x,[80,16],[168,5,10],'#E9A04E');/* somebody has crowned the lesser mask */path(x,'M126.4 17l3.6 -9 3.6 9z','#E9C25A','#8A5A2A',.5);dot(x,130,8,1.1,'#D9657F')});
 
 /* ================= stations ================= */
-const T0={x:372,y:390};
+
 const glassy=(x,k)=>{const I=INK,hook=y=>path(x,`M0 ${y}v-1.4`,null,'#8A6A3A',.8);
   if(k===0||k===3){const c=k?'#E2A93C':'#CC3F4E';hook(-3);el(x,0,0,3.3,3.3,rad(x,-1.2,-1.3,5,[0,lt(c,.7)],[.45,c],[1,dk(c,.35)]),I,.75);path(x,'M-3 .4q3 1.7 6 0',null,k?'#FFF3C8':'#FFD9C0',.7);dot(x,-1.2,-1.4,.7,'#fff')}
   else if(k===1){hook(-4);path(x,'M0 -4Q3 -1 2 2Q1.4 4.6 0 5.4Q-1.4 4.6 -2 2Q-3 -1 0 -4z',lin(x,-2,0,2,0,[0,'#CFE9F6'],[.5,'#5FA3CC'],[1,'#2F6A9A']),I,.75);path(x,'M-1.6 .6h3.2M-1.8 2h3.4',null,'#EAF6FF',.6)}
@@ -261,20 +263,29 @@ const table=(x,S,st,c)=>{const d=P.stations.table,k=d.size[0]/92;x.save();x.tran
   if(onTable(S)){SN.put(x,lone(clamp(S.vase|0,0,9)),X+27,T+1,{sx:.8,sy:.8});firVase(x,X+27,T-12.6,0)}
   SN.put(x,s1('centre',44,16,22,12,g=>{const R=R0('ce');for(const s of[-1,1])bough(g,0,-1,17,s<0?3.24:-.1,{col:FIR,nl:2.4,gap:.55,lw:.5},R);for(const a of[-9,9]){rr(g,a-1,-9,2,8,.5,'#FFF6E2','#B9A48C',.4);path(g,`M${a} -12q1.4 1.8 0 3q-1.4 -1.2 0 -3z`,'#FFD98A','#E09A4A',.3);dot(g,a,-.8,1.6,GOLD)}for(const[a,b]of[[-3,-1.4],[2.6,-1.6],[0,-4]])mandarin(g,a,b,2.2,a>0)}),X-(onTable(S)?21:0),T-7,{sx:.8,sy:.8})};
 
+/* Snow is blue. In the gold hour the table of light turns everything out of doors to sand, so the air over the roof and the yard
+   have a light of their own here: lilac and blue-white; gold is left to the windows. Written as two halls that light.js fills
+   (their `floor` keeps its round warm pool away); the attic comes last, it is a room and warm. */
+const cool=(L,dark=0)=>{const g=Math.max(0,1-Math.abs(L.t-.68)/.38),c=mix(L.out,mix('#E4EAFB','#A9ACDF',clamp((L.t-.45)/.45,0,1)),Math.min(1,g*1.5)*.88);return dark?mix(c,'#4E4C86',dark*.85):c};
+P.halls=Object.assign({air:{id:'air',x:-38,y:-123,w:476,h:177,floor:[0,0]},yard:{id:'yard',x:-38,y:564,w:476,h:181,floor:[0,0]}},P.halls);
+const amb=(r,S,L)=>r.id==='air'||r.id==='yard'?cool(L,S.dark||0):null;
+
 /* ================= sky, windows, falling snow ================= */
 const SQ=1.6,SKY={x:-40,y:-125,w:480,h:190};let skyC=null,winC=null,skyKey='',cells=null;
 const WS=['#B9D4EC','#E2ECF6','#FBF0E4'],wsky=(L,i)=>mix(L.sky[i],WS[i],.6*(1-L.lamp)*(1-Math.max(0,1-Math.abs(L.t-.7)/.3)*.8));
-function land(L){const g=Math.max(0,1-Math.abs(L.t-.7)/.24),n=L.lamp;return c=>{c=mix(c,L.sky[1],.2);c=mix(c,'#F0AE7A',g*.4);return mix(c,'#34437E',n*.66)}}
+/* a winter evening: blue-violet, rose, a narrow edge of gold */
+const dusk=L=>{const g=Math.max(0,1-Math.abs(L.t-.7)/(L.t<.7?.34:.24));return[mix(wsky(L,0),'#7C8AD0',g*.72),mix(wsky(L,1),'#EBA0B4',g*.7),mix(wsky(L,2),'#FFCB86',g*.7)]};
+function land(L){const g=Math.max(0,1-Math.abs(L.t-.7)/.24),n=L.lamp;return c=>{c=mix(c,L.sky[1],.2);c=mix(c,'#B9A6DC',g*.42);return mix(c,'#34437E',n*.66)}}
 const softFir=(x,X,B,w,h,c,s)=>{for(let j=0;j<4;j++){const t=j/4,q=w*(1-t*.8),y=B-h*.12-h*.62*t;path(x,`M${X-q} ${y}Q${X-q*.3} ${y-h*.1} ${X} ${y-h*.36}Q${X+q*.3} ${y-h*.1} ${X+q} ${y}Q${X} ${y+h*.07} ${X-q} ${y}z`,c);path(x,`M${X-q*.86} ${y-.3}Q${X-q*.3} ${y-h*.12} ${X} ${y-h*.33}Q${X-q*.1} ${y-h*.1} ${X-q*.86} ${y-.3}z`,s)}};
-function paintSky(L){const x=skyC.getContext('2d'),T=land(L),u=c=>SN.light.un(c,L.out),R=R0('sky');x.setTransform(SQ,0,0,SQ,-SKY.x*SQ,-SKY.y*SQ);
-  x.fillStyle=lin(x,0,SKY.y,0,60,[0,u(wsky(L,0))],[.62,u(wsky(L,1))],[1,u(wsky(L,2))]);x.fillRect(SKY.x,SKY.y,SKY.w,SKY.h);
+function paintSky(L){const x=skyC.getContext('2d'),T=land(L),u=c=>SN.light.un(c,cool(L)),N=dusk(L),R=R0('sky');x.setTransform(SQ,0,0,SQ,-SKY.x*SQ,-SKY.y*SQ);
+  x.fillStyle=lin(x,0,SKY.y,0,60,[0,u(dk(N[0],.04))],[.3,u(N[0])],[.68,u(N[1])],[.95,u(N[2])]);x.fillRect(SKY.x,SKY.y,SKY.w,SKY.h);
   if(L.lamp>.3){x.globalAlpha=(L.lamp-.3)*1.4;for(let i=0;i<90;i++)dot(x,-40+R()*480,-125+R()*150,.3+R()*.75,'#FFF9E0');x.globalAlpha=1}
   if(L.lamp>.5){x.globalAlpha=(L.lamp-.5)*2;x.fillStyle=rad(x,344,-66,50,[0,'rgba(230,238,255,.42)'],[1,'rgba(230,238,255,0)']);x.fillRect(294,-116,100,100);dot(x,344,-66,11,'#FBFAF0');dot(x,340,-69,2.4,'rgba(180,185,210,.35)');dot(x,347,-62,1.7,'rgba(180,185,210,.35)');x.globalAlpha=1}
   else{const sx=90+L.t*260,sy=-60+Math.pow(Math.abs(L.t-.35)*1.6,2)*90;x.fillStyle=rad(x,sx,sy,66,[0,al(lt(L.win,.2),.85)],[.2,al(L.win,.42)],[1,al(L.win,0)]);x.fillRect(sx-66,sy-66,132,132);dot(x,sx,sy,7.4,'#FFFDF2')}
   for(const[y,c,s,h]of[[30,'#C9D7EC',.021,9],[42,'#E3EBF8',.034,7]]){x.beginPath();x.moveTo(-40,70);for(let q=-40;q<=440;q+=6)x.lineTo(q,y+sin(q*s+y)*h);x.lineTo(440,70);x.closePath();x.fillStyle=u(T(c));x.fill();for(let i=0;i<34;i++){const q=-40+R()*480,b=y+sin(q*s+y)*h+2;softFir(x,q,b,2.4+R()*1.6,8+R()*6,u(T('#7FA0AC')),u(T('#F3F7FF')))}}}
 /* what one sees from each room, with the ledge of snow and the frost on the glass */
-function view(x,X,Y,w,h,L,v){const T=land(L),R=R0('v'+v),lit=mix(L.amb,L.win,L.winA*.8),u=c=>SN.light.un(c,lit);x.save();x.beginPath();x.rect(X,Y,w,h);x.clip();
-  x.fillStyle=lin(x,0,Y,0,Y+h,[0,u(wsky(L,0))],[.55,u(wsky(L,1))],[1,u(wsky(L,2))]);x.fillRect(X,Y,w,h);
+function view(x,X,Y,w,h,L,v){const N=dusk(L),T=land(L),R=R0('v'+v),lit=mix(L.amb,L.win,L.winA*.8),u=c=>SN.light.un(c,lit);x.save();x.beginPath();x.rect(X,Y,w,h);x.clip();
+  x.fillStyle=lin(x,0,Y,0,Y+h,[0,u(N[0])],[.4,u(N[1])],[.8,u(N[2])]);x.fillRect(X,Y,w,h);
   if(L.lamp>=.5){x.globalAlpha=L.lamp;for(let i=0;i<9;i++)dot(x,X+R()*w,Y+R()*h*.5,.35+R()*.35,'#FFF9E0');if(v==='nursery'||v==='dining'||v==='attic'){dot(x,X+w*.74,Y+h*.22,3.4,'#FFF6D8')}x.globalAlpha=1}
   const hill=(b,r,c)=>{x.fillStyle=u(T(c));x.beginPath();x.ellipse(X+w*r,Y+h*1.1,w*.62,h*b,0,0,TAU);x.fill()};hill(.52,.1,'#CBD8EE');for(let i=0;i<5;i++)softFir(x,X+w*(.02+i*.09),Y+h*(.66-(i%2)*.03),1.8,7,u(T('#86A5B0')),u(T('#F3F7FF')));hill(.44,.86,'#DCE6F6');hill(.3,.4,'#EDF2FC');
   const cot=(a,b,k)=>{x.save();x.translate(X+w*a,Y+h*b);x.scale(k,k);x.scale(1.25,1.25);x.fillStyle=u(T('#C08A70'));x.fillRect(-4,-4.4,8,4.6);x.fillStyle=u(T('#9A6A58'));x.fillRect(1.6,-9.4,1.5,3.4);path(x,'M-5.8 -4L-3.4 -7.6H3.4L5.8 -4z',u(T('#FFFFFF')),u(T('#8FA0CC')),.45);for(const q of[-2.4,.8]){x.fillStyle=L.lamp>.3?'#FFD27A':u(T('#5E5A7C'));x.fillRect(q,-3.2,1.7,1.8)}x.restore()};
@@ -319,7 +330,7 @@ function glow(x,S,L,clock){glow0(x,S,L,clock);const dark=S.dark||0,over=S.phase=
   const m=S.m&&S.m.midnight;if(m&&(m.struck||S.phase!=='day')&&!SN.calm){for(let i=0;i<6;i++){const f=FW[i],u=fr(clock*.42+i*.37),z=Math.sqrt(u);x.globalAlpha=Math.min(1,(1-u)*1.5);SN.put(x,burst(f[2],i),f[0],f[1]+u*u*10,{sx:.2+z*(.7+i%3*.2),sy:.2+z*(.7+i%3*.2)});if(u<.4){const w=P.windows[i];x.globalAlpha=(.4-u)*1.6;SN.put(x,K.glow(30,f[2]),w.x+w.w/2,w.y+w.h*.4)}}}
   x.globalAlpha=1}
 
-const art=P.art={parts,props,sky,live,glow,front,station:Object.assign({},A.station,{tree:treeArt,vaseshelf,table}),
+const art=P.art={parts,props,sky,live,glow,front,amb,station:Object.assign({},A.station,{tree:treeArt,vaseshelf,table}),
   base(x,opt){for(const f of parts){x.save();f(x,opt);x.restore()}},fireOn:A.fireOn,
   drop(){if(skyC){skyC.width=winC.width=0;skyC=winC=null}seen=view_=null},bytes(){return skyC?(skyC.width*skyC.height+winC.width*winC.height)*4:0}};
 art.brush={fir,bough,swag,bow,mandarin,gift,heap,field,finch,tinsel,wreath,glassy};SN.places.mansion.winter=art;

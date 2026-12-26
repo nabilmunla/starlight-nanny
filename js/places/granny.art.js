@@ -534,8 +534,8 @@ function frostOn(x,S){const c=cold(S);if(c<.02)return;for(const w of P.windows){
 /* coloured glass lays its patches on the veranda floor; they walk across it with the sun */
 const patch=i=>s1('patch'+i,16,12,8,6,x=>{x.fillStyle=PANES[i];for(const e of[1,.8,.6]){x.globalAlpha=.4;path(x,`M${-6*e} ${-4*e}h${10*e}l${3*e} ${8*e}h${-10*e}z`,PANES[i])}});
 const GLASS=wins('veranda');
-const tintS=i=>s1('tint'+i,15,18,7.5,9,x=>{for(const e of[1,.8,.6])path(x,`M${-6.4*e+1} ${-7*e}h${10*e}l${2*e} ${14*e}h${-10*e}z`,al(lt(PANES[i],.22),.3))});
-const tint=(x,p,L,a)=>{if(p.hidden||p.x>170||p.y<340||p.y>400)return;const q=(p.x-L.slant*30)/11,i=Math.floor(q),u=q-i;x.globalCompositeOperation='source-over';for(let j=0;j<3;j++)SN.put(x,tintS(((i+j)%5+5)%5),p.x+(j-.5-u)*10.6,p.y-(j&1?24:19),pose(1,1,0,min(.85,a)*(j===0?1-u:j===2?u:1)));x.globalCompositeOperation='screen'};
+const tintS=i=>s1('tint'+i,13,14,6.5,7,x=>{for(const e of[1,.84])path(x,`M${-5*e-.8} ${-5.4*e}h${10*e}l${1.6*e} ${10.8*e}h${-10*e}z`,al(lt(PANES[i],.12),.36))});
+const tint=(x,p,L,a)=>{if(p.hidden||p.x>170||p.y<340||p.y>400)return;const q=(p.x-L.slant*30)/10.6,i=Math.floor(q),u=q-i;x.globalCompositeOperation='source-over';for(let j=0;j<6;j++){const c=j%3;SN.put(x,tintS(((i+c+(j>2?2:0))%5+5)%5),p.x+(c-.5-u)*10.6+(j>2?1.4:0),p.y-(j>2?11.6:23),pose(1,1,0,min(.9,a)*(c===0?1-u:c===2?u:1)))}x.globalCompositeOperation='screen'};
 function glow(x,S,L,clock){if(S.phase==='over'&&!L)return;const sun=L.sun*(1-(S.rain||0))*(1-(S.dark||0))*(1-L.lamp*.8)*(1-snowy(S)*.7);
   if(sun>.04)for(let i=0;i<GLASS.length;i++)for(let q=0;q<4;q++){const w=GLASS[i],X=w.x+(q+.5)*w.w/4+L.slant*42,Y=352+L.reach*16;if(X>4&&X<166)SN.put(x,patch((q+i*2)%5),X,Y,pose(.86,.9,0,min(1,sun*1.5)))}
   /* and paints whoever walks through it: one colour on the shoulder, the next one on the hip */

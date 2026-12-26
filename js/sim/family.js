@@ -30,7 +30,7 @@ SN.mech('family',{
 /* somewhere to go: mostly near, now and then a chair, sometimes another room */
 function stroll(S,p,dt){
   if(p.seat){p.pose='sit';p.dir=p.seat.dir||p.dir}
-  if((p.wait-=dt)>0)return;
+  if((p.wait-=dt)>0&&(p.seat||p.room!=='hall'))return;   // nobody lingers on the stairs
   p.seat=null;p.pose=null;p.wait=2+S.rnd()*4.5;
   const pet=p.who==='biscuit'||p.who==='baron',baby=p.who==='coco',rooms=S.P.rooms.filter(r=>W.open(S,r.id)&&!(baby&&r.out));
   const here=rooms.find(r=>r.id===p.room),stay=here&&S.rnd()<(baby?.85:.55),r=stay||rooms.length<2?here||rooms[0]:G.pick(S,rooms);if(!r)return;
