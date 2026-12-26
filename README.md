@@ -15,7 +15,7 @@ Open the link in Safari, tap Share, then **Add to Home Screen**, and play from t
 
 ## A dedication
 
-Hold a finger on the moon on the title screen for three seconds and type a line. It appears at the very end and then stays in the album. Giving the game away? Type it on their phone, or send the code that follows with the link.
+Hold a finger on the moon on the title screen for three seconds and type a line. It appears at the very end and then stays in the album. Giving the game away? Type it on their phone, or, on a game not yet started, send the code that follows with the link.
 
 ## Files
 

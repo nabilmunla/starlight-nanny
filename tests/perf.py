@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Speed and memory (ARCHITECTURE 11): the busiest day of each place with 14 messes and 9 people, on a 390x664 screen, 1092 pixels wide.
 
-  python3 tests/perf.py [place ...]  [--strict]   strict = also fail on places that are still stand-ins
+  python3 tests/perf.py [place ...]
 
 Limits on the build machine: script 4 ms a frame, with drawing flushed 34 ms, painting a place 900 ms.
 The machine is shared, so each number is the best of several short rounds, and is divided by how much slower
@@ -36,7 +36,7 @@ JS = r'''async place=>{
   refs.sort((a,b)=>a-b);slow=Math.max(1,refs[4]/8);const slow2=Math.max(1,refs[9]/8);
   return{day:day.id,slow,script:best[0]/slow,flushed:best[1]/slow,paint:(tp+first)/slow2,pictures:full,sprites:SN.spr.bytes()/1048576,main:c.width*c.height*4/1048576,n:SN.spr.count(),errors:SN.errors.slice()}}'''
 def main():
-    want = [a for a in sys.argv[1:] if a[0] != '-']; strict = '--strict' in sys.argv; bad = []
+    want = [a for a in sys.argv[1:] if a[0] != '-']; bad = []
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox', '--disable-background-networking', '--disable-component-update'])
         try:
