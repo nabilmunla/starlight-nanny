@@ -88,7 +88,12 @@ function puppet(x,who,X,Y,o){if(animal[who]&&SN.animals&&SN.animals.draw)SN.anim
    All puppets go onto one sheet first, a cell each, and are read back from it only once: a canvas that is painted and
    read in turns is copied by the browser every time. The outline, moved aside and cut out of itself, leaves the lit edge. */
 const LIE={sleep:1,faint:1,tantrum:1,inbed:1},BX={l:42,r:42,t:92,b:13},COLS=2;
-let sheet=null,edge=null,rim=null,CW=0,CH=0,used=0;const slot=[],PX=[],PY=[],DX=[],GO1=[],LA=[],SB=[],COL=[];
+let sheet=null,edge=null,rim=null,CW=0,CH=0,used=0;const slot=[],PX=[],PY=[],DX=[],GO1=[],LA=[],SB=[],COL=[],CX=[],CY=[],CW1=[],CH1=[];
+/* How much of its cell somebody really fills (measured over all people and poses): copying empty paper costs time in
+   every frame. Whoever carries something, wears a hat, holds a tool or is an animal gets the whole cell. */
+const NARROW={idle:1,sit:1,tea:1,read:1,write:1,think:1,cry:1,giggle:1,stir:1,feet:1,hips:1,shiver:1},UPRIGHT={idle:1,walk:1,run:1,tiptoe:1,talk:1,wave:1,shout:1,sit:1,tea:1,read:1,think:1,cry:1,giggle:1,stir:1,cheer:1,clap:1,point:1};
+function crop(k,who,o,q){const own=!animal[who]&&!o.hold&&!o.tool&&!o.outfit.hat,s=own&&NARROW[o.anim]?36:BX.l,t=own?Math.min(BX.t,H(who)+22):BX.t,b=own&&UPRIGHT[o.anim]?10:BX.b;
+  CX[k]=Math.floor((BX.l-s)*q/2)*2;CY[k]=Math.floor((BX.t-t)*q/2)*2;CW1[k]=Math.min(CW-CX[k],Math.ceil(2*s*q/2+1)*2);CH1[k]=Math.min(CH-CY[k],Math.ceil((t+b)*q/2+1)*2)}
 const shade=()=>SN.spr('render/shade',44,16,22,8,x=>K.contact(x,0,0,20,6.6,.5));
 function actors(x,S,clock){used=0;const M=x.getTransform(),q=Math.hypot(M.a,M.b);for(let i=0;i<n;i++){const t=list[i],me=t===S.n;slot[i]=-1;if(t.paint||!me&&t.type!=='npc'||!SN.light.on||SN.render.low>0&&!me||LIE[t.anim]||inBed(S,t))continue;slot[i]=used++}
   /* more people than cells: those in the least light go without an edge */
@@ -99,14 +104,14 @@ function actors(x,S,clock){used=0;const M=x.getTransform(),q=Math.hypot(M.a,M.b)
   if(CW!==W||CH!==h||sheet.height<rows*h){CW=W;CH=h;const r=Math.max(2,rows);sheet.width=W*COLS;sheet.height=h*r;edge.width=W*COLS/2;edge.height=h*r/2;rim.width=W;rim.height=h}
   const g=sheet.getContext('2d'),e=edge.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,sheet.width,rows*h);
   for(let i=0;i<n;i++){const k=slot[i];if(k<0)continue;const t=list[i],cx=k%COLS*W,cy=(k/COLS|0)*h;PX[k]=Math.round(M.a*t.x+M.c*t.y+M.e-BX.l*q);PY[k]=Math.round(M.b*t.x+M.d*t.y+M.f-BX.t*q);
-    const who=ask(S,t,clock);copt.shadow=false;g.setTransform(M.a,M.b,M.c,M.d,M.e-PX[k]+cx,M.f-PY[k]+cy);puppet(g,who,t.x,t.y,copt);
+    const who=ask(S,t,clock);copt.shadow=false;crop(k,who,copt,q);g.setTransform(M.a,M.b,M.c,M.d,M.e-PX[k]+cx,M.f-PY[k]+cy);puppet(g,who,t.x,t.y,copt);
     const L=SN.light.on(S,t.x,t.y);DX[k]=L.dx;LA[k]=Math.min(.95,L.a*.72);SB[k]=L.sun;COL[k]=L.sun>.3?'#FFF6D8':L.col}
-  e.globalCompositeOperation='copy';e.drawImage(sheet,0,0,edge.width,edge.height);const d=q/2,w2=W/2,h2=h/2;
-  for(let i=0;i<n;i++){const k=slot[i];if(k<0)continue;const cx=k%COLS*W,cy=(k/COLS|0)*h;e.globalCompositeOperation='source-atop';e.fillStyle=COL[k];e.fillRect(cx/2,cy/2,w2,h2);
-    e.globalCompositeOperation='destination-out';e.drawImage(sheet,cx,cy,W,h,cx/2-DX[k]*(1.5+SB[k]*1.3)*d,cy/2+(1.1+SB[k]*.5)*d,w2,h2);
-    if(list[i]===S.n){const f=rim.getContext('2d');f.globalCompositeOperation='copy';f.drawImage(sheet,cx,cy,W,h,0,0,W,h);f.globalCompositeOperation='source-in';f.fillStyle='#FFF6E0';f.fillRect(0,0,W,h);GO1[0]=1.15*q}}}
-function actor(x,S,t,k){const who=t.who||S.who,z=animal[who]?.8:H(who)<30?.62:.92,W=CW,h=CH,cx=k%COLS*W,cy=(k/COLS|0)*h,X=PX[k],Y=PY[k];SN.put(x,shade(),t.x,t.y,{sx:z,sy:z});x.save();x.setTransform(1,0,0,1,0,0);
-  if(t===S.n)for(let i=0;i<8;i++)x.drawImage(rim,X+Math.cos(i*.7854)*GO1[0],Y+Math.sin(i*.7854)*GO1[0]);
+  e.globalCompositeOperation='copy';e.drawImage(sheet,0,0,edge.width,edge.height);const d=q/2;
+  for(let i=0;i<n;i++){const k=slot[i];if(k<0)continue;const a=CX[k],b=CY[k],w1=CW1[k],h1=CH1[k],cx=k%COLS*W+a,cy=(k/COLS|0)*h+b;e.globalCompositeOperation='source-atop';e.fillStyle=COL[k];e.fillRect(cx/2,cy/2,w1/2,h1/2);
+    e.globalCompositeOperation='destination-out';e.drawImage(sheet,cx,cy,w1,h1,cx/2-DX[k]*(1.5+SB[k]*1.3)*d,cy/2+(1.1+SB[k]*.5)*d,w1/2,h1/2);
+    if(list[i]===S.n){const f=rim.getContext('2d');f.globalCompositeOperation='copy';f.drawImage(sheet,cx,cy,w1,h1,a,b,w1,h1);f.globalCompositeOperation='source-in';f.fillStyle='#FFF6E0';f.fillRect(a,b,w1,h1);GO1[0]=1.15*q}}}
+function actor(x,S,t,k){const who=t.who||S.who,z=animal[who]?.8:H(who)<30?.62:.92,a=CX[k],b=CY[k],W=CW1[k],h=CH1[k],cx=k%COLS*CW+a,cy=(k/COLS|0)*CH+b,X=PX[k]+a,Y=PY[k]+b;SN.put(x,shade(),t.x,t.y,{sx:z,sy:z});x.save();x.setTransform(1,0,0,1,0,0);
+  if(t===S.n)for(let i=0;i<8;i++)x.drawImage(rim,a,b,W,h,X+Math.cos(i*.7854)*GO1[0],Y+Math.sin(i*.7854)*GO1[0],W,h);
   x.drawImage(sheet,cx,cy,W,h,X,Y,W,h);if(LA[k]>.04){x.globalAlpha=LA[k];x.drawImage(edge,cx/2,cy/2,W/2,h/2,X,Y,W,h)}x.restore()}
 /* standing scenery is copied pixel on pixel too */
 let direct=null;

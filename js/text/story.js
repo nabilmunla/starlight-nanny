@@ -120,7 +120,7 @@ SN.text({
 'day.d7.title':['Жалоба №1','Complaint No. 1'],
 'day.d7.open':[
   ['gloria','Руби вернулась из балетного лагеря. Нам доплатили, чтобы мы забрали её пораньше.','Ruby is back from ballet camp. They paid us to collect her early.','smile'],
-  ['ruby','Я на них не в обиде. Я на них в письменном виде.','I’m not angry with them. I’m in correspondence with them.','sly']],
+  ['ruby','Я не обиделась. Я всё записала.','I’m not angry with them. I’m in correspondence with them.','sly']],
 'day.d7.new':['Скука и истерики','Boredom and tantrums'],
 'day.d7.heart':['Ни одной истерики','No tantrums'],
 
@@ -153,7 +153,7 @@ SN.text({
 
 /* chapter 2 */
 'day.d11.title':['Порт приписки: порт','Home Port: the Port'],
-'day.d11.open':[['captain','Мы не стоим. Мы готовимся к отплытию. Тридцатый год.','We are not moored. We are preparing to sail. This is our thirtieth year.','smile']],
+'day.d11.open':[['captain','Кто сказал «стоим»? Мы готовимся к отплытию. Тридцатый год.','Who said ‘moored’? We are preparing to sail. This is our thirtieth year.','smile']],
 'day.d11.new':['Качка','The swell'],
 'day.d11.heart':['Три сияющие комнаты','Three shining rooms'],
 
@@ -248,12 +248,12 @@ SN.text({
 'day.d25.title':['Место у окна','A Window Seat'],
 'day.d25.open':[
   ['raisa','Чай после отправления. Сахар после чая. Вопросы после прибытия.','Tea after departure. Sugar after tea. Questions after arrival.','flat'],
-  ['letter','Взяла место у окна. Посидела минуту. Люди едут без чая.','I got a window seat. I sat in it for a minute. People were travelling without tea.','smile']],
+  ['letter','Взяла место у окна. Посидела минуту, смотрю: люди едут без чая.','I got a window seat. I’d been in it a minute when I noticed people travelling without tea.','smile']],
 'day.d25.new':['Чай и станции','Tea and stations'],
 'day.d25.heart':['Шесть стаканов вовремя','Six glasses on time'],
 
 'day.d26.title':['Инкогнито','Incognito'],
-'day.d26.open':[['raisa','Усов в вагоне шесть. По документам одни, и те у кота.','There are six moustaches in this carriage. On paper there is one, and it’s the cat’s.','flat']],
+'day.d26.open':[['raisa','Полвагона в усах. По документам усы одни, и те у кота.','Half the carriage has a moustache. On paper there is one, and it’s the cat’s.','flat']],
 'day.d26.new':['Пропавшие усы','Lost moustaches'],
 'day.d26.heart':['Все усы на месте','Every moustache back in place'],
 
@@ -382,7 +382,7 @@ SN.text({
 
 /* 2. the yacht */
 'scene.s05.1':[['letter','Бабушка, мы в кругосветном плавании. Пока обогнули причал.','Granny, we’re sailing round the world. So far we’ve been round the pier.']],
-'scene.s05.2':[['captain','Глубины я не боюсь. Я её уважаю. Издалека.','I’m not afraid of deep water. I respect it. From a distance.']],
+'scene.s05.2':[['captain','Глубины я не боюсь, я её уважаю. Издалека.','I’m not afraid of deep water, I respect it. From a distance.']],
 'scene.s05.3':[['rex','«Глория Первая» утонула. «Глория Вторая» утонула красиво!','Gloria the First sank. Gloria the Second sank beautifully!']],
 
 'scene.s06.1':[
@@ -413,12 +413,12 @@ SN.text({
 'scene.s09.4':[
   ['gloria','Вы, наверное, устали. Мы справимся. Мы же семья.','You must be tired. We’ll manage. We’re a family, after all.'],
   ['dasha','Конечно, справитесь.','Of course you’ll manage.']],
-'scene.s09.6':[['letter','Собралась быстро. Чемодан я так и не разобрала.','Packing took no time. I never had unpacked.']],
+'scene.s09.6':[['letter','Собралась быстро. Чемодан я так и не разобрала.','Packing took no time. I never did unpack.']],
 
 /* 3. the villa */
 'scene.s10.1':[['violetta','Едемте ко мне. У меня тихо.','Come and work for me. It’s quiet at mine.']],
 'scene.s10.2':[
-  ['dasha','А кого нянчить?','Whom do I look after?'],
+  ['dasha','А кого нянчить?','And who do I look after?'],
   ['violetta','Меня. Начинайте.','Me. You may begin.']],
 'scene.s10.3':[
   ['violetta','Тут никто не кричит, не бегает и не проливает.','Nobody here shouts, or runs, or spills.'],
@@ -516,7 +516,7 @@ SN.text({
   ['zoya','Дом — это не где пироги. Дом — это где без тебя не садятся за стол.','Home isn’t where the pies are. Home is where they won’t sit down to eat without you.']],
 'scene.s24.4':[
   ['gloria','Поехали с нами. На Новый год. Пожалуйста… Паша.','Come with us. For New Year. Please… Pasha.'],
-  ['dasha','До старого Нового года. Не больше.','Just until New Year. Not a day longer.']],
+  ['dasha','До старого Нового года. Не больше.','Just until the tree comes down. Not a day longer.']],
 'scene.s24.5':[['zoya','Банки одни не доедут.','The jars can’t travel alone.']],
 
 /* 6. New Year */
@@ -529,7 +529,7 @@ SN.text({
 'scene.s26.4':[
   ['tim','Это я снимать не буду.','I’m not going to photograph this.'],
   ['oscar','Снято!','Cut!']],
-'scene.s26.6':[['dasha','Хорошая няня — та, что больше не нужна. Значит, я молодец.','A good nanny is one nobody needs any more. So: well done me.']],
+'scene.s26.6':[['dasha','Расписали всю неделю, и меня в списке нет. Молодцы.','They’ve planned the whole week, and I’m not on the list. Good for them.']],
 'scene.s26.7':[['dasha','Я на минутку.','I’ll just sit down for a minute.']],
 
 'scene.s27.1':[['dasha','Кто всё это убрал?','Who cleaned all this?']],
@@ -583,7 +583,7 @@ SN.text({
 'mem.m3.title':['Вид с дерева','The Tree’s Side of It'],
 'mem.m3.1':[['violetta','Дерево номер один стояло ближе. Я с ним весь год не разговаривала.','Tree Number One stood closer to her. I didn’t speak to him all year.']],
 'mem.m3.2':[['violetta','Она забыла слова. Стало так тихо, что было слышно мои листья.','She forgot her lines. It went so quiet you could hear my leaves.']],
-'mem.m3.3':[['violetta','Она до сих пор думает, что вспомнила сама.','She still thinks it came back to her by itself.']],
+'mem.m3.3':[['violetta','Розы бросали ей. Две попали в дерево.','The roses were for her. Two of them hit the tree.']],
 
 'mem.m4.title':['Первый снимок','The First Picture'],
 'mem.m4.1':[['tim','Мама уезжала на неделю. Мне дали фотоаппарат, чтобы я не ревел.','My mother was going away for a week. They gave me a camera to stop me howling.']],

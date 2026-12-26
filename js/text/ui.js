@@ -16,7 +16,7 @@ SN.text({
 'ui.btn.shop':['Магазин','Shop'],
 'ui.btn.album':['Альбом','Album'],
 'ui.btn.back':['Назад','Back'],
-'ui.btn.room':['В комнату','To my room'],
+'ui.btn.room':['В комнату','To Dasha’s room'],
 'ui.btn.first':['С первого дня','From the first day'],
 'ui.btn.goon':['Дальше: день {n}','Go on: day {n}'],
 'ui.btn.ok':['Хорошо','All right'],
@@ -59,7 +59,7 @@ SN.text({
 'ui.eve.photo':['Новое фото в альбоме','A new photo in the album'],
 
 /* ---------- Dasha’s room ---------- */
-'ui.room.first':['Ваша комната. Пока пустовата, зато своя.','Your room. A little bare, but it’s yours.'],
+'ui.room.first':['Дашина комната. Пока пустовата, зато своя.','Dasha’s room. A little bare, but it’s her own.'],
 'ui.room.post':['Пришла новая открытка!','A new postcard has come!'],
 'ui.room.soon':['Дальше история ещё пишется.','The next part is still being written.'],
 
@@ -71,13 +71,13 @@ SN.text({
 /* ---------- shop ---------- */
 'ui.shop.title':['Магазин','The Shop'],
 'ui.shop.tools':['Для дела','For work'],
-'ui.shop.home':['Для себя','For me'],
-'ui.shop.kerchiefs':['Платки','Kerchiefs'],
+'ui.shop.home':['Для себя','For Dasha'],
+'ui.shop.kerchiefs':['Косынки','Kerchiefs'],
 'ui.shop.travels':['Ездит с вами','Travels with you'],
 'ui.shop.have':['Уже дома','At home'],
 'ui.shop.max':['Лучше некуда','The very best'],
 'ui.shop.wear':['Надеть','Wear'],
-'ui.shop.worn':['Надет','Wearing'],
+'ui.shop.worn':['Надета','Wearing'],
 'ui.shop.poor':['Не хватает: {n}','{n} short'],
 
 /* ---------- album ---------- */
