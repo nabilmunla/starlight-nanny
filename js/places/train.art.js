@@ -29,9 +29,9 @@ function beat(S,d=0){const v=speed(S);if(v<.3||S.calm)return 0;const p=(pos+d)%1
 const swing=(S,clock,a=1,f=1.7)=>S.calm?0:a*(.35+.65*speed(S))*(.05*sin(clock*f)+.02*sin(clock*f*2.3))+(S.tilt||0)*.3;
 
 /* ================= the country outside ================= */
-/* each carriage has its own band: x 0..400, 48 units high, on one small canvas */
-const BH=48,BQ=1.65,TOPS=[41,222,404],BANDS=[['diner'],['c1','c2','c3'],['c4','c5','vest']],HOR=28;
-let outC=null,skyC=null,skyKey='',hour='';
+/* each carriage has its own band: x 0..400, 48 units high. Only what stands in a window is drawn, straight into it */
+const BH=48,TOPS=[41,222,404],BANDS=[['diner'],['c1','c2','c3'],['c4','c5','vest']],HOR=28;
+let skyC=null,skyKey='',hour='';
 const cv=(w,h)=>{const c=document.createElement('canvas');c.width=Math.ceil(w);c.height=Math.ceil(h);return c};
 const pal=L=>{const n=Math.pow(L.lamp,1.7),g=max(0,1-abs(L.t-.72)/.24);return(c,far=0)=>{c=mix(c,L.sky[2],far*(1-n*.6));c=mix(c,'#E8935A',g*.46);return mix(c,far>.4?'#333E7A':far>.1?'#232C62':'#161C48',min(.93,n*1.02)*(far>.4?.86:.9))}};
 /* the light map is undone at the glass */
@@ -80,12 +80,15 @@ function layers(L){const T=pal(L),un=c=>SN.light.un(c,glassLight(L)),u=(c,f)=>un
     for(const q of[-28,-14,8,22]){x.fillStyle=al(lit,.3);x.fillRect(q-1,Y-15,9,11);x.fillStyle=lit;x.fillRect(q,Y-14,7,9);x.fillStyle=u('#7E4A4E',.04);x.fillRect(q+3.1,Y-14,.8,9);x.fillRect(q,Y-10.4,7,.7)}
     for(const s of[-1,1]){line(x,`M${s*52} ${Y+1}V${Y-20}`,u('#4A4A5E',.04),1.2);for(const[r,a]of[[8,.16],[5,.25],[1.9,1]])dot(x,s*52,Y-21,r,al(lit,a))}})}}
 const LY={k:null},moonS=()=>s1('moon',44,44,22,22,x=>{x.fillStyle=rad(x,0,0,21,[0,'rgba(255,240,200,.55)'],[.35,'rgba(255,236,196,.2)'],[1,'rgba(255,236,196,0)']);x.fillRect(-22,-22,44,44);dot(x,0,0,5,'#FFF6DA');dot(x,-1.6,-1,1.1,'rgba(214,196,190,.6)');dot(x,1.4,1.8,.8,'rgba(214,196,190,.6)')},2);
-function band(g,i,L,S,clock){const l=LY,Y=i*BH,o=[0,370,730][i],put=(s,v,off,w)=>{let X=-((pos*v+off)%w);for(;X<400;X+=w)SN.put(g,s,X,Y)};
-  SN.put(g,l.sky,0,Y);put(l.far,4,o*.4,W1);put(l.mid,24,o,W2);
-  const c=470-((pos*62+[0,900,1700][i])%2300);if(c>-60){SN.put(g,l.cross,c,Y);const b=sin(clock*5)>0;for(const s of[0,1])dot(g,c-37+s*6,Y+HOR-4.4,b===!!s?1.9:1.2,b===!!s?'#FF5A4E':'#7E3044')}
-  const h=platform(S);if(h!=null)SN.put(g,l.halt,[46,206,262][i]+h,Y);
-  if(L.lamp>.5&&i!==1)SN.put(g,moonS(),[122,0,198][i],Y+8.4,pose(1,1,0,(L.lamp-.5)*2));
-  put(l.wire,100,o,W3);put(l.near,100,o,W3)}
+/* one window: [left, top, right, bottom] of its glass on the screen and the carriage it belongs to */
+function strip(x,s,v,off,w,c,Y){for(let X=-((pos*v+off)%w);X<c[2];X+=w)if(X+w+1>c[0])SN.putIn(x,s,X,Y,c[0],c[1],c[2],c[3])}
+const OFF=[0,370,730],COFF=[0,900,1700],HALT=[46,206,262],MOON=[122,0,198];
+function outside(x,b,L,h,clock){const l=LY,i=b[4],Y=b[5],o=OFF[i];
+  SN.putIn(x,l.sky,0,Y,b[0],b[1],b[2],b[3]);strip(x,l.far,4,o*.4,W1,b,Y);strip(x,l.mid,24,o,W2,b,Y);
+  const c=470-((pos*62+COFF[i])%2300);if(c>-60&&c-55<b[2]&&c+55>b[0]){SN.putIn(x,l.cross,c,Y,b[0],b[1],b[2],b[3]);const on=sin(clock*5)>0;for(let s=0;s<2;s++){const X=c-37+s*6;if(X>b[0]-1&&X<b[2]+1)dot(x,X,Y+HOR-4.4,on===!!s?1.9:1.2,on===!!s?'#FF5A4E':'#7E3044')}}
+  if(h!=null)SN.putIn(x,l.halt,HALT[i]+h,Y,b[0],b[1],b[2],b[3]);
+  if(L.lamp>.5&&i!==1){x.globalAlpha=(L.lamp-.5)*2;SN.putIn(x,moonS(),MOON[i],Y+8.4,b[0],b[1],b[2],b[3]);x.globalAlpha=1}
+  strip(x,l.wire,100,o,W3,b,Y);strip(x,l.near,100,o,W3,b,Y)}
 /* above, below and at the sides, seen on tall and on wide screens */
 const A0={x:-40,y:-125,w:480,h:870},SQ=1.25;
 function paintSky(L){const x=skyC.getContext('2d'),un=c=>SN.light.un(c,L.out),T=pal(L),u=(c,f)=>un(T(c,f)),n=L.lamp,N=night(L),R=R0('sky');x.setTransform(SQ,0,0,SQ,-A0.x*SQ,-A0.y*SQ);
@@ -102,21 +105,20 @@ const blur=()=>s1('out/'+hour+'/blur',421,42,0,0,x=>{const L=SN.light.at(+hour/1
 const verge=()=>s1('out/'+hour+'/verge',481,60,0,0,x=>{const L=SN.light.at(+hour/12),u=c=>SN.light.un(pal(L)(c,.03),L.out),R=R0('vg');x.save();x.beginPath();x.rect(0,0,481,60);x.clip();for(let i=0;i<120;i++){const X=R()*480,Y=14+R()*44,q=3+R()*6;for(const o of[-480,0,480]){for(let j=0;j<4;j++)line(x,`M${X+o+j*1.4} ${Y}q${j-2} ${-q*.6} ${(j-2)*1.6} ${-q}`,al(u(i%3?'#8EA05E':'#C9A24E'),.6),.7);if(i%7===0)dot(x,X+o,Y-q,1.3,u('#F3EBDD'))}}x.restore()},1.4);
 /* tree tops behind the train, for screens tall enough to see them */
 const tops=()=>s1('out/'+hour+'/tops',481,70,0,0,x=>{const L=SN.light.at(+hour/12),u=(c,f)=>SN.light.un(pal(L)(c,f),L.out),R=R0('tp');x.save();x.beginPath();x.rect(0,0,481,70);x.clip();for(let i=0;i<46;i++){const X=R()*480,h=22+R()*36;for(const o of[-480,0,480])fir(x,X+o,72,h,u('#3E6A5E',.24-.2*i/46),R)}x.globalCompositeOperation='destination-out';x.fillStyle=lin(x,0,40,0,70,[0,'rgba(0,0,0,0)'],[1,'#000']);x.fillRect(0,40,481,31);x.restore()},1.2);
-function sky(x,S,L,clock=0){travel(S,clock);const k=''+Math.round(L.t*12);if(!outC){outC=cv(400*BQ,BH*3*BQ);skyC=cv(A0.w*SQ,A0.h*SQ);skyKey='';LY.k=null}
+function sky(x,S,L,clock=0){travel(S,clock);const k=''+Math.round(L.t*12);if(!skyC){skyC=cv(A0.w*SQ,A0.h*SQ);skyKey='';LY.k=null}
   if(k!==skyKey){if(hour)SN.spr.free('train/out/'+hour);hour=k;skyKey=k;const l=SN.light.at(+k/12);paintSky(l);Object.assign(LY,layers(l),{k})}
-  const g=outC.getContext('2d');g.setTransform(BQ,0,0,BQ,0,0);for(let i=0;i<3;i++)band(g,i,L,S,clock);
   /* what lies outside the carriages: the air above, two strips at the sides, the way below */
   const V=SN.view,side=V.ox>3*V.k,part=(X,Y,w,h)=>x.drawImage(skyC,(X-A0.x)*SQ,(Y-A0.y)*SQ,w*SQ,h*SQ,X,Y,w,h);
   const up=max(-125,Math.floor(-V.oy/V.k)-1),low=min(745,Math.ceil((V.vh-V.oy)/V.k)+1),here=platform(S)===0;   // what the platform covers is not drawn
   part(-40,up,480,30-up);if(side){part(-40,30,48,540);part(392,30,48,540)}if(!here){part(-40,560,480,26);if(low>610)part(-40,610,480,low-610)}
   {const s=tops();for(let X=-40-((pos*20)%480);X<440;X+=480)SN.put(x,s,X,-34)}
-  if(side){x.save();x.beginPath();x.rect(-40,30,46,540);x.rect(394,30,46,540);x.clip();const s=tops();for(const[y,o]of[[150,90],[332,300],[514,200]])for(let X=-40-((pos*24+o)%480);X<440;X+=480)SN.put(x,s,X,y);x.restore()}
+  if(side){const s=tops();for(let j=0;j<3;j++){const y=TY[j];for(let X=-40-((pos*24+TO[j])%480);X<440;X+=480){SN.putIn(x,s,X,y,-40,30,6,570);SN.putIn(x,s,X,y,394,30,440,570)}}}
   if(!here){const v=speed(S),a=clamp(v*2.4-.5,0,1);if(a<1)for(let X=-40-((pos*170)%441);X<440;X+=441)SN.put(x,bed(),X,574);if(a>0){x.globalAlpha=a;for(let X=-40-((pos*170)%420);X<440;X+=420)SN.put(x,blur(),X,574);x.globalAlpha=1}
   for(let X=-40-((pos*130)%480);X<440;X+=480)SN.put(x,verge(),X,604)}
   /* the windows, and the thin strip of night between two carriages */
-  for(const b of cells)x.drawImage(outC,b[0]*BQ,b[1]*BQ,b[2]*BQ,b[3]*BQ,b[4],b[5],b[2],b[3])}
-const cells=[];BANDS.forEach((l,i)=>{for(const id of l)for(const w of wins(id))cells.push([w.x-1,i*BH+w.y-1-TOPS[i],w.w+2,w.h+2,w.x-1,w.y-1])});
-for(const[i,y]of[[1,200],[2,382]])cells.push([0,i*BH+HOR-3,400,6,0,y]);
+  {const h=platform(S);for(const b of cells)outside(x,b,L,h,clock)}}
+const TY=[150,332,514],TO=[90,300,200],cells=[];BANDS.forEach((l,i)=>{for(const id of l)for(const w of wins(id))cells.push([w.x-1,Math.max(TOPS[i],w.y-1),w.x+w.w+1,Math.min(TOPS[i]+BH,w.y+w.h+1),i,TOPS[i]])});
+for(const[i,y]of[[1,200],[2,382]])cells.push([0,y,400,y+6,i,y-HOR+3]);
 
 /* ================= carriages from outside ================= */
 const ROOFS=[22,206,388];
@@ -444,7 +446,7 @@ const bends=x=>{bend(x,370,200,206,330,378,'b1');bend(x,4,382,388,512,560,'b2')}
 const parts=[x=>{ends(x);body(x)},under,diner,c1,c2,c3,c4,c5,vest,bends,x=>{hatch(x,4,352,378);joints(x)}];
 P.art={parts:parts.map(each),props,sky,live,glow,front,station,
   base(x,opt){for(const f of parts){x.save();f(x,opt);x.restore()}},
-  drop(){if(outC){outC.width=skyC.width=0;outC=skyC=null}hour='';skyKey='';was=null},bytes(){return outC?(outC.width*outC.height+skyC.width*skyC.height)*4:0}};
+  drop(){if(skyC){skyC.width=0;skyC=null}hour='';skyKey='';was=null},bytes(){return skyC?skyC.width*skyC.height*4:0}};
 /* Jokes in the scenery. The chess player has not moved since boarding: a spider lives between him and the pawns. The cello has
    a ticket and the best bench, and is tucked in. The fisherman dries a week of socks and one fish. The menu: a pie, a pie,
    a pie, no soup. Regulations forbid everything but one heart. Of the counted tea-glass holders one is missing. At the level

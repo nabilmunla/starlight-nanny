@@ -144,4 +144,11 @@ SN.text({
 'ui.aria.moon':['Луна','The moon'],
 'ui.aria.sound':['Звук','Sound']
 });
+
+/* Typesetting, for every word loaded so far (this is the last text file). No line ends with a lonely «в» or begins
+   with a dash, and the last line of a paragraph has two words. Telegrams are cut into strips by their spaces: not touched. */
+const NB='\u00A0',SHORT=/(^|[\s\u00A0(«])(в|во|к|ко|с|со|о|об|у|и|а|на|не|ни|но|по|от|до|из|за) /gi;
+const set=s=>{if(s.split(' ').length<4)return s;s=s.replace(SHORT,'$1$2'+NB).replace(SHORT,'$1$2'+NB).replace(/ —/g,NB+'—');
+  const i=s.lastIndexOf(' '),end=s.slice(i+1),before=s.slice(s.lastIndexOf(' ',i-1)+1,i);return i>0&&end.length<=11&&(before+end).length<=20?s.slice(0,i)+NB+end:s};
+if(typeof document!=='undefined')for(const k in SN.dict){const v=SN.dict[k];for(const r of Array.isArray(v[0])?v:[v])if(r[0]!=='telegram')for(let i=r.length>2?1:0,n=i+2;i<n;i++)r[i]=set(r[i])}
 })(globalThis.SN=globalThis.SN||{});

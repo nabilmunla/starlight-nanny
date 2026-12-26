@@ -493,15 +493,20 @@ function render(s){const q=s.q=s.fix||SN.view&&SN.view.q||2,c=document.createEle
 SN.spr=(key,w,h,ax,ay,paint,fix)=>{let s=bank.get(key);if(!s){s={key,w,h,ax,ay,paint,fix:fix||0,c:null,q:0,dw:0,dh:0,used:0};bank.set(key,s)}if(!s.c)render(s);s.used=++tick;return s};
 SN.spr.free=prefix=>{for(const[k,s]of bank)if(!prefix||k.startsWith(prefix)){free1(s);bank.delete(k)}};
 SN.spr.bytes=()=>bytes;SN.spr.count=()=>bank.size;
-SN.put=(x,s,X,Y,o)=>{if(!s.c){if(!bank.has(s.key))bank.set(s.key,s);render(s)}s.used=++tick;
+const again=s=>{if(!bank.has(s.key))bank.set(s.key,s);render(s)};
+SN.put=(x,s,X,Y,o)=>{if(!s.c)again(s);s.used=++tick;
   if(!o){x.drawImage(s.c,X-s.ax,Y-s.ay,s.dw,s.dh);return}
   const al=o.a==null?1:o.a,ga=x.globalAlpha;if(al<=0)return;if(al<1)x.globalAlpha=ga*al;
   const sx=o.sx==null?1:o.sx,sy=o.sy==null?1:o.sy;
   if(!o.rot&&sx>0&&sy>0)x.drawImage(s.c,X-s.ax*sx,Y-s.ay*sy,s.dw*sx,s.dh*sy);
   else{x.save();x.translate(X,Y);if(o.rot)x.rotate(o.rot);x.scale(sx,sy);x.drawImage(s.c,-s.ax,-s.ay,s.dw,s.dh);x.restore()}
   if(al<1)x.globalAlpha=ga};
+/* only what of a sprite lies between l, t, r and b: cheaper than a clip, on every machine */
+SN.putIn=(x,s,X,Y,l,t,r,b)=>{if(!s.c)again(s);s.used=++tick;const x0=X-s.ax,y0=Y-s.ay;if(l<x0)l=x0;if(t<y0)t=y0;const w=Math.min(r,x0+s.dw)-l,h=Math.min(b,y0+s.dh)-t,q=s.q;if(w>0&&h>0)x.drawImage(s.c,(l-x0)*q,(t-y0)*q,w*q,h*q,l,t,w,h)};
 /* a round light for 'screen': bright middle, long tail */
-const glow=(r,col='#FF9A45')=>SN.spr('glow/'+r+col,r*2,r*2,r,r,x=>{x.fillStyle=rad(x,0,0,r,[0,col],[.35,alpha(col,.33)],[.7,alpha(col,.08)],[1,alpha(col,0)]);x.fillRect(-r,-r,2*r,2*r)},1);
+const lamps=Object.create(null);
+const glow=(r,col='#FF9A45')=>{const m=lamps[col]||(lamps[col]=new Map()),s=m.get(r);if(s){if(!s.c)again(s);s.used=++tick;return s}
+  const n=SN.spr('glow/'+r+col,r*2,r*2,r,r,x=>{x.fillStyle=rad(x,0,0,r,[0,col],[.35,alpha(col,.33)],[.7,alpha(col,.08)],[1,alpha(col,0)]);x.fillRect(-r,-r,2*r,2*r)},1);m.set(r,n);return n};
 
 SN.kit={INK,INK2,lin,rad,path,rd,rr,el,soft,contact,inside,grain,glow,shape,fold,folds,stitch,fibres,inset,motifs,
   box,wall,panelling,boards,tiles,carpet,cloth,curtain,windowFrame,shelf,books,frame,plant,leaf,lamp,metal,glass,knit,log,brick,snow,water,

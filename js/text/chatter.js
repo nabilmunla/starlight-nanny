@@ -324,7 +324,7 @@ SN.text({
 'bark.woke.rex':[['Я вешалка. Я всегда был вешалкой.','I’m a coat stand. I always was.']],
 'bark.woke.violetta':[['Предоставьте это мне.','Leave this to a professional.']],
 'bark.woke.gloria':[['Держу позу. Могу час.','Holding the pose. I can do an hour.']],
-'bark.woke.ruby':[['Не дышу. По собственному желанию.','Not breathing. Of my own free will.']],
+'bark.woke.ruby':[['Я не дышу. Это моё решение.','Not breathing. Of my own free will.']],
 'bark.woke.dasha':[['Рекс… Ноги…','Rex… Feet…']],
 
 /* --- the village --- */
@@ -886,7 +886,7 @@ SN.text({
 
 /* ================= help ================= */
 SN.text({
-'help.tap':['Нажмите на беспорядок. Даша подойдёт и уберёт.','Tap a mess. Dasha will go and see to it.'],
+'help.tap':['Нажмите на беспорядок. Даша подойдёт и уберёт.','Tap a mess and Dasha will see to it.'],
 'help.queue':['Можно нажать на несколько дел подряд. Даша сделает всё по очереди.','Tap several jobs in a row. Dasha will do them in order.'],
 'help.swipe':['Проведите пальцем по беспорядку, и он весь попадёт в список.','Swipe across a mess or three and they all go on the list.'],
 'help.unqueue':['Передумали? Нажмите на значок внизу, и дело уйдёт из списка.','Changed your mind? Tap the icon at the bottom and the job comes off the list.'],
@@ -901,7 +901,7 @@ SN.text({
 'help.dinner':['Из холодильника на плиту, с плиты на стол. Поедят — тарелки в посудомойку.','Fridge, stove, table. When they’ve eaten, plates in the dishwasher.'],
 'help.burn':['Звонок — значит, готово. Если не спешить, будет уголь.','The bell means it’s ready. Leave it long enough and it’s charcoal.'],
 'help.pap':['Фотограф в кустах! Нажмите на него, пока он наводит резкость. Шланг Даша возьмёт сама.','A photographer in the hedge! Tap him while he’s focusing. Dasha will bring the hose.'],
-'help.bored':['Серое облачко: ребёнку скучно. Нажмите, пока он не придумал занятие сам.','A grey scribble: the child is bored. Tap before they think of something to do.'],
+'help.bored':['Серое облачко: ребёнку скучно. Нажмите, пока он не придумал занятие сам.','A grey scribble: the child is bored. Tap before they come up with an idea.'],
 'help.tantrum':['Истерика: игрушки летят, пока Даша не поговорит. Предупредить было дешевле.','A tantrum: toys will fly until Dasha has a word. Preventing it was cheaper.'],
 'help.bowl':['Миска пуста. Нажмите на неё: Бисквит уверен, что это навсегда.','The bowl is empty. Tap it. Biscuit believes this is for ever.'],
 'help.vase':['Барон смотрит на вас и толкает вазу. Нажмите на кота.','The Baron is looking at you and pushing the vase. Tap the cat.'],

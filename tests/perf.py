@@ -13,8 +13,9 @@ LIM = {'script': 4.0, 'flushed': 34.0, 'paint': 900, 'base': 12.6, 'front': 12.6
 JS = r'''async place=>{
   const days=SN.days.filter(d=>d.place===place),score=d=>Object.values(d.start||{}).reduce((a,v)=>a+(typeof v==='number'?v:3),0)+(d.spawn?d.spawn.n:0)+(d.cast||[]).length*2+(d.meals||[]).length*3;
   days.sort((a,b)=>score(b)-score(a));const day=days[0];if(!day)return null;
-  const V=SN.view,c=document.createElement('canvas');c.width=Math.round(V.vw*V.dpr);c.height=Math.round(V.vh*V.dpr);const x=c.getContext('2d'),s=V.k*V.dpr;
-  SN.test.still(day.id,{t:0,seed:3});const S=SN.sim.begin(day,{seed:3}),P=S.P;
+  SN.test.still(day.id,{t:0,seed:3});   // first: it fits the picture to this place
+  const V=SN.view,c=document.createElement('canvas');c.width=Math.round(V.vw*V.dpr);c.height=Math.round(V.vh*V.dpr);const x=c.getContext('2d',{alpha:false}),s=V.k*V.dpr;
+  const S=SN.sim.begin(day,{seed:3}),P=S.P;
   const kinds=['toys','puddle','clothes','trash','mud','ball','sand','cable','shards'];let i=0;S.items.length=0;
   for(const p of P.spots){if(S.items.length>=14)break;if(i++%3===2)continue;S.items.push({id:'p'+i,type:'item',k:kinds[i%kinds.length],x:p[0],y:p[1],room:p[2],v:i,born:0,need:null,ring:0,bubble:null})}
   const who=['gloria','rex','max','ruby','coco','tim','violetta','zoya'],anims=['walk','idle','walk','wave','idle','walk','shout','stir'];S.npc.length=0;

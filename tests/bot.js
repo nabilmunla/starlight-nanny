@@ -15,10 +15,12 @@ const tools=n=>{const t={};for(const k of ORDER)t[k]=0;for(let i=0;i<n;i++)t[ORD
 /* how small games usually end */
 const skill={seek:(R,o)=>{const n=o.n||4,f=R()<.6?n:n-1;return{score:f/n,found:f,n}},flip:R=>({score:R()<.45?1:2/3}),lullaby:R=>({score:.55+R()*.4}),photo:R=>({score:R()})};
 
-function play(SN,spec,o={}){const G=SN.sim,T=SN.tune,think=o.think||1.2,seed=o.seed==null?1:o.seed,R=SN.rng('bot'+seed);let S=null;
+/* the same player one step at a time, so that it can also sit at the real page (tests/soak.py): o.S = a day already
+   begun, o.hands=false = the page shows the small games itself. tick() is one DT of thought and of the world */
+function player(SN,spec,o={}){const G=SN.sim,T=SN.tune,think=o.think||1.2,seed=o.seed==null?1:o.seed,R=SN.rng('bot'+seed);let S=null;
   const r={id:spec.id,walk:0,wait:0,work:0,thinks:0,rises:0,refused:0,lull:0,needs:0},
-    offs=[SN.on('refuse',d=>{if(d.S===S)r.refused++}),SN.on('mini',d=>{if(d.S===S)d.done(skill[d.id]?skill[d.id](R,d.opts||{}):{score:.6})})];
-  S=G.begin(spec,{seed,relaxed:!!o.relaxed,tools:tools(o.tools==null?LEVELS[spec.ch]||0:o.tools),home:o.home||{}});
+    offs=[SN.on('refuse',d=>{if(d.S===S)r.refused++}),SN.on('mini',d=>{if(d.S===S&&o.hands!==false)d.done(skill[d.id]?skill[d.id](R,d.opts||{}):{score:.6})})];
+  S=o.S||G.begin(spec,{seed,relaxed:!!o.relaxed,tools:tools(o.tools==null?LEVELS[spec.ch]||0:o.tools),home:o.home||{}});
   const touch=th=>{const h=G.hit(S,th),n=S.q.length;const t=G.tap(S,h.x,h.y,14);return t===th||S.q.length>n};
   /* somebody has raised a hand; a plant blinks */
   let palm=null;const people=()=>{
@@ -36,19 +38,24 @@ function play(SN,spec,o={}){const G=SN.sim,T=SN.tune,think=o.think||1.2,seed=o.s
     if(h.type==='item'&&S.phase==='day'&&R()<.6){const l=S.items.filter(i=>i!==h&&!i.free&&i.room===h.room&&!S.q.includes(i)&&Math.hypot(i.x-h.x,i.y-h.y)<80),t=near(l),n=t&&(SN.itemKinds[t.k]||{}).take,m=(SN.itemKinds[h.k]||{}).take;if(t&&n===m)G.swipe(S,t.x,t.y-6)}
     return 1};
   let idea=think,seen=new Map(),left=S.left,extra=S.extra,still=0;
-  for(let t=0;t<(o.max||1500)&&S.phase!=='over';t+=DT){
+  let t=0;
+  const tick=()=>{
     /* moments that need a quick thumb: noticed after .6 to 1.6 s, one in twelve not at all */
     for(const p of[...S.npc,...S.pops,...Object.values(S.st)])if(p.instant){if(!seen.has(p))seen.set(p,R()<1/12&&!o.sharp?1e9:t+.6+R());else if(t>=seen.get(p)){const h=G.hit(S,p);G.tap(S,h.x,h.y,14);seen.delete(p)}}else seen.delete(p);
     if((idea-=DT)<=0&&S.q.length<3){const k=decide();if(k)idea=think*(.8+R()*.4)*(k===.5?.5:1)}   // a raised hand needs no planning
     if(S.phase==='day'){const n=S.n,own=S.m.hour;if(own)r.work+=DT;else if(n.job)r.work+=DT;else if(n.mv)r.walk+=DT;else{r.wait+=DT;if(!S.q.length&&G.hint(S))r.thinks+=DT}
       still=G.actionable(S)||!S.left?0:still+DT;r.lull=Math.max(r.lull,still);let w=0;for(const p of S.npc)if(p.need&&p.need!=='bed')w++;r.needs=Math.max(r.needs,w)}
     G.step(S,DT);
-    if(S.phase==='day'){if(S.left-S.extra>left-extra)r.rises++;left=S.left;extra=S.extra}}
+    if(S.phase==='day'){if(S.left-S.extra>left-extra)r.rises++;left=S.left;extra=S.extra}
+    t+=DT};
+  const done=()=>{
   for(const f of offs)f();const e=G.result(S),d=S.t||1;
-  return Object.assign(r,{over:S.phase==='over',time:S.t,all:S.now,star:e.star||e.moon,heart:e.heart,coins:e.coins,bonus:e.bonus,chain:S.chain.best,shines:S.stats.shine||0,total:S.total,fainted:!!S.fainted,walk:r.walk/d,wait:r.wait/d,work:r.work/d,thinks:r.thinks/d,left:S.left,stats:S.stats,stuck:S.phase==='over'?null:{phase:S.phase,carry:S.n.carry,q:S.q.map(t=>t.id),items:S.items.length}})}
-module.exports={play,tools,LEVELS};
+  return Object.assign(r,{over:S.phase==='over',time:S.t,all:S.now,star:e.star||e.moon,heart:e.heart,coins:e.coins,bonus:e.bonus,chain:S.chain.best,shines:S.stats.shine||0,total:S.total,fainted:!!S.fainted,walk:r.walk/d,wait:r.wait/d,work:r.work/d,thinks:r.thinks/d,left:S.left,stats:S.stats,stuck:S.phase==='over'?null:{phase:S.phase,carry:S.n.carry,q:S.q.map(t=>t.id),items:S.items.length}})};
+  return{S,tick,done,get t(){return t}}}
+function play(SN,spec,o={}){const p=player(SN,spec,o);while(p.t<(o.max||1500)&&p.S.phase!=='over')p.tick();return p.done()}
+if(typeof module!=='undefined')module.exports={play,player,tools,LEVELS};
 
-if(require.main===module){
+if(typeof require==='function'&&require.main===module){
   const SN=require('./load.js')(),a=process.argv.slice(2),opt=(k,d)=>{const i=a.indexOf('--'+k);return i<0?d:a[i+1]},has=k=>a.includes('--'+k);
   const ids=a.filter((v,i)=>/^[de]\d/.test(v)&&!/^--/.test(a[i-1]||'')),runs=+opt('runs',6),think=+opt('think',1.2),lv=opt('tools',null),out=[];
   const days=SN.days.filter(d=>!ids.length||ids.includes(d.id)),mid=l=>l.slice().sort((x,y)=>x-y)[l.length>>1],pc=v=>Math.round(v*100)+'%';
