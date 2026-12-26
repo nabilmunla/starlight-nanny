@@ -211,3 +211,76 @@ Cut whole things, in this order, and keep the rest at full quality: DESIGN 13's 
 | Canvas memory on older iPhones | F1 byte count | One place at a time, pixel cap, free on leave |
 | Interfaces drift between agents | `all.sh` after every wave | The document wins; the coordinator settles disputes in it |
 | No real iPhone in the loop | | Pixel cap, no filters, GPU-friendly blends; the first real test happens after publishing, so keep `docs/v1` playable as a way back |
+
+---
+
+## Review 1
+
+A fresh engineer read the code of commit 8fcc80c and proved every bug below by script or on the page. The scripts are in `/tmp/rev`; nothing in the game was changed. Lines are those of that commit. Dead code is in `BLOAT.md`.
+
+**What held.** All 42 days and 150 Tuesdays, played by a child with ten fingers for a while and then by the test player: 3,180 runs without an error, a lost job or a day that does not end, once bug 1 is out of the way. No find was missed in 30 runs of every day. No word, scene, photograph, recipe, room or helper that a day asks for is missing, except in bugs 6 and 7. The only reads of a name that is also a built-in method of a string or list were looked at one by one: `mid.at` was the last wrong one. 200 damaged saves, the move by code and version 1's saves are fine.
+
+### Critical
+
+**1. A villa day that can never end (days 19 to 24 and Tuesdays there).** `js/sim/mech-b.js:149`
+- Proof: `/tmp/rev/lock.js`. Tap a puddle, an outline, another puddle, the same outline again; with one level of the basket 59 of 60 such days never end. Her hands keep a cushion whose place is full, every other job answers "hands full", nothing takes the cushion back. The only way out is to leave the day.
+- Cause: a station may stand in the queue twice (`engine.js:310`). `handOut` makes its list from the queue without removing doubles, so two things are handed out for one place.
+- Fix: `l=mine?[...new Set(S.q.filter(...).map(t=>t.id))]:[]`. With this one line 3,180 wild runs end. Put `/tmp/rev/chaos.js` into `tests/` as `chaos.js` with 4 seeds and into `all.sh`, and this case into `mech.b.js`.
+
+**2. An old tab wipes a newer game.** `js/save.js:141,152`, `js/main.js:117`
+- Proof: `/tmp/rev/tabs.py`. Tab A at day 3 stays open, the game goes on in tab B to day 12. Back in A: one tap on Play writes day 3 to the disk, one more overwrites the copy too. Every link opened from a messenger makes a new tab, so this will happen.
+- Cause: the save is read once, when the page loads, and written whole for ever after. Nobody looks whether the disk has moved on.
+- Fix: `save.js` remembers the text it last read or wrote. New `SN.save.sync()`: if the disk holds another good text, take it and return true. `main.js` calls it on `visibilitychange` (visible), `pageshow` and `storage`, and at the head of `flow.enter`, `flow.room` and `flow.evening`; when it returns true and no day is being played, language and sound are set and the room (or title) is opened anew, because open screens hold the old object. In play nothing happens: the evening writes into what is then the newest save. `write()` itself never overwrites a foreign text without `sync()` first. Test: two pages, one storage, both orders.
+
+### High
+
+**3. An iPhone in Low Power Mode is taken for a slow phone.** `js/render.js:190-192,104`, `js/main.js:48-49,65`
+- Proof: `/tmp/rev/lpm.py`, `air2.py`. At a steady 30 frames a second, which is what Low Power Mode gives, `SN.render.low` goes to 1 after two seconds and to 2 after four. The lit edges round people go out in the middle of play: to the eye, a flicker. After the next return to the game the picture is painted at 969 instead of 1170 pixels, until the page is closed.
+- Cause: the time between two frames is taken for the time a frame needs.
+- Fix: slow means an average over 20 ms while some frames come in under 25 ms (then it could be faster and is not), or an average over 36 ms. `low` changes only where the canvas already does: between days or on the pause card, never in play. And `thin` is acted on at once when play stops: today `stale` has been cleared by then, so it waits for a chance resize.
+
+**4. Animals are as tall as Dasha.** `js/art/cast.js:894`
+- Proof: `/tmp/rev/h2.py`, `h.png`. `SN.cast.H('robot')` is 58, the robot is 20. The bubbles of the cat at the vase, the vacuum, the gull and the dog hang a good way above them (25 to 40 units, a quarter of a room), and `sim.hit` moves the touch circle up with them. These are the moments that need a quick thumb. Tests do not see it: in Node the heights come from `SN.tune.H`.
+- Cause: `H` falls back to Dasha for everybody who is not in `RIG`.
+- Fix: ask `SN.animals.H(who)` for animals. Then look at every reflex moment with an animal once.
+
+### Medium
+
+**5. Day 10 is about a red lamp that nobody paints.** `js/sim/mech-a.js:194,200`. The help says "A red lamp: they're filming. Jobs done on camera pay double", the heart is "five jobs on air". `S.rooms[id].air` is read nowhere; the picture with and without it is identical (`air2.py`). Fix: under the ceiling of that room a small lamp with a red glow, drawn unlit (`render.js` beside the bubbles, or `light.glow`), and one step of glow when it moves. The same on Tuesdays with `air`.
+
+**6. The cat with the real moustache is a postman.** `js/render.js:26`, day 26. Proof: `cat.png`. The renderer has its own list of animals and `cat` is not in it, so `cast.js` draws the first guest. The joke of the day is lost. Fix: `SN.animals.is(who)` instead of the list. Then day 37 can have `arkasha` (robot with a bow tie, as Gloria calls him) instead of `robot` in `cast` and `helpers`; check his barks and sounds, which know only `robot`.
+
+**7. The album of masks cannot be filled.** `js/data/days.js:71,153`. Day 15 asks for `lifebuoy`, day 39 for `lamp`; words, album and move code know them as `buoy` and `floorlamp`. Unmasking them says nothing on the evening card and leaves "Still at large" in the album. `figurehead` and `hatstand` are asked for by no day. So 6 of 10 can be found. Fix: the two right names in `days.js` and in the `disguise` tables of `mansion.js` and `villa.js`; `figurehead` on day 11 (its place exists on the yacht), `hatstand` on day 33 (its place exists in Granny's parlour, Violetta is not in that cast). Then the times of days 11 and 33 with `bot.js`.
+
+**8. Neighbours without gossip.** `js/sim/mech-b.js:294`, day 33 and Tuesdays with guests. Twelve lines `gossip.1` to `gossip.12` are written and never shown; a guest says a general line instead. Fix: on `gs==='talk'` emit the bark with the next unheard `gossip.<n>`, for tapping and for leaving by himself.
+
+**9. The cuckoo clock does not warn.** `js/art/home.js:299`. The shop sells "five seconds' warning" for 190 coins. The bird comes out when the thing begins, or up to 12 seconds before, without a sound; the sound `cuckoo` exists and nobody plays it. Fix: with `S.home.cuckoo` the engine emits `soon {ev}` five seconds before an entry of `S.events` (`engine.js:140`) and before a stop, a visit and a shower; `home.js` and `sfx.js` listen to that alone.
+
+**10. One lost file, one empty page.** `index.html`. 40 scripts; if one does not arrive on a weak line, the game is an empty plum page, or a title behind which "Let's go" does nothing on the first yacht day (`miss.py`, `miss2.py`). Until all are there the page has no word on it either. Fix: a first script `js/boot.js` that listens for script errors (capture), loads the page once more by itself, and at the second failure says one line in both languages with a button. The name of the game stands in `index.html` from the start and goes when the title opens.
+
+### Low
+
+- **11. The day card paints the whole light map in every frame.** `js/art/light.js:126`: `S.still` counts as "new". 103 gradients a frame, 9.7 ms of script instead of 3.5 while playing (`card.py`). A warm phone for nothing. Fix: only for pictures made by `player.js` and the tests (`S.id==='still'`, or a drop first).
+- **12. Less motion does not calm the ship or the train.** `js/render.js:211`, `js/places/train.art.js:28,29,413` read `S.calm`, which is never set. Fix: `SN.calm`.
+- **13. After the scene in the middle of day 29 its music stays** until bedtime. `js/main.js:190`. Fix: when a scene or a small game ends in play, the track of the place comes back.
+- **14. Silent signals.** `whistle` (6 s before a stop, 4 s before the train leaves, important on day 28), `steps` (Violetta's heels, day 21) and `midnight` have no sound; scene 17 asks for an effect `rex` that does not exist. Fix: three lines in `sfx.js` (`trainwhistle` softly, `step_wood` twice, `strokes` softly), and the cue out of `part2.js:150`.
+- **15. Complaints 101 and 102, "after the end", are never pinned up.** `js/main.js:178`. Fix: on the first two Tuesdays after day 40.
+- **16. The scene after day 20½ is lost** if the page is closed on the evening paper. `js/main.js:151` looks at whole days only. Fix: any finished day with `t` whose `post` was not seen.
+- **17. Two thumbs.** A tap that begins before the other thumb has been lifted is swallowed without an answer (`js/main.js:103`, `low.py`). Fix: a second finger ends the first one as a tap if it has not moved. In the same place `lostpointercapture` is listened to and ignored (`:107`); it should let go of the finger, or one lost "up" blocks all touches.
+- **18. Papers of version 1.** `README.md` ("the whole game is `index.html`"), `GAME.md` (twelve days, minus 10 coins), colours in `manifest.json`. They belong to G1.
+
+### Work, in groups that touch separate files
+
+Each group does its bugs, then its part of `BLOAT.md`. A to D may run at the same time; E follows. The event `soon {S,ev}` is the only new thing between them.
+
+| Group | Files | Bugs | Bloat |
+|---|---|---|---|
+| A Rules | `js/sim/*`, `js/data/*`, `js/places/<id>.js`, `tests/unit.js mech*.js bot.js place.js`, new `tests/chaos.js` | 1, 7, 8, 9 (`soon`), `arkasha` of 6 | `LIKE`, `why`, `S.scan`, `shelves`, `shop.finds`, `add`; `_test.js` to `tests/` |
+| B Flow | `js/main.js`, `save.js`, `core.js`, new `boot.js`, `index.html`, `js/ui/*`, `css/*`, `tests/save.js play.py load.js` | 2, 10, 13, 15, 16, 17, `thin` of 3 | the old attic, `S.card`, `tn`, `BLEED`, speakers' colours, album after a memory, presents whispered |
+| C Picture | `js/render.js`, `js/art/*`, `js/places/*.art.js`, `js/scene/*`, `js/minis.js`, `js/fx.js`, `tests/perf.py flicker.py` | 3, 4, 5, 6, 9 (bird), 11, 12, cue of 14 | `picture`, `settle`, `empty`, unused pictures, names and exports |
+| D Sound | `js/audio/*` | 9 (sound), 14 | aliases, `wakeUp`, exports |
+| E Words and papers | `js/text/*`, `README.md`, `GAME.md`, `manifest.json`, `docs/ARCHITECTURE.md`, `tests/text.js all.sh` | 18 | dead barks and words, masks as one list, tests that skip in silence |
+
+**Done when.** `all.sh` green with `chaos.js` in it; `lock.js` and `tabs.py` turned into tests; `lpm.py` shows 0 at a steady 30 a second; pictures of the vase, the vacuum, day 10 and day 26 looked at; `bot.js` for days 11, 15, 33, 39 within 15% of par; `?v=` raised.
+
+**Ship?** Not before 1 and 2. After 1 to 4, yes; 5 to 10 are what a player of all forty days would mention. Not provable here: sound after a call, and the picture on a real phone.
