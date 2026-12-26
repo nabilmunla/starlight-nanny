@@ -11,14 +11,17 @@ const INK='#4A1F3D',root=document.getElementById('screen'),d=()=>SN.save.d,fx=(n
 const chapterOf=s=>s.ch||1,half=id=>/h$/.test(id);
 
 /* ================= opening and closing ================= */
-let cur=null,timers=[];
+let cur=null,timers=[],since=-1e9;
+/* the second tap of a hasty pair lands on whatever has just opened there: for a moment nothing on a new screen answers. A purchase opens
+   the shop anew, so this holds for prices too */
+root.addEventListener('click',e=>{if(performance.now()-since<350){e.stopPropagation();e.preventDefault()}},true);
 const after=(ms,f)=>timers.push(setTimeout(f,ms));
 /* A page after a page, a card after a card: the new one stands there in the same frame and the old one is gone. If one faded while
    the other appeared, the bright picture behind would shine through both for a moment. A page over anything else fades in over what is there */
 const kind=c=>c&&(/\b(full|dim)\b/.exec(c)||[])[0];
 function hide(next){for(const t of timers)clearTimeout(t);timers=[];const o=cur,k=kind(next);cur=null;if(!o)return;if(k&&k===kind(o.className))return bin(o);o.classList.add('out');if(k==='full')o.classList.add('under');
   for(const e of o.querySelectorAll('[id]'))e.removeAttribute('id');o.inert=true;setTimeout(()=>bin(o),SN.calm?0:k==='full'?320:210)}
-function open(name,cls){const k=kind(cls),stay=k&&cur&&k===kind(cur.className);hide(cls);cur=el('div','scr '+cls+(stay?' stay':''));cur.dataset.name=name;root.append(cur);return cur}
+function open(name,cls){const k=kind(cls),stay=k&&cur&&k===kind(cur.className);hide(cls);since=performance.now();cur=el('div','scr '+cls+(stay?' stay':''));cur.dataset.name=name;root.append(cur);return cur}
 /* pictures on a page: those in sight are there from the first frame, the others follow one by one */
 function gallery(p,l){const from=p.scrollTop,to=from+(p.clientHeight||900);let i=0;for(const[e,paint]of l)if(e.offsetTop<to&&e.offsetTop+e.offsetHeight>from)paint();else after(60*++i,paint)}
 /* full screens have a coloured ground that runs under everything */
@@ -298,7 +301,7 @@ function shop(o,t){if(t)tab=t;const D=d(),p=page('shop',T('ui.shop.title'),'tabl
 
 /* ================= album ================= */
 let leafNow='photos';
-const masks=()=>SN.words.masks||'palm light figurehead sail buoy wave hatstand scarecrow snowman floorlamp'.split(' ');
+const masks=()=>SN.words.masks;
 /* o.now: it does not fade in, because a scene that covers everything is just going */
 function album(o,t){if(t)leafNow=t;const D=d(),p=page('album',T('ui.album.title'),'cover');foot(o.back,[['photos',T('ui.album.photos')],['finds',T('ui.album.finds')],['papers',T('ui.album.papers')],['masks',T('ui.album.masks')]],leafNow,k=>album(o,k));cur.querySelector('.foot2').classList.add('four4');if(o.now)cur.classList.add('stay');
   if(leafNow==='photos'){if(D.ded&&D.flags.end)el('p','verse',p,D.ded);const g=el('div','grid photos',p);for(let i=1;i<=12;i++){const has=!!D.photos[i]||!!D.photos['p'+i],b=el(has?'button':'div','ph'+(has?'':' off'),g);if(has)b.type='button';skin(b,'photo',{seed:i});b.style.transform=`rotate(${((i*37)%5-2)*.5}deg)`;const w=(Math.min(SN.view.vw-28,360)-12)/2-14,[c,x]=canvas(w,w*2/3,b,'p');c.style.width='100%';

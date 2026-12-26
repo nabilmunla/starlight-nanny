@@ -119,7 +119,7 @@ const linesOf=(id,n)=>SN.has(keyOf(id,n))?SN.lines(keyOf(id,n)):[];
 const lookAt=(p,T)=>p.still!=null?p.still:max(2.2,T.end+.2);
 
 /* ================= the page ================= */
-const COL={gloria:'#C2304A',rex:'#A85A12',max:'#25804A',ruby:'#7B4FA8',coco:'#2B8A6E',dasha:'#C2305F',tim:'#54703F',violetta:'#5B3A8C',zoya:'#A63A3F',captain:'#2E4A78',raisa:'#34495E',baron:'#5E6480',baroness:'#5E6480',oscar:'#2B7A3E',tv:'#5B5270',robot:'#1F7F84',peace:'#1F7F84',hen5:'#A0622A',tree:'#4F7A3A',moustache:'#6A4A3A'};
+const COL=SN.tint;
 const css=(e,o)=>{for(const k in o)k.startsWith('--')?e.style.setProperty(k,o[k]):e.style[k]=o[k];return e};
 const div=(o,p,t)=>{const e=css(document.createElement('div'),o);if(t!=null)e.textContent=t;if(p)p.append(e);return e};
 const tape=(g,X,Y,r,c)=>{g.save();g.translate(X,Y);g.rotate(r);g.fillStyle='rgba(58,18,56,.13)';g.fillRect(-25,-6,52,17);const d='M-26 -8L-23.6 -5L-26 -2L-23.6 1L-26 4L-24 8H24L26 4L23.6 1L26 -2L23.6 -5L26 -8z';path(g,d,al(c,.8));g.fillStyle='rgba(255,255,255,.22)';g.fillRect(-24,-6,48,3);inside(g,d,()=>{g.fillStyle='rgba(255,255,255,.3)';for(let i=-24;i<26;i+=8){g.beginPath();g.arc(i,0,1.7,0,TAU);g.fill()}});g.restore()};

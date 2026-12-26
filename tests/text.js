@@ -67,7 +67,7 @@ for(const s in W.panels){let t=0;for(let p=1;p<=W.panels[s];p++){const k=`scene.
     t+=1.5;if(!mute&&SN.has(k))for(const r of rows(k))t+=Math.max(len(r[1]),len(r[2]))/15}
   if(t>45)no('scene.'+s,'takes '+t.toFixed(0)+' s to read');talk=Math.max(talk,t);
   for(const k in D)if(k.startsWith(`scene.${s}.`)&&+k.split('.')[2]>W.panels[s])no(k,'beyond the last panel')}
-for(let m=1;m<=6;m++)for(const p of['title',1,2,3])need(`mem.m${m}.${p}`,'memory');
+for(let m=1;m<=6;m++)for(const p of[1,2,3])need(`mem.m${m}.${p}`,'memory');
 for(const f of W.finds.flat())for(const p of['name','line'])need(`find.${f}.${p}`,'album');
 if(W.finds.flat().length!==24)no('finds','24 of them');
 for(const i of'palm light figurehead sail buoy wave hatstand scarecrow snowman floorlamp'.split(' '))for(const p of['name','line'])need(`disguise.${i}.${p}`,'album');

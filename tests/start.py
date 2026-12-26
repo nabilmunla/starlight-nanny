@@ -20,7 +20,7 @@ with sync_playwright() as p:
         pg.route('**/fonts.g*/**', lambda r: r.abort())
         pg.goto(url)
         if save: pg.evaluate('s=>{localStorage.clear();for(const k in s)localStorage[k]=s[k]}', save); pg.reload()
-        pg.wait_for_function('window.SN&&SN.test', timeout=15000); pg.wait_for_timeout(200)
+        pg.wait_for_function('window.SN&&SN.test', timeout=15000); pg.wait_for_timeout(500)
         return c, pg
     def done(name, c, pg):
         errs.extend(f'{name}: {e}' for e in pg.evaluate('SN.test.errors')); c.close()

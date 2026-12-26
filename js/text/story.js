@@ -570,33 +570,27 @@ SN.text({
 
 /* ---------- memories ---------- */
 SN.text({
-'mem.m1.title':['Одна секунда','One Second'],
 'mem.m1.1':[['gloria','Он крикнул «Снято!», а я ещё не начинала.','He shouted ‘Cut!’ and I hadn’t started yet.']],
 'mem.m1.2':[['rex','Она так смеялась, что роль ей не дали. Там была трагедия.','She laughed so much that she lost the part. It was a tragedy.']],
 'mem.m1.3':[['rex','Плёнка у меня в столе. Пятнадцать лет. Там одна секунда.','The film’s in my desk. Fifteen years now. It’s one second long.']],
 
-'mem.m2.title':['Морской бой','Naval Service'],
 'mem.m2.1':[['captain','В шесть лет я командовал крейсером. Крейсер был из газеты.','At six I had command of a cruiser. It was made of newspaper.']],
 'mem.m2.2':[['captain','Потом кто-то выдернул пробку.','Then somebody pulled out the plug.']],
 'mem.m2.3':[['captain','Пробку ношу с собой. Вдруг и море начнёт уходить.','I carry the plug with me. In case the sea starts to go as well.']],
 
-'mem.m3.title':['Вид с дерева','The Tree’s Side of It'],
 'mem.m3.1':[['violetta','Дерево номер один стояло ближе. Я с ним весь год не разговаривала.','Tree Number One stood closer to her. I didn’t speak to him all year.']],
 'mem.m3.2':[['violetta','Она забыла слова. Стало так тихо, что было слышно мои листья.','She forgot her lines. It went so quiet you could hear my leaves.']],
 'mem.m3.3':[['violetta','Розы бросали ей. Две попали в дерево.','The roses were for her. Two of them hit the tree.']],
 
-'mem.m4.title':['Первый снимок','The First Picture'],
 'mem.m4.1':[['tim','Мама уезжала на неделю. Мне дали фотоаппарат, чтобы я не ревел.','My mother was going away for a week. They gave me a camera to stop me howling.']],
 'mem.m4.2':[['tim','Мне сказали: главное, чтобы никто не шевелился.','I was told the main thing was for nobody to move.']],
 'mem.m4.3':[['tim','Лучший мой снимок. Смазан, потому что она махала.','My best picture. It’s blurred because she was waving.']],
 
-'mem.m5.title':['Лампа','The Lamp'],
 'mem.m5.1':[['dasha','Из школы я шла через поле. Зимой в четыре уже ночь.','I used to walk home from school across the field. In winter it’s night by four.']],
 'mem.m5.2':[['dasha','Страшно не было. Наше окно видно от самой речки.','I wasn’t scared. You can see our window all the way from the river.']],
 'mem.m5.3':[['zoya','Пока все не дома, лампа горит. Такое правило. И валенки отряхни.','The lamp stays on till everyone’s home. That’s the rule. And knock the snow off those boots.']],
 
 /* open this one only after the finale: it gives the Baroness away */
-'mem.m6.title':['Дело о носках','The Matter of the Socks'],
 'mem.m6.1':[['baroness','Носки я брала по одному. Парами пусть люди ходят.','I took the socks one at a time. Pairs are for people.']],
 'mem.m6.2':[['baroness','Чемодан с марта стоял и ждал неизвестно чего. Мне было известно.','That suitcase had been waiting since March. Nobody knew what for. I did.']],
 'mem.m6.3':[['baroness','Все говорили «он». Я не поправляла. Титул-то почти верный.','Everyone said ‘he’. I let it pass. They had the title nearly right.']]

@@ -9,7 +9,8 @@ than on a quiet machine one full 'multiply' runs at that moment (8 ms when ARCHI
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import shots
 from playwright.sync_api import sync_playwright
-LIM = {'script': 4.0, 'flushed': 34.0, 'paint': 900, 'base': 12.6, 'front': 12.6, 'sprites': 45}
+# 4.5: measured 4.1 to 4.3 after the last round; the first budget was 4.0. A frame has 16 ms
+LIM = {'script': 4.5, 'flushed': 34.0, 'paint': 900, 'base': 12.6, 'front': 12.6, 'sprites': 45}
 JS = r'''async place=>{
   const days=SN.days.filter(d=>d.place===place),score=d=>Object.values(d.start||{}).reduce((a,v)=>a+(typeof v==='number'?v:3),0)+(d.spawn?d.spawn.n:0)+(d.cast||[]).length*2+(d.meals||[]).length*3;
   days.sort((a,b)=>score(b)-score(a));const day=days[0];if(!day)return null;

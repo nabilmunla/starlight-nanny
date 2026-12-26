@@ -16,7 +16,6 @@ SN.text({
 'ui.btn.shop':['Магазин','Shop'],
 'ui.btn.album':['Альбом','Album'],
 'ui.btn.back':['Назад','Back'],
-'ui.btn.room':['В комнату','To Dasha’s room'],
 'ui.btn.first':['С первого дня','From the first day'],
 'ui.btn.goon':['Дальше: день {n}','Go on: day {n}'],
 'ui.btn.ok':['Хорошо','All right'],
@@ -60,7 +59,6 @@ SN.text({
 /* ---------- evening ---------- */
 'ui.news.issue':['Вечерний выпуск','Evening edition'],
 'ui.news.price':['Цена: одна сплетня','Price: one rumour'],
-'ui.coins':['монета|монеты|монет','coin|coins'],
 'ui.eve.time':['Управились за {t}','All done in {t}'],
 'ui.eve.calm':['Управились без спешки','All done, no hurry'],
 'ui.eve.star':['Золотая звезда!','A gold star!'],
@@ -89,7 +87,6 @@ SN.text({
 'ui.shop.max':['Лучше некуда','The very best'],
 'ui.shop.wear':['Надеть','Wear'],
 'ui.shop.worn':['Надета','Wearing'],
-'ui.shop.poor':['Не хватает: {n}','{n} short'],
 
 /* ---------- album ---------- */
 'ui.album.title':['Альбом','The Album'],
@@ -179,7 +176,6 @@ SN.text({
 /* ---------- other ---------- */
 'ui.goal.done':['Есть! {x}','Done! {x}'],
 'ui.goal.is':['Маленькая цель: {x}','Today’s small goal: {x}'],
-'ui.wait':['Расставляем мебель','Moving the furniture in'],
 'ui.turn':['Поверните телефон. Дом высокий.','Turn your phone round. It’s a tall house.'],
 'ui.oops':['Что-то упало. Не в доме, в игре. Начните день ещё раз.','Something fell over. Not in the house, in the game. Please start the day again.'],
 'ui.aria.game':['Дом','The house'],

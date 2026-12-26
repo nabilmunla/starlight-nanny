@@ -21,6 +21,7 @@ Plain files, no build step, no libraries. Classic scripts sharing one global, `S
 |---|---|---|---|
 | `index.html` | | Page skeleton, all script tags in order, `?v=` on each | A1, then C3 |
 | `css/style.css` | | All interface styling | C3 |
+| `js/boot.js` | | First script: when a file does not arrive, loads the page once more, then says so | C3 |
 | `js/core.js` | S | `SN`, maths, random, events, language | A1 |
 | `js/save.js` | S | Load, check, migrate, write | A1 |
 | `js/data/tune.js` | S | Every balance number of the engine | B1, then D4 |
@@ -77,7 +78,7 @@ Every file starts and ends like this:
 ## 2. Core
 
 ```js
-SN.W=400; SN.H=620; SN.BLEED={l:40,r:40,t:90,b:90};
+SN.W=400; SN.H=620;
 SN.clamp(v,a,b)  SN.lerp(a,b,t)  SN.ease.io(t) .out(t) .back(t)
 SN.rng(seed)            // -> function 0..1; the simulation uses only S.rnd, never Math.random
 SN.on(name,fn)          // -> function that removes it
@@ -85,7 +86,7 @@ SN.emit(name,data)
 SN.lang                 // 'ru' | 'en'
 SN.text(obj)            // add strings: {'ui.play':['Играть','Play'], ...}   ALWAYS [ru, en]
 SN.t(key,vars)          // 'Осталось {n}'; a missing key returns '<key>' and the text test fails
-SN.tn(key,n)            // plural forms: ru 'монета|монеты|монет', en 'coin|coins'
+SN.tint                 // the colour of each speaker's name
 SN.has(key)
 ```
 
@@ -197,7 +198,7 @@ Rules: a mechanic keeps its state in `S.m.<name>`; it talks to others only throu
 
 ### Events (`SN.emit`, always with `S` first in data as `{S,...}`)
 
-`begin, queue{thing}, unqueue, refuse{why,thing}, start{thing,sec}, chore{thing,coins,note}, pick{carry}, drop{carry}, chain{n}, chainfull, shine{room}, need{npc,kind}, soothed{npc}, tantrum{npc}, machine{st,state}, burn, serve, eat, vase{state:'warn|saved|broken'}, feet{ok}, pap{state}, disguise{id,state}, swell{dir}, gull{state}, rain{on}, dark{on}, stop{on}, inspect{room,ok}, robot{ate}, correct{ok}, cosy{have}, guest{state}, stir{level}, tree{state}, hen{home}, helper{who,state}, find{id}, bark{who,key}, mini{id,opts,done}, scene{id,done}, faint, evening, wish{npc,kind}, asleep{npc,left}, over{result}`.
+`begin, queue{thing}, unqueue, refuse{why,thing}, start{thing,sec}, chore{thing,coins,note}, pick{carry}, drop{carry}, chain{n}, chainfull, shine{room}, need{npc,kind}, soothed{npc}, tantrum{npc}, machine{st,state}, burn, serve, eat, vase{state:'warn|saved|broken'}, feet{ok}, pap{state}, disguise{id,state}, swell{dir}, gull{state}, rain{on}, dark{on}, stop{on}, inspect{room,ok}, robot{ate}, correct{ok}, cosy{have}, guest{state}, stir{level}, tree{state}, hen{home}, helper{who,state}, find{id}, bark{who,key}, soon{ev}, mini{id,opts,done}, scene{id,done}, faint, evening, wish{npc,kind}, asleep{npc,left}, over{result}`.
 
 `mini` and `scene` hand over a `done(result)` function. When nobody listens (headless), the engine calls it itself with an average result.
 
@@ -228,6 +229,7 @@ SN.day.endless(place,n,rnd) -> spec
 SN.save.load(storage)  -> data     // never throws; takes localStorage or a plain object with getItem/setItem
 SN.save.d                          // the live data
 SN.save.write()
+SN.save.sync()          // another tab played on: take its save; true when it did
 SN.save.check(obj) -> clean data   // wrong types fall back field by field
 SN.save.fromV1(obj) -> data        // table in DESIGN 12
 ```
@@ -377,4 +379,4 @@ Run everything with `bash tests/all.sh`; it stops at the first failure. Chrome: 
 
 ## 13. Reuse from version 1
 
-Keep: the `act` contract, station logic for laundry, warmer, coffee, bin; the baby, pet and photographer timers; the day texts that are still true; `dvh` stage sizing, safe areas, tap handling, `prefers-reduced-motion`, the `visibilitychange` pause, gesture blocking; day 1-12 jokes and headlines where DESIGN does not replace them. Rewrite: all drawing, all sound, geometry, saving, screens. `tests/bot-v1.js` stays as history.
+Keep: the `act` contract, station logic for laundry, warmer, coffee, bin; the baby, pet and photographer timers; the day texts that are still true; `dvh` stage sizing, safe areas, tap handling, `prefers-reduced-motion`, the `visibilitychange` pause, gesture blocking; day 1-12 jokes and headlines where DESIGN does not replace them. Rewrite: all drawing, all sound, geometry, saving, screens. 

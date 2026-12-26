@@ -8,6 +8,7 @@
    The Baron's Russian lines never use a past tense with a gender. Keep it so: see scene s27, panel 6. */
 (function(SN){'use strict';
 const W=SN.words=SN.words||{};
+W.masks='palm light figurehead sail buoy wave hatstand scarecrow snowman floorlamp'.split(' ');   // Violetta's ten, in the order of the album
 
 /* ================= barks, by trigger ================= */
 SN.text({

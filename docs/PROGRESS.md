@@ -18,3 +18,13 @@
 - Photographs missing after a reload. Started: the save check allowed only names as keys while the game numbers them (`js/save.js`).
 - Refusals shown twice. Started: two listeners for one event; the one in `fx.js` was removed.
 - Typesetting ran inside a rules file. Started: `ui.js` changed all words on load; now `main.js` calls `SN.typeset()` once.
+- A room that had just been finished could flash white for one frame, on 41 of 42 days. Showed: `render.js`, the glow. Started: a fade that went below zero, and a canvas reads a negative opacity as "no change". Clamped at the start; `tests/flicker.py steady`.
+- The scene in the middle of day 29 never played. Started: `mid.at` on a string is the built-in method `at`. The kind is asked first now; `tests/unit.js`.
+- A villa day that could never end. Started: one outline twice in the queue, two things handed out for one place. The list has no doubles now; `tests/chaos.js` plays 318 days with ten fingers.
+- An old tab overwrote a newer save. Started: the save was read once and written whole for ever after. `SN.save.sync()` looks first; `tests/play.py tabs`.
+- Light edges vanished in Low Power Mode. Started: 30 frames a second were taken for a slow phone. Quality now changes only between days.
+- Children missing from their beds, for one evening of the clean-up. Started: a flag removed as unused that the renderer read.
+
+## Review 1 and the clean-up
+
+All 18 bugs fixed. Dead code out: see BLOAT.md; not done from its list: unused pictures and exports inside the painting files, about 5 KB, harmless. Kept on purpose: everything marked "keep" there.

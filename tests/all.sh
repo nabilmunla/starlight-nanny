@@ -15,6 +15,7 @@ run node bot.js
 [ "$1" = quick ] && { echo "ALL OK (quick)"; exit 0; }
 run python3 start.py
 run python3 play.py
+run python3 blank.py
 run python3 flicker.py
 run python3 audio.py
 run python3 perf.py

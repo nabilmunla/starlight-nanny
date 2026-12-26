@@ -104,7 +104,7 @@ def main():
                     kept = pg.evaluate('JSON.stringify([SN.save.d.done,SN.save.d.coins,SN.save.d.days])'); pg.reload(); ready(pg)
                     say(pg.evaluate('JSON.stringify([SN.save.d.done,SN.save.d.coins,SN.save.d.days])') == kept, 'the save changed after a reload')
                     pg.tap('#bPlay'); shown(pg, 'room'); pg.tap('#b-shop'); shown(pg, 'shop'); money = pg.evaluate('SN.save.d.coins')
-                    pg.tap('#buy-shoes'); pg.wait_for_timeout(300); say(pg.evaluate('SN.save.d.tools.shoes') == (1 if money >= 40 else 0), 'the shop')
+                    pg.tap('#buy-shoes'); pg.wait_for_timeout(500); say(pg.evaluate('SN.save.d.tools.shoes') == (1 if money >= 40 else 0), 'the shop')
                     pg.tap('#bBack'); shown(pg, 'room'); pg.tap('#b-map'); shown(pg, 'map'); pg.tap('#day-d2'); shown(pg, 'card'); pg.wait_for_timeout(700); pg.tap('#bGo'); pg.wait_for_function("SN.flow.mode==='play'")
             errs.extend('days: ' + e for e in pg.evaluate('SN.test.errors')); c.close()
 
@@ -193,13 +193,13 @@ def main():
             front = lambda pg: (pg.bring_to_front(), pg.evaluate("document.dispatchEvent(new Event('visibilitychange'))"), pg.wait_for_timeout(500))
             far(two, 12, 700, "d.lang='en';d.music=0;"); front(one); say(one.evaluate('SN.screens.open') == 'title' and one.evaluate("SN.lang+document.getElementById('bPlay').textContent") == two.evaluate("'en'+SN.dict['ui.btn.play'][1]"), 'tabs: the title does not take over the language')
             one.tap('#bPlay'); shown(one, 'room'); say(disk() == [12, 700] and disk('starlight-nanny-2b')[0] >= 3 and one.evaluate('SN.save.d.done') == 12, f'tabs: an old tab wrote over a newer game: {disk()}')
-            one.tap('#bSet'); shown(one, 'settings'); one.tap('#set-fx'); one.wait_for_timeout(200); say(disk() == [12, 700] and disk('starlight-nanny-2b') == [12, 700], f'tabs: or over its copy: {disk("starlight-nanny-2b")}')
+            one.tap('#bSet'); shown(one, 'settings'); one.tap('#set-fx'); one.wait_for_timeout(500); say(disk() == [12, 700] and disk('starlight-nanny-2b') == [12, 700], f'tabs: or over its copy: {disk("starlight-nanny-2b")}')
             # the other way round, with the shop open: it closes, and nothing is sold out of the old purse
             one.tap('#bOk'); shown(one, 'room'); one.tap('#b-shop'); shown(one, 'shop'); far(two, 13, 5); one.wait_for_timeout(500); shown(one, 'room'); say(one.evaluate('SN.save.d.coins') == 5, 'tabs: the shop kept the old purse')
             front(two); shown(two, 'title'); two.tap('#bPlay'); shown(two, 'room'); far(one, 14, 60); front(two); say(two.evaluate('[SN.save.d.done,SN.save.d.coins]') == [14, 60] and two.evaluate('SN.screens.open') == 'room', 'tabs: the second tab does not see the first')
             # during a day nothing is disturbed; settings and the evening go into the newest game
             one.bring_to_front(); one.evaluate("SN.flow.card('d2')"); shown(one, 'card'); one.wait_for_timeout(700); one.tap('#bGo'); one.wait_for_function("SN.flow.mode==='play'"); far(two, 20, 1000); one.wait_for_timeout(300); say(one.evaluate('SN.flow.mode') == 'play', 'tabs: a day was broken off')
-            one.tap('#bPause'); shown(one, 'pause'); far(two, 21, 1100); one.wait_for_timeout(200); fx = one.evaluate("document.querySelector('#set-fx span').textContent"); one.tap('#set-fx'); one.wait_for_timeout(300); say(one.evaluate('SN.flow.mode') == 'pause' and fx != one.evaluate("document.querySelector('#set-fx span').textContent") and disk() == [21, 1100], f'tabs: a setting on the pause card: {disk()}')
+            one.tap('#bPause'); shown(one, 'pause'); far(two, 21, 1100); one.wait_for_timeout(200); fx = one.evaluate("document.querySelector('#set-fx span').textContent"); one.tap('#set-fx'); one.wait_for_timeout(500); say(one.evaluate('SN.flow.mode') == 'pause' and fx != one.evaluate("document.querySelector('#set-fx span').textContent") and disk() == [21, 1100], f'tabs: a setting on the pause card: {disk()}')
             one.tap('#bResume'); one.wait_for_function("SN.flow.mode==='play'"); one.evaluate("window.onstorage=null;localStorage['starlight-nanny-2']=localStorage['starlight-nanny-2'].replace('\"done\":21','\"done\":22')"); one.evaluate(OVER); shown(one, 'evening')
             q = one.evaluate("JSON.parse(localStorage['starlight-nanny-2'])"); say(q['done'] == 22 and q['coins'] == 1180 and q['days']['d2']['n'] == 2, f"tabs: the evening of an old tab: day {q['done']}, {q['coins']} coins"); one.wait_for_timeout(1500); one.tap('#bNext'); shown(one, 'room')
             for pg in one, two: errs.extend('tabs: ' + e for e in pg.evaluate('SN.test.errors'))
@@ -240,7 +240,7 @@ def main():
                 pg.evaluate("i=>{SN.flow.card(SN.day.endless('mansion',i+1,SN.rng('t'+i)));SN.flow.play()}", i); pg.evaluate(OVER); shown(pg, 'evening'); got.append(pg.evaluate("[...document.querySelectorAll('.pin span')].map(e=>(e.textContent.match(/№(\\d+)/)||[])[1]).join()"))
             say(got == ['101', '102', ''], f'complaints on the first three Tuesdays: {got}')
             # out of the album into a memory and back: twice, because the second time its button was dead
-            again(12, "for(const f of SN.words.finds[0])d.finds[f]=1;for(const f of SN.words.finds[1])d.finds[f]=1;"); pg.tap('#bPlay'); shown(pg, 'room'); pg.tap('#b-album'); shown(pg, 'album'); pg.tap('#tab-finds'); pg.wait_for_timeout(300)
+            again(12, "for(const f of SN.words.finds[0])d.finds[f]=1;for(const f of SN.words.finds[1])d.finds[f]=1;"); pg.tap('#bPlay'); shown(pg, 'room'); pg.tap('#b-album'); shown(pg, 'album'); pg.tap('#tab-finds'); pg.wait_for_timeout(500)
             for m in 'm1', 'm2':
                 if not pg.evaluate("m=>!!document.getElementById('mem-'+m[1])", m): errs.append('no button for ' + m); break
                 pg.evaluate("m=>document.getElementById('mem-'+m[1]).click()", m); pg.wait_for_timeout(700); say(pg.evaluate('SN.scene.id') == m, f'{m} does not play'); pg.tap('#bSkip'); pg.wait_for_timeout(600); say(pg.evaluate('[SN.screens.open,SN.flow.mode,SN.save.d.mem[SN.save.d.mem.m2?"m2":"m1"]]') == ['album', 'room', 1], f'after {m}: {pg.evaluate(STATE)}')
@@ -249,6 +249,13 @@ def main():
             again(36, "delete d.seen.gift;d.seen.gift=3;"); pg.tap('#bPlay'); shown(pg, 'room'); said = []
             for _ in range(3): said.append(text0(pg)); pg.tap('#bSet'); shown(pg, 'settings'); pg.tap('#bOk'); shown(pg, 'room')
             say(said == [pg.evaluate("SN.t('gift.jam')"), pg.evaluate("SN.t('gift.notch')"), ''], f'presents: {said}')
+            # hasty double taps: Next stops in the room, a price sells one level
+            def twice(sel, gap):
+                q = pg.locator(sel).bounding_box(); x, y = q['x'] + q['width'] / 2, q['y'] + q['height'] / 2
+                pg.evaluate("([x,y,g])=>new Promise(r=>{const hit=()=>{const e=document.elementFromPoint(x,y);if(e)e.click()};hit();setTimeout(()=>{hit();r()},g)})", [x, y, gap]); pg.wait_for_timeout(700)
+            for gap in 60, 180, 300:
+                again(5, "d.coins=900;"); play('d2'); pg.evaluate(OVER); shown(pg, 'evening'); twice('#bNext', gap); say(pg.evaluate('SN.screens.open') == 'room', f'a double tap on Next ({gap} ms) goes past the room')
+                pg.evaluate("document.getElementById('b-shop').click()"); shown(pg, 'shop'); twice('#buy-shoes', gap); say(pg.evaluate('SN.save.d.tools.shoes') == 1, f'a double tap on a price ({gap} ms) buys {pg.evaluate("SN.save.d.tools.shoes")} levels')
             # a slow phone: nothing in play, at once on the pause card, and never an empty canvas
             again(1); play('d2'); w = 'document.getElementById("g").width'; pg.wait_for_timeout(400); a = pg.evaluate(w); pg.evaluate("SN.emit('slow',{level:2})"); pg.wait_for_timeout(700); say(pg.evaluate(w) == a, 'the canvas changed in play'); pg.tap('#bPause'); pg.wait_for_timeout(400); say(pg.evaluate(w) < a or pg.evaluate('SN.view.vw*SN.view.ch*Math.min(devicePixelRatio,3)**2') <= 1.6e6, f'the coarser canvas waits: {a} {pg.evaluate(w)}')
             errs.extend('small: ' + e for e in pg.evaluate('SN.test.errors')); c.close(); print('play: small things')

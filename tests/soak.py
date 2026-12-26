@@ -111,6 +111,7 @@ def errors(pg, tag):
 def done(c, pg, tag): errors(pg, tag); c.close()
 def saved(pg): return pg.evaluate(f'JSON.parse(localStorage["{KEY}"]||"null")')
 def click(pg, sel, tag=''):
+    pg.wait_for_timeout(360)   # a new screen does not answer at once (screens.js)
     try: pg.tap(sel, timeout=8000); return True
     except Exception as e: bad(f'{tag}: cannot tap {sel}: {str(e).splitlines()[0]} [{pg.evaluate("SN.flow.mode+\'/\'+SN.screens.open")}]'); return False
 def wait(pg, js, tag, ms=15000):
@@ -559,7 +560,7 @@ def pause(g):
             if(F.mode!=='play')continue;const was=[S.t,S.now,S.q.length,S.left,S.phase].join();F.pause();if(F.mode!=='pause'){out.bad.push('no pause in '+S.phase);break}
             out.n[S.phase]=(out.n[S.phase]||0)+1;await f();await f();await f();if([S.t,S.now,S.q.length,S.left,S.phase].join()!==was)out.bad.push('the day went on in pause, phase '+S.phase);
             const c=document.getElementById('g').getBoundingClientRect();const b=document.getElementById('bResume');if(!b){out.bad.push('no Resume');break}
-            await new Promise(r=>setTimeout(r,270));b.click();if(F.mode!=='play'){out.bad.push('Resume did not resume, '+F.mode);break}}
+            await new Promise(r=>setTimeout(r,400));b.click();if(F.mode!=='play'){out.bad.push('Resume did not resume, '+F.mode);break}}
           if(F.mode!=='evening')out.bad.push('day did not end: '+F.mode+' '+S.phase+' '+S.left);
           F.pause();if(F.mode==='pause')out.bad.push('paused on the paper');return out}''')
         for e in r['bad']: bad(f'{tag}: {e}')
@@ -680,6 +681,7 @@ def servers():
 def round_trip(pg, fr, tag):
     """title, the prologue, day 1, its paper, the room, the screens, a later day with a small game, a scene"""
     def tap(sel):
+        pg.wait_for_timeout(360)
         try: fr.tap(sel, timeout=8000); return True
         except Exception as e: bad(f'{tag}: cannot tap {sel}: {str(e).splitlines()[0]}'); return False
     def until(js):
