@@ -38,7 +38,7 @@ SN.place({ id:'train',
     /* restaurant car; eat = chairs round the table: dx, dy, dir */
     table:{kind:'table',room:'diner',x:142,y:150,size:[86,38],stand:[0,11],hit:[0,-17,24],bub:[0,-58],
       eat:[[-28,-17,1],[10,-18,-1],[-10,-18,1],[28,-17,-1],[-48,-2,1],[48,-2,-1]]},
-    perch:{kind:'perch',room:'diner',x:206,y:123,size:[26,48],stand:[0,11],hit:[0,-32,16],bub:[0,-64]},
+    perch:{kind:'perch',room:'diner',x:206,y:123,size:[26,48],stand:[0,11],hit:[0,-32,16],bub:[22,-66]},
     dish:{kind:'dish',room:'diner',x:241,y:123,size:[36,42],stand:[0,11],hit:[0,-19,17],bub:[0,-54]},
     stove:{kind:'stove',room:'diner',x:278,y:123,size:[34,40],stand:[0,11],hit:[0,-22,17],bub:[0,-62]},
     fridge:{kind:'fridge',room:'diner',x:313,y:123,size:[30,60],stand:[0,11],hit:[0,-30,17],bub:[0,-70]},

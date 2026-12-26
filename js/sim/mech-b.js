@@ -140,6 +140,7 @@ function outlines(P){if(done1.has(P))return;done1.add(P);let l=(P.cosy||[]).slic
     const sy=SN.clamp(e.y+9,r.floor[0]+2,r.floor[1]),sx=SN.clamp(e.x,r.x+10,r.x+r.w-10);
     P.stations[id]={kind:'slot',room:e.room,x:e.x,y:e.y,v:e.v||String(e.id).replace(/[\d_-]+$/,''),stand:e.stand||[sx-e.x,sy-e.y],hit:e.hit||[0,-10,15],bub:e.bub||[0,-38]}}}
 const isToy=th=>th.type==='item'&&(th.k==='toys'||th.k==='ball');
+const shown=(S,m)=>{const v=value(S,m);return S.cosy.need?Math.min(v,S.cosy.need):v};   // the counter never reads 30 of 14
 const cosyLeft=(S,m)=>Math.max(0,S.cosy.need-value(S,m));
 function value(S,m){let n=(m.fire?B.fire:0)+(m.kettle?B.kettle:0)+(m.smell>0?B.smell[0]:0);
   for(const s of m.slots)n+=s.state==='empty'?0:B.thing+(s.state==='crooked'?1:0);
@@ -158,7 +159,7 @@ function place(S,m,b,s,who){const c=b.carry;let i=c.to.indexOf(s.id);
   s.state='full';s.bubble=null;s.by=who;if(who===S.who)inc(S,'placed');
   if(s.v==='candle'&&S.dark>0)S.rooms[s.room].lit=1;
   if(S.findNext){S.got.find=S.findNext;S.findNext=null;E('find',S,{id:S.got.find,thing:s})}
-  G.chore(S,s,{who,pay:2});S.cosy.have=value(S,m);E('cosy',S,{have:S.cosy.have,thing:s});G.bark(S,'cosy')}
+  G.chore(S,s,{who,pay:2});S.cosy.have=shown(S,m);E('cosy',S,{have:S.cosy.have,thing:s});G.bark(S,'cosy')}
 const canPlace=(c,s)=>!!c&&!!c.cosy&&(c.to.includes(s.id)||c.list.includes(s.v));
 
 mech('cosy',{on:uses('cosy'),
@@ -170,11 +171,11 @@ mech('cosy',{on:uses('cosy'),
     if(!box)for(const s of slots)s.state='full',m.stock=[];
     const f=first(S,'fireplace');if(f)f.state='idle';
     const most=box?slots.length*(B.thing+(c.crooked?1:0))+(f?B.fire:0)+(first(S,'kettle')?B.kettle:0):0;
-    S.cosy={have:0,need:box?Math.min(c.n,most):0};S.cosy.have=value(S,m);if(box)box.n=m.stock.length},
+    S.cosy={have:0,need:box?Math.min(c.n,most):0};S.cosy.have=shown(S,m);if(box)box.n=m.stock.length},
   left(S){const m=S.m.cosy;return honest(S,m,cosyLeft(S,m))-(m.box?m.box.n:0)},          // the engine counts what lies in any station
   step(S,dt){const m=S.m.cosy,day=S.phase==='day',me=S.n,C=me.carry;
     const st=first(S,'stove');if(m.smell>0)m.smell-=dt;if(st&&st.state==='run'&&S.m.cook)m.smell=B.smell[1];
-    S.cosy.have=value(S,m);if(m.box){m.box.n=m.stock.length;m.box.bubble=day&&m.stock.length&&!C?S.st[m.stock[0]].v:null}
+    S.cosy.have=shown(S,m);if(m.box){m.box.n=m.stock.length;m.box.bubble=day&&m.stock.length&&!C?S.st[m.stock[0]].v:null}
     for(const s of m.slots)if(!(m.ask&&m.ask.s===s))s.bubble=day&&s.state==='empty'&&canPlace(C,s)?s.v:null;
     if(!m.byRoom){m.byRoom={};for(const s of m.slots)(m.byRoom[s.room]=m.byRoom[s.room]||[]).push(s)}
     const whole=S.cosy.need?Math.min(1,S.cosy.have/S.cosy.need):1;let warm=0;

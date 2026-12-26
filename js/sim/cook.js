@@ -85,6 +85,13 @@ SN.mech('cook',{on:spec=>!!(spec.meals&&spec.meals.length),
     else if(c.state==='eat'){for(const p of S.npc)if(p.busy==='eat'&&!p.path.length&&p.pose!=='sit'){p.pose='sit';p.mood='chew';p.dir=p.look}
       t.ring=SN.clamp(1-c.t/T.meal.eat,0,1);
       if((c.t-=dt*S.fast)<=0){c.state='plates';t.state='plates';t.bubble='plates';t.ring=0;rise(S)}}},
+  /* one tap on the table is one errand: what is missing goes on the stove; what is cooking comes to the table; plates go to be washed */
+  tap(S,th){const c=cur(S);if(!c||th.k!=='table'||th.type!=='station'||S.phase!=='day')return;const H=G.after(S),st=G.st(S,'stove');if(H===undefined||S.q.includes(th)||S.q.includes(st))return;let l=null;
+    if(c.state==='need'){if(H&&H.k!=='food')return;const m=missing(S);if(m.some(e=>loose(e[0]))||m.length+(H?H.n:0)>G.cap(S,'food'))return;l=[...new Set(m.map(e=>source(S,e)))].filter(s=>s!==st&&!S.q.includes(s));l.push(st)}
+    else if(H)return;
+    else if(c.state==='cook'&&!c.r.to)l=[st,th];
+    else if(c.state==='plates'){const d=G.st(S,'dish')||G.st(S,'sink');if(d)l=[th,d]}
+    if(!l||S.q.length+l.length>T.queue)return;for(const s of l)G.queue(S,s);return true},
   act(S,who,th){if(th.type!=='station')return;const c=cur(S),b=G.who2body(S,who),C=b.carry;
     if(C&&C.k==='jar'){const to=C.to.find(k=>G.st(S,k));if(th.k===to)return[.5,()=>{b.carry=null;finish(S);E('drop',S,{carry:C,thing:th});G.chore(S,th,{who,pay:5})},'wipe']}
     if(th.k==='stove')return stove(S,who,th,c,b,C);

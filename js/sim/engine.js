@@ -112,14 +112,14 @@ function trouble(S,k,o={}){if(S.phase==='day'&&S.now>0&&open(S)>=T.mess){S.wait.
 const open=S=>{let n=0;for(const i of S.items)if(!i.free)n++;for(const id in S.st)if(S.st[id].dirty)n++;return n};
 
 /* one of the day's scheduled messes: made by somebody who makes such things, near him */
-function mess(S,force){let l=S.spec.spawn.kinds.slice();
+function mess(S,force){let l=S.spec.spawn.kinds.slice();const rm=S.tail&&S.tail!=='hall'?S.tail:undefined;
   /* washing takes half a minute to go round: never let it be the last thing of the day */
   if(S.toSpawn<=T.lateWash&&l.some(k=>k!=='clothes'))l=l.filter(k=>k!=='clothes');
-  for(const k of shuffle(S,l)){
+  for(const here of rm?[rm,undefined]:[undefined])for(const k of shuffle(S,l)){
     const by=(T.makes[k]||[]).map(w=>npc(S,w)).filter(p=>p&&!p.need&&!p.busy&&!p.asleep&&(force||!W.calm(S,p.room))),p=!by.length?null:S.rnd()<T.busy.close?by.reduce((a,b)=>hyp(a.x-S.n.x,a.y-S.n.y)<hyp(b.x-S.n.x,b.y-S.n.y)?a:b):pick(S,by);
-    const i=spawn(S,k,{near:p,by:p,force});
+    const i=spawn(S,k,{near:here?null:p,room:here,by:p,force});
     if(i){S.toSpawn--;if(p){p.wait=Math.max(p.wait,.8);p.oops=.9}
-      const kid=S.npc.find(o=>isKid(o)&&!o.need&&hyp(o.x-i.x,o.y-i.y)<60);if(kid)bark(S,'notme',kid.who);return true}}
+      const kid=S.npc.find(o=>isKid(o)&&!o.need&&hyp(o.x-i.x,o.y-i.y)<60);if(kid&&S.now-(S.blamed||-99)>T.bark.blame&&bark(S,'notme',kid.who))S.blamed=S.now;return true}}
   if(force&&spawn(S,'toys',{force:1})){S.toSpawn--;return true}
   return false}
 
@@ -132,7 +132,9 @@ function actionable(S){if(S.n.job||(S.q.length&&!S.n.idle)||(S.n.carry&&!S.n.idl
   for(const id in S.st)if(S.st[id].dirty||S.st[id].bubble)return true;
   return false}
 function director(S,dt){
-  if(S.toSpawn>0&&open(S)<(S.toSpawn>T.flow.last?T.flow.keep:1))S.nextSpawn=Math.min(S.nextSpawn,T.flow.soon);     // a quick pair of hands is never left without work
+  /* the last handful: is there anything it should be kept for? */
+  if(S.toSpawn>0&&S.toSpawn<=T.flow.last&&!S.tail&&S.left-S.toSpawn-open(S)<=0)S.tail=S.n.room||W.room(S.P,S.n.x,S.n.y);
+  if(S.toSpawn>0&&(S.tail||open(S)<(S.toSpawn>T.flow.last?T.flow.keep:1)))S.nextSpawn=Math.min(S.nextSpawn,S.tail?T.flow.tail:T.flow.soon);     // a quick pair of hands is never left without work
   if(S.toSpawn>0&&(S.nextSpawn-=dt)<=0)S.nextSpawn=open(S)<T.mess&&mess(S)?S.spec.spawn.every*(.8+S.rnd()*.4):1;
   if(S.wait.length&&(S.waitT=(S.waitT||0)-dt)<=0){S.waitT=.5;if(open(S)<T.mess){const w=S.wait.shift();if(!spawn(S,w.k,w.o))S.wait.push(w)}}
   for(const e of S.events)if(S.t>=e.at){tell(S,'event',e.e);e.at=e.e.every?S.t+e.e.every:Infinity}
@@ -294,12 +296,11 @@ function at(S,x,y,rad=14){let best=null,bs=Infinity;
   return best}
 
 /* will this be refused for certain? Then say so now, not after a walk through the whole house */
-function foresee(S,th){const C=S.n.carry;let k=C?C.k:null,n=C?C.n:0;
-  for(const o of S.q){const t=o.type==='item'&&(SN.itemKinds[o.k]||{}).take;
-    if(t){if(k&&k!==t)return null;k=t;n++}else if(!plain(o)||k)return null}
+function foresee(S,th){
   if(!S.q.length){const a=act(S,S.who,th);return typeof a==='string'&&!(a==='wait'&&ready(th)<Infinity)?a:null}
-  if(th.type==='item'){const t=(SN.itemKinds[th.k]||{}).take;return k&&(k!==t||n>=cap(S,t))?'full':null}
-  return th.type==='station'&&th.dirty&&k?'full':null}
+  const C=handsAfter(S);if(!C)return null;const k=C.k,n=C.n;
+  if(th.type==='item'){const t=(SN.itemKinds[th.k]||{}).take;return k!==t||n>=cap(S,t)?'full':null}
+  return th.type==='station'&&th.dirty?'full':null}
 function queue(S,th){if(S.q.length>=T.queue)return false;S.q.push(th);th.tapAt=S.now;E('queue',S,{thing:th});return true}
 
 function tap(S,x,y,rad){if(S.held||S.phase==='over'||S.phase==='evening')return null;
@@ -345,7 +346,8 @@ function step(S,dt){if(S.held||S.phase==='over')return;if(dt>.05)dt=.05;
   machines(S,dt);if(S.held)return;
   for(const m of S.on)if(m.step){m.step(S,dt);if(S.held)return}
   if(day)today(S,dt);else if(S.phase==='evening')dusk(S,dt);else night(S,dt);
-  if((S.idle=n.job||S.q.length?0:S.idle+dt)>T.bark.idle||S.now-S.said>T.bark.idle)bark(S,'idle')}
+  /* small talk is for the day; when the lamps go out, only what belongs to going to bed is said */
+  if((S.idle=n.job||S.q.length?0:S.idle+dt)>T.bark.idle||S.now-S.said>T.bark.idle)if(day)bark(S,'idle')}
 
 function today(S,dt){
   director(S,dt);
@@ -391,6 +393,7 @@ function result(S){goal(S,1);const star=!S.relaxed&&S.star?1:0,moon=S.relaxed&&S
 const WHERE={'mansion-winter':'winter'};
 /* small talk is about nothing, or about the place; and Coco, once she has a word, says it */
 const topics=(S,on)=>on!=='idle'?[on]:['idle',WHERE[S.P.id]||S.P.id,...(S.spec.n>=25?['mama']:[])];
+const heard={};
 function bark(S,on,who,force){if(S.held||(!force&&S.now-S.said<T.bark.gap))return null;
   if(on==='idle'&&S.now-S.said<T.bark.idle)return null;
   const about=topics(S,on),keys=w=>about.map(t=>'bark.'+t+'.'+w).filter(SN.has);
@@ -398,14 +401,14 @@ function bark(S,on,who,force){if(S.held||(!force&&S.now-S.said<T.bark.gap))retur
   l=l.filter(w=>keys(w).length);if(on==='idle'&&!l.length){S.said=S.now-T.bark.gap;return null}
   if(l.length>1)l=l.filter(w=>w!==S.spoke);if(!l.length)return null;
   const w=l[Math.floor(S.talk()*l.length)],all=[];for(const k of keys(w))SN.lines(k).forEach((_,i)=>all.push([k,i]));
-  /* never the same line twice running from the same mouth */
-  const was=S.barked=S.barked||{},fresh=all.filter(([k,i])=>was[w]!==k+i),from=fresh.length?fresh:all,[key,i]=from[Math.floor(S.talk()*from.length)];was[w]=key+i;
+  /* what was heard least comes first, over all the days of this visit: a joke is told again only when all the others are */
+  const least=Math.min(...all.map(([k,j])=>heard[k+j]||0)),was=S.barked=S.barked||{},few=all.filter(([k,j])=>(heard[k+j]||0)===least),fresh=few.filter(([k,j])=>was[w]!==k+j),from=fresh.length?fresh:few,[key,i]=from[Math.floor(S.talk()*from.length)];was[w]=key+i;heard[key+i]=(heard[key+i]||0)+1;
   S.said=S.now;S.spoke=w;S.idle=0;const p=w===S.who?S.n:npc(S,w);E('bark',S,{who:w,key,i,npc:p,room:p?W.room(S.P,p.x,p.y):null});return key}
 
 /* ---------- a sensible next step ----------
    For the pointing hand of the first days, for the test player and for posed pictures.
    With something queued already it thinks on from the end of the list: what will be in her hands then? */
-function handsAfter(S){let H=S.n.carry;const Z=undefined;
+function handsAfter(S){let H=S.n.carry,poured=0;const Z=undefined;
   for(const o of S.q){const k=H?H.k:null,d=o.type==='item'?SN.itemKinds[o.k]||{}:null;
     if(d&&d.take){if(k&&k!==d.take)return Z;H={k:d.take,n:(H?H.n:0)+1,list:(H&&H.list||[]).concat(o.k)}}
     else if(d||o.type==='station'&&o.dirty)continue;
@@ -419,7 +422,7 @@ function handsAfter(S){let H=S.n.carry;const Z=undefined;
     else if(k==='clothes'&&(o.k==='washer'||o.k==='washtub')||k==='trash'&&o.k==='bin'||k==='basket'&&!H.wet&&!H.stiff&&o.k==='wardrobe'||k==='glass'&&(o.k==='sink'||o.k==='dish')||k==='food'&&o.k==='stove'||k==='plates'&&o.k==='dish'||k==='dinner'&&o.k==='table')H=null;
     else if(!k&&o.k==='dryer'&&o.state==='done')H={k:'basket',n:o.n,list:[]};
     else if(!k&&o.k==='washer'&&o.state==='done'&&!st(S,'line'))continue;
-    else if(!k&&o.k==='warmer'&&o.state==='idle')continue;
+    else if(!k&&o.k==='warmer'){if(o.state==='idle'&&!poured++)continue;H={k:'bottle',n:1,list:[]}}
     else return Z}
   return H}
 const wash=th=>th.k==='washer'||th.k==='dryer'||th.k==='line';
@@ -452,6 +455,6 @@ SN.on('pick',({S,carry:c})=>{if(S&&c&&S.n.carry===c)S.stats['carry_'+c.k]=Math.m
 SN.sim={begin,step,tap,swipe,at,hit,unqueue,clear,act,spawn,trouble,pay,chore,result,hint,
   hold(S){S.held++},free(S){S.held=Math.max(0,S.held-1)},
   /* for mechanics */
-  body,person,npc,st,send,need,soothe,mayNeed,isFree:free,isKid,work,walk,pose,stand,alive,queue,run,show,bark,refuse,clean,drop,credit,count,actionable,
+  body,person,npc,st,send,need,soothe,mayNeed,isFree:free,isKid,work,walk,pose,stand,alive,queue,after:handsAfter,run,show,bark,refuse,clean,drop,credit,count,actionable,
   cap,level,loads,between,pick,shuffle,who2body};
 })(globalThis.SN=globalThis.SN||{});

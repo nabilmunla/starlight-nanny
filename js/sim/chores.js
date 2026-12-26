@@ -20,10 +20,12 @@ SN.item('trash',{take:'trash',sec:.3,anim:'kneel',pay:2,noise:3});
 /* ---------- furniture that gets dirty: dirt=1 lets spawn() choose it ---------- */
 const dirt=(sec,anim,pay)=>({dirt:1,pay,act:(S,who,s)=>s.dirty?G.clean(S,who,s,sec,anim,pay):null});
 SN.station('bed',dirt(1.1,'shake',2));
-SN.station('vanity',dirt(1.1,'dust',2));
-SN.station('tub',dirt(1.6,'wipe',3));
-SN.station('bowl',dirt(.8,'pour',2));
-SN.station('perch',dirt(.8,'pour',2));
+/* small or high up: somebody is waiting by it, so it says so. The rest only when it is the last thing left to find */
+const sign=(d,icon,always)=>Object.assign(d,{step(S,s){s.bubble=s.dirty&&S.phase==='day'&&(always||S.left<=2)?icon:null}});
+SN.station('vanity',sign(dirt(1.1,'dust',2),'vanity'));
+SN.station('tub',sign(dirt(1.6,'wipe',3),'tub'));
+SN.station('bowl',sign(dirt(.8,'pour',2),'bowl',1));
+SN.station('perch',sign(dirt(.8,'pour',2),'berries',1));
 /* furniture that only mechanics use */
 for(const k of['crib','shelf','vaseshelf','sideboard','doormat','activity'])SN.station(k,{});
 

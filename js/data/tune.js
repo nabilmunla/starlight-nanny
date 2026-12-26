@@ -21,7 +21,8 @@ SN.tune={
   day:15, star:20, heart:10,
 
   /* trouble */
-  flow:{keep:3, soon:.7, last:6},           // fewer open messes than this: the next one is on its way; the last six are kept for the time a pot needs
+  flow:{keep:3, soon:.7, last:6, tail:.3},  // fewer open messes than this: the next one is on its way. The last six are kept back while a pot, a machine or a visit is still to come;
+                                            // with nothing left to wait for they arrive together, in one room: the day ends with a sweep, not with a drip
   lull:.6,                                  // nothing to do for this long: the next trouble comes now
   fast:6,                                   // and if there is none: machines and eaters hurry up, nobody watches a dryer
   mess:14, needs:[2,3],                     // open at once; needs in chapter 1 and later
@@ -43,9 +44,9 @@ SN.tune={
   /* kitchen */
   meal:{smoke:20, burn:28, eat:9, foam:8},
   /* evening */
-  bed:{dusk:2.5, still:2, hint:8},
+  bed:{dusk:2.5, still:2, hint:4.5},
 
-  bark:{gap:9, idle:15, show:2.6},
+  bark:{gap:9, idle:15, show:2.6, blame:25},
 
   /* people: steps a second; heights are only for tests without a screen, on screen SN.cast.H is asked */
   sp:{dasha:180,gloria:32,rex:36,max:44,ruby:46,coco:17,biscuit:62,baron:30,cameraman:28,editor:30,robot:30},

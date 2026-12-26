@@ -36,7 +36,7 @@ const def={ id:'mansion',
     washer:{kind:'washer',room:'bath',x:102,y:318,size:[31,38],stand:[0,11],hit:[0,-19,17],bub:[0,-54]},
     dryer:{kind:'dryer',room:'bath',x:136,y:318,size:[31,38],stand:[0,11],hit:[0,-19,17],bub:[0,-54]},
     /* living room; the shelf hangs over the sofa */
-    perch:{kind:'perch',room:'living',x:242,y:320,size:[30,50],stand:[12,9],hit:[0,-34,16],bub:[0,-66]},
+    perch:{kind:'perch',room:'living',x:242,y:320,size:[30,50],stand:[12,9],hit:[0,-34,16],bub:[22,-66]},
     shelf:{kind:'shelf',room:'living',x:292,y:263,z:318.2,size:[42,62],stand:[0,66],hit:[0,-7,17],bub:[0,-34]},
     vaseshelf:{kind:'vaseshelf',room:'living',x:377,y:316,size:[36,49],stand:[-4,12],hit:[0,-24,18],bub:[0,-66]},
     /* kitchen: each is a piece of one long counter, the painting fills the gaps */

@@ -11,6 +11,7 @@
    HOW A DAY IS MADE
    star    is what an unhurried player needs with the tools of that chapter (tests/bot.js measures it). A day that
            drifts away from it gets more or fewer messes, not another star. lim = 2.3 x star.
+           Days 1 to 3 have a good deal more: whoever is still reading the slips of paper deserves a star too.
    A kind named twice in spawn.kinds comes twice as often. The engine hands out the next mess as soon as fewer than
    three lie about, so `every` only says how fast trouble piles up on somebody slow.
    Each chapter goes easy - rising - big - breather, and every day has one thing of its own: rooms, a rhythm, somebody. */
@@ -21,13 +22,13 @@ const HOUSE=['gloria','rex','max','ruby','coco','biscuit'];
 
 /* ================= 1. The mansion, spring ================= */
 /* two rooms, two kinds of things, no hurry at all */
-day('d1',1,{tod:[0,.75],rooms:['nursery','living'],cast:['gloria','max'],coffee:0,star:55,heart:{k:'chain',n:4},scene:{pre:'s01'},
+day('d1',1,{tod:[0,.75],rooms:['nursery','living'],cast:['gloria','max'],coffee:0,star:80,heart:{k:'chain',n:4},scene:{pre:'s01'},
   start:{toys:[{n:3,room:'nursery'},{n:2,room:'living'}],puddle:[{n:1,room:'living'}],bedM:1},spawn:{n:29,every:4,kinds:['toys','puddle']},bed:{wishes:0}});
 /* the bedroom is buried in dresses, the rest of the house is nearly clean */
-day('d2',1,{cast:['gloria','max'],coffee:0,star:95,heart:{k:'carry_clothes',n:4},find:'button',
+day('d2',1,{cast:['gloria','max'],coffee:0,star:115,heart:{k:'carry_clothes',n:4},find:'button',
   start:{clothes:[{n:7,room:'bedroom'},{n:2,room:'bath'}],bedP:1,vanity:1,toys:[{n:3,room:'nursery'}],puddle:[{n:2,room:'bath'}]},spawn:{n:27,every:6,kinds:['clothes','toys','puddle','toys','puddle']}});
 /* few messes; Coco keeps interrupting */
-day('d3',1,{tod:[0,.85],cast:['gloria','max','coco'],coffee:0,star:105,heart:{k:'cry',n:20,max:1},scene:{post:'s02'},
+day('d3',1,{tod:[0,.85],cast:['gloria','max','coco'],coffee:0,star:120,heart:{k:'cry',n:20,max:1},scene:{post:'s02'},
   start:{toys:[{n:4,room:'nursery'}],puddle:2,beds:2,clothes:2},need:{coco:['cuddle','bottle','nappy','cuddle']},spawn:{n:27,every:6,kinds:['toys','puddle','toys','puddle','clothes']},bed:{wishes:0,lullaby:1,scarf:1}});
 /* prints from the front door through the whole house */
 day('d4',1,{cast:['gloria','max','coco','rex'],star:120,heart:{k:'feet',n:2},photo:1,

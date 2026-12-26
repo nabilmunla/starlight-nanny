@@ -36,7 +36,8 @@ function stroll(S,p,dt){
   const here=rooms.find(r=>r.id===p.room),stay=here&&S.rnd()<(baby?.85:.55),r=stay||rooms.length<2?here||rooms[0]:G.pick(S,rooms);if(!r)return;
   if(!pet&&!baby&&S.rnd()<.4){const l=(S.P.seats||[]).filter(s=>s.room===r.id&&!S.npc.some(o=>o!==p&&hyp(o.x-s.x,o.y-s.y)<16));
     if(l.length){const s=G.pick(S,l);G.send(S,p,s);p.seat=s;p.wait=5+S.rnd()*7;return}}
-  let to=null;for(let i=0;i<5;i++){to=W.anywhere(S,r.id);if(!S.npc.some(o=>o!==p&&hyp(o.x-to.x,o.y-to.y)<22))break}
+  /* nobody stops in front of a mess: what is hidden cannot be tapped */
+  let to=null;for(let i=0;i<8;i++){to=W.anywhere(S,r.id);if(!S.npc.some(o=>o!==p&&hyp(o.x-to.x,o.y-to.y)<22)&&!S.items.some(m=>Math.abs(m.x-to.x)<18&&m.y<=to.y+2&&m.y>to.y-46))break}
   G.send(S,p,to)}
 
 /* two people never stand in one another: whoever has nothing to do steps aside */
@@ -67,6 +68,11 @@ SN.mech('coco',{on:spec=>!!(spec.need&&spec.need.coco)&&(spec.cast||[]).includes
       if(S.relaxed)return;p.ring=Math.min(1,s/T.coco.ring);
       if(p.ring>=1&&(m.knock-=dt)<=0){m.knock=T.coco.knock;E('knock',S,{npc:p})}} // the neighbour and her broom
     else if(m.i<m.list.length&&(m.t-=dt)<=0&&!(G.mayNeed(S)&&cry(S)))m.t=1},
+  /* one tap on a hungry baby, or on the warmer, is the whole errand: warm it, take it, give it */
+  tap(S,th){const p=G.npc(S,'coco'),w=G.st(S,'warmer');if(!p||p.need!=='bottle'||!w||(th!==p&&th!==w)||S.phase!=='day')return;
+    if(S.q.includes(p))return th===w||undefined;const H=G.after(S);if(H||H===undefined)return;
+    const n=(w.state==='idle'?2:1)-S.q.filter(o=>o===w).length;if(S.q.length+n>=T.queue)return;
+    for(let i=0;i<n;i++)G.queue(S,w);G.queue(S,p);return true},
   act(S,who,th){
     if(th.type==='station'&&th.k==='warmer')return warmer(S,who,th);
     if(th.who!=='coco'||!baby(th))return;

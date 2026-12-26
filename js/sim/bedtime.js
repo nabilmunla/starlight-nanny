@@ -53,7 +53,11 @@ SN.mech('bed',{
     if(m.lullaby&&kids(S).every(p=>p.ready)){m.lullaby=false;m.sing=1;G.show(S,'mini','lullaby',r=>{S.stats.lullaby=r&&r.score;S.stats.sung=r&&r.score>=.5?1:0;m.sing=.4},{notes:16})}
     else if(m.sing>0&&(m.sing-=dt)<=0){const p=kids(S).find(p=>p.ready&&!p.asleep);if(p){sleep(S,p);m.sing=.9}}},
   /* asked for water: she goes for it by herself and comes back */
-  tap(S,th){if(S.phase!=='bed'||th.wish!=='water'||held(S,'water')||S.n.carry||S.q.includes(th))return;const s=water(S);
+  tap(S,th){if(S.phase!=='bed')return;
+    /* found the bear, or the scarf: she takes it to whoever is waiting for it */
+    const w=th.type==='pop'?th.k:th.bubble==='scarf'?'scarf':null;
+    if(w==='bear'||w==='scarf'){const o=S.pops.find(p=>p.k===w),p=S.npc.find(p=>p.wish===w);if(!o||!p||S.n.carry||S.q.includes(o)||S.q.includes(p)||S.q.length>T.queue-2)return;G.queue(S,o);G.queue(S,p);return true}
+    if(th.wish!=='water'||held(S,'water')||S.n.carry||S.q.includes(th))return;const s=water(S);
     if(S.q.includes(s)||S.q.length>T.queue-2)return;G.queue(S,s);G.queue(S,th);return true},
   act(S,who,th){if(S.phase!=='bed')return;const b=G.who2body(S,who),C=b.carry;
     if(th===water(S))return C?'full':wants(S,'water')?[.5,()=>{b.carry={k:'water',n:1,list:[]};E('pick',S,{carry:b.carry,thing:th})},'pour']:null;
