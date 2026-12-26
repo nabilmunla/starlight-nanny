@@ -4,7 +4,7 @@
    SN.fx.word(text,X,Y,col)      a floating word (numbers fly up, sentences stay a little longer)
    SN.fx.sweep(S,roomId)         the band of light over a shining room
    SN.fx.fly(sprite,X,Y,tx,ty,sec,k,delay)   one thing flying in a bow from here to there
-   SN.fx.step(dt)  SN.fx.draw(x)  SN.fx.clear()   SN.fx.calm=true: hardly any movement (reduced motion does it by itself)
+   SN.fx.step(dt)  SN.fx.draw(x)  SN.fx.clear()   with SN.calm (less motion) a third of the particles
 
    SN.fx.lights=false            when the renderer wants to draw glowing finds and the rims in the dark itself
 
@@ -18,8 +18,6 @@
 const K=SN.kit,MAX=240,POOL=[],WORDS=[],WMAX=16,TAU=6.2832,sin=Math.sin,cos=Math.cos,min=Math.min,rnd=Math.random;   // only for looks: the simulation has its own
 for(let i=0;i<MAX;i++)POOL.push({on:false,s:'',x:0,y:0,vx:0,vy:0,g:0,drag:0,sway:0,ph:0,rot:0,vr:0,t:0,life:1,k:1,grow:0,a:1,add:false,spin:0,tx:0,ty:0,fly:false,x0:0,y0:0});
 let next=0,live=0;const H=Object.create(null),bands=[];
-const calmQ=typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion: reduce)');
-const calm=()=>SN.fx.calm||!!(calmQ&&calmQ.matches);
 
 /* ================= sprites, round 0,0 ================= */
 const {rad,lin,path,el}=K,INK=K.INK,b=()=>SN.items.brush;
@@ -84,14 +82,14 @@ const KIND={
   gleam:[1,(X,Y,i,n,o)=>{const p=one('gleam',X,Y,0,0,.8,o.k||1);p.grow=.3;p.a=.8;p.add=true}],
   ring:[1,(X,Y,i,n,o)=>{const p=one('ring',X,Y,0,0,.6,(o.k||1)*.45);p.grow=1.5;p.a=.85;p.add=true}],
   ripple:[2,(X,Y,i,n,o)=>{const p=one('ripple',X,Y,0,0,.8,(o.k||1)*.4);p.grow=1.6;p.t=-i*.18}],
-  flash:[1,(X,Y)=>{const p=one('flash',X,Y,0,0,.42,1);p.grow=.25;p.add=true;p.a=calm()?.35:.85}],
+  flash:[1,(X,Y)=>{const p=one('flash',X,Y,0,0,.42,1);p.grow=.25;p.add=true;p.a=SN.calm?.35:.85}],
   bang:[1,(X,Y)=>{const p=one('bang',X,Y,0,-5,.55,1.1);p.grow=.3}],
   scribble:[1,(X,Y)=>{const p=one('scrib',X,Y,0,-10,.9,.9);p.vr=2.5}],
   tear:[2,(X,Y,i)=>{const s=i%2?1:-1,p=one('tear',X+s*5,Y,s*16,-15,.55,.9);p.g=95}],
   confetti:[18,(X,Y)=>{const p=one('conf'+(rnd()*6|0),X+r(-10,10),Y,r(-32,32),-r(36,68),r(1.5,2.4),r(.8,1.3));p.g=50;p.drag=1.3;p.sway=11;p.vr=r(-6,6)}],
   firework:[22,(X,Y,i,n,o)=>{const a=i/n*TAU,v=o.v||r(34,42),p=one('fire'+((o.i||0)%3),X,Y,cos(a)*v,sin(a)*v,r(1,1.5),r(.8,1.2));p.drag=1.6;p.g=15;p.add=true}]};
 const NONE={};
-function add(kind,X,Y,o){o=o||NONE;const d=KIND[kind];if(!d)return;let n=o.n||d[0];if(calm())n=Math.max(1,Math.ceil(n*.35));if(SN.render&&SN.render.low>1&&n>3)n=Math.ceil(n*.6);
+function add(kind,X,Y,o){o=o||NONE;const d=KIND[kind];if(!d)return;let n=o.n||d[0];if(SN.calm)n=Math.max(1,Math.ceil(n*.35));if(SN.render&&SN.render.low>1&&n>3)n=Math.ceil(n*.6);
   for(let i=0;i<n;i++){d[1](X,Y,i,n,o);if(o.delay)last.t-=o.delay}}
 /* one sprite flying in a bow to a place */
 function fly(s,X,Y,tx,ty,sec,k,delay){if(!P[s])return;const p=one(s,X,Y,0,0,sec,k);p.fly=true;p.tx=tx;p.ty=ty;p.t=-(delay||0)}
@@ -113,7 +111,7 @@ function word(s,X,Y,c='#fff'){s=String(s);const h=wordSprite(s,c);let slot=null;
 
 /* ================= a shining room ================= */
 const bandSpr=()=>H.band||(H.band=SN.spr('fx/band',70,10,35,5,x=>{x.fillStyle=lin(x,-35,0,35,0,[0,'rgba(255,214,130,0)'],[.36,'rgba(255,210,126,.2)'],[.5,'rgba(255,226,160,.5)'],[.64,'rgba(255,210,126,.2)'],[1,'rgba(255,214,130,0)']);x.fillRect(-35,-5,70,10)},1));
-function sweep(S,id){const R=S.P.rooms.find(q=>q.id===id);if(!R)return;if(bands.length>5)bands.shift();bands.push({R,t:0});const n=calm()?4:15;
+function sweep(S,id){const R=S.P.rooms.find(q=>q.id===id);if(!R)return;if(bands.length>5)bands.shift();bands.push({R,t:0});const n=SN.calm?4:15;
   for(let i=0;i<n;i++){const u=rnd(),p=one(i%3?'mote':'glim',R.x+8+u*(R.w-16),R.y+R.h*(.25+rnd()*.65),0,-r(4,10),r(1.2,2.1),r(.5,1));p.t=-(.15+u*.8);p.sway=6;p.add=true}}
 
 /* ================= every frame ================= */
@@ -138,7 +136,7 @@ function draw(x){if(cur&&SN.fx.lights&&x.canvas.id==='g'&&cur.phase!=='over')lig
   for(const w of WORDS)if(w.on){const u=w.t/w.life,p=w.t<.24?SN.ease.back(w.t/.24):1;o1.sx=o1.sy=.4+.6*p;o1.rot=0;o1.a=min(1,(1-u)*3.6);SN.put(x,w.h.s,w.x,w.y-w.up,o1)}}
 function clear(){for(const p of POOL)p.on=false;for(const w of WORDS)w.on=false;bands.length=0;live=0}
 
-SN.fx={add,word,sweep,fly,step,draw,clear,calm:false,lights:true,kinds:Object.keys(KIND),get live(){return live}};
+SN.fx={add,word,sweep,fly,step,draw,clear,lights:true,kinds:Object.keys(KIND),get live(){return live}};
 
 /* ================= what the game says, and what is seen of it ================= */
 if(typeof document==='undefined')return;
@@ -156,7 +154,7 @@ on('chore',({thing:t,coins,note,n})=>{if(!t)return;const y=t.y-topOf(t),w=WORK[t
 on('pay',({S,n,thing})=>{const X=thing?thing.x:headX(S),Y=thing?thing.y-topOf(thing)-14:headY(S)-10;word(n>0?'+'+n:'−'+-n,X,Y,n>0?'#FFC936':'#F07F5A');if(n>0){co.n=min(5,1+(n>>1));add('coin',X,Y+16,co)}});
 /* the chain: a wreath of notes, never a noise */
 on('chain',({S,n})=>{if(n!==8&&n!==16)return;const X=headX(S),Y=headY(S),m=n===8?5:8;for(let i=0;i<m;i++){no.i=i;no.k=.9;add('note',X,Y+14,no);last.vx=(i-(m-1)/2)*9;last.t=-i*.07}add('gleam',X,Y+16)});
-on('chainfull',({S})=>{const X=headX(S),Y=headY(S),m=calm()?8:33;add('gleam',X,Y+18,{k:1.8});for(let i=0;i<m;i++){const a=i/m*TAU;fly('note'+i%7,X+r(-12,12),Y+10,200+cos(a)*(110+i*2),Math.max(-30,Y-70-(i%5)*34),r(3,4.4),r(.9,1.2),i*.09)}add('heart',X,Y+4,{n:3})});
+on('chainfull',({S})=>{const X=headX(S),Y=headY(S),m=SN.calm?8:33;add('gleam',X,Y+18,{k:1.8});for(let i=0;i<m;i++){const a=i/m*TAU;fly('note'+i%7,X+r(-12,12),Y+10,200+cos(a)*(110+i*2),Math.max(-30,Y-70-(i%5)*34),r(3,4.4),r(.9,1.2),i*.09)}add('heart',X,Y+4,{n:3})});
 on('shine',({S,room})=>sweep(S,room));
 on('soothed',({npc})=>npc&&add('heart',npc.x,npc.y-H1(npc.who),{n:2}));
 on('tantrum',({npc})=>npc&&add('scribble',npc.x,npc.y-H1(npc.who)-6));

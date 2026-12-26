@@ -154,11 +154,11 @@ const jobs=[];let busy=0;
 const now=()=>(typeof performance!=='undefined'?performance:Date).now();
 function slice(){busy=0;const t0=now();while(jobs.length&&now()-t0<6)jobs.shift()();synth.work.ms+=now()-t0;if(jobs.length)wake()}
 function wake(){if(busy||typeof setTimeout==='undefined')return;busy=1;if(typeof requestIdleCallback==='function')requestIdleCallback(slice,{timeout:300});else setTimeout(slice,24)}
-const synth=SN.synth={SR,I,hz,TAU,NOISE,NN,SIN,TN,noiseAt,grain,rnd,ring,lp,hp,bp,fadeIn,fadeOut,level,buf,wave,amps,held,pluck,work:{ms:0,n:0,samples:0},
+const synth=SN.synth={SR,I,hz,TAU,NOISE,NN,SIN,TN,noiseAt,grain,rnd,ring,lp,hp,bp,fadeIn,fadeOut,level,buf,wave,held,work:{ms:0,n:0,samples:0},
   job(fn){jobs.push(fn);wake()},
   prepare(names){for(const k of names){const q=I[k];if(q)for(const z of q.zones)if(!z.d)jobs.push(()=>paint(q,z))}wake()},
   paintAll(names){const t=now();for(const k of names||Object.keys(I))for(const z of I[k].zones)paint(I[k],z);return now()-t},
-  paint,zone};
+  paint};
 
 /* ---------- the room: 1.7 s of decaying noise that gets darker as it dies ---------- */
 function room(ctx){grain('room');const sr=ctx.sampleRate,n=Math.round(1.7*sr),b=ctx.createBuffer(2,n,sr);
@@ -194,7 +194,7 @@ class Engine{
   deck(gain){const g=this.G(gain),f=this.G(1);g.connect(this.tone);f.connect(this.farMus);const dk={g,f,strips:{},mix:{},dead:false};return dk}
   strip(dk,k){let s=dk.strips[k];if(!s){const q=I[k],mx=dk.mix[k]==null?1:dk.mix[k],bright=this.G(1),soft=this.LP(q.hold?2300:2600),g=this.G(q.g*mx),p=this.panner(q.pan||0),w=this.G(q.far);
       bright.connect(g);soft.connect(g);g.connect(p);p.connect(dk.g);g.connect(w);w.connect(dk.f);s=dk.strips[k]={bright,soft,g,w,p,k}}return s}
-  fade(dk,to,t,sec){for(const g of[dk.g,dk.f]){g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(to*(g===dk.f?1:1),t+sec)}}
+  fade(dk,to,t,sec){for(const g of[dk.g,dk.f]){g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(to,t+sec)}}
   drop(dk){dk.dead=true;try{dk.g.disconnect();dk.f.disconnect()}catch(e){}}
   /* room for one more voice at time t: finished ones leave, then the oldest quiet one is let go */
   room(t){const V=this.voices;for(let i=V.length-1;i>=0;i--)if(V[i].end<=Math.min(t,this.ctx.currentTime||t)-.01||V[i].end<=t-3)V.splice(i,1);
@@ -214,7 +214,7 @@ class Engine{
       g.gain.setTargetAtTime(0,t+d,rel);end=t+d+rel*4.5}
     else{g.gain.setValueAtTime(a,t);const full=b.duration/rate;if(q.kit||full<=d+.02)end=t+full;else{g.gain.setValueAtTime(a,t+d);g.gain.setTargetAtTime(0,t+d,rel);end=Math.min(t+full,t+d+rel*5)}}
     s.connect(g);const into=st?(n.v<.5?st.soft:st.bright):dk;g.connect(into);
-    let off=0;s.start(t);s.stop(end+.02);const v={t,end,a,g,s,hold:q.hold,keep:n.keep};this.voices.push(v);
+    s.start(t);s.stop(end+.02);const v={t,end,a,g,s,hold:q.hold,keep:n.keep};this.voices.push(v);
     s.onended=()=>{try{g.disconnect()}catch(e){}};return v}
   /* play a finished effect buffer. o:{t,v,rate,pan,loop,dry} */
   shot(d,o){const c=this.ctx;o=o||{};const t=Math.max(o.t||0,c.currentTime);this.room(t);const s=c.createBufferSource(),g=c.createGain(),p=this.panner(o.pan||0);

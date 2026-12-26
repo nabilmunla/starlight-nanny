@@ -146,7 +146,7 @@ function value(S,m){let n=(m.fire?B.fire:0)+(m.kettle?B.kettle:0)+(m.smell>0?B.s
   for(const s of m.slots)n+=s.state==='empty'?0:B.thing+(s.state==='crooked'?1:0);
   for(const i of S.items)if(i.free&&isToy(i))n++;return n}
 /* what can be put into the hands now: first what the queue asks for, then its neighbours */
-function handOut(S,m,b,s,n){const mine=b===S.n,l=mine?S.q.filter(t=>t.k==='slot'&&m.stock.includes(t.id)).map(t=>t.id):[];
+function handOut(S,m,b,s,n){const mine=b===S.n,l=mine?[...new Set(S.q.filter(t=>t.k==='slot'&&m.stock.includes(t.id)).map(t=>t.id))]:[];   // twice in the queue is still one thing
   const c=b.carry,room=c?S.st[c.to[0]].room:null;
   for(const id of m.stock.slice().sort((a,z)=>(S.st[a].room===room?0:1)-(S.st[z].room===room?0:1)))if(!l.includes(id))l.push(id);
   const got=l.slice(0,n);m.stock=m.stock.filter(id=>!got.includes(id));

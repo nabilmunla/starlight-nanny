@@ -1,8 +1,7 @@
 /* The shared base: maths, random, events, language, registries. Loads first, also in Node. */
 (function(SN){'use strict';
 
-SN.VERSION='2.0';
-SN.W=400; SN.H=620; SN.BLEED={l:40,r:40,t:90,b:90};
+SN.W=400; SN.H=620;
 
 /* ---------- maths ---------- */
 SN.clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -41,10 +40,9 @@ SN.t=(key,vars)=>{let v=SN.dict[key];if(Array.isArray(v)&&Array.isArray(v[0])){c
 /* every line under a key as [{who,text}]; works for all three shapes; [] when the key is missing */
 SN.lines=(key,vars)=>{const v=SN.dict[key];if(!v)return[];const a=Array.isArray(v[0])?v:[v];
   return a.map(l=>l.length>2?{who:l[0],text:fill(l[1+L()],vars)}:{who:null,text:fill(l[L()],vars)})};
-/* ru 'монета|монеты|монет', en 'coin|coins'; {n} inside a form is replaced too */
-SN.tn=(key,n)=>{const f=SN.t(key).split('|'),a=Math.abs(n),d=a%10,h=a%100;let i;
-  if(SN.lang==='en')i=a===1?0:1;else i=!Number.isInteger(a)?1:d===1&&h!==11?0:d>1&&d<5&&(h<12||h>14)?1:2;
-  return fill(f[Math.min(i,f.length-1)],{n})};
+/* the colour of a speaker's name on paper: day cards and scenes */
+SN.tint={gloria:'#C2304A',rex:'#A85A12',max:'#25804A',ruby:'#7B4FA8',coco:'#2B8A6E',dasha:'#C2305F',tim:'#54703F',violetta:'#5B3A8C',zoya:'#A63A3F',captain:'#2E4A78',raisa:'#34495E',baron:'#5E6480',baroness:'#5E6480',
+  oscar:'#2B7A3E',tv:'#5B5270',robot:'#1F7F84',peace:'#1F7F84',hen5:'#A0622A',tree:'#4F7A3A',moustache:'#6A4A3A'};
 
 /* ---------- registries: data files fill them, the engine and the painters read them ---------- */
 SN.places=SN.places||{};

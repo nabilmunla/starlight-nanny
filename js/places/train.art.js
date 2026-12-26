@@ -21,12 +21,12 @@ const text=(x,s,X,Y,size,c,o={})=>{x.save();x.font=(o.w||'700')+' '+size+'px '+(
 /* ================= motion ================= */
 let pos=0,was=null;
 const speed=S=>S.m&&S.m.stops&&S.m.stops.speed!=null?S.m.stops.speed:1;
-function travel(S,clock){if(S.still||was==null||clock<was){pos=clock+20;was=clock;return}pos+=min(.1,clock-was)*speed(S)*(S.calm?.35:1);was=clock}
+function travel(S,clock){if(S.still||was==null||clock<was){pos=clock+20;was=clock;return}pos+=min(.1,clock-was)*speed(S)*(SN.calm?.35:1);was=clock}
 /* where the station is: comes from the right, goes away to the left. 0 = in place, null = out of sight */
 function platform(S){const m=S.m&&S.m.stops;if(!m||!(m.slide>0))return null;const s=1-SN.ease.out(min(1,m.slide));return(m.on?1:-1)*s*486}
 /* the rails: tu-dum, tu-dum. How high things hop just now, 0..1 */
-function beat(S,d=0){const v=speed(S);if(v<.3||S.calm)return 0;const p=(pos+d)%1.16,q=p-.17;return v*(Math.exp(-p*16)*(p<.6?1:0)+(q>0?.75*Math.exp(-q*16):0))}
-const swing=(S,clock,a=1,f=1.7)=>S.calm?0:a*(.35+.65*speed(S))*(.05*sin(clock*f)+.02*sin(clock*f*2.3))+(S.tilt||0)*.3;
+function beat(S,d=0){const v=speed(S);if(v<.3||SN.calm)return 0;const p=(pos+d)%1.16,q=p-.17;return v*(Math.exp(-p*16)*(p<.6?1:0)+(q>0?.75*Math.exp(-q*16):0))}
+const swing=(S,clock,a=1,f=1.7)=>SN.calm?0:a*(.35+.65*speed(S))*(.05*sin(clock*f)+.02*sin(clock*f*2.3))+(S.tilt||0)*.3;
 
 /* ================= the country outside ================= */
 /* each carriage has its own band: x 0..400, 48 units high. Only what stands in a window is drawn, straight into it */
@@ -410,7 +410,7 @@ const lampPost=(x,X)=>{contact(x,X,14,7,2.4,.5);K.metal(x,X-1.2,-52,2.4,65,{col:
 /* a window made of light, leaning, with the shadow of its bars; it lies on walls and floors only, never on people */
 const patch=()=>s1('patch',84,100,42,0,x=>{const X=(u,v)=>(u-.5)*(40+v*20)-v*18+9,Y=v=>4+v*88;for(const e of[1.6,.6,-.4])for(const[a,b]of[[0,.47],[.53,1]])for(const[c,d]of[[0,.36],[.41,1]]){const k=e/50,l=e/90;path(x,`M${X(a-k,c-l)} ${Y(c-l)}L${X(b+k,c-l)} ${Y(c-l)}L${X(b+k,d+l)} ${Y(d+l)}L${X(a-k,d+l)} ${Y(d+l)}z`,lin(x,0,4,0,92,[0,'rgba(255,226,170,.24)'],[.35,'rgba(255,226,170,.4)'],[1,'rgba(255,214,150,.22)']))}},1);
 const SWEEP=['c1','c2','c3','c4','c5','vest','diner'].map((id,i)=>({r:room(id),T:[6.1,7.3,8.4,6.7,7.9,8.8,5.6][i],d:i*2.17}));
-function sweep(x,S){const v=speed(S),h=platform(S),L=SN.light.at(S.tod),k=(S.calm?.4:1)*(.4+.6*L.lamp)*(1-(S.dark||0)*.4);if(v>.02&&!(S.still&&h===0))for(const s of SWEEP){const r=s.r;let u,a;
+function sweep(x,S){const v=speed(S),h=platform(S),L=SN.light.at(S.tod),k=(SN.calm?.4:1)*(.4+.6*L.lamp)*(1-(S.dark||0)*.4);if(v>.02&&!(S.still&&h===0))for(const s of SWEEP){const r=s.r;let u,a;
     /* the lamps of a station go past the lowest carriage in their own time; elsewhere it is somebody else's lamp */
     if(h!=null&&r.y>390){const l=h+(abs(134+h-r.x-r.w/2)<abs(266+h-r.x-r.w/2)?134:266);u=.5-(l-r.x-r.w/2)/(r.w+90);if(u<=0||u>=1)continue;a=sin(u*3.1416)*min(1,v*4)}
     else{if(v<.3)continue;u=((pos+s.d)%s.T)/1.5;if(u>=1)continue;a=sin(u*3.1416)*v}

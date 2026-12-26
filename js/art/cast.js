@@ -891,7 +891,7 @@ for(const w in RIG){const R=RIG[w];R.u=R.u||(R.arm[0]+R.arm[1])/13.8;R.lu=R.lu||
    anim 'inbed': only the head on a pillow; X,Y is the edge of the blanket. 'sleep' lies on the floor, 'doze' sits.
    SN.cast.disguise(x, name, X, Y, {eyes:0..1, anim:'idle'|'run'|'sneeze', p, ph, dir, k}) */
 SN.cast={rig:RIG,anims:Object.keys(ANIM),faces:Object.keys(FACE),kerchiefs:Object.keys(KER),hats:Object.keys(HAT),tools:[...Object.keys(TOOL),...Object.keys(PROP)],
-  H:who=>(RIG[who]||RIG.dasha).H, draw,
+  H:who=>RIG[who]?RIG[who].H:SN.animals.is(who)?SN.animals.H(who):RIG.dasha.H, draw,
   /* a bust, filling the canvas. o: face, k, outfit, dir, look */
   portrait(cv,who,o={}){const x=cv.getContext('2d'),R=RIG[who]||RIG.dasha,h=cv.height,tall=min(1,56/(R.H+(R.neck+R.hc)+34)),z=(R.hs||1)*(R.k||1),k=(o.k||1)*h/46/Math.pow(z,.8)*tall;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,h);x.imageSmoothingQuality='high';
     draw(x,who,cv.width/2,h*(.5+(1-tall)*.55)-(R.neck+R.hc-1)*(R.k||1)*k,{anim:'idle',shadow:false,t:1,...o,k})},

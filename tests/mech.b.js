@@ -23,6 +23,11 @@ test('b.cosy: fire three, toys one each while they lie and nobody may tidy them'
 test('b.cosy: the day ends at the target and only there, whatever the target',()=>{for(const n of[4,12,22,400]){const S=villa({cosy:n},{start:{puddle:2}});let early=false;play(S,.5,900,{each:S=>{if(S.phase!=='day'&&S.cosy.have<S.cosy.need)early=true}});over(S,'n '+n);ok(!early&&S.cosy.have>=S.cosy.need)}});
 test('b.cosy: nobody there: it waits for ever and does not end by itself',()=>{const S=villa({cosy:8});run(S,300);eq([S.phase,S.cosy.have],['day',0]);end(S)});
 test('b.cosy: Violetta helps too straight, a nudge is worth one',()=>{const S=villa({cosy:{n:30,crooked:1}},{cast:['violetta']});open(S);until(S,()=>S.m.cosy.slots.some(s=>s.by==='violetta'),90);const s=S.m.cosy.slots.find(s=>s.by==='violetta'),v=S.cosy.have;eq(S.coins,0);tapOn(S,s);rest(S);run(S,.1);eq([s.state,S.cosy.have],['crooked',v+1])});
+/* every empty outline has exactly one thing somewhere: in the box or in somebody's hands. A double and she stands there with it for ever */
+const paired=S=>{const have=S.m.cosy.stock.concat(...[S.n,...S.npc].map(b=>b.carry&&b.carry.cosy?b.carry.to:[])).sort(),want=S.m.cosy.slots.filter(s=>s.state==='empty').map(s=>s.id).sort();eq(have,want)};
+test('b.cosy: the same outline twice in the queue is one thing, not two, and her hands come free',()=>{for(const arms of[1,2,3]){const S=villa({cosy:14},{start:{puddle:2,dust:1}},{tools:{arms}}),a=S.m.cosy.slots[0],[p,q]=S.items;
+  tapOn(S,p);run(S,.4);tapOn(S,a);run(S,.4);tapOn(S,q);run(S,.4);tapOn(S,a);eq(S.q.filter(t=>t===a).length,2,'the way there');
+  until(S,()=>S.n.carry);eq(new Set(S.n.carry.to).size,S.n.carry.to.length,'two of a kind');paired(S);G.clear(S);play(S,.5,900,{each:s=>{if(s.phase==='day')paired(s)}});over(S)}});
 /* ---------- Peace ---------- */
 const asked=(o)=>{const S=villa({cosy:{n:30,before:6,peace:20}},{},o);open(S);until(S,()=>S.m.cosy.ask,60);return S};
 test('b.peace: she asks for eight seconds; "No, thank you" from the other end of the house',()=>{const S=asked(),s=S.m.cosy.ask.s,x=S.n.x;ok(st(S,'panel').instant&&s.instant&&st(S,'panel').bubble);tapOn(S,st(S,'panel'));eq([S.m.cosy.ask,s.state,S.n.x,S.q.length,S.coins],[null,'full',x,0,1]);eq(got('correct').map(d=>d.ok),[null,true])});

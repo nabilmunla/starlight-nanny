@@ -219,6 +219,8 @@ def main():
                 check(s <= 1.01, f'loop {n}: seam {s:.2f}')
         if not args:
             live(b, url)
+            signals(b, url)
+            after_a_call(b, url)
         check(not errs, f'page errors {errs[:3]}')
         b.close()
     srv.shutdown()
@@ -293,6 +295,61 @@ def live(b, url):
     pg.evaluate(every)
     pg.close()
     check(not errs, f'live page errors {errs[:3]}')
+
+
+def tapped(b, url, errs):
+    """the real page on a touch screen, after one tap, with every AudioContext it makes"""
+    pg = b.new_page(has_touch=True)
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.add_init_script("window.ctxs=[];const AC=window.AudioContext;window.AudioContext=class extends AC{constructor(o){super(o);ctxs.push(this)}};")
+    pg.goto(url)
+    pg.tap('#m button')
+    pg.wait_for_timeout(1500)
+    return pg
+
+
+def signals(b, url):
+    """what warns the player can be heard"""
+    errs = []
+    pg = tapped(b, url, errs)
+    pg.evaluate("""()=>{const P=SN.synth.Engine.prototype,note=P.note,shot=P.shot;window.heard=[];
+      P.note=function(d,n){heard.push(n.k);return note.call(this,d,n)};P.shot=function(d,o){heard.push('shot@'+o.t.toFixed(2));return shot.call(this,d,o)};
+      SN.audio.track('none');window.S={P:{id:'mansion'},npc:[],n:{},spec:{n:1},phase:'day',t:0};SN.emit('begin',{S})}""")
+    pg.wait_for_timeout(1500)
+    for ev, least in [('whistle', 1), ('steps', 2), ('midnight', 40), ('soon', 4)]:
+        got = pg.evaluate('e=>{heard.length=0;SN.emit(e,{S,ev:{}});return heard.slice()}', ev)
+        check(len(got) >= least and (ev != 'steps' or len(set(got)) == 2), f'{ev}: {len(got)} sounds {got[:4]}')
+        pg.wait_for_timeout(200)
+    pg.close()
+    check(not errs, f'signals: page errors {errs[:3]}')
+
+
+def after_a_call(b, url):
+    """iOS leaves the context suspended, interrupted or running with a clock that stands: touches bring it back"""
+    errs = []
+    pg = tapped(b, url, errs)
+    pg.evaluate("()=>{SN.audio.track('mansion');SN.audio.loop('rain',true)}")
+    pg.wait_for_timeout(800)
+
+    def touch(n):
+        for _ in range(n):
+            pg.tap('h2')
+            pg.wait_for_timeout(1300)
+        return pg.evaluate("()=>{const s=SN.audio.stats(),c=ctxs[ctxs.length-1];return{made:ctxs.length,state:c.state,time:+c.currentTime.toFixed(2),voices:s.voices,track:s.track}}")
+
+    good = lambda s: s['state'] == 'running' and s['voices'] > 0 and s['track'] == 'mansion'
+    pg.evaluate('ctxs[0].suspend()')
+    s = touch(1)
+    check(good(s) and s['made'] == 1, f'suspended, one touch: {s}')
+    pg.evaluate("()=>{const c=ctxs[ctxs.length-1];c.suspend();Object.defineProperty(c,'state',{get:()=>'interrupted'});c.resume=()=>Promise.resolve()}")
+    s = touch(2)
+    check(good(s) and s['made'] == 2, f'interrupted for good: {s}')
+    pg.evaluate("()=>{const c=ctxs[ctxs.length-1],t=c.currentTime;Object.defineProperty(c,'currentTime',{get:()=>t})}")
+    pg.wait_for_timeout(1300)
+    s = touch(2)
+    check(good(s) and s['made'] == 3 and s['time'] > .5, f'running with a clock that stands: {s}')
+    pg.close()
+    check(not errs, f'after a call: page errors {errs[:3]}')
 
 
 if __name__ == '__main__':

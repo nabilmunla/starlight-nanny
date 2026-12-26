@@ -40,6 +40,17 @@ test('order: main, copy, version 1, new',()=>{const a={[MAIN]:'{"v":2,"coins":1}
 test('nothing to write on',()=>{const boom=()=>{throw new Error('SecurityError')};sane(V.load({getItem:boom,setItem:boom}));assert.equal(V.write(),false);sane(V.load(undefined));
   const full=disk();V.load(full);V.d.coins=9;V.write();full.setItem=()=>{throw new Error('QuotaExceededError')};V.d.coins=10;assert.equal(V.write(),false);assert.equal(JSON.parse(full.m[MAIN]).coins,9)});
 
+/* ---------- two tabs, one save: other() is what the second tab writes ---------- */
+const other=(s,o)=>{s.m[MAIN]=JSON.stringify({...V.fresh(),...o})},main=s=>JSON.parse(s.m[MAIN]),copy=s=>JSON.parse(s.m[COPY]);
+test('two tabs: an old one never writes over a newer game',()=>{const s=disk();V.load(s);V.d.done=3;assert(V.write());assert.equal(V.sync(),false,'its own text is no news');
+  other(s,{done:12,coins:700});V.d.coins=9;assert.equal(V.write(),false);assert.equal(main(s).done,12);assert(!(COPY in s.m),'nor over the copy');assert.equal(V.d.done,12);assert.equal(V.d.coins,700);
+  assert.equal(V.sync(),true,'what write() found is still told');assert.equal(V.sync(),false,'and told once');V.d.coins=710;assert(V.write());assert.equal(main(s).coins,710);assert.equal(copy(s).coins,700)});
+test('two tabs: the other way round, and what sync() leaves alone',()=>{const s=disk();other(s,{done:12});V.load(s);assert.equal(V.sync(),false);other(s,{done:13});assert.equal(V.sync(),true);assert.equal(V.d.done,13);V.d.done=14;assert(V.write());assert.equal(main(s).done,14);
+  for(const t of['{oops','null',null]){if(t==null)delete s.m[MAIN];else s.m[MAIN]=t;assert.equal(V.sync(),false);assert.equal(V.d.done,14)}assert(V.write(),'a broken or lost text is replaced');assert.equal(main(s).done,14);
+  other(s,{done:2});V.load(s);assert.equal(V.sync(),false,'loading is reading')});
+test('two tabs: a code and "undo" win on purpose, and put the newest game aside',()=>{const s=disk();V.load(s);V.d.done=3;V.write();other(s,{done:12});assert(V.bring({...V.fresh(),done:20}));assert.equal(main(s).done,20);assert.equal(V.kept().done,12);
+  other(s,{done:21});assert(V.undo());assert.equal(main(s).done,12);assert.equal(V.d.done,12)});
+
 /* ---------- fields ---------- */
 test('a full save comes back whole',()=>{const o={...V.fresh(),done:23,half:{d8h:1,d20h:1},days:{d1:{s:1,m:0,h:1,t:102,n:3},d8h:{s:0,m:1,h:0,t:60,n:1},'e-mansion':{s:1,m:0,h:0,t:88,n:2}},coins:321,tools:{...T3,mop:1},home:{lamp:1,rocket:1},kerchief:'stars',kerchiefs:{stars:1},
   finds:{sock2:1},photos:{p1:1,p7:2,p9:'rex-blinked'},tricks:{palm:1},papers:['news-3','c12'],mem:{m1:1},vase:3,best:{chain:31},seen:{help_vase:1},relaxed:true,music:.5,fx:0,lang:'ru',ded:'Привет, «звёздочка» ✨',flags:{end:1,frame:2,v1:0,tip:1}};

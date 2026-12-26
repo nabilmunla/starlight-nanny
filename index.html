@@ -14,66 +14,68 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
+<script src="js/boot.js?v=203"></script>
 <link rel="stylesheet" href="css/fonts.css?v=2">
-<link rel="stylesheet" href="css/style.css?v=202">
+<link rel="stylesheet" href="css/style.css?v=203">
 </head>
 <body>
 <div id="stage">
 <canvas id="g" role="img"></canvas>
 <canvas id="v" width="1" height="1"></canvas>
+<p id="name" class="logo">Звёздная няня<small lang="en">Starlight Nanny</small></p>
 <div id="over" hidden></div>
 <div id="top" hidden><button id="bPause" type="button"></button></div>
 <div id="bottom" hidden></div>
 <div id="screen"></div>
 </div>
 <div id="turn"></div>
-<!-- Order: core, save, data, text, rules (data-sim files also run in Node, see tests/load.js), layouts, brushes, art, paintings, frame, sound, scenes, interface, main. -->
-<script src="js/core.js?v=202" data-sim></script>
-<script src="js/save.js?v=202" data-sim></script>
-<script src="js/data/tune.js?v=202" data-sim></script>
-<script src="js/data/days.js?v=202" data-sim></script>
-<script src="js/data/shop.js?v=202" data-sim></script>
-<script src="js/text/story.js?v=202" data-sim></script>
-<script src="js/text/chatter.js?v=202" data-sim></script>
-<script src="js/text/ui.js?v=202" data-sim></script>
-<script src="js/sim/world.js?v=202" data-sim></script>
-<script src="js/sim/engine.js?v=202" data-sim></script>
-<script src="js/sim/chores.js?v=202" data-sim></script>
-<script src="js/sim/family.js?v=202" data-sim></script>
-<script src="js/sim/cook.js?v=202" data-sim></script>
-<script src="js/sim/bedtime.js?v=202" data-sim></script>
-<script src="js/sim/mech-a.js?v=202" data-sim></script>
-<script src="js/sim/mech-b.js?v=202" data-sim></script>
-<script src="js/sim/mech-c.js?v=202" data-sim></script>
-<script src="js/places/mansion.js?v=202" data-sim></script>
-<script src="js/places/yacht.js?v=202" data-sim></script>
-<script src="js/places/villa.js?v=202" data-sim></script>
-<script src="js/places/train.js?v=202" data-sim></script>
-<script src="js/places/granny.js?v=202" data-sim></script>
-<script src="js/art/kit.js?v=202"></script>
-<script src="js/art/light.js?v=202"></script>
-<script src="js/art/cast.js?v=202"></script>
-<script src="js/art/animals.js?v=202"></script>
-<script src="js/art/stations.js?v=202"></script>
-<script src="js/art/items.js?v=202"></script>
-<script src="js/art/home.js?v=202"></script>
-<script src="js/places/mansion.art.js?v=202"></script>
-<script src="js/places/winter.art.js?v=202"></script>
-<script src="js/places/yacht.art.js?v=202"></script>
-<script src="js/places/villa.art.js?v=202"></script>
-<script src="js/places/train.art.js?v=202"></script>
-<script src="js/places/granny.art.js?v=202"></script>
-<script src="js/render.js?v=202"></script>
-<script src="js/fx.js?v=202"></script>
-<script src="js/audio/synth.js?v=202"></script>
-<script src="js/audio/score.js?v=202"></script>
-<script src="js/audio/sfx.js?v=202"></script>
-<script src="js/scene/player.js?v=202"></script>
-<script src="js/scene/part1.js?v=202"></script>
-<script src="js/scene/part2.js?v=202"></script>
-<script src="js/minis.js?v=202"></script>
-<script src="js/ui/hud.js?v=202"></script>
-<script src="js/ui/screens.js?v=202"></script>
-<script src="js/main.js?v=202"></script>
+<!-- js/boot.js stands above: it sees to it that all of these arrive. Order: core, save, data, text, rules (data-sim files also run in Node, see tests/load.js), layouts, brushes, art, paintings, frame, sound, scenes, interface, main. -->
+<script src="js/core.js?v=203" data-sim></script>
+<script src="js/save.js?v=203" data-sim></script>
+<script src="js/data/tune.js?v=203" data-sim></script>
+<script src="js/data/days.js?v=203" data-sim></script>
+<script src="js/data/shop.js?v=203" data-sim></script>
+<script src="js/text/story.js?v=203" data-sim></script>
+<script src="js/text/chatter.js?v=203" data-sim></script>
+<script src="js/text/ui.js?v=203" data-sim></script>
+<script src="js/sim/world.js?v=203" data-sim></script>
+<script src="js/sim/engine.js?v=203" data-sim></script>
+<script src="js/sim/chores.js?v=203" data-sim></script>
+<script src="js/sim/family.js?v=203" data-sim></script>
+<script src="js/sim/cook.js?v=203" data-sim></script>
+<script src="js/sim/bedtime.js?v=203" data-sim></script>
+<script src="js/sim/mech-a.js?v=203" data-sim></script>
+<script src="js/sim/mech-b.js?v=203" data-sim></script>
+<script src="js/sim/mech-c.js?v=203" data-sim></script>
+<script src="js/places/mansion.js?v=203" data-sim></script>
+<script src="js/places/yacht.js?v=203" data-sim></script>
+<script src="js/places/villa.js?v=203" data-sim></script>
+<script src="js/places/train.js?v=203" data-sim></script>
+<script src="js/places/granny.js?v=203" data-sim></script>
+<script src="js/art/kit.js?v=203"></script>
+<script src="js/art/light.js?v=203"></script>
+<script src="js/art/cast.js?v=203"></script>
+<script src="js/art/animals.js?v=203"></script>
+<script src="js/art/stations.js?v=203"></script>
+<script src="js/art/items.js?v=203"></script>
+<script src="js/art/home.js?v=203"></script>
+<script src="js/places/mansion.art.js?v=203"></script>
+<script src="js/places/winter.art.js?v=203"></script>
+<script src="js/places/yacht.art.js?v=203"></script>
+<script src="js/places/villa.art.js?v=203"></script>
+<script src="js/places/train.art.js?v=203"></script>
+<script src="js/places/granny.art.js?v=203"></script>
+<script src="js/render.js?v=203"></script>
+<script src="js/fx.js?v=203"></script>
+<script src="js/audio/synth.js?v=203"></script>
+<script src="js/audio/score.js?v=203"></script>
+<script src="js/audio/sfx.js?v=203"></script>
+<script src="js/scene/player.js?v=203"></script>
+<script src="js/scene/part1.js?v=203"></script>
+<script src="js/scene/part2.js?v=203"></script>
+<script src="js/minis.js?v=203"></script>
+<script src="js/ui/hud.js?v=203"></script>
+<script src="js/ui/screens.js?v=203"></script>
+<script src="js/main.js?v=203"></script>
 </body>
 </html>

@@ -147,7 +147,7 @@ const dropS=()=>spr('dropb',8,10,4,5,g=>path(g,'M0 -4Q3 1 0 3.4Q-3 1 0 -4z','#BD
 /* ================= 17. s17 The platform ================= */
 const pies=()=>big('piesbag',70,64,35,58,g=>{for(let i=0;i<5;i++)shape(g,rd(-22+i*8,-46-(i%2)*6,18,15,7),-22+i*8,-46-(i%2)*6,18,15,{col:'#E0A24E',ink:1,lw:1.7,round:1});shape(g,'M-24 -36L-19 -31L-14 -36L-9 -31L-3 -36L3 -31L9 -36L15 -31L20 -36L25 -32L20 0H-19z',-24,-36,49,36,{col:'#E9D3A8',ink:1,lw:2})});
 Z.s17=[
-{ music:'comic',tod:1,sfx:[[.45,'rex'],[1.5,'trainwhistle']],wait:.8,move:{zoom:1.04,at:[150,300]},still:1.4,
+{ music:'comic',tod:1,sfx:[[1.5,'trainwhistle']],wait:.8,move:{zoom:1.04,at:[150,300]},still:1.4,
   light:{amb:'#8C88BE',pools:[[130,300,210,'#FFD9A8',1],[130,260,90,'#FFFFFF',.55],[320,180,130,'#FFD9A0',.8]],glow:[[340,96,64,'#FF9A45',.55]],vig:.48},
   back:{paint:[x=>S.platform(x,{line:348}),x=>lampPost(x,340,392,266,1)]},
   live(x,T){/* the train takes it for an order */const u=T.calm?0:max(0,T.t-1.5);x.save();x.translate(-min(560,u*u*22),0);SN.put(x,wagonS(),-40,360,{sx:1.28,sy:1.28});x.restore();x.fillStyle='#8A84A8';x.fillRect(-M,352,W+28,32);x.fillStyle='#F3E3B8';x.fillRect(-M,356,W+28,5);},

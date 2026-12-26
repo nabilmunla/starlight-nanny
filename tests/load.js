@@ -17,6 +17,7 @@ if(require.main===module){
   if(all.some(t=>!t.src))bad.push('inline script in index.html');
   if(vs.size!==1||vs.has(undefined))bad.push('scripts need one and the same ?v=, found '+[...vs].join(', '));
   if(all.at(-1).src!=='js/main.js')bad.push('main.js must be the last script');
+  if(all[0].src!=='js/boot.js')bad.push('boot.js must be the first script');
   const NO=/\b(document|window|localStorage|AudioContext|Path2D|requestAnimationFrame|setTimeout|setInterval|performance|Math\s*\.\s*random|Date)\b/;
   for(const t of all){if(!t.src)continue;if(!fs.existsSync(path.join(ROOT,t.src))){bad.push(t.src+' is missing');continue}
     const s=read(t.src),code=s.replace(/\/\*[\s\S]*?\*\//g,'').replace(/(^|\s)\/\/.*$/gm,'').trim();

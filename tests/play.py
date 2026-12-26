@@ -12,6 +12,10 @@
   python3 tests/play.py move       the game goes to another phone by its code and back; refusals; no clipboard; the Home Screen card
                                    (once, only in Safari on an iPhone); the line in a messenger's browser; day 40 ends with s27,
                                    the credits, then the paper; the gauge lies in the bottom bar, the chain over her head
+  python3 tests/play.py tabs       two tabs with one save, both orders: on the title, in the room, the shop, on the pause card, over an evening
+  python3 tests/play.py lost       a file that does not arrive, once and for ever; one that is broken off
+  python3 tests/play.py small      a scene owed after a half-day; music after a scene in play; two thumbs; a lost "up"; complaints 101 and 102;
+                                   the album after a memory; what the room says about presents; a slow phone's coarser canvas
 No error may appear on the page."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import shots
@@ -39,7 +43,7 @@ CHECK = '''()=>{for(const a of document.getAnimations())try{a.finish()}catch(e){
   const txt=document.body.innerText.match(/<[a-z]+\\.[\\w.]+>/g);if(txt)bad.push('no words for '+txt.join());return[...new Set(bad)]}'''
 
 def main():
-    want = sys.argv[1:] or ['days', 'screens', 'old', 'move']
+    want = sys.argv[1:] or ['days', 'screens', 'old', 'move', 'tabs', 'lost', 'small']
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox', '--disable-background-networking', '--disable-component-update'])
         url = shots.serve()
@@ -61,6 +65,7 @@ def main():
                     if pg.evaluate("!!document.getElementById('bSkip')"): pg.tap('#bSkip')
                 pg.wait_for_function(f"SN.screens.open==='{name}'", timeout=ms); pg.wait_for_timeout(500); return True
             except Exception: errs.append(f'expected the screen "{name}": {pg.evaluate(STATE)}'); return False
+        def text0(pg): return pg.evaluate("(document.querySelector('.whisper span')||{textContent:''}).textContent")
         def finish(pg, day, limit=300):
             for _ in range(limit * 4):
                 if pg.evaluate("SN.screens.open==='evening'"): return True
@@ -178,6 +183,75 @@ def main():
             # the bars and the badge
             pg.evaluate("SN.test.still('d20',{t:40,seed:2,hud:1});SN.flow.S.chain.n=5;SN.hud.update(SN.flow.S,0)"); q = pg.evaluate("(()=>{const r=s=>document.querySelector(s).getBoundingClientRect(),S=SN.flow.S,V=SN.view;return[r('#gauge').top>=r('#bottom').top-1,r('#gauge').right<=r('#hGoal').left+1,r('#hQueue').right<=r('#gauge').left+1,r('#chain').bottom<=r('#stage').top+V.oy+(S.n.y-SN.cast.H('dasha'))*V.k+3]})()")
             say(all(q), f'the gauge in the bar, the chain over her head: {q}'); errs.extend('day 40: ' + e for e in pg.evaluate('SN.test.errors')); c.close(); print('play: moving house, the Home Screen, day 40')
+        # a game that has got as far as day n
+        GAME = "n=>{const d=SN.save.d;d.relaxed=false;d.done=n;d.coins=50;d.lang='ru';d.seen.room=1;d.seen.map=9;d.seen.gift=9;for(let i=1;i<=n;i++)d.days['d'+i]={s:1,m:0,h:0,t:90,n:1};for(const k in SN.scenes)d.seen[k]=1;SN.save.write()}"
+        OVER = "()=>{const S=SN.flow.S;SN.emit('over',{S,result:Object.assign(SN.sim.result(S),{star:1,heart:1,coins:40,bonus:40,time:80})})}"
+        if 'tabs' in want:
+            c, one = page('tabs'); one.evaluate(GAME, 3); two = c.new_page(); two.route('**/fonts.g*/**', lambda r: r.abort()); two.goto(url); ready(two)
+            disk = lambda k='starlight-nanny-2': (one.evaluate("k=>{const s=JSON.parse(localStorage[k]);return[s.done,s.coins]}", k))
+            far = lambda pg, done, coins, more='': pg.evaluate("([n,c])=>{SN.save.sync&&SN.save.sync();const d=SN.save.d;d.done=n;d.coins=c;" + more + "SN.save.write()}", [done, coins])
+            front = lambda pg: (pg.bring_to_front(), pg.evaluate("document.dispatchEvent(new Event('visibilitychange'))"), pg.wait_for_timeout(500))
+            far(two, 12, 700, "d.lang='en';d.music=0;"); front(one); say(one.evaluate('SN.screens.open') == 'title' and one.evaluate("SN.lang+document.getElementById('bPlay').textContent") == two.evaluate("'en'+SN.dict['ui.btn.play'][1]"), 'tabs: the title does not take over the language')
+            one.tap('#bPlay'); shown(one, 'room'); say(disk() == [12, 700] and disk('starlight-nanny-2b')[0] >= 3 and one.evaluate('SN.save.d.done') == 12, f'tabs: an old tab wrote over a newer game: {disk()}')
+            one.tap('#bSet'); shown(one, 'settings'); one.tap('#set-fx'); one.wait_for_timeout(200); say(disk() == [12, 700] and disk('starlight-nanny-2b') == [12, 700], f'tabs: or over its copy: {disk("starlight-nanny-2b")}')
+            # the other way round, with the shop open: it closes, and nothing is sold out of the old purse
+            one.tap('#bOk'); shown(one, 'room'); one.tap('#b-shop'); shown(one, 'shop'); far(two, 13, 5); one.wait_for_timeout(500); shown(one, 'room'); say(one.evaluate('SN.save.d.coins') == 5, 'tabs: the shop kept the old purse')
+            front(two); shown(two, 'title'); two.tap('#bPlay'); shown(two, 'room'); far(one, 14, 60); front(two); say(two.evaluate('[SN.save.d.done,SN.save.d.coins]') == [14, 60] and two.evaluate('SN.screens.open') == 'room', 'tabs: the second tab does not see the first')
+            # during a day nothing is disturbed; settings and the evening go into the newest game
+            one.bring_to_front(); one.evaluate("SN.flow.card('d2')"); shown(one, 'card'); one.wait_for_timeout(700); one.tap('#bGo'); one.wait_for_function("SN.flow.mode==='play'"); far(two, 20, 1000); one.wait_for_timeout(300); say(one.evaluate('SN.flow.mode') == 'play', 'tabs: a day was broken off')
+            one.tap('#bPause'); shown(one, 'pause'); far(two, 21, 1100); one.wait_for_timeout(200); fx = one.evaluate("document.querySelector('#set-fx span').textContent"); one.tap('#set-fx'); one.wait_for_timeout(300); say(one.evaluate('SN.flow.mode') == 'pause' and fx != one.evaluate("document.querySelector('#set-fx span').textContent") and disk() == [21, 1100], f'tabs: a setting on the pause card: {disk()}')
+            one.tap('#bResume'); one.wait_for_function("SN.flow.mode==='play'"); one.evaluate("window.onstorage=null;localStorage['starlight-nanny-2']=localStorage['starlight-nanny-2'].replace('\"done\":21','\"done\":22')"); one.evaluate(OVER); shown(one, 'evening')
+            q = one.evaluate("JSON.parse(localStorage['starlight-nanny-2'])"); say(q['done'] == 22 and q['coins'] == 1180 and q['days']['d2']['n'] == 2, f"tabs: the evening of an old tab: day {q['done']}, {q['coins']} coins"); one.wait_for_timeout(1500); one.tap('#bNext'); shown(one, 'room')
+            for pg in one, two: errs.extend('tabs: ' + e for e in pg.evaluate('SN.test.errors'))
+            c.close(); print('play: two tabs')
+        if 'lost' in want:
+            for f, body in ('js/art/cast.js', None), ('js/places/yacht.art.js', None), ('css/style.css', None), ('js/scene/part1.js', '(function(SN){'), ('js/ui/screens.js', '(function(SN){'):
+                for times in 1, 99:
+                    c = b.new_context(viewport={'width': 390, 'height': 664}, has_touch=True); pg = c.new_page(); left = [times]
+                    def hit(r):
+                        left[0] -= 1
+                        if left[0] < 0: r.continue_()
+                        elif body is None: r.abort()
+                        else: r.fulfill(body=body, content_type='text/javascript')
+                    pg.route('**/' + f + '*', hit); pg.goto(url); n = f'{f} {"broken off" if body else "lost"} {"once" if times == 1 else "for good"}'; pg.wait_for_timeout(1500)
+                    if body and 'part1' in f: say(times == 1 or not pg.evaluate("!!document.getElementById('name')"), n + ': the title waits for scenes'); c.close(); continue
+                    if times == 1: say(pg.evaluate("!!(window.SN&&SN.screens&&SN.screens.open==='title')&&!document.getElementById('lost')&&!document.getElementById('name')"), n + ': the game does not start')
+                    else:
+                        t = pg.evaluate("(document.getElementById('lost')||{innerText:''}).innerText"); say('связь' in t and 'connection' in t, n + ': nobody says so'); left[0] = 0
+                        if t: pg.tap('#lost button'); pg.wait_for_function("window.SN&&SN.screens&&SN.screens.open==='title'&&!document.getElementById('lost')", timeout=9000); pg.wait_for_function("document.readyState==='complete'"); pg.wait_for_timeout(100); say(pg.evaluate("sessionStorage.length") == 0, n + ': the mark stays')
+                    c.close()
+            # the name of the game is there before the game is
+            c = b.new_context(viewport={'width': 390, 'height': 664}); pg = c.new_page(); hold = []; pg.route('**/js/main.js*', lambda r: hold.append(r)); pg.goto(url, wait_until='commit'); pg.wait_for_timeout(1500)
+            say('Звёздная няня' in pg.evaluate('document.body.innerText'), 'lost: an empty page while the game is on its way'); [r.continue_() for r in hold]; pg.wait_for_function("window.SN&&SN.screens&&SN.screens.open==='title'"); say(not pg.evaluate("!!document.getElementById('name')"), 'lost: the name stays'); c.close(); print('play: lost files')
+        if 'small' in want:
+            c, pg = page('small')
+            def again(n, more=''): pg.evaluate("localStorage.clear()"); pg.reload(); ready(pg); pg.evaluate(GAME, n); pg.evaluate("()=>{const d=SN.save.d;" + more + "SN.save.write()}")
+            again(20, "d.half.d20h=1;d.days.d20h={s:1,m:0,h:0,t:60,n:1};delete d.seen[SN.day.get('d20h').scene.post];"); pg.tap('#bPlay'); pg.wait_for_timeout(500); say(pg.evaluate('SN.scene.id===SN.day.get("d20h").scene.post'), 'the scene after day 20 1/2 is lost'); shown(pg, 'room')
+            # music comes back
+            again(28); play = lambda d: (pg.evaluate("d=>{SN.flow.card(d);SN.flow.play();SN.hud.first=false}", d), pg.wait_for_timeout(400)); play('d29'); was = pg.evaluate('SN.audio.stats().track'); pg.evaluate("()=>{const S=SN.flow.S;delete SN.save.d.seen.s18;SN.emit('scene',{S,id:'s18',done(){}})}"); pg.wait_for_timeout(700)
+            say(pg.evaluate('SN.audio.stats().track') != was, 's18 has no music of its own: test another scene'); pg.tap('#bSkip'); pg.wait_for_timeout(300); say(pg.evaluate('[SN.flow.mode,SN.audio.stats().track]') == ['play', was], 'after a scene in play its music stays')
+            # thumbs
+            finger = "(()=>{const S=SN.flow.S,V=SN.view,cv=document.getElementById('g'),r=cv.getBoundingClientRect(),l=S.items.filter(i=>i.k==='toys'&&!S.q.includes(i));window.EV=(t,id,i,dx=0)=>{const h=SN.sim.hit(S,i);cv.dispatchEvent(new PointerEvent(t,{pointerId:id,pointerType:'touch',clientX:r.left+V.ox+h.x*V.k+dx,clientY:r.top+V.oy+h.y*V.k,bubbles:true}))};window.L=l;return l.length})()"
+            for name, js, n in ('two thumbs', "EV('pointerdown',1,L[0]);EV('pointerdown',2,L[1]);EV('pointerup',1,L[0]);EV('pointerup',2,L[1])", 2), ('two thumbs, the second one up first', "EV('pointerdown',1,L[0]);EV('pointerdown',2,L[1]);EV('pointerup',2,L[1]);EV('pointerup',1,L[0])", 2), ('a lost "up"', "EV('pointerdown',1,L[0]);EV('lostpointercapture',1,L[0]);EV('pointerdown',2,L[1]);EV('pointerup',2,L[1])", 1):
+                again(1); play('d2'); say(pg.evaluate(finger) >= 2, 'day 2 has no two toys'); pg.evaluate('()=>{' + js + '}'); say(pg.evaluate('SN.flow.S.q.length') == n, f"{name}: {pg.evaluate('SN.flow.S.q.length')} jobs, not {n}")
+            # the last two complaints
+            again(40, 'd.flags.end=1;'); got = []
+            for i in range(3):
+                pg.evaluate("i=>{SN.flow.card(SN.day.endless('mansion',i+1,SN.rng('t'+i)));SN.flow.play()}", i); pg.evaluate(OVER); shown(pg, 'evening'); got.append(pg.evaluate("[...document.querySelectorAll('.pin span')].map(e=>(e.textContent.match(/№(\\d+)/)||[])[1]).join()"))
+            say(got == ['101', '102', ''], f'complaints on the first three Tuesdays: {got}')
+            # out of the album into a memory and back: twice, because the second time its button was dead
+            again(12, "for(const f of SN.words.finds[0])d.finds[f]=1;for(const f of SN.words.finds[1])d.finds[f]=1;"); pg.tap('#bPlay'); shown(pg, 'room'); pg.tap('#b-album'); shown(pg, 'album'); pg.tap('#tab-finds'); pg.wait_for_timeout(300)
+            for m in 'm1', 'm2':
+                if not pg.evaluate("m=>!!document.getElementById('mem-'+m[1])", m): errs.append('no button for ' + m); break
+                pg.evaluate("m=>document.getElementById('mem-'+m[1]).click()", m); pg.wait_for_timeout(700); say(pg.evaluate('SN.scene.id') == m, f'{m} does not play'); pg.tap('#bSkip'); pg.wait_for_timeout(600); say(pg.evaluate('[SN.screens.open,SN.flow.mode,SN.save.d.mem[SN.save.d.mem.m2?"m2":"m1"]]') == ['album', 'room', 1], f'after {m}: {pg.evaluate(STATE)}')
+            pg.tap('#bBack'); shown(pg, 'room')
+            # a word about each present, once; two on the evening of day 36
+            again(36, "delete d.seen.gift;d.seen.gift=3;"); pg.tap('#bPlay'); shown(pg, 'room'); said = []
+            for _ in range(3): said.append(text0(pg)); pg.tap('#bSet'); shown(pg, 'settings'); pg.tap('#bOk'); shown(pg, 'room')
+            say(said == [pg.evaluate("SN.t('gift.jam')"), pg.evaluate("SN.t('gift.notch')"), ''], f'presents: {said}')
+            # a slow phone: nothing in play, at once on the pause card, and never an empty canvas
+            again(1); play('d2'); w = 'document.getElementById("g").width'; pg.wait_for_timeout(400); a = pg.evaluate(w); pg.evaluate("SN.emit('slow',{level:2})"); pg.wait_for_timeout(700); say(pg.evaluate(w) == a, 'the canvas changed in play'); pg.tap('#bPause'); pg.wait_for_timeout(400); say(pg.evaluate(w) < a or pg.evaluate('SN.view.vw*SN.view.ch*Math.min(devicePixelRatio,3)**2') <= 1.6e6, f'the coarser canvas waits: {a} {pg.evaluate(w)}')
+            errs.extend('small: ' + e for e in pg.evaluate('SN.test.errors')); c.close(); print('play: small things')
         b.close()
     if errs: sys.exit('play: FAILED\n  ' + '\n  '.join(dict.fromkeys(errs)))
     print('play: ok')

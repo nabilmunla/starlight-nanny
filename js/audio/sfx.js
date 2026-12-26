@@ -11,7 +11,7 @@
      fx('violetta'), fx('baron') announce the other two;
      mood({layers:1..10}) or calling track('finale') again adds one instrument to the finale. */
 (function(SN){'use strict';
-const Y=SN.synth,{SR,TAU,NOISE,NN,noiseAt,ring,lp,hp,bp,fadeIn,fadeOut,level,buf}=Y,F=Float32Array;
+const Y=SN.synth,{SR,TAU,NOISE,NN,noiseAt,ring,lp,fadeIn,fadeOut,level,buf}=Y,F=Float32Array;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, R=Math.random;
 
 /* scattered but always the same: 0..1 from two numbers */
@@ -103,7 +103,7 @@ P('feet',.3,v=>{const f=t=>t<.15?1180:t<.2?1180+(t-.15)*20*390:1570;const o=tone
 
 /* people without words */
 const cry=(s,f0,wah,loud)=>v=>end(throat(s,{f:(t,u)=>f0*(1+.035*v)*(1+.24*Math.sin(Math.PI*Math.pow(u,.55))-.2*u)+6*Math.sin(t*38),path:wah,amp:(t,u)=>Math.min(1,t*18)*Math.pow(Math.sin(Math.PI*Math.pow(u,.62)),.6)*(.82+.18*Math.sin(t*38)),scale:1.32,breath:loud,q:5}),.2,.12);
-P('cry',.22,v=>cry([.62,.5,.7][v],405,'mAam',.06)(v)); P('cryhungry',.24,v=>cry([.85,.75,.95][v],440,'wAAe',.08)(v)); P('cryloud',.26,v=>cry([1.1,1.0,1.2][v],480,'uAAAa',.12)(v));
+P('cry',.22,v=>cry([.62,.5,.7][v],405,'mAam',.06)(v)); P('cryhungry',.24,v=>cry([.85,.75,.95][v],440,'wAAe',.08)(v));
 const hee=(n,f0,sc,gap,path)=>v=>{const o=buf(n*gap+.16);for(let i=0;i<n;i++)add(o,throat(.13,{f:(t,u)=>f0*(1+.16*Math.sin(i*2.1+v*1.7)-.03*i)*(1+.18*Math.sin(Math.PI*u)),path,amp:(t,u)=>Math.pow(Math.sin(Math.PI*Math.pow(u,.6)),1.2),scale:sc,breath:.22,q:4}),i*gap*(1+.08*((i+v)%2)),1-.09*i);return end(o)};
 P('babylaugh',.3,hee(4,430,1.34,.17,'eA')); P('giggle',.26,hee(4,370,1.2,.125,'ie'));
 P('tantrum',.24,v=>{const o=buf(1.15);add(o,throat(.75,{f:(t,u)=>330*(1+.35*u+.03*Math.sin(t*44)),path:'yAAi',amp:(t,u)=>Math.min(1,t*12)*Math.min(1,(1-u)*7),scale:1.22,breath:.12,q:4}));for(const a of[.72,.93])add(o,lp(noise(.14,dec(.03)),240,2),a,1.6);return end(o,.2,.1)});
@@ -123,11 +123,10 @@ P('hen',.26,v=>{const o=buf(.72),n=3+v%2;for(let i=0;i<n;i++){const L=i===n-1;ad
 
 /* ---------- effects for the orchestra, in the key of the moment ---------- */
 /* h(instrument, written note, seconds from now, length, loudness) */
-const seq=(h,k,ns,gap,d,v)=>ns.forEach((m,i)=>h(k,m,i*gap,d,v*(1-.02*i)));
 O('tap',h=>h('pizz',77,0,.12,.4)); O('button',h=>{h('pizz',72,0,.12,.44);h('box',84,.02,.3,.24)});
 O('queue',(h,o)=>{const m=[72,74,77,79,81,84][(o.n|0)%6];h('pizz',m,0,.14,.46)}); O('unqueue',h=>{h('pizz',72,0,.1,.38);h('pizz',69,.07,.12,.32)});
 O('refuse',h=>{h('pizz',62,0,.1,.46);h('pizz',61,.11,.12,.4)});
-O('coin',(h,o)=>{const u=(o.v2|0)%3*2;h('celesta',[84,86,81][o.i%3],0,.12,.4);h('celesta',[89,89,86][o.i%3],.07,.4,.44)});
+O('coin',(h,o)=>{h('celesta',[84,86,81][o.i%3],0,.12,.4);h('celesta',[89,89,86][o.i%3],.07,.4,.44)});
 O('sparkle',h=>[65,69,72,77,79,81,84,89,91,93].forEach((m,i)=>h(i%2?'celesta':'box',m,i*.052,.7,.3+.02*i)));
 O('chain8',h=>[72,77,81,84].forEach((m,i)=>h('box',m,i*.085,.7,.42)));
 O('chain16',h=>{[69,72,77,81,84,89].forEach((m,i)=>h('box',m,i*.075,.8,.42));[53,60,65].forEach(m=>h('strings',m,.1,.9,.34))});
@@ -144,8 +143,8 @@ O('dayend',h=>{[[57,65,72],[58,65,74],[57,65,77]].forEach((c,i)=>c.forEach((m,j)
 O('strokes',h=>{for(let i=0;i<12;i++){h('vibes',53,i*1.25,1.2,.62);h('piano',41,i*1.25,1.2,.6);h('celesta',72,i*1.25,1,.26);h('vibes',68,i*1.25+.01,.7,.2)}});
 O('freeze',h=>{h('strings',77,.04,.9,.24);h('strings',78,.04,.9,.18);h('pizz',53,0,.2,.5)}); O('stir',h=>{h('strings',60,0,.5,.3);h('strings',61,.1,.4,.26)});
 O('win',h=>{[60,65,69,72,77].forEach((m,i)=>h('pizz',m,i*.07,.25,.5));h('celesta',84,.36,.7,.44)});
-const ALIAS={whistle:'feet',bell:'stoveready',stove:'stoveready',stove_sizzle:'sizzle',photo:'shutter',camera:'flash',light:'lightoff',light_off:'lightoff',cry1:'cry',cry2:'cryhungry',cry3:'cryloud',baby:'cry',laugh:'babylaugh',baby_laugh:'babylaugh',baby_cry:'cry',
-  vase:'nudge',vase_nudge:'nudge',vase_crash:'crash',train_whistle:'trainwhistle',tango:'disguise',system:'beep',twelve:'strokes',shine:'sparkle',broom:'thud',car:'horn',washer_bell:'washerbell',dryer_bell:'dryerbell',stove_ready:'stoveready',bottle_ready:'bottle',page_turn:'page',cloth:'fabric',day_end:'dayend',clock:'tick','feet!':'feet',step:'step_wood'};
+/* what the scenes call by another name */
+const ALIAS={clock:'tick',step:'step_wood'};
 
 /* ---------- voices: pitch, size of the throat, tempo, favourite vowels ---------- */
 const V={dasha:[232,1.08,1,'aeoi',.06],gloria:[262,1.12,.86,'aoAe',.1],rex:[128,.94,.95,'oaAo',.05],max:[318,1.24,1.2,'eiay',.07],ruby:[338,1.26,.95,'ieae',.06],coco:[410,1.36,.9,'aAwu',.08],
@@ -158,7 +157,7 @@ function syllables(who){if(said[who])return said[who];const v=V[who]||V.guest1,w
   return said[who]=S}
 
 /* ---------- the live machine ---------- */
-let ctx=null,E=null,PL=null,deck=null,timer=0,dead=false,want=null,wantO=null,sound={music:1,fx:1},setBy=0,S=null,sT=0,sAt=0,act=0,given={},givenAt=0,chosen=null,finaleN=0,recent=[],clockAt={},stepPh=0,looped={},ambient=null;
+let ctx=null,E=null,PL=null,deck=null,timer=0,dead=false,want=null,wantO=null,sound={music:1,fx:1},setBy=0,S=null,sT=0,sAt=0,act=0,given={},givenAt=0,finaleN=0,recent=[],clockAt={},stepPh=0,looped={},made=false,heardT=-1,heardAt=0,askedAt=0;
 const nowS=()=>ctx?ctx.currentTime:0, on=()=>!!(ctx&&E&&ctx.state==='running');
 const MUSIC=.44; /* music sits about 8 dB under the effects */
 const PREP=['box','guitar','bass','celesta','strings','clarinet','piano','pizz','swish','tap','vibes','accordion','pad','balalaika','block','bassoon','brass','shaker','sleigh','tick','thump','drum'];
@@ -168,16 +167,34 @@ function attach(context,o){ // also used by the tests with an offline context
 function gains(t){if(!E)return;const c=ctx.currentTime,m=sound.music?MUSIC*(+sound.music):0,f=sound.fx?+sound.fx:0;
   for(const[g,v]of[[E.mus.gain,m],[E.farMusOn.gain,sound.music?1:0],[E.fxOn.gain,f],[E.farFxOn.gain,sound.fx?1:0]]){g.cancelScheduledValues(c);g.setTargetAtTime(v,c,t==null?.06:t)}}
 const key=()=>PL?PL.tr:0;
+const hidden=()=>!!(globalThis.document&&document.hidden);
+const quiet=fn=>{try{const p=fn();if(p&&p.catch)p.catch(()=>{})}catch(e){}};
 
 function unlock(){if(dead)return;
   try{if(!ctx){const C=globalThis.AudioContext||globalThis.webkitAudioContext;if(!C){dead=true;return}ctx=new C({latencyHint:'interactive'});E=attach(ctx);if(!setBy&&SN.save&&SN.save.d){if(SN.save.d.music!=null)sound.music=SN.save.d.music;if(SN.save.d.fx!=null)sound.fx=SN.save.d.fx}
       gains(.001);PL=new SN.score.Player(E);PL.sense=sense;deck={g:E.fxIn,f:E.farFx,strips:{},mix:{}};
       /* a silent grain: older iPhones wake up only when something is played inside the tap */
       const b=ctx.createBufferSource();b.buffer=ctx.createBuffer(1,1,22050);b.connect(ctx.destination);b.start(0);
-      timer=setInterval(tick,60);Y.prepare(PREP);for(const k in X)if(X[k].make)for(let v=0;v<(X[k].make1?1:3);v++)Y.job(()=>painted(X[k],k,v))}
-    if(ctx.state!=='running'&&!(globalThis.document&&document.hidden)){const p=ctx.resume();if(p&&p.catch)p.catch(()=>{})}
+      made=true;heardT=-1;heardAt=Date.now();timer=setInterval(tick,60);Y.prepare(PREP);for(const k in X)if(X[k].make)for(let v=0;v<(X[k].make1?1:3);v++)Y.job(()=>painted(X[k],k,v))}
+    if(ctx.state!=='running'&&!hidden())quiet(()=>ctx.resume());
     if(want&&PL.name==='none'&&!PL.cur){const w=want;want=null;PL.play(w,Object.assign({at:ctx.currentTime+.3},wantO))}}
-  catch(e){dead=true;ctx=null;E=null;PL=null;if(timer)clearInterval(timer);timer=0}}
+  /* a phone that never made a sound stays mute; one that did may try again at the next touch */
+  catch(e){if(!made)dead=true;const c=ctx;ctx=null;E=null;PL=null;if(c)quiet(()=>c.close());if(timer)clearInterval(timer);timer=0}}
+
+/* iOS: a call, the lock screen or pulled headphones leave the context 'suspended' or 'interrupted', or 'running'
+   with a clock that stands still. A touch asks it to go on; if that did not help, a later one builds a new one. */
+function alive(){const w=Date.now();if(ctx.currentTime!==heardT){heardT=ctx.currentTime;heardAt=w}const ok=ctx.state==='running'&&w-heardAt<1000;if(ok)askedAt=0;return ok}
+function revive(type){if(hidden())return;if(!ctx){if(made)unlock();return}
+  if(alive())return;
+  const tap=type!=='pointerdown'; /* on iOS a finger going down does not yet count */
+  if(tap&&askedAt&&Date.now()-askedAt>1000)return rebuild();
+  if(tap&&!askedAt)askedAt=Date.now();
+  if(ctx.state==='running')quiet(()=>ctx.suspend());
+  quiet(()=>ctx.resume())}
+function rebuild(){const c=ctx,was=PL?PL.name:'none',loops=Object.keys(looped).filter(k=>!looped[k].own);
+  clearInterval(timer);timer=0;ctx=E=PL=deck=null;quiet(()=>c.close());
+  looped={};clockAt={};recent=[];askedAt=sAt=act=0;if(givenAt!==1e9)givenAt=0;want=was==='none'?null:was;wantO=null;
+  unlock();if(E)for(const k of loops)looped[k]={voice:E.shot(painted(X[k],k,0),{v:X[k].g,loop:true,fade:.5}),own:false}}
 
 /* what the state says, unless the game has just said otherwise */
 function sense(){const m=PL.mood;if(S){const kids=S.npc?S.npc.filter(p=>p.k==='max'||p.k==='ruby'||p.k==='coco'||p.who==='max'||p.who==='ruby'||p.who==='coco'):[];
@@ -185,7 +202,7 @@ function sense(){const m=PL.mood;if(S){const kids=S.npc?S.npc.filter(p=>p.k==='m
     m.idle=S.phase==='day'&&PL.cur&&PL.cur.T.place&&ctx.currentTime-act>8?1:0}else m.idle=0;
   if(!S||ctx.currentTime-givenAt<2.5)Object.assign(m,given)}
 
-function tick(){if(!ctx||!PL||ctx.state!=='running')return;
+function tick(){if(!ctx||!PL)return;alive();if(ctx.state!=='running')return;
   try{PL.pump(ctx.currentTime+.25);watch()}catch(e){if(SN.fail){clearInterval(timer);timer=0;SN.fail(e,'audio')}else throw e}}
 /* steps and everything that sounds as long as it lasts */
 function watch(){const t=ctx.currentTime;if(!S)return;if(S.t!==sT||(S.n&&S.n.ph!==stepPh&&S.phase!=='day')){sT=S.t;sAt=t}const live=t-sAt<.6&&!S.held&&PL.cur&&(PL.cur.T.place||PL.name==='night');
@@ -199,9 +216,9 @@ const ground=()=>{const id=S&&S.P&&S.P.id;if(id==='yacht')return'step_deck';if(i
 const painted=(x,name,v)=>{x.b=x.b||[];if(!x.b[v]){Y.grain(name,v);x.b[v]=x.make(v)}return x.b[v]};
 /* the shared doing: engine e, deck d, key tr */
 function perform(e,d,tr,name,o,t){const n=X[name]?name:ALIAS[name],x=X[n];if(!x)return false;o=o||{};const g=o.v==null?1:o.v;x.i=(x.i|0)+1;
-  if(x.play){x.play((k,m,at,len,v)=>e.note(d,{k,m:m+tr+(o.semi||0),t:t+at,d:len,v:clamp(v*Math.pow(g,.67),.03,1)}),{i:x.i,n:o.n==null?x.i:o.n,v2:x.i});return true}
+  if(x.play){x.play((k,m,at,len,v)=>e.note(d,{k,m:m+tr+(o.semi||0),t:t+at,d:len,v:clamp(v*Math.pow(g,.67),.03,1)}),{i:x.i,n:o.n==null?x.i:o.n});return true}
   const v=x.make1?0:x.i%3;e.shot(painted(x,n,v),{t,v:x.g*g*(.93+.14*R()),rate:Math.pow(2,(o.semi||0)/12)*(x.loop?1:.975+.05*R()),pan:o.pan||0});return true}
-function motif(e,d,tr,name,t,gain){const m=SN.score.M[name],q=60/m.bpm;m.n.forEach((n,i)=>{const k=m.from2!=null&&i>=m.from2?m.k2:m.k,v=.6*(gain||1);e.note(d,{k,m:n.m+tr+(k==='box'?0:0),t:t+n.b*q,d:n.d*q*(Y.I[k].hold?.92:1.4),v,keep:1});
+function motif(e,d,tr,name,t,gain){const m=SN.score.M[name],q=60/m.bpm;m.n.forEach((n,i)=>{const k=m.from2!=null&&i>=m.from2?m.k2:m.k,v=.6*(gain||1);e.note(d,{k,m:n.m+tr,t:t+n.b*q,d:n.d*q*(Y.I[k].hold?.92:1.4),v,keep:1});
     if(m.k2&&m.from2==null)e.note(d,{k:m.k2,m:n.m+tr-(name==='violetta'?12:0),t:t+n.b*q,d:n.d*q*.9,v:v*.75})})}
 function fx(name,o){if(!on()||!sound.fx)return;const t=ctx.currentTime;o=o||{};if(X[name]&&X[name].loop)return loopOn(name,o.v||1,false,1.6);
   /* a crowd of the same sound is one sound */
@@ -215,7 +232,7 @@ function ring33(e,d,tr,i,chord,t,v){const L=SN.LULLABY,m=SN.score.midi(L[((i%33)
   if(chord){let c=null;for(const iv of[3,4,8,9])if(chord.includes((m-iv+120)%12)){c=m-iv;break}if(c!=null)e.note(d,{k:'vibes',m:c,t:t+.03,d:.6,v:.3*v})}}
 function chime(i,o){if(!on()||!sound.fx)return;ring33(E,deck,key(),i|0,PL.chordAt(ctx.currentTime),ctx.currentTime+.003,o&&o.v)}
 
-function murmur(e,who,len,t,pan){if(BEAST[who]){perform(e,null,0,BEAST[who],{v:.9,pan},t);return .5}const b=syllables(who),v=V[who]||V.guest1,n=clamp(Math.round((len||14)/7),2,5),ask=R()<.3;let at=t;
+function murmur(e,who,len,t,pan){if(BEAST[who]){perform(e,null,0,BEAST[who],{v:.9,pan},t);return .5}const b=syllables(who),n=clamp(Math.round((len||14)/7),2,5),ask=R()<.3;let at=t;
   for(let i=0;i<n;i++){const d=b[(R()*4)|0],u=n>1?i/(n-1):0,r=(1+.06*Math.sin(i*2.3+R())-.09*u*(ask?-1.4:1));e.shot(d,{t:at,v:(who==='coco'?.24:.3)*(.85+.3*R())*(i===n-1?.85:1),rate:r,pan});at+=d.length/SR/r*(.82+.16*R())+(R()<.18?.05:0)}
   return at-t}
 function say(who,len){if(!on()||!sound.fx)return;const t=ctx.currentTime+.01;if(t-(clockAt['say'+who]||-9)<.35)return;clockAt['say'+who]=t;let pan=0;if(S&&S.npc){const p=who==='dasha'?S.n:S.npc.find(p=>p.who===who||p.k===who);if(p)pan=side(p)}
@@ -224,7 +241,7 @@ const side=p=>p&&p.x!=null?clamp((p.x-200)/200,-1,1)*.45:0;
 
 /* ---------- the calls everybody uses ---------- */
 SN.audio={unlock,
-  track(name,o){if(!(name in SN.score.T)||name==='bridge')return;chosen=name;if(name==='finale'){finaleN=(want===name||(PL&&PL.name===name))?finaleN+1:0;if(finaleN)given.layers=finaleN+1;else delete given.layers;givenAt=1e9;if(PL)PL.mood.layers=given.layers||0}else if(givenAt===1e9)givenAt=0;
+  track(name,o){if(!(name in SN.score.T)||name==='bridge')return;if(name==='finale'){finaleN=(want===name||(PL&&PL.name===name))?finaleN+1:0;if(finaleN)given.layers=finaleN+1;else delete given.layers;givenAt=1e9;if(PL)PL.mood.layers=given.layers||0}else if(givenAt===1e9)givenAt=0;
     if(!PL){want=name==='none'?null:name;wantO=o;return}PL.play(name,o||{})},
   mood(m){Object.assign(given,m);if(givenAt!==1e9||m.layers==null)givenAt=nowS();if(PL)Object.assign(PL.mood,m)},
   fx,loop(name,yes){if(yes)loopOn(name,1,false);else loopOff(name)},chime,say,
@@ -235,18 +252,18 @@ SN.audio={unlock,
 /* ---------- listening to the game ---------- */
 const hear=(name,fn)=>{if(SN.on)SN.on(name,d=>{if(d&&d.S){if(d.S!==S)return;act=nowS()}if(on())fn(d||{})})};
 const HAND={toys:'pick',ball:'pick',puddle:'mop',sand:'sweep',mud:'mop',dust:'duster',cable:'fabric',shards:'sweep',bed:'blanket',vanity:'duster',tub:'water',bowl:'pour',perch:'pour',washer:'fabric',dryer:'fabric',wardrobe:'fabric',bin:'drop',warmer:'bottle',coffee:'coffee',stove:'plate',dishwasher:'plate',sink:'water',kettle:'pour',well:'water',washtub:'water',fridge:'cup',cupboard:'cup',fuse:'lightoff',hedge:'hose',woodpile:'drop',dish:'plate',sugar:'pour',shelf:'paper',seat:'blanket',fire:'drop',fireplace:'drop',kiosk:'coin',crib:'blanket',box:'pick',rug:'fabric',line:'fabric',lantern:'shutter'};
-const MUSICOF=s=>{const id=s.P&&s.P.id;return id==='mansion'&&s.spec&&((s.spec.n|0)>=37||s.spec.ch===6)?'winter':id in SN.score.T?id:null};
 if(SN.on){
-  SN.on('begin',d=>{S=d&&d.S||null;given={};givenAt=0;chosen=null;looped.halt=false;act=nowS();for(const k in looped)if(looped[k]&&looped[k].own)loopOff(k)});
-  /* if the flow has not chosen the music, the first sign of work does */
-  const wakeUp=()=>{if(!chosen&&S){const m=MUSICOF(S);if(m&&(!PL||PL.name!==m))SN.audio.track(m);chosen=chosen||m}};
-  hear('queue',d=>{wakeUp();fx('queue',{n:S.q?S.q.length-1:0})});hear('unqueue',()=>fx('unqueue'));hear('refuse',()=>fx('refuse'));
-  hear('start',d=>{wakeUp();const k=d.thing&&d.thing.k;if(HAND[k])fx(HAND[k],{pan:side(d.thing)})});
+  SN.on('begin',d=>{S=d&&d.S||null;given={};givenAt=0;looped.halt=false;act=nowS();for(const k in looped)if(looped[k]&&looped[k].own)loopOff(k)});
+  hear('queue',d=>{fx('queue',{n:S.q?S.q.length-1:0})});hear('unqueue',()=>fx('unqueue'));hear('refuse',()=>fx('refuse'));
+  hear('start',d=>{const k=d.thing&&d.thing.k;if(HAND[k])fx(HAND[k],{pan:side(d.thing)})});
   hear('chore',d=>{if(d.note==null||d.note<0)fx('drop',{v:.5});else{const n=typeof d.note==='number'?d.note:S.chain?S.chain.n-1:0;chime(n)}if(d.coins>=4)fx('coin',{v:.8})});
   hear('chain',d=>{if(d.n===8)fx('chain8');if(d.n===16)fx('chain16')});hear('chainfull',()=>fx('chain33'));
   hear('pick',d=>fx(d.carry&&d.carry.k==='clothes'?'fabric':d.carry&&d.carry.k==='trash'?'paper':'pick'));hear('drop',()=>fx('drop'));hear('shine',()=>fx('sparkle'));
   hear('need',d=>{const w=d.npc&&(d.npc.who||d.npc.k);if(d.kind==='bed'||d.kind==='wish')return;if(d.npc&&d.npc.type==='station')fx('cup');else if(w==='coco')fx(d.kind==='bottle'?'cryhungry':'cry',{pan:side(d.npc)});else if(BEAST[w])fx(BEAST[w],{pan:side(d.npc),v:.8});else if(V[w])say(w,8)});
-  hear('knock',()=>fx('thud'));hear('horn',()=>fx('horn'));hear('goal',()=>fx('win',{v:.7}));
+  hear('knock',()=>fx('thud'));hear('horn',()=>fx('horn'));
+  /* warnings: the train, Violetta's heels, the twelve strokes, the cuckoo clock */
+  hear('whistle',()=>fx('trainwhistle',{v:.5}));hear('steps',()=>{fx('step_wood');if(sound.fx)perform(E,deck,key(),'step_wood',{},nowS()+.3)});
+  hear('midnight',()=>fx('strokes',{v:.5}));hear('soon',()=>fx('cuckoo'));hear('goal',()=>fx('win',{v:.7}));
   hear('soothed',d=>{const w=d.npc&&(d.npc.who||d.npc.k);fx(w==='coco'?'babylaugh':w==='max'||w==='ruby'?'giggle':w==='baron'?'purr':BEAST[w]||'heart',{pan:side(d.npc)})});
   hear('tantrum',d=>fx('tantrum',{pan:side(d.npc)}));
   hear('machine',d=>{const k=d.st&&d.st.k||'',s=String(d.state),done=/done|ready|full|dry/.test(s);if(done)fx(/^wash/.test(k)?'washerbell':/^dry|line/.test(k)?'dryerbell':/warm/.test(k)?'bottle':/coffee/.test(k)?'coffee':/kettle|samovar/.test(k)?'kettle':'stoveready',{pan:side(d.st)});else if(/warm|coffee/.test(k)&&/run|on/.test(s))fx('water',{v:.6})});
@@ -261,13 +278,13 @@ if(SN.on){
   hear('stir',d=>fx(d.level>=100||d.level==='freeze'?'freeze':'stir'));hear('tree',d=>fx(/fall|fell/.test(String(d.state))?'crash':/sway|climb/.test(String(d.state))?'meow':'coin'));
   hear('hen',d=>fx(d.home?'win':'hen'));hear('helper',d=>{if(/salute|start|go/.test(String(d.state)))say(d.who,8)});hear('find',()=>fx('sparkle'));
   hear('bark',d=>say(d.who,d.text||(d.key&&SN.has&&SN.has(d.key)?16:14)));hear('faint',()=>{fx('fabric');fx('gloria')});
-  SN.on('evening',d=>{if(d&&d.S&&d.S!==S)return;if(PL&&PL.name!=='none'||want){chosen='night';SN.audio.track('night')}});
+  SN.on('evening',d=>{if(d&&d.S&&d.S!==S)return;if(PL&&PL.name!=='none'||want)SN.audio.track('night')});
   hear('wish',d=>fx(d.done?'heart':'button',{v:.7}));hear('asleep',d=>{fx('lightoff');if(d.left)fx('yawn',{v:.6})});
   SN.on('over',d=>{if(d&&d.S&&d.S!==S)return;if(PL&&PL.name==='night')SN.audio.track('none',{fade:1.8})});
 }
 if(globalThis.document&&document.addEventListener){
-  document.addEventListener('visibilitychange',()=>{if(!ctx)return;try{const p=document.hidden?ctx.suspend():ctx.resume();if(p&&p.catch)p.catch(()=>{})}catch(e){}});
-  for(const n of['pointerdown','touchend','keydown'])document.addEventListener(n,()=>{if(ctx&&ctx.state!=='running'&&!document.hidden)unlock()},{passive:true,capture:true});
+  document.addEventListener('visibilitychange',()=>{if(ctx)quiet(()=>document.hidden?ctx.suspend():ctx.resume())});
+  for(const n of['pointerdown','touchend','click','keydown'])document.addEventListener(n,()=>revive(n),{passive:true,capture:true});
   /* the first instruments are painted while the title is being looked at */
   const early=()=>setTimeout(()=>Y.prepare(PREP.slice(0,8)),900);if(document.readyState==='complete')early();else addEventListener('load',early);
 }

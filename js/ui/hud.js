@@ -11,14 +11,12 @@
    SN.hud.busy(S)                       true while the first tap of the game is being waited for
 
    What a mechanic can put on the bars without knowing this file:
-     S.card={icon,items:[{icon,got:0|1|2,n}]}   an errand or recipe card at the lower right (null = none).
-                                                got 2 done, 1 in hand, 0 to do. SN.sim.recipe is asked by itself
-     SN.sim.list(S)                             the same place: [{icon,done}]
+     SN.sim.recipe(S), SN.sim.list(S)           a recipe, or things to look for, at the lower right: {id,state,need:[{k,got}]}, [{icon,done}]
      S.cosy={have,need}, S.noise=0..100, S.m.inspect.card   a gauge in the bottom bar, beside the goal:
                                                 nothing hangs over the house, the highest rooms begin right under the bar
    Tips (help.<id>) come up when what they are about is on screen: see WHEN. */
 (function(SN){'use strict';
-const $=id=>document.getElementById(id),K=SN.kit,{lin,rad,path,rr,el:oval,soft,grain,inside}=K,al=SN.alpha,dk=SN.dk,lt=SN.lt,T=SN.t,clamp=SN.clamp;
+const $=id=>document.getElementById(id),K=SN.kit,{lin,rad,path,el:oval,soft,grain,inside}=K,al=SN.alpha,dk=SN.dk,lt=SN.lt,T=SN.t,clamp=SN.clamp;
 const INK='#4A1F3D';
 const dpr=()=>Math.min(2.5,Math.max(1.5,devicePixelRatio||1));
 
@@ -91,8 +89,7 @@ function strip(host){const s=worn.get(host);if(!s)return;if(ro)ro.unobserve(host
 /* throw a piece of the page away together with its paint */
 function bin(node){if(!node)return;for(const h of[...worn.keys()])if(node===h||node.contains(h))strip(h);for(const c of node.querySelectorAll('canvas'))c.width=0;node.remove()}
 const time=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
-SN.ui={el,canvas,icon,drawIcon,btn,skin,strip,bin,paint,sheet,peg,cord,torn,time,SKIN,worn,dpr,
-  repaint(){for(const[h,s]of worn){s.w=0;paint(h)}}};
+SN.ui={el,canvas,icon,drawIcon,btn,skin,strip,bin,paint,sheet,peg,time,worn,dpr};
 
 /* ================= the bars ================= */
 let S0=null,on=false,F={};                         // F: what is on the page now, so that nothing is written twice
@@ -102,7 +99,7 @@ const left=el('div','tag',top),sun=el('div','',top),purse=el('div','tag',top),pa
 const broom=el('span','',left),leftN=el('b','',left);purse.append(icon('coin',24));const coinN=el('b','',purse);
 let sunC=null,sunX=null,sunW=0;
 const hand=el('div','',bottom),queue=el('div','',bottom),goal=el('button','',bottom);hand.id='hHand';queue.id='hQueue';goal.id='hGoal';goal.type='button';
-const[handC,handX]=canvas(50,50,hand,'c'),handN=el('b','',hand);handN.hidden=true;
+const[,handX]=canvas(50,50,hand,'c'),handN=el('b','',hand);handN.hidden=true;
 skin(left,'tag');skin(purse,'tag');skin(pause,'knob');skin(bottom,'plank');skin(hand,'pocket');skin(goal,'slip',{r:7});
 const gauge=el('div','');gauge.id='gauge';gauge.hidden=true;bottom.insertBefore(gauge,goal);skin(gauge,'slip',{r:7});
 /* how many jobs fit between the pocket and the slips. The slips come, go and grow: then it is counted again */
@@ -146,11 +143,11 @@ function carry(S){const c=S.n.carry,k=c?c.k+c.n+(c.recipe||'')+(c.list||[]).map(
 const clean=e=>e.replaceChildren(...e.querySelectorAll('.skin'));   // everything but the paper
 function ing(name,got,px=24){const d=el('div','ing'+(got?'':' no'));d.append(icon(name,px));if(got===2)d.append(icon('check',15));return d}
 function aim(S){const was=F.aim;aims(S);if(F.aim!==was)crowd=true}
-function aims(S){let card=S.card;const todo=!card&&S.phase==='day'&&SN.sim.list&&SN.sim.list(S);
+function aims(S){const todo=S.phase==='day'&&SN.sim.list&&SN.sim.list(S);
   /* errands, costumes, bags: what to look for, with ticks; two rows when there are many */
   if(todo&&todo.length){const k='l'+todo.map(i=>i.icon+(i.done?1:0)).join();if(!set('aim',k))return;clean(goal);goal.hidden=false;goal.classList.toggle('two',todo.length>3);const l=todo.length>6?todo.filter(i=>!i.done).concat(todo.filter(i=>i.done)).slice(0,6):todo;for(const i of l){const d=ing(i.icon,i.done?2:1,todo.length>3?21:25);if(i.done)d.classList.add('ok');goal.append(d)}return}
-  goal.classList.remove('two');const g=S.goal,r=!card&&S.phase==='day'&&SN.sim.recipe&&SN.sim.recipe(S);if(r)card={icon:r.id,items:r.state==='need'?r.need.map(n=>({icon:n.k,got:n.got})):[],r:r.state};
-  if(card){const k='c'+card.icon+(card.r||'')+(card.items||[]).map(i=>i.icon+(i.got|0)+(i.n||'')).join();if(!set('aim',k))return;clean(goal);goal.append(icon(card.icon||'letter',30));for(const i of(card.items||[]).slice(0,3))goal.append(ing(i.icon,i.got|0,card.items.length>2?21:24));return}
+  goal.classList.remove('two');const g=S.goal,r=S.phase==='day'&&SN.sim.recipe&&SN.sim.recipe(S);
+  if(r){const l=r.state==='need'?r.need:[];if(!set('aim','c'+r.id+r.state+l.map(n=>n.k+(n.got|0)).join()))return;clean(goal);goal.append(icon(r.id,30));for(const n of l.slice(0,3))goal.append(ing(n.k,n.got|0,l.length>2?21:24));return}
   if(!g.k){if(set('aim','-'))goal.hidden=true;return}
   const max=g.max||g.n===0,have=Math.floor(g.have||0),txt=max?g.n&&g.ok?have+'/'+g.n:'':Math.min(have,g.n)+'/'+g.n;if(!set('aim',g.k+txt+g.ok))return;
   goal.hidden=false;clean(goal);goal.append(icon(max&&!g.ok?'heartOff':'heart',30));if(max?g.ok&&!g.n:g.ok)goal.append(icon('check',22));else if(txt)el('span','',goal,txt)}
@@ -191,7 +188,7 @@ function ribbon(S){const n=S.chain.n;if(n<3||S.phase!=='day'||S.m.hour){if(set('
 const finger=el('div','fly',over);finger.id='hand';finger.hidden=true;finger.append(icon('finger',58));
 const G={mode:null,to:null,path:null,t:0};
 function where(S,t){const h=SN.sim.hit(S,t);return t.bubble?[h.bx,h.by]:[h.x,h.y]}
-function guide(S,dt){const now=S.now;let to=null,drag=null;
+function guide(S,dt){let to=null,drag=null;
   if(G.path){drag=G.path.filter(t=>S.items.includes(t)&&!S.q.includes(t));if(drag.length<2||(G.t+=dt)>9){G.path=null;drag=null}}
   if(!drag&&!S.n.job){if(G.point||S.idle>calm(S))to=S.npc.find(p=>p.instant)||SN.sim.hint(S);else if(slip&&slip.about&&!S.q.length&&!S.n.carry)to=slip.about}
   if(!drag&&!to){if(!finger.hidden)finger.hidden=true;G.to=null;return}

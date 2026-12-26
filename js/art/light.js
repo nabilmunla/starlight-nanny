@@ -1,7 +1,8 @@
 /* Time of day, the light map, sun shafts and lamps.
 
    SN.light.at(tod)          the table of DESIGN 10.3, interpolated; cached, do not change the result
-   SN.light.build(S,P,clock) once a frame, before drawing: lamp levels, light map (at most 4 times a second)
+   SN.light.build(S,P,clock) once a frame, before drawing: lamp levels, light map (at most 4 times a second; between two of
+                             them one melts into the next, so that the light never moves in steps)
    SN.light.floor(x,S,P)     sun on the floor, before things are drawn on it
    SN.light.on(S,X,Y)        where the light on a person comes from {dx,a,sun,col}
    SN.light.multiply(x,S,P)  one draw over the field; people carry a little light of their own in it
@@ -46,7 +47,7 @@ function pool(x,X,Y,r,col,a){if(a<=.004)return;x.globalAlpha=a;x.fillStyle=K.rad
 
 /* ---------- state of the current picture ---------- */
 const AREA={x:-40,y:-125,w:480,h:870}, Q=.5;
-let cur=null,map=null,near=null,key='',mapAt=-9,last=0,lv=[],shafts=[],shaftKey='',room={};
+let cur=null,map=null,old=null,near=null,melt=false,key='',mapAt=-9,last=0,lv=[],shafts=[],shaftKey='',room={};
 const byId=(P,id)=>{for(const r of P.rooms)if(r.id===id)return r;return null};
 /* the rectangle a lamp or window lights; the hall and the attic are what is left */
 function box(P,o){const r=byId(P,o.room);return r?r:o.clip||(P.halls&&P.halls[o.room])||{x:o.x-64,y:o.y-60,w:128,h:166}}
@@ -59,7 +60,7 @@ function lampOn(S,o){if(o.room==='attic')return S.phase==='bed'||S.phase==='over
   if(r&&r.lamp===0)a=0;
   return a}
 
-function paintMap(S,P,L,A){
+function paintMap(S,P,L){
   const x=map.getContext('2d'),dark=S.dark||0,rain=S.rain||0;x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;
   x.setTransform(Q,0,0,Q,-AREA.x*Q,-AREA.y*Q);
   let out=L.out;if(rain)out=SN.mix(out,'#8f97b4',rain*.5);if(dark)out=SN.mix(out,'#4E4C86',dark*.85);x.fillStyle=out;x.fillRect(AREA.x,AREA.y,AREA.w,AREA.h);
@@ -77,8 +78,8 @@ function paintMap(S,P,L,A){
       pool(x,cx,w.y+w.h*.55,72,c,p);pool(x,cx+L.slant*46,fl+44,72,c,p*.85);pool(x,cx+L.slant*20,fl,150,c,p*.5)}
     if(!r.floor)pool(x,r.x+r.w/2,r.y+r.h/2,Math.max(r.w,r.h)*.75,L.win,L.winA*.6*(1-L.lamp)*(1-dark));
     /* lamplight replaces the blue of the evening, it is not added to it: that is what makes it gold */
-    x.globalCompositeOperation='source-over';P.lamps.forEach((o,i)=>{if(o.room!==r.id)return;const p=lv[i]*A,q=(o.r||96)/96;pool(x,o.x,o.y+30*q,150*q,'#F2B27E',p*.62);pool(x,o.floor[0],o.floor[1],92*q,'#FFC384',p*.85);pool(x,o.x,o.y,96*q,'#FFCB8C',p*.9)});
-    x.globalCompositeOperation='screen';P.lamps.forEach((o,i)=>{if(o.room===r.id)pool(x,o.x,o.y,50,'#FFDCA8',lv[i]*A*.9)});
+    x.globalCompositeOperation='source-over';P.lamps.forEach((o,i)=>{if(o.room!==r.id)return;const p=lv[i],q=(o.r||96)/96;pool(x,o.x,o.y+30*q,150*q,'#F2B27E',p*.62);pool(x,o.floor[0],o.floor[1],92*q,'#FFC384',p*.85);pool(x,o.x,o.y,96*q,'#FFCB8C',p*.9)});
+    x.globalCompositeOperation='screen';P.lamps.forEach((o,i)=>{if(o.room===r.id)pool(x,o.x,o.y,50,'#FFDCA8',lv[i]*.9)});
     if(P.fire&&P.fire.room===r.id){const f=fireOn(S,P)*lerp(.3,.9,Math.max(L.lamp,dark));pool(x,P.fire.x,P.fire.y,54,'#FF9A52',f);pool(x,P.fire.x,P.fire.y+34,60,'#FF9A52',f*.7)}
     x.restore()}
   /* the glow from doors and windows on the garden when it is dark outside */
@@ -123,13 +124,15 @@ function buildShafts(S,P,L,force){const k=Math.round(S.tod*50);if(k!==shaftKey){
   for(const s of shafts)if(s.old){paintShaft(s,P,L);s.old=0;if(!force)break}}
 
 /* ---------- once a frame ---------- */
-function build(S,P,clock=0){const first=cur!==S||S.still;if(cur!==S)reset(S,P);const L=at(S.tod),dt=first?9:clamp(clock-last,0,.2);last=clock;let k='';const due=first||clock-mapAt>.24||clock<mapAt;
-  for(let i=0;i<lv.length;i++){const o=P.lamps[i],v=lampOn(S,o)*(o.room==='attic'?Math.max(L.lamp,.0):Math.max(L.lamp,0));lv[i]=lv[i]<0||first?v:lv[i]+(v-lv[i])*Math.min(1,dt*2.4);if(due)k+=(lv[i]*20|0)+','}
+/* the light as it is seen at this moment, somewhere between the last map and the new one; whole = nothing of g is left */
+function shown(g,clock,whole){const u=melt?clamp((clock-mapAt)/.25,0,1):1;g.setTransform(1,0,0,1,0,0);if(whole||u===1){g.globalAlpha=1;g.globalCompositeOperation='copy';g.drawImage(u<1?old:map,0,0)}g.globalCompositeOperation='source-over';if(u<1){g.globalAlpha=u;g.drawImage(map,0,0);g.globalAlpha=1}}
+function build(S,P,clock=0){const first=cur!==S;if(first)reset(S,P);const L=at(S.tod),dt=first?9:clamp(clock-last,0,.2);last=clock;let k='';const due=first||clock-mapAt>.24||clock<mapAt;
+  for(let i=0;i<lv.length;i++){const o=P.lamps[i],v=lampOn(S,o)*L.lamp;lv[i]=lv[i]<0||first?v:lv[i]+(v-lv[i])*Math.min(1,dt*2.4);if(due)k+=(lv[i]*20|0)+','}
   if(due){const dark=S.dark||0;k+=Math.round(S.tod*100)+'/'+(dark*20|0)+'/'+((S.rain||0)*10|0);
   if(P.art&&P.art.lightKey)k+=P.art.lightKey(S);for(const id in S.rooms)if(S.rooms[id].lit)k+=id;
   if(P.art&&P.art.warm)for(const id in S.rooms)k+=(S.rooms[id].warm*20|0)+'.';
-  if(!map){map=mk(AREA.w*Q,AREA.h*Q);near=mk(AREA.w*Q,AREA.h*Q);key=''}
-  if(first||k!==key||clock<mapAt){key=k;mapAt=clock;paintMap(S,P,L,1)}}
+  if(!map){map=mk(AREA.w*Q,AREA.h*Q);old=mk(AREA.w*Q,AREA.h*Q);near=mk(AREA.w*Q,AREA.h*Q);key=''}
+  if(first||k!==key||clock<mapAt){const m=!first&&!!key&&clock>=mapAt;if(m)shown(old.getContext('2d'),clock,false);melt=m;key=k;mapAt=clock;paintMap(S,P,L)}}
   buildShafts(S,P,L,first)}
 /* the sun: panes on the floor and the beam in the air, after the base picture and before anybody stands there. The beam lies on
    walls and floor only: over a face it is a grey veil. Whoever stands in it is lit by on() and people() instead */
@@ -149,7 +152,7 @@ function people(x,S){const L=at(S.tod),dark=S.dark||0,night=Math.max(L.lamp,dark
   const n=S.n;if(!n.hidden){const s=on(S,n.x,n.y);lift(x,n.x,n.y-28,62,'#FFF0DA',.3+night*.45);lift(x,n.x,n.y-38,36,'#FFF6E8',.35+night*.35);if(s.sun>.03)lift(x,n.x,n.y-30,42,L.win,s.sun*.7);
     if(dark>.02){lift(x,n.x,n.y-22,110,'#FFD9A0',dark*.95);lift(x,n.x,n.y-22,60,'#FFE7BE',dark*.8)}}
   const f=S.q[0];if(f&&f.x!=null)lift(x,f.x,f.y-6,30,'#FFF0DA',.2+night*.4)}
-function multiply(x,S,P){if(cur!==S||!map)build(S,P,last);const g=near.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='copy';g.drawImage(map,0,0);g.globalCompositeOperation='source-over';g.setTransform(Q,0,0,Q,-AREA.x*Q,-AREA.y*Q);people(g,S);
+function multiply(x,S,P){if(cur!==S||!map)build(S,P,last);const g=near.getContext('2d');shown(g,last,true);g.setTransform(Q,0,0,Q,-AREA.x*Q,-AREA.y*Q);people(g,S);
   x.globalCompositeOperation='multiply';x.imageSmoothingEnabled=true;x.drawImage(near,AREA.x,AREA.y,AREA.w,AREA.h);x.globalCompositeOperation='source-over'}
 
 const mote=()=>SN.spr('glow/mote',4,4,2,2,x=>{x.fillStyle=K.rad(x,0,0,2,[0,'#FFFDF0'],[.35,'rgba(255,248,220,.75)'],[1,'rgba(255,246,214,0)']);x.fillRect(-2,-2,4,4)},4);
@@ -177,6 +180,6 @@ const h2=v=>(v<16?'0':'')+v.toString(16),chan=(c,i)=>parseInt(c.slice(i,i+2),16)
 const un=(c,m)=>'#'+[1,3,5].map(i=>h2(Math.min(255,Math.round(chan(c,i)*255/Math.max(1,chan(m,i)))))).join('');
 SN.light={at,build,floor,on,multiply,glow,un,level:i=>lv[i]||0,
   /* leaving a place */
-  drop(){cur=null;for(const s of shafts)s.c.width=s.f.width=0;shafts=[];if(map)map.width=near.width=0;map=near=null},
-  bytes(){let b=map?map.width*map.height*4:0;for(const s of shafts)b+=(s.c.width*s.c.height+s.f.width*s.f.height)*4;if(near)b+=near.width*near.height*4;return b}};
+  drop(){cur=null;for(const s of shafts)s.c.width=s.f.width=0;shafts=[];if(map)map.width=old.width=near.width=0;map=old=near=null},
+  bytes(){let b=map?map.width*map.height*4:0;for(const s of shafts)b+=(s.c.width*s.c.height+s.f.width*s.f.height)*4;if(near)b+=near.width*near.height*8;return b}};
 })(globalThis.SN=globalThis.SN||{});

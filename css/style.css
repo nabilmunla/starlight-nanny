@@ -3,7 +3,7 @@
    here are only places, sizes, letters and movement. Nothing is smaller than 14 px, nothing that is
    tapped smaller than 48 (44 in the bars). --st, --sb, --sl, --sr: the safe areas, may be set by a test. */
 :root{color-scheme:light;
-  --ink:#4A1F3D;--ink2:#7A5068;--paper:#FBF0DC;--cream:#FFF6E6;--pink:#F45F8A;--rose:#C2305F;--sun:#FFC936;--sea:#2FA9AE;--leaf:#5AA85C;--wood:#C98350;
+  --ink:#4A1F3D;--ink2:#7A5068;--pink:#F45F8A;--rose:#C2305F;--sun:#FFC936;--sea:#2FA9AE;
   --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);
   --head:Lobster,"Snell Roundhand","Brush Script MT",cursive;--hand:Caveat,"Bradley Hand","Segoe Print","Comic Relief",cursive;--text:Rubik,"Trebuchet MS","Segoe UI",sans-serif;
   --spring:cubic-bezier(.3,1.5,.5,1)}
@@ -68,6 +68,8 @@ button:focus{outline:0}button:focus-visible,input:focus-visible{outline:3px soli
 .logo{position:relative;margin-top:max(1.5vh,4px);text-align:center;font:400 clamp(44px,14.6vmin,68px)/.94 var(--head);color:#FFF3D2;letter-spacing:.2px;-webkit-text-stroke:0;pointer-events:none;
   text-shadow:0 2px 0 #E9A24A,0 4px 0 #A8455F,0 5px 0 #4A1F3D,2px 5px 0 #4A1F3D,-2px 5px 0 #4A1F3D,0 10px 22px rgba(30,8,40,.55)}
 .logo span{display:block}.logo span+span{margin-left:.5em}
+/* the name while the game is still on its way */
+#name{position:absolute;left:0;right:0;top:38%;margin:0}#name small{display:block;margin-top:14px;font-size:.5em;opacity:.8}
 .logo.v{animation:rise .8s .05s cubic-bezier(.2,.9,.3,1) both}
 .title .foot{width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px;align-items:center}
 .title .btn.sun{width:78%;min-height:64px;font-size:24px;animation:rise .7s .15s cubic-bezier(.2,.9,.3,1) both}

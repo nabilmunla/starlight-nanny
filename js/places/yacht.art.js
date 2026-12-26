@@ -387,7 +387,7 @@ function sky(x,S,L,clock=0){const rain=Math.round((S.rain||0)*5)/5,sea=atSea(S),
   if(!skyC){skyC=cv(A0.w*SQ,A0.h*SQ);skyKey='';let X=0,H=0;cells=P.windows.map(w=>{const c={w,X};X+=Math.ceil((w.w+2)*2.6)+2;H=Math.max(H,w.h+2);return c});winC=cv(X,H*2.6)}
   if(k!==skyKey){skyKey=k;paintSky(L,rain,sea);const g=winC.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,winC.width,winC.height);for(const c of cells){g.setTransform(2.6,0,0,2.6,c.X-(c.w.x-1)*2.6,-(c.w.y-1)*2.6);view(g,c.w,L,rain,sea)}}
   /* before a swell it is the horizon that leans */
-  const h=S.m&&S.m.swell&&!S.calm?S.m.swell.horizon||0:0;if(h){x.save();x.translate(200,200);x.rotate(-h*.022);x.scale(1.05,1.05);x.translate(-200,-200)}
+  const h=S.m&&S.m.swell&&!SN.calm?S.m.swell.horizon||0:0;if(h){x.save();x.translate(200,200);x.rotate(-h*.022);x.scale(1.05,1.05);x.translate(-200,-200)}
   if(h)x.drawImage(skyC,A0.x,A0.y,A0.w,A0.h);else{const o=wide(x,k)?4:0;for(let i=o;i<VIS.length-o;i+=4){const X=VIS[i],Y=VIS[i+1],W=VIS[i+2],H=VIS[i+3];x.drawImage(skyC,(X-A0.x)*SQ,(Y-A0.y)*SQ,W*SQ,H*SQ,X,Y,W,H)}}
   const cl=s1('cloud',70,34,34,18,g=>cloud(g,0,0,1.2,'#FFFFFF','#EEF3F8'),1.5);x.globalAlpha=(.85-.6*L.lamp)*(1-rain*.5);for(let i=0;i<4;i++)SN.put(x,cl,((clock*(1.3+i*.3)+i*151+40)%560)-80,-84+i*34,{sx:.6+i%3*.24,sy:.55+i%3*.2});
   const gl=glint(),ga=(.75-.35*L.lamp)*(1-rain*.4);x.globalAlpha=ga;for(let j=0;j<5;j++)SN.put(x,gl,-56+j*108+sin(clock*.35+j)*7,HZ+3,{sx:.75,sy:.5,a:.6+.4*sin(clock*.8+j*1.7)});for(let i=0;i<2;i++)for(let j=0;j<3;j++)SN.put(x,gl,(i?366:-54)+sin(clock*.3+j*2+i)*6,150+j*56,{sx:.55,sy:.8+j*.3,a:.6+.4*sin(clock*.7+j*2+i)});x.globalAlpha=1;

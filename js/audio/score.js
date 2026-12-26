@@ -456,7 +456,7 @@ class Player{
     if(!T[name]){if(c)this.leave(c,t,fade);this.cur=null;this.name='none';return true}
     if(name==='night'&&c&&c.T.place&&!c.wait){c.wait={name:'bridge',tr:c.T.tr};this.name='night';this.tr=c.T.tr;return true}
     if(c)this.leave(c,t,fade);this.start(name,c?t+Math.min(.25,fade*.3):t,c&&fade>.2?Math.min(.5,fade*.5):0,o);return true}
-  leave(c,t,fade){const dk=c.dk;for(const g of[dk.g.gain,dk.f.gain]){g.cancelScheduledValues(t);if(g.cancelAndHoldAtTime&&0)g.cancelAndHoldAtTime(t);g.setTargetAtTime(0,t,Math.max(.03,fade/3.2))}
+  leave(c,t,fade){const dk=c.dk;for(const g of[dk.g.gain,dk.f.gain]){g.cancelScheduledValues(t);g.setTargetAtTime(0,t,Math.max(.03,fade/3.2))}
     dk.off=t+fade*1.6+.2;for(const v of this.E.voices)if(v.dk===dk){if(v.t>t+fade*1.4){try{v.s.stop(t)}catch(e){}v.end=t}else v.keep=0}this.old.push(dk)}
   /* what the game feels like right now, in the words of the arrangement */
   feel(d){const m=this.mood,c=m.cosy;let co=c==null?.7:typeof c==='object'?(c.need?c.have/c.need:0):c;
@@ -488,5 +488,5 @@ class Player{
   /* the chord that sounds at time t, as pitch classes in sounding key */
   chordAt(t){const c=this.cur;if(!c)return null;let r=null;for(const[a,ch,spb]of c.talk)if(a<=t+.01){for(const x of ch)if(a+x.b*spb<=t+.01)r=x.c}return r?r.pcs.map(p=>(p+c.tr+120)%12):null}
 }
-SN.score={T,M,MIX,MOOD,Player,midi,line,voicing,chord,names:Object.keys(T).filter(k=>k!=='bridge')};
+SN.score={T,M,Player,midi,line,names:Object.keys(T).filter(k=>k!=='bridge')};
 })(globalThis.SN=globalThis.SN||{});

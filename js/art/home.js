@@ -284,7 +284,7 @@ function travel(x,S,clock){const H=S.home,P=S.P;if(!H||!P)return;let any=0;for(c
   if(H.garland&&s.garland)SN.put(x,cord(s.garland[2]||120),s.garland[0],s.garland[1]);
   for(const n of['cuckoo','geran','lamp','radio','mug','catbed'])if(H[n]&&s[n]){O.sx=O.sy=1;O.a=1;O.rot=n==='geran'?sin(clock*.9)*.015:0;const p=fit(P,n);O.sx=O.sy=p[2];SN.put(x,small(n),p[0],p[1],O)}O.rot=0;
   if(H.cuckoo&&s.cuckoo){const[X,Y]=s.cuckoo,k=Z.cuckoo;O.sx=O.sy=k;O.rot=sin(clock*3)*.16;SN.put(x,pend(),X,Y+12.6*k,O);const h=S.clockHour!=null?S.clockHour:S.m&&S.m.midnight?24-S.m.midnight.min/60:8+S.tod*16;O.sy=k*.68;O.rot=h/12*TAU;SN.put(x,handS(),X,Y+1.4*k,O);O.sy=k;O.rot=(h%1)*TAU;SN.put(x,handS(),X,Y+1.4*k,O);
-    /* it calls when something is about to begin (the sim says so through a bark or an event; see below) */
+    /* it calls five seconds before something begins: event 'soon' of the engine */
     const u=clock-called;if(u>=0&&u<2.4){O.rot=0;O.sx=O.sy=k*1.2;SN.put(x,birdS(),X+(Math.min(1,u*5)*2+sin(u*9))*k,Y-13*k,O)}O.rot=0;O.sx=O.sy=1}
   if(H.mug&&s.mug)steam(x,s.mug[0],s.mug[1]-9.6,clock,2,.55);
   if(H.radio&&s.radio&&!SN.render.low)for(let i=0;i<2;i++){const u=fr(clock*.17+i*.5);O.sx=O.sy=.42;O.a=sin(u*3.14)*.8;O.rot=sin(clock+i)*.2;SN.put(x,s1('note',14,16,6,13,g=>{el(g,-2,0,3,2.2,'#7B4FA8','#3E2458',.7);path(g,'M.8 -.4V-10.4Q5 -9.6 5 -5.6',null,'#3E2458',1.5)}),s.radio[0]+4+u*6+sin(clock*1.4+i*3)*2,s.radio[1]-13-u*9,O)}O.a=1;O.rot=0;O.sx=O.sy=1}
@@ -296,7 +296,7 @@ function shine(x,S,P,clock){const H=S.home,s=P.slots;if(!H||!s)return;const L=SN
   if(H.garland&&s.garland){const l=string(s.garland[2]||120);for(let i=0;i<l.length;i++){x.globalAlpha=out*(.4+.6*L.lamp)*(.6+.4*sin(clock*1.7+i*2.1));SN.put(x,K.glow(6.4,LC[i%5]),s.garland[0]+l[i][0],s.garland[1]+l[i][1]+1.9)}}
   x.globalAlpha=1;x.globalCompositeOperation='source-over'}
 if(SN.light&&SN.light.glow){const g=SN.light.glow;SN.light.glow=(x,S,P,clock=0)=>{g(x,S,P,clock);last=clock;shine(x,S,P,clock)}}
-let last=0;for(const e of['dark','rain','inspect','onair','whistle','swell'])SN.on(e,()=>{called=last});
+let last=0;SN.on('soon',()=>{called=last});
 
 SN.home={room,live,travel,shine,things:T,seasonOf:season,front,
   spot:{map:[277,172,30,36],album:[153,262,18,20],shop:[222,250,52,60],bed:[10,232,150,90],case:[270,284,52,46],window:[152,76,96,96]}};

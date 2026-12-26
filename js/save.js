@@ -66,11 +66,15 @@ function fromV1(o){const d=fresh();if(!isObj(o))return d;
   return d}
 
 /* ---------- storage ---------- */
-let box=null, kept=null;                                             // kept: in case the disk takes nothing
+let box=null, kept=null, last=null, news=false;                      // kept: in case the disk takes nothing
 const get=k=>{try{const s=box.getItem(k);return typeof s==='string'?s:null}catch(e){return null}};
 const put=(k,s)=>{try{box.setItem(k,s);return true}catch(e){return false}};
 const parse=s=>{if(!s)return null;try{const o=JSON.parse(s);return isObj(o)?o:null}catch(e){return null}};
 const good=s=>{const o=parse(s);return o&&typeof o.v==='number'&&o.v>=2?o:null};
+
+/* Two tabs, one save. last: the text this page last read or wrote. Another good text on the disk is newer than ours: another tab has
+   played on, and its game takes the place of the one in here. news: that has happened and sync() has not said so yet */
+function take(){const s=box&&get(MAIN),o=s!==last&&good(s);if(!o)return false;last=s;save.d=check(o);return news=true}
 
 /* ---------- the save as a code ----------
    About 60 characters for a finished game: letters and digits only (no 0, O, l, I), because messengers eat other signs and
@@ -98,7 +102,7 @@ function coder(src){const seen=new Map(),out=[];let low=0,r=B32,c=0,at=0;const n
   const fixed=(n,v)=>{let q=0;for(let j=n-1;j>=0;j--)q=q*2+bit(null,src?0:Math.floor(v/2**j)%2);return q};
   /* words: the usual letters are short */
   const text=v=>{const l=src?[]:Array.from(v),n=int('len',l.length),k=bit('abc',!src&&l.filter(q=>/[a-z]/i.test(q)).length>l.filter(q=>/[а-яё]/i.test(q)).length),A=ABC[k];let gap=1,s='';if(n>400)throw 0;
-    for(let i=0;i<n;i++){let q=l[i],w=0,g=4,low1='',up=0;if(!src){low1=q.toLowerCase();w=A.indexOf(low1);up=q!==low1;g=w<0||(up&&low1.toUpperCase()!==q)?4:w<8?0:w<16?1:w<32?2:3}
+    for(let i=0;i<n;i++){let q=l[i],w=0,g=4,up=0;if(!src){const low1=q.toLowerCase();w=A.indexOf(low1);up=q!==low1;g=w<0||(up&&low1.toUpperCase()!==q)?4:w<8?0:w<16?1:w<32?2:3}
       let j=0;while(j<4&&bit('g'+j+k,j<g))j++;if(j===4)q=String.fromCodePoint(Math.min(0x10ffff,fixed(21,src?0:q.codePointAt(0))));
       else{const base=[0,8,16,32][j];w=base+fixed([3,3,4,6][j],w-base);q=A[w];if(q==null)throw 0;if(q!==q.toUpperCase()&&bit('up'+gap,up))q=q.toUpperCase()}
       gap=q===' '?1:0;s+=q}return s};
@@ -141,17 +145,20 @@ const save=SN.save={
   load(storage){
     box=storage||null;
     if(!box)try{box=globalThis.localStorage||null}catch(e){box=null}
-    if(!box)box={getItem:()=>null,setItem(){}};kept=null;
+    if(!box)box={getItem:()=>null,setItem(){}};kept=null;news=false;last=get(MAIN);
     let o;
-    if(o=good(get(MAIN))){save.from='main';save.d=check(o)}
+    if(o=good(last)){save.from='main';save.d=check(o)}
     else if(o=good(get(COPY))){save.from='copy';save.d=check(o)}
     else if(o=parse(get(OLD))){save.from='v1';save.d=fromV1(o)}
     else{save.from='new';save.d=fresh()}
     return save.d},
-  /* true if it is on the disk. The last good text moves to the copy first */
-  write(){if(!box)return false;
-    const was=get(MAIN);if(good(was))put(COPY,was);
-    return put(MAIN,JSON.stringify(check(save.d)))},
+  /* has another tab played on? Then its game is save.d now. Whoever holds the old object has to ask for the new one */
+  sync(){take();const n=news;news=false;return n},
+  /* true if it is on the disk. The last good text moves to the copy first. A newer game of another tab is taken, never written over:
+     so whoever has something to add calls sync() first, and adds it to what is then save.d */
+  write(){if(!box||take())return false;
+    const was=get(MAIN),s=JSON.stringify(check(save.d));if(good(was))put(COPY,was);
+    if(!put(MAIN,s))return false;last=s;return true},
   /* ---------- to another phone and back ---------- */
   code(d=save.d){try{return pack(d)}catch(e){return''}},
   /* whatever was pasted -> {d} a clean save, or {why:'empty'|'bad'|'new'}. Words around the code and line breaks in it do no harm */
@@ -160,10 +167,10 @@ const save=SN.save={
     return{why:'bad'}},
   begun:(d=save.d)=>!!(d.done||d.coins||Object.keys(d.days).length),
   /* the game of a code takes the place of this one, which is put aside. What this phone was told stays told */
-  bring(d){if(save.begun()){kept=JSON.stringify(check(save.d));put(KEPT,kept)}
+  bring(d){take();news=false;if(save.begun()){kept=JSON.stringify(check(save.d));put(KEPT,kept)}
     const mine=save.d.seen;d=check(d);for(const k in mine)if(/^x-/.test(k))d.seen[k]=mine[k];if(!d.lang)d.lang=save.d.lang;save.d=d;return save.write()},
   kept:()=>good(get(KEPT)||kept),
   /* once: the game that was put aside comes back */
-  undo(){const o=save.kept();if(!o)return false;save.d=check(o);kept=null;put(KEPT,'');save.write();return true}
+  undo(){const o=save.kept();if(!o)return false;take();news=false;save.d=check(o);kept=null;put(KEPT,'');save.write();return true}
 };
 })(globalThis.SN=globalThis.SN||{});
