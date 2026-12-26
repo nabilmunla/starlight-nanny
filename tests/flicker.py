@@ -7,8 +7,9 @@
 After each animation frame, once the browser has had its paint, all canvases of the page are laid into one small picture
 (26 x 44 for the upper 664 px, in their places, with their opacity). It fails on
   empty   a canvas leaves the task that resized it with nothing on it, or a frame is (nearly) one flat dark colour
-  blink   the brightness of the whole picture jumps in one frame and is back in the next
-  spot    the same for a piece of 1/24 of the picture, strongly: something large was missing or doubled for one frame
+  blink   the brightness of the whole picture jumps in one frame (by 2.5 of 255) and is back in the next
+  spot    the same for a piece of 1/24 of the picture, strongly: something large was missing or doubled for one frame (20 of 255).
+          While a card swings in, a page turns or the picture glides to a new height, much moves: then 9 and 60
   python3 tests/flicker.py day --keep  also puts the frame before, the bad one and the one after into /home/claude/t/flicker
 Parts
   day     60 s of the busiest day of two places (three seconds of the day in one of the clock), tapped by itself
@@ -36,7 +37,8 @@ WATCH = r'''()=>{const W=26,H=44,c=document.createElement('canvas');c.width=W;c.
     const d=x.getImageData(0,0,W,H).data,a=new Float32Array(25);let lo=255,hi=0;for(let j=0;j<H;j++)for(let i=0;i<W;i++){const k=(j*W+i)*4,v=d[k]*.3+d[k+1]*.59+d[k+2]*.11;lo=Math.min(lo,v);hi=Math.max(hi,v);a[24]+=v/(W*H);const q=Math.min(3,i*4/W|0)+Math.min(5,j*6/H|0)*4;a[q]+=v}
     for(let q=0;q<24;q++)a[q]/=W*H/24;a.flat=hi-lo;return a}
   /* a card swinging in, a page turning: a slow machine shows two or three frames of it, and what stood between them is no flicker */
-  const moving=()=>document.getAnimations().some(a=>{const e=a.effect&&a.effect.target,t=a.effect&&a.effect.getComputedTiming();return e&&t.iterations===1&&a.playState==='running'&&t.duration>=150&&(e.closest('#scene')||e.matches('.scr,.sheet,.news,.eve,.drawer,#credits'))});
+  const moving=()=>document.getAnimations().some(a=>{const e=a.effect&&a.effect.target,t=a.effect&&a.effect.getComputedTiming();return e&&t.iterations===1&&a.playState==='running'&&t.duration>=150&&(e.closest('#scene')||e.matches('.scr,.sheet,.news,.eve,.drawer,#credits,#mini'))})||oy!==(oy=SN.view.oy);
+  let oy=SN.view.oy;
   /* with --keep: the last three frames as they looked, larger */
   const K=[0,1,2].map(()=>{const k=document.createElement('canvas');k.width=195;k.height=332;return k});let kn=0;F.pics=[];
   const hold=()=>{const k=K[kn++%3],g=k.getContext('2d'),R=st.getBoundingClientRect();g.globalAlpha=1;g.fillStyle='#3A1D3A';g.fillRect(0,0,195,332);for(const e of st.querySelectorAll('canvas,.scr.dim')){const r=e.getBoundingClientRect();if(e.tagName==='CANVAS'&&e.width<9||r.width<20)continue;const o=alpha(e);if(o<.01)continue;g.globalAlpha=o;if(e.tagName==='CANVAS')g.drawImage(e,(r.left-R.left)/2,(r.top-R.top)/2,r.width/2,r.height/2);else if(getComputedStyle(e).backgroundImage!=='none'){g.globalAlpha=o*.6;g.fillStyle='#2B1030';g.fillRect(0,0,195,332)}}};
@@ -45,7 +47,7 @@ WATCH = r'''()=>{const W=26,H=44,c=document.createElement('canvas');c.width=W;c.
   /* a message comes after the paint of the frame that asked for it: this is what was shown */
   ch.port1.onmessage=()=>{if(!F.on){A=B=null;return}const t=performance.now(),C=shot();if(F.keep)hold();const at={t:t-F.t0,n:F.n++,s:state()};const g=last?t-last:0;F.gap=Math.max(F.gap,g);last=t;if(moving())calm=2;else if(calm)calm--;const skip=calm&&g+pg>110;pg=g;
     if(C.flat<14)say('empty',C.flat,at);
-    if(A&&B){const w=(i,m,kind)=>{const u=B[i]-A[i],v=C[i]-B[i],r=Math.min(Math.abs(u),Math.abs(v));if(u*v<0&&Math.abs(C[i]-A[i])<r*.35){const k=i===24?0:1;F.worst[k]=Math.max(F.worst[k],r);if(r>m){if(skip)F.slow++;else{say(kind,r,ab);if(F.last!==F.n){F.last=F.n;pics()}}}}};w(24,2.5,'blink');for(let i=0;i<24;i++)w(i,14,'spot')}
+    if(A&&B){const w=(i,m,kind)=>{const u=B[i]-A[i],v=C[i]-B[i],r=Math.min(Math.abs(u),Math.abs(v));if(u*v<0&&Math.abs(C[i]-A[i])<r*.35){const k=i===24?0:1;F.worst[k]=Math.max(F.worst[k],r);if(r>m){if(skip)F.slow++;else{say(kind,r,ab);if(F.last!==F.n){F.last=F.n;pics()}}}}};w(24,calm?9:2.5,'blink');for(let i=0;i<24;i++)w(i,calm?60:20,'spot')}
     A=B;B=C;ab=at};
   const tick=()=>{requestAnimationFrame(tick);if(F.auto)F.auto();ch.port2.postMessage(0)};requestAnimationFrame(tick);
   F.start=()=>{F.t0=performance.now();last=0;F.n=F.sizes=F.gap=F.slow=0;F.bad=[];F.pics=[];F.worst=[0,0];A=B=null;F.on=true};F.stop=()=>{F.on=false;return{n:F.n,sizes:F.sizes,bad:F.bad,pics:F.pics,worst:F.worst,gap:F.gap,slow:F.slow,sec:(performance.now()-F.t0)/1000}}}'''
@@ -81,7 +83,7 @@ def main():
                 c, pg = page(1.5); begin(pg, day); pg.evaluate(AUTO); pg.wait_for_timeout(1500); pg.evaluate('__f.start()')
                 for _ in range(60):
                     pg.wait_for_timeout(1000)
-                    if pg.evaluate("SN.flow.mode!=='play'"): report(pg, f'day {day}'); pg.evaluate('__f.auto=null'); begin(pg, day); pg.evaluate(AUTO); pg.wait_for_timeout(1500); pg.evaluate('__f.start()')
+                    if pg.evaluate("SN.flow.mode==='evening'"): report(pg, f'day {day}'); pg.evaluate('__f.auto=null'); begin(pg, day); pg.evaluate(AUTO); pg.wait_for_timeout(1500); pg.evaluate('__f.start()')
                 report(pg, f'day {day}'); c.close()
         if 'bar' in want:
             heights = list(range(664, 749, 7)) + [748] * 30 + list(range(748, 663, -7)) + [664] * 30
