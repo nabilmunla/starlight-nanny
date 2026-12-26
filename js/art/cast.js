@@ -719,7 +719,7 @@ function face1(x,X,Y){x.save();x.translate(X,Y);x.scale(.78,.78);RIG.violetta.hb
 const DALIAS={filmlight:'light',spotlight:'light',lifebuoy:'buoy',ring:'buoy',hat:'hatstand',hatStand:'hatstand',floorlamp:'lamp',statue:'figurehead'};
 /* o: eyes 0..1 (left out: they blink out every 4 s), anim 'idle' | 'walk' | 'run' (fleeing) | 'sneeze', p, ph, dir */
 function disguise(x,k,X,Y,o){o=o||{};k=DALIAS[k]||k;const D=DIS[k]||DIS.palm,t=o.t!=null?o.t:o.clock!=null?o.clock:now(),R=RIG.violetta,z=o.k||1,dir=o.dir<0?-1:1;
-  const M=x.getTransform(),tier=tierOf(hypot(M.a,M.b)*z),go=o.anim==='run'||o.anim==='walk',sn=o.anim==='sneeze',p=o.p||0;rest(P,R);let sq=1+.006*sin(t*2),ro=.018*sin(t*1.7),y=0,dx=0,e='sly';
+  const tier=tierOf(resOf(x,o)*z),go=o.anim==='run'||o.anim==='walk',sn=o.anim==='sneeze',p=o.p||0;rest(P,R);let sq=1+.006*sin(t*2),ro=.018*sin(t*1.7),y=0,dx=0,e='sly';
   if(go){gait(P,R,o.ph||0,{m:1.2,lift:5});y=P.py*1.6-1;ro=.13+.05*sin((o.ph||0)*1.2)}
   if(sn){const u=p<.6?sm(p/.6):0;sq=p<.6?1+.09*u:.86+.14*sm((p-.6)/.4);ro=p<.6?-.09*u:.12*(1-(p-.6)/.4);e=p<.6?'closed':'cry'}
   let v=o.eyes;if(v==null){const c=(t+.8)%4;v=go||sn?1:c<1.1?sm(c*6)*sm((1.1-c)*6):0}if(go)e='wide';
@@ -735,6 +735,8 @@ function disguise(x,k,X,Y,o){o=o||{};k=DALIAS[k]||k;const D=DIS[k]||DIS.palm,t=o
 const now=()=>SN.cast.clock==null?performance.now()/1000:SN.cast.clock;
 const TIERS=[1.4,2,2.75,3.6,4.8,6.4,8.6,11];
 const tierOf=q=>{for(const t of TIERS)if(t>=q*.94)return t;return 11};
+/* pixels per unit: the renderer knows them (o.res), everybody else asks the canvas, which makes an object each time */
+const resOf=(x,o)=>{if(o.res)return o.res;const M=x.getTransform();return hypot(M.a,M.b)};
 /* handles are kept here; SN.spr owns the pictures and repaints one that was thrown out */
 const bank={};
 function part(id,tier,key,w,h,ax,ay,fn){const a=bank[id]||(bank[id]={}),b=a[tier]||(a[tier]=Object.create(null));if(b[key])return b[key];
@@ -751,6 +753,8 @@ const memo=new Map(),P={from:null};
 /* smooth change from one anim to the next, and the paper turning round when the direction changes */
 function blend(id,anim,X,Y,dir,ph,t){let m=memo.get(id);
   if(!m){m={anim,X,Y,t:-9,dir,ds:dir,ph,at:-9,v:new Float64Array(NN),f:new Float64Array(NN),moved:-9,hx:1,hy:0,said:0};memo.set(id,m)}
+  if(t===m.t&&X===m.X&&Y===m.Y&&anim===m.anim&&ph===m.ph&&dir===m.dir)return m;   // the same picture once more, for its silhouette
+  m.dir=dir;
   const dt=t-m.t,near=abs(X-m.X)+abs(Y-m.Y)<26;m.snap=!(dt>0&&dt<.3&&near);
   if(m.snap){m.at=-9;m.ds=dir;m.anim=anim;m.moved=ph!==m.ph?t:-9;if(!(dt===0&&near)){m.hx=1;m.hy=0}}
   else{if(anim!==m.anim){m.anim=anim;m.at=t;m.f.set(m.v)}
@@ -788,7 +792,7 @@ const ONCE={faint:2.4,salute:.8,bow:1.6};
 
 function draw(x,who,X,Y,o){o=o||{};let R=RIG[who]||RIG.guest1||RIG.dasha;const id=who,of=o.outfit||NONE,k=(o.k||1)*(R.k||1),t=o.t!=null?o.t:o.clock!=null?o.clock:now(),dir=o.dir<0?-1:1,ph=o.ph||0;
   if(who==='violetta'&&(o.disguise||of.disguise))return disguise(x,o.disguise||of.disguise,X,Y,o);
-  const M=x.getTransform(),tier=tierOf(hypot(M.a,M.b)*k);
+  const tier=tierOf(resOf(x,o)*k);
   let anim=o.anim||'idle';if(!ANIM[anim]||R.crawl&&NOTBABY[anim])anim='idle';
   const m=blend(o.id||who,anim==='idle'&&R.mood&&R.mood[o.face]?'idle '+R.mood[o.face]:anim,X,Y,dir,ph,t),tt=t+R.off;
   /* ----- the pose ----- */
@@ -881,6 +885,7 @@ for(const w in RIG){const R=RIG[w];R.u=R.u||(R.arm[0]+R.arm[1])/13.8;R.lu=R.lu||
      hold   what is carried (drawn by SN.items.held);  tool  one of SN.cast.tools
      sit:true  sits while doing anything;  drink:true  with anim 'tea': nobody interrupts;  steam:true
      lean   -1..1 when the ship heels;  shadow:false;  id  needed only when one `who` is on stage twice
+     res    pixels per unit of the canvas, when the caller knows them
      outfit kerchief (dots daisies stripes cherries stars sky gold), hat (SN.cast.hats), moustache 1..5, coat (Dasha: true or
             a colour; Gloria: 'evening'), scarf (Gloria), shoes:0 (Rex in socks), wet (Tim), disguise (Violetta)
    anim 'inbed': only the head on a pillow; X,Y is the edge of the blanket. 'sleep' lies on the floor, 'doze' sits.
@@ -892,7 +897,7 @@ SN.cast={rig:RIG,anims:Object.keys(ANIM),faces:Object.keys(FACE),kerchiefs:Objec
     draw(x,who,cv.width/2,h*(.5+(1-tall)*.55)-(R.neck+R.hc-1)*(R.k||1)*k,{anim:'idle',shadow:false,t:1,...o,k})},
   disguise, disguises:Object.keys(DIS),
   /* for animals.js */
-  brush:{S,L,F,skin,hair,bead,star,heart,puffs,flower,hand,part,put,tool,tierOf,shadow,eye,HAT,TACHE,TOOL,PROP,now,sm,INK,LW},
+  brush:{S,L,F,skin,hair,bead,star,heart,puffs,flower,hand,part,put,tool,tierOf,resOf,shadow,eye,HAT,TACHE,TOOL,PROP,now,sm,INK,LW},
   /* paint ahead of time (behind a day card): warm(['dasha','max'], scale) */
   warm(list,q){const c=document.createElement('canvas'),x=c.getContext('2d');q=q||SN.view&&SN.view.q||2;x.scale(q,q);for(const w of list)if(RIG[w])for(const a of['walk','idle','carry'])for(const f of['smile','joy'])draw(x,w,0,0,{anim:a,face:f,t:1,id:'warm'});memo.delete('warm')},
   /* the numbers behind a pose, for tests and for hanging things on people */

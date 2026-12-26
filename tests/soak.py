@@ -164,7 +164,8 @@ def days(g, only=None):
             if not now or now['n'] != was['n'] + 1: bad(f'{tag}: days[{sid}] = {now}, was {was}')
             if half and not post['half'].get(sid): bad(f'{tag}: half day not marked')
             if not half and post['done'] != max(pre['done'], int(sid[1:])): bad(f'{tag}: done = {post["done"]}')
-        if pg.evaluate("JSON.stringify(SN.save.check(SN.save.d))") != pg.evaluate("JSON.stringify(SN.save.d)"): bad(f'{tag}: the live save does not survive its own check')
+        lost = pg.evaluate("(()=>{const a=SN.save.d,z=SN.save.check(a),s=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort()):v);return Object.keys(a).filter(k=>s(a[k])!==s(z[k]))})()")
+        if lost: bad(f'{tag}: lost when written: {lost}')
         if not wait(pg, "SN.screens.open==='evening'", tag): continue
         errors(pg, tag); pg.evaluate('SN.errors.length=0')
         if n % 10 == 9: print(f'  {n+1}/{len(runs)} days, {time.time()-t0:.0f} s', flush=True)

@@ -5,7 +5,7 @@
      anim: idle walk run sit sleep push ride jump shake eat fly talk freeze wag (hens: eat = peck; robot: idle walk angry sleep)
      wear: {moustache:1..5, hat:'santa'.., sock:1, scarf:colour, bow:colour} */
 (function(SN){'use strict';
-const K=SN.kit,B=SN.cast.brush,{S,L,F,skin,hair,bead,star,heart,puffs,flower,part,put,tierOf,shadow,HAT,TACHE,sm,INK,LW}=B,{path,soft,lin,rad,el,rr}=K,{dk,lt,mix,alpha}=SN;
+const K=SN.kit,B=SN.cast.brush,{S,L,F,skin,hair,bead,star,heart,puffs,flower,part,put,tierOf,resOf,shadow,HAT,TACHE,sm,INK,LW}=B,{path,soft,lin,rad,el,rr}=K,{dk,lt,mix,alpha}=SN;
 const {sin,cos,abs,PI,min,max,hypot}=Math,TAU=PI*2,NONE={};
 const now=B.now,off=w=>(SN.hash(w)%1000)/260;
 
@@ -73,7 +73,7 @@ const Q={
 };
 for(let i=1;i<5;i++)Object.assign(Q['kitten'+i],{H:18,k:.52,w:.9,big:1.28,face:'round'});
 const P={};
-function quad(x,who,X,Y,o){const R=Q[who],t=o.t!=null?o.t:o.clock!=null?o.clock:now(),tt=t+off(who),k=(o.k||1)*(R.k||1),dir=o.dir<0?-1:1,wear=o.wear||NONE,M=x.getTransform(),q=tierOf(hypot(M.a,M.b)*k),ph=(o.ph||0)/(R.k||1),an=o.anim||'idle',g=(key,w,h,ax,ay,f)=>part(who,q,key,w,h,ax,ay,f);
+function quad(x,who,X,Y,o){const R=Q[who],t=o.t!=null?o.t:o.clock!=null?o.clock:now(),tt=t+off(who),k=(o.k||1)*(R.k||1),dir=o.dir<0?-1:1,wear=o.wear||NONE,q=tierOf(resOf(x,o)*k),ph=(o.ph||0)/(R.k||1),an=o.anim||'idle',g=(key,w,h,ax,ay,f)=>part(who,q,key,w,h,ax,ay,f);
   const c=ph*1.15,moving=an==='walk'||an==='run',s=sin(c),kit=!!R.big;
   let mode='stand',by=0,rot=0,hx=0,hy=0,hr=0,eyes=o.face==='shut'?'shut':'open',mo='shut',tail=.12*sin(tt*1.6),up=0,sy=1+.012*sin(tt*2.3),bx=0,jump=0;const lg=[0,0,0,0],ly=[0,0,0,0];
   if(an==='walk'||an==='run'){const run=an==='run',len=44/1.15*(run?.3:.42)*1,d=run?.3:.42,O=run?[0,.12,.5,.62]:[0,.5,.75,.25];for(let i=0;i<4;i++){const u=((c/TAU+O[i])%1+1)%1;if(u<d)lg[i]=len*(.5-u/d);else{const v=(u-d)/(1-d);lg[i]=len*(sm(v)-.5);ly[i]=-(run?4.4:3)*sin(v*PI)}}
@@ -151,7 +151,7 @@ const BIRD={
     jaw(x){S(x,'M0 0L6.4 .6Q5.6 2.4 0 2z',[0,0,6.4,2.4],'#D9942A',{lw:.85})},jx:5,jy:2.2,eye:[4.2,-1.4,0,1.35,1]}
 };
 const beye=(x,E,st)=>{const r=E[3]||1.25;if(st==='shut')L(x,`M${-r} 0Q0 ${r} ${r} 0`,INK,.9);else if(st==='wide'){el(x,0,0,r*1.35,r*1.35,'#fff',INK,.75);el(x,.1,.1,r*.45,r*.45,INK)}else{el(x,0,0,r,r*1.15,'#2b1026');el(x,-r*.3,-r*.4,r*.42,r*.36,'#fff');if(E[4])L(x,`M${-r*1.3} ${-r*1.4}L${r*1.4} ${-r*.8}`,INK,1.1)}if(E[2]&&st!=='wide')L(x,`M${r} ${-r*.4}l1.1 -.9M${r*.7} ${-r}l.8 -1.1`,INK,.55)};
-function bird(x,who,X,Y,o){const R=BIRD[who],t=o.t!=null?o.t:o.clock!=null?o.clock:now(),tt=t+off(who),k=(o.k||1)*(R.k||1),dir=o.dir<0?-1:1,M=x.getTransform(),q=tierOf(hypot(M.a,M.b)*k),ph=(o.ph||0)/(R.k||1),an=o.anim||'idle',g=(key,w,h,ax,ay,f)=>part(who,q,key,w,h,ax,ay,f),wear=o.wear||NONE;
+function bird(x,who,X,Y,o){const R=BIRD[who],t=o.t!=null?o.t:o.clock!=null?o.clock:now(),tt=t+off(who),k=(o.k||1)*(R.k||1),dir=o.dir<0?-1:1,q=tierOf(resOf(x,o)*k),ph=(o.ph||0)/(R.k||1),an=o.anim||'idle',g=(key,w,h,ax,ay,f)=>part(who,q,key,w,h,ax,ay,f),wear=o.wear||NONE;
   const c=ph*1.6,go=an==='walk'||an==='run',s=sin(c);let up=0,rot=0,hx=0,hy=0,hr=0,wing=0,wsy=1,eyes='open',open=0,sy=1+.014*sin(tt*2.6),sit=0;const f=[0,0],fy=[0,0];
   if(go){const d=.5,len=44/1.6*d;for(const i of[0,1]){const u=((c/TAU+i*.5)%1+1)%1;if(u<d)f[i]=len*(.5-u/d);else{const v=(u-d)/(1-d);f[i]=len*(sm(v)-.5);fy[i]=-2.6*sin(v*PI)}}up=-.8*abs(cos(c));const j=((c/PI)%1+1)%1;hx=2.6*(j<.3?j/.3:1-(j-.3)/.7)-1;if(R.sway)rot=.07*s;if(an==='run'){wing=.8+.6*sin(tt*30);rot+=.16;up-=1}}
   else if(an==='fly'||an==='jump'||an==='shake'){wing=an==='shake'?.5+.5*sin(tt*30):1.5+.9*sin(tt*16);up=an==='shake'?0:-6-2.4*sin(tt*16+1);rot=R.upright?-.1:-.12;if(an!=='shake'){f[0]=f[1]=-2;fy[0]=fy[1]=-3-6}if(an==='jump'){const u=o.p||(tt%1);up=-22*4*u*(1-u);fy[0]=fy[1]=up}open=1}
@@ -177,14 +177,14 @@ function bird(x,who,X,Y,o){const R=BIRD[who],t=o.t!=null?o.t:o.clock!=null?o.clo
 
 /* ================= fish ================= */
 const FISH={fish1:['#F07F5A','#FFF1DA',1],fish2:['#5C9BD8','#FFE27F',.85],fish3:['#F2C14E','#E4475D',.7],fish4:['#9A7BC4','#8ED0D6',1.1]};
-function fish(x,who,X,Y,o){const f=FISH[who]||FISH.fish1,t=(o.t!=null?o.t:o.clock!=null?o.clock:now())+off(who),k=(o.k||1)*f[2],dir=o.dir<0?-1:1,M=x.getTransform(),q=tierOf(hypot(M.a,M.b)*k),w=sin(t*(o.anim==='run'?16:6));
+function fish(x,who,X,Y,o){const f=FISH[who]||FISH.fish1,t=(o.t!=null?o.t:o.clock!=null?o.clock:now())+off(who),k=(o.k||1)*f[2],dir=o.dir<0?-1:1,q=tierOf(resOf(x,o)*k),w=sin(t*(o.anim==='run'?16:6));
   x.save();x.translate(X,Y+sin(t*1.7)*1.4);x.scale(k*dir,k);x.rotate(.05*w);
   put(x,part(who,q,'tail',16,18,13,9,z=>S(z,'M1 0C-3 -2 -7 -7 -10 -6.4C-8.4 -2 -8.4 2 -10 6.4C-7 7 -3 2 1 0z',[-10,-7,11,14],f[1],{lw:1})),-6.6,0,0,1-.35*abs(w),1);
   SN.put(x,part(who,q,'body',30,24,15,12,z=>{S(z,'M-3 -5Q1 -10.4 5 -5.4z',[-3,-9,8,4],f[1],{lw:.95});S(z,'M-8 0C-5 -6.4 3 -7.6 8 -4C10.6 -2 11 1.6 8.6 4C3 7.4 -5 6 -8 0z',[-8,-7,19,14],f[0],{tex(){for(const a of[-3,1.4])path(z,`M${a} -8Q${a+2.4} 0 ${a} 8`,null,f[1],1.8);for(let i=0;i<8;i++)path(z,`M${-5+(i%4)*2.4} ${-2+(i>>2)*3}q1 1.2 0 2.2`,null,'rgba(255,255,255,.35)',.5)}});el(z,6,-1.6,1.9,2.1,'#fff',INK,.7);el(z,6.4,-1.4,.95,1.2,'#2b1026');el(z,6.1,-1.9,.35,.4,'#fff');L(z,'M9.2 1.6Q8 2.6 7 2.2',INK,.8);el(z,4.4,2,1.2,.7,'rgba(255,98,112,.45)')}),0,0);
   put(x,part(who,q,'fin',12,12,8,3,z=>S(z,'M1 -1C-2 0 -5 2 -5.4 5C-2.4 5.6 1.4 3 2 0z',[-5.4,-1,7.4,6.4],f[1],{lw:.9})),1.4,2,.3*w,1,1);x.restore()}
 
 /* ================= the robot: Quiet, later Arkasha ================= */
-function robot(x,who,X,Y,o){const t=(o.t!=null?o.t:o.clock!=null?o.clock:now()),k=o.k||1,dir=o.dir<0?-1:1,M=x.getTransform(),q=tierOf(hypot(M.a,M.b)*k),an=o.anim||'idle',home=who==='arkasha',wear=o.wear||NONE,go=an==='walk'||an==='run'||an==='angry',mad=an==='angry'||o.face==='angry',
+function robot(x,who,X,Y,o){const t=(o.t!=null?o.t:o.clock!=null?o.clock:now()),k=o.k||1,dir=o.dir<0?-1:1,q=tierOf(resOf(x,o)*k),an=o.anim||'idle',home=who==='arkasha',wear=o.wear||NONE,go=an==='walk'||an==='run'||an==='angry',mad=an==='angry'||o.face==='angry',
     jig=go?.35*sin(t*(mad?46:24)):0,face=an==='sleep'||o.face==='sleep'?'sleep':an==='freeze'?'o':mad?'angry':o.face==='joy'||o.face==='love'?'joy':o.face==='o'?'o':(t%4.3)<.13?'blink':'smile';
   const g=(key,w,h,ax,ay,f)=>part('robot',q,key,w,h,ax,ay,f);
   if(o.shadow!==false)SN.put(x,shadow(),X,Y+.4,{sx:k*.98,sy:k*.8});x.save();x.translate(X+(go?jig*.5:0),Y+(go?abs(jig)*-.5:0));x.scale(k*dir,k);

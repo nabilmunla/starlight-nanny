@@ -329,7 +329,7 @@ SN.text({
 
 /* --- the village --- */
 'bark.hen.hen5':[['Ко.','Cluck.']],
-'bark.hen.hen2':[['Куда-куда? Туда!','Back? Back-back-back? Never!']],
+'bark.hen.hen2':[['Куда-куда? Туда!','Back? Back-back? Never!']],
 'bark.hen.dasha':[['Домой! Не на кровать! Домой!','Home! Not the bed! Home!']],
 'bark.hen.zoya':[['Тётя Люся, мне за тебя стыдно.','Aunt Lucy, I’m ashamed of you.']],
 'bark.hen.max':[['Она первая начала!','She started it!']],
