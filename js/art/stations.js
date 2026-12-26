@@ -357,7 +357,7 @@ const one=(k,o={})=>{const s=o.look||o.state||'idle',st={id:o.id||k,type:'statio
 const TOP={sideboard:[31,-21,8],shelf:[60,-14,9],cupboard:[63,-13,9],fridge:[61,-9,9],vaseshelf:[28,-12,24],vanity:[27,14,0],jars:[60,-18,12],tub:[27,27,0]};
 const jarsOn=(x,S,st,d)=>{const t=TOP[st.k];if(!t)return;const z=d&&d.size,n=size[st.k],k=z&&n&&!FREE[st.k]?clamp(WIDE[st.k]?z[0]/n[0]:min(z[0]/n[0],z[1]/n[1]),.55,1.6):1,low=st.k==='shelf'&&!!d&&(d.z>d.y+20||z&&z[1]<34); // a board on the wall: its things stand at y
   for(let i=0;i<min(5,st.jars);i++)put(x,'jar'+(i*3)%4,st.x+(low?-12+i*7:(t[1]+(i%4)*t[2])*k),st.y-(low?0:t[0]*k)-(i>3?11:0),.72)};
-SN.stations={size,states,one,painted:V,sleepers:false,
+SN.stations={size,states,one,painted:V,sleepers:true,
   draw(x,S,st,clock=0){SN.stations.body(x,S,st,clock);if(st.jars>0)jarsOn(x,S,st,S.P&&S.P.stations&&S.P.stations[st.id])},
   body(x,S,st,clock){const A=S.P&&S.P.art,own=A&&A.station&&A.station[st.k];if(own&&own(x,S,st,clock)!==false)return;
     const f=V[st.k],d=S.P&&S.P.stations&&S.P.stations[st.id],z=d&&d.size,n=size[st.k],a=ago(st.id,clock);let sx=1,sy=1;
