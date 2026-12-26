@@ -209,7 +209,7 @@ function watch(){const t=ctx.currentTime;if(!S)return;if(S.t!==sT||(S.n&&S.n.ph!
   if(S.n&&S.n.mv&&live){const a=Math.floor(S.n.ph/Math.PI/2),b=Math.floor(stepPh/Math.PI/2);if(a!==b)fx(ground(),{v:.8})}if(S.n)stepPh=S.n.ph;
   const id=S.P&&S.P.id,day=S.phase==='day';const list={};if(live){if(S.rain>.3)list.rain=1;if(id==='yacht')list.sea=.7;if(id==='train'&&!S.halt&&!looped.halt)list.wheels=.55;if(id==='granny'&&day&&!S.rain)list.fire=.35;
       if(S.st)for(const k in S.st){const s=S.st[k];if(s.state==='run'||s.state==='on'||s.state==='cook')for(const[m,l]of[['wash','washer'],['dry','dryer'],['stove','sizzle'],['oven','sizzle']])if(String(s.k).startsWith(m)&&s.k!=='washtub')list[l]=1}
-      if(S.npc&&S.npc.some(p=>p.who==='robot'&&p.mv))list.robot=.7}
+      if(S.npc&&S.npc.some(p=>(p.who==='robot'||p.who==='arkasha')&&p.mv))list.robot=.7}
   for(const k of['rain','sea','wheels','fire','washer','dryer','sizzle','robot'])if(!!list[k]!==!!(looped[k]&&looped[k].own)){if(list[k])loopOn(k,list[k],true);else if(looped[k]&&looped[k].own)loopOff(k)}}
 const ground=()=>{const id=S&&S.P&&S.P.id;if(id==='yacht')return'step_deck';if(id==='granny'&&S.n.y>400&&S.spec&&S.spec.n>31)return'step_snow';if(id==='train')return'step_carpet';return S.n&&S.P&&S.P.rooms&&S.P.rooms.some(r=>/nurs|bed|liv/.test(r.id)&&S.n.x>r.x&&S.n.x<r.x+r.w&&S.n.y>r.y&&S.n.y<r.y+r.h)?'step_carpet':'step_wood'};
 

@@ -10,6 +10,7 @@ run node text.js
 run node unit.js
 run node mech.js
 run node place.js
+run node chaos.js
 run node bot.js
 [ "$1" = quick ] && { echo "ALL OK (quick)"; exit 0; }
 run python3 start.py
