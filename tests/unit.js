@@ -4,7 +4,7 @@
 'use strict';
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const SN=require('./load.js')();
-vm.runInThisContext(fs.readFileSync(path.join(__dirname,'../js/places/_test.js'),'utf8'),{filename:'_test.js'});
+vm.runInThisContext(fs.readFileSync(path.join(__dirname,'_test.js'),'utf8'),{filename:'_test.js'});
 const G=SN.sim,T=SN.tune,W=SN.world,P=SN.places._test;
 const cases=[],test=(name,fn)=>cases.push([name,fn]);
 const eq=(a,b,m)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw Error((m||'')+' expected '+JSON.stringify(b)+', got '+JSON.stringify(a))};

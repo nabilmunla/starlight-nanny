@@ -11,12 +11,12 @@ const base={cast:['max','gloria'],start:{toys:3},bed:{wishes:0}};
 /* ---------- photographers ---------- */
 const hedge=o=>{const S=day({paps:1,ch:3},o);keep(S);until(S,()=>pops(S,'pap').length);return[S,pops(S,'pap')[0]]};
 test('a.pap: soaked: she runs to the hedge even with full hands, three coins, no photo',()=>{const[S,p]=hedge();eq([S.left,p.bubble],[2,'camera']);S.n.carry={k:'plates',n:1,list:[]};tapOn(S,p);eq(S.q,[p]);rest(S);run(S,.1);
-  eq([S.coins,S.left,S.scan,S.stats.soaked],[3,1,0,1]);eq(states('pap'),['rise','soaked']);run(S,3);eq(pops(S,'pap').length,0)});
-test('a.pap: missed: after 14 s a flash, five coins at most, a picture for the paper',()=>{for(const[have,lost]of[[20,5],[2,2],[0,0]]){const[S]=hedge();S.coins=have;const t=S.now;until(S,()=>S.scan);near(S.now-t,14,.2);eq([S.coins,S.stats.photo,S.left],[have-lost,1,1]);ok(states('pap').includes('flash'))}});
-test('a.pap: he waits while she is running at him',()=>{const[S,p]=hedge();S.n.x=60;S.n.y=180;p.ring=.9;tapOn(S,p);rest(S);eq([S.scan,S.stats.soaked],[0,1])});
+  eq([S.coins,S.left,(S.stats.photo||0),S.stats.soaked],[3,1,0,1]);eq(states('pap'),['rise','soaked']);run(S,3);eq(pops(S,'pap').length,0)});
+test('a.pap: missed: after 14 s a flash, five coins at most, a picture for the paper',()=>{for(const[have,lost]of[[20,5],[2,2],[0,0]]){const[S]=hedge();S.coins=have;const t=S.now;until(S,()=>(S.stats.photo||0));near(S.now-t,14,.2);eq([S.coins,S.stats.photo,S.left],[have-lost,1,1]);ok(states('pap').includes('flash'))}});
+test('a.pap: he waits while she is running at him',()=>{const[S,p]=hedge();S.n.x=60;S.n.y=180;p.ring=.9;tapOn(S,p);rest(S);eq([(S.stats.photo||0),S.stats.soaked],[0,1])});
 test('a.pap: one of them is Tim in the first two chapters: slower, and says thank you',()=>{const S=day({paps:3,ch:1});keep(S);const l=new Set();run(S,110,()=>pops(S,'pap').forEach(p=>l.add(p)));eq([...l].filter(p=>p.who==='tim').length,1);eq(l.size,3);
-  const Q=day({paps:1,ch:1});keep(Q);until(Q,()=>pops(Q,'pap').length);const p=pops(Q,'pap')[0],t=Q.now;eq(p.who,'tim');run(Q,15);eq(Q.scan,0);tapOn(Q,p);rest(Q);ok(got('bark').some(d=>d.who==='tim'&&d.npc===p&&d.key==='bark.soaked.tim'));ok(Q.now-t<18)});
-test('a.pap: ignored all day; without the clock he waits twice as long',()=>{const S=ignore(Object.assign({},base,{paps:4}),t=>t.k==='pap');eq(S.scan,4);const[R]=hedge({relaxed:true});const t=R.now;until(R,()=>R.scan);near(R.now-t,28,.2)});
+  const Q=day({paps:1,ch:1});keep(Q);until(Q,()=>pops(Q,'pap').length);const p=pops(Q,'pap')[0],t=Q.now;eq(p.who,'tim');run(Q,15);eq((Q.stats.photo||0),0);tapOn(Q,p);rest(Q);ok(got('bark').some(d=>d.who==='tim'&&d.npc===p&&d.key==='bark.soaked.tim'));ok(Q.now-t<18)});
+test('a.pap: ignored all day; without the clock he waits twice as long',()=>{const S=ignore(Object.assign({},base,{paps:4}),t=>t.k==='pap');eq((S.stats.photo||0),4);const[R]=hedge({relaxed:true});const t=R.now;until(R,()=>(R.stats.photo||0));near(R.now-t,28,.2)});
 
 /* ---------- vase ---------- */
 const cat=(o,v=1)=>{const S=day({place:'_a',vase:v,cast:['baron']},o);keep(S);until(S,()=>npc(S,'baron').instant);return[S,npc(S,'baron')]};

@@ -162,7 +162,7 @@ day('d40',6,{tod:[.05,.3],coffee:0,cast:['zoya','tim','violetta',...HOUSE],star:
 const WHO={mansion:['gloria','rex','max','ruby','coco','biscuit'],yacht:['captain','gloria','max','ruby','coco','biscuit'],villa:['violetta','robot','max','ruby'],train:['raisa','gloria','max','ruby','coco'],granny:['zoya','gloria','rex','max','ruby','coco','biscuit']};
 const MESSY={mansion:['toys','puddle','clothes','trash','dust','mud'],yacht:['toys','sand','ball','puddle','trash','clothes'],villa:['puddle','mud','dust','trash'],train:['suitcase','toys','trash','puddle'],granny:['mud','toys','trash','puddle','dust']};
 const FOOD={mansion:'soup',yacht:'macaroni',villa:'pancakes',train:'macaroni',granny:'eggs'};
-const add=(o,k,v)=>{o[k]=Object.assign({},o[k],v)}, cast=(o,...l)=>{for(const w of l)if(!o.cast.includes(w))o.cast=o.cast.concat(w)};
+const cast=(o,...l)=>{for(const w of l)if(!o.cast.includes(w))o.cast=o.cast.concat(w)};
 /* name: [places or null for all, what it does] */
 const MOD=SN.day.mods={
   rain:[['yacht','granny'],o=>{o.events.push({at:22,ev:'rain'},{at:66,ev:'rain'},{at:108,ev:'rain'});o.start.clothes=6}],

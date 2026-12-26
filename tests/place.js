@@ -1,11 +1,9 @@
 /* Layouts: node tests/place.js [id]
    For each place: everything can be reached on foot, messes lie 36 apart, no two things that can be tapped
-   sit nearer than 30, everything is inside its room, all stations its days need are there.
-   A place that is still a stand-in is only reported. */
+   sit nearer than 30, everything is inside its room, all stations its days need are there. */
 'use strict';
-const fs=require('fs'),path=require('path'),SN=require('./load.js')(),W=SN.world,only=process.argv[2];
+const SN=require('./load.js')(),W=SN.world,only=process.argv[2];
 const hyp=Math.hypot,NEAR=30,APART=36,PER=6;
-const standIn=id=>{const f=path.join(__dirname,'..','js/places',id+'.js');return fs.existsSync(f)&&/STAND-IN/.test(fs.readFileSync(f,'utf8'))};
 /* what a day asks of a place, by its settings */
 function needs(d){const s=new Set(),st=d.start||{},sp=d.spawn||{},k=(sp.kinds||[]).concat(Object.keys(st)),n=d.need||{};
   if(k.includes('clothes'))s.add('washer').add('wardrobe');if(k.includes('trash'))s.add('bin');
@@ -41,6 +39,6 @@ for(const id in SN.places){if(id[0]==='_'||only&&id!==only)continue;const P=SN.p
   reach('entry',P.entry[0],P.entry[1]);
   const kinds=new Set(Object.values(P.stations).map(s=>s.kind));
   for(const d of SN.days)if(d.place===id||d.place===P.base&&d.ch===6)for(const k of needs(d))if(!(SAME[k]||[k]).some(q=>kinds.has(q)))say(`${d.id} needs a ${k}`);
-  const soft=standIn(id),u=[...new Set(bad)];console.log(`place ${id}: ${u.length?soft?'stand-in, '+u.length+' remarks':'FAILED':'ok'}, ${Object.keys(P.stations).length} stations, ${P.spots.length} spots, ${P.rooms.length} rooms`);
-  if(u.length&&!soft){failed++;console.log('  '+u.join('\n  '))}else if(u.length&&only)console.log('  '+u.join('\n  '))}
+  const u=[...new Set(bad)];console.log(`place ${id}: ${u.length?'FAILED':'ok'}, ${Object.keys(P.stations).length} stations, ${P.spots.length} spots, ${P.rooms.length} rooms`);
+  if(u.length){failed++;console.log('  '+u.join('\n  '))}}
 process.exit(failed?1:0);

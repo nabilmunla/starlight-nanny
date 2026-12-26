@@ -67,8 +67,6 @@ const release=p=>{p.busy=null;p.pose=null;p.mood=null;p.instant=0;p.bubble=null;
 /* a line from somebody who is not one of the household (a face in the hedge, a palm) */
 function say(S,on,who,at){const key='bark.'+on+'.'+who;if(S.held||!SN.has(key))return;S.said=S.now;S.spoke=who;
   E('bark',S,{who,key,i:Math.floor(S.talk()*SN.lines(key).length),npc:at,room:at.room})}
-/* the words may get a line of their own for this later */
-const why=(own,other)=>SN.has('say.'+own)?own:other;
 
 /* ---------- photographers ---------- */
 SN.mech('pap',{on:(spec,S)=>spec.paps>0&&!!(S.P.hedge&&S.P.hedge.length),
@@ -84,7 +82,7 @@ SN.mech('pap',{on:(spec,S)=>spec.paps>0&&!!(S.P.hedge&&S.P.hedge.length),
       p.up=Math.min(1,p.up+dt*2);if(S.n.job&&S.n.job.thing===p)continue;
       p.ring+=dt/((p.who?A.pap.tim:A.pap.ring)*S.slow);
       if(S.q[0]===p)p.ring=Math.min(p.ring,.97);           // he can hear her coming and cannot focus
-      if(p.ring>=1){duck(p,.8);S.scan++;inc(S,'photo');G.pay(S,-Math.min(A.pap.fine,S.coins),p);E('pap',S,{state:'flash',thing:p});
+      if(p.ring>=1){duck(p,.8);inc(S,'photo');G.pay(S,-Math.min(A.pap.fine,S.coins),p);E('pap',S,{state:'flash',thing:p});
         if(p.who)say(S,'photo','tim',p);else G.bark(S,'photo',null,true)}}},
   tap(S,th){if(th.k==='pap'&&th.done)return true},
   act(S,who,th){if(th.k!=='pap')return;if(th.done)return null;
@@ -295,13 +293,13 @@ SN.mech('line',{on:(spec,S)=>!!line(S)&&!G.st(S,'dryer'),
     if(w&&w.state==='done'&&room4(s)<=0)w.bubble=null;
     for(const p of S.pops)if(p.stiff&&!p.bubble){p.ring=Math.min(1,p.ring+dt*S.fast/A.line.thaw);if(p.ring>=1){p.ring=0;p.free=0;p.bubble='basket'}}},
   act(S,who,th){if(th.type!=='station'&&!th.stiff)return;const b=G.who2body(S,who),C=b.carry;
-    if(th.stiff)return!th.bubble?why('thaw','wait'):C?'full':[.4,()=>{cut(S.pops,th);basket(S,b,th,th.stiff)},'kneel'];
+    if(th.stiff)return!th.bubble?'thaw':C?'full':[.4,()=>{cut(S.pops,th);basket(S,b,th,th.stiff)},'kneel'];
     if(th.k==='line')return hang(S,b,th,C);
-    if(th.k==='washer'){if(th.state!=='done'||C)return;const n=Math.min(th.n,room4(line(S)));if(n<=0)return why('linebusy','dryerbusy');
+    if(th.k==='washer'){if(th.state!=='done'||C)return;const n=Math.min(th.n,room4(line(S)));if(n<=0)return 'linebusy';
       return[.4,()=>{const k=Math.min(th.n,n);th.n-=k;if(!th.n){th.state='idle';th.bubble=null}E('machine',S,{st:th,state:'take'});basket(S,b,th,k).wet=1},'kneel']}
     if(C&&C.stiff&&th===S.m.line.fire)return[.4,()=>{b.carry=null;E('drop',S,{carry:C,thing:th});const i=S.pops.filter(p=>p.stiff).length,x=th.x+(th.x>SN.W/2?-1:1)*(26+i*15),r=W.def(S.P,th.room);
         pop(S,{k:'shirt',v:1,free:1,stiff:C.n,room:th.room,r:13,x:r?clamp(x,r.x+14,r.x+r.w-14):x,y:G.stand(S,b,th).y+4})},'kneel'];
-    if(th.k==='wardrobe'&&C&&C.k==='basket'&&(C.wet||C.stiff))return C.wet?why('linefirst','wait'):why('thaw','wait')}});
+    if(th.k==='wardrobe'&&C&&C.k==='basket'&&(C.wet||C.stiff))return C.wet?'linefirst':'thaw'}});
 const basket=(S,b,th,n)=>{b.carry={k:'basket',n,list:[]};E('pick',S,{carry:b.carry,thing:th});return b.carry};
 function hang(S,b,s,C){const sec=A.line;
   if(C&&C.wet){                                               // up it goes; what is dry comes down in exchange
@@ -315,7 +313,7 @@ function hang(S,b,s,C){const sec=A.line;
   if(s.state==='done'&&!C)return[sec.take,()=>{const n=s.n;s.n=0;s.state='idle';s.bubble=null;E('machine',S,{st:s,state:'take'});down(S,b,s,n)},'hang'];
   if((s.state==='run'||s.state==='done')&&cloud(S))return[sec.hang,()=>{if(s.state!=='run'&&s.state!=='done')return;s.was=s.state;s.in=s.n;s.n=0;s.state='in';s.ring=0;s.bubble=null;inc(S,'dry',s.in);G.chore(S,s,{pay:sec.saved,who:b.who||S.who})},'hang'];
   if(C)return'full';
-  return s.state==='run'?'wait':s.state==='idle'?why('nowash','needclothes'):'later'}
+  return s.state==='run'?'wait':s.state==='idle'?'nowash':'later'}
 function down(S,b,s,n){const c=basket(S,b,s,n);if(S.m.line.fire){c.stiff=1;G.bark(S,'frost')}}
 
 /* ---------- helpers ----------

@@ -3,15 +3,15 @@
      tests/mech.b.js   js/sim/mech-b.js   names 'b.<mechanic>: ...'
      tests/mech.c.js   js/sim/mech-c.js   names 'c.<mechanic>: ...', and the quick hands of the engine
    Each is   module.exports=h=>{const{test,eq,ok,day,...}=h; test('a.vase: saved',()=>{...})}
-   and gets the tools below. A file that does not exist yet is skipped.
+   and gets the tools below.
      node tests/mech.js [part of a name]
 
-   A day here takes place on js/places/_test.js unless spec.place says otherwise; it has nothing in it but
+   A day here takes place on tests/_test.js unless spec.place says otherwise; it has nothing in it but
    what the case asks for. Events of the current day are collected: got('vase') -> list of their data. */
 'use strict';
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const SN=require('./load.js')();
-vm.runInThisContext(fs.readFileSync(path.join(__dirname,'../js/places/_test.js'),'utf8'),{filename:'_test.js'});
+vm.runInThisContext(fs.readFileSync(path.join(__dirname,'_test.js'),'utf8'),{filename:'_test.js'});
 const G=SN.sim,T=SN.tune,W=SN.world,P=SN.places._test;
 T.wage=1;                                   // the price list of DESIGN 7 as it is written there
 const cases=[],test=(name,fn)=>cases.push([name,fn]);
@@ -48,7 +48,7 @@ const h={SN,G,T,W,P,test,eq,ok,near,day,run,until,put,tapOn,tapBubble,rest,keep,
 module.exports=h;
 
 if(require.main===module){
-  for(const f of['mech.a.js','mech.b.js','mech.c.js'])if(fs.existsSync(path.join(__dirname,f)))require('./'+f)(h);else console.log('-- '+f+': not there yet');
+  for(const f of['mech.a.js','mech.b.js','mech.c.js'])require('./'+f)(h);
   const want=process.argv[2]||'';let bad=0,n=0;
   for(const[name,fn]of cases){if(!name.includes(want))continue;n++;SN.errors.length=0;try{fn();if(SN.errors.length)throw Error(SN.errors[0])}catch(e){bad++;console.error('FAIL '+name+'\n     '+(want?e.stack:e.message))}}
   if(bad){console.error(`mech: FAILED, ${bad} of ${n}`);process.exit(1)}

@@ -47,7 +47,7 @@ SN.tune={
   /* evening */
   bed:{dusk:2.5, still:2, hint:4.5},
 
-  bark:{gap:9, idle:15, show:2.6, blame:25},
+  bark:{gap:9, idle:15, show:2.6, tell:5, blame:25}, // tell: gossip is twice as long as small talk, the event says so (sec)
 
   /* people: steps a second; heights are only for tests without a screen, on screen SN.cast.H is asked */
   sp:{dasha:180,gloria:32,rex:36,max:44,ruby:46,coco:17,biscuit:62,baron:30,cameraman:28,editor:30,robot:30,arkasha:30},

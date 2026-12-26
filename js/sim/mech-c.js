@@ -13,7 +13,7 @@
    TO DRAW   npc.hat 'pirate' (cast.js knows it), npc.tied 1 on the Captain (bubble 'hand', pose 'sit')
    EVENTS    'mutiny' {state:'hide'|'back'|'untied', npc}, and the usual 'mini' {id:'seek', opts:{n}} */
 (function(SN){'use strict';
-const T=SN.tune, G=SN.sim, W=SN.world, hyp=Math.hypot, E=(n,S,d)=>SN.emit(n,Object.assign({S},d));
+const G=SN.sim, W=SN.world, E=(n,S,d)=>SN.emit(n,Object.assign({S},d));
 const C=SN.tuneC={first:[.28,.68], n:4, run:1.7, speed:150, untie:1.4, pay:3, find:2};
 const HIDERS=['max','ruby','coco','biscuit'];
 const x=S=>S.spec.x||{}, crew=S=>S.npc.filter(p=>HIDERS.includes(p.who));

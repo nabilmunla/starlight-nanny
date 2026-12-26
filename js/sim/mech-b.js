@@ -40,7 +40,6 @@
      hunt:[{x,y,sx,sy,room}]       six or more places for a thing in plain sight
      bags:[{x,y,room}]             where the packed bags stand; two steps from the door
      crate:{x,y,room}              the box of ornaments / of jars
-     shelves:[{x,y,sx,sy,room,k}]  ten small things a cat can push off; k = mug book picture flowers candle glass...
      nap:{x,y,room,dir}            the armchair of day 40, near the middle of the picture; around:[[x,y],..] = where the
                                    family gathers in the end; the first is Coco's, the second is Gloria's with the mug
    Stations used by kind: box panel dock fireplace kettle door seat sink bin kiosk platbin well washtub line coop woodpile fire
@@ -96,7 +95,6 @@ const spotBy=(S,p,room)=>W.spot(S,p,room,true)||Object.assign(W.floor(S.P,p.x,p.
 const indoors=S=>S.P.rooms.filter(r=>!r.out&&r.id!=='platform'&&W.open(S,r.id));
 const levels=(S,k)=>G.level(S,k);
 const frozen=S=>!!S.m.quiet&&S.m.quiet.freeze>0;
-const bubble=(th,b)=>{th.bubble=b};
 /* a count that may rise when somebody spoils something: the rise is written down as extra (ARCHITECTURE 4) */
 const honest=(S,m,n)=>{if(m.was!=null&&n>m.was)S.extra+=n-m.was;m.was=n;return n};
 /* somewhere a person can sit: benches of the train first, then chairs */
@@ -279,7 +277,7 @@ const sink=S=>first(S,'sink','dish','washtub');
 function want(S,m,p){G.need(S,p,'tea','tea');p.pose='sit';p.late=0;p.hands=0}
 function sitDown(S,p,s){p.sits=s;p.busy='guest';p.look=s.dir||1;G.send(S,p,s,p.x===s.x&&p.y===s.y?0:52)}
 mech('tea',{on:(spec,S)=>uses('tea','guests')(spec)&&!!S&&!!G.st(S,'kettle'),
-  init(S){const x=S.spec.x,m=S.m.tea={ask:0,glass:[],vis:[],come:[],pt:0,door:null};
+  init(S){const x=S.spec.x,m=S.m.tea={ask:0,glass:[],come:[],door:null};
     if(x.tea){const c=cfg(S,'tea',{n:7,first:B.tea.first,every:B.tea.every}),who=c.who||[1,2,3,4,5,6,7].map(i=>'guest'+i);m.c=c;m.t=c.first;m.riders=[];
       for(const w of who){const s=G.pick(S,seats(S));if(!s)break;const p=G.npc(S,w)||G.person(S,w,s);p.x=s.x;p.y=s.y;p.room=s.room;p.dir=s.dir||1;sitDown(S,p,s);p.path=[];p.pose='sit';m.riders.push(p)}
       m.ask=m.riders.length?c.n:0}
@@ -290,7 +288,7 @@ mech('tea',{on:(spec,S)=>uses('tea','guests')(spec)&&!!S&&!!G.st(S,'kettle'),
   hurry(S){const m=S.m.tea;if(m.glass.length){m.glass[0].t=Math.min(m.glass[0].t,.1);return true}
     if(m.ask&&ask(S,m))return true;if(m.come.length&&!S.npc.some(p=>p.gs)){m.gt=0;return true}return S.npc.some(p=>p.gs)},
   evening(S){const m=S.m.tea;for(const p of S.npc)if(p.gs){p.instant=0;p.bubble=null;p.ring=0;leave(S,p)}if(m.door){m.door.bubble=null;m.door.ring=0;m.door.open=0}},
-  tap(S,th){const m=S.m.tea;
+  tap(S,th){
     if(th.gs==='talk'&&th.instant){inc(S,'gossip');G.pay(S,3,th);E('guest',S,{state:'gossip',npc:th});gossip(S,th);leave(S,th);return true}
     if(th.need!=='tea'||S.q.includes(th))return;const C=S.n.carry,k=G.st(S,'kettle'),i=S.q.lastIndexOf(k),out=S.q.slice(i+1).filter(p=>p.need==='tea').length;
     if(i<0?C&&C.k==='tea'&&out<C.n:out<G.cap(S,'tea')){G.queue(S,th);return true}
@@ -329,7 +327,7 @@ function enter(S,m,p){const d=m.door;if(d){d.bubble=null;d.ring=0;d.open=1.4}p.g
 /* nobody goes without having told something; what has been heard least comes first, over all the days of this visit */
 const told={};
 function gossip(S,p){const l=[];for(let i=1;SN.has('gossip.'+i);i++)l.push('gossip.'+i);if(!l.length)return;const least=Math.min(...l.map(k=>told[k]||0)),few=l.filter(k=>(told[k]||0)===least),key=few[Math.floor(S.talk()*few.length)];
-  told[key]=least+1;S.said=S.now;S.spoke=p.who;S.idle=0;E('bark',S,{who:p.who,key,i:0,npc:p,room:p.room})}
+  told[key]=least+1;S.said=S.now;S.spoke=p.who;S.idle=0;E('bark',S,{who:p.who,key,i:0,npc:p,room:p.room,sec:T.bark.tell})}
 function leave(S,p){p.instant=0;p.bubble=null;p.ring=0;p.gs='bye';p.need=null;p.pose=null;p.sits=null;p.busy='guest';G.send(S,p,{x:S.P.entry[0],y:S.P.entry[1]},72)}
 
 /* ================= 7.20 STOPS =================
@@ -469,7 +467,7 @@ mech('apples',{on:uses('apples','hens'),
       return[.3,()=>{const c=b.carry||(b.carry={k:'food',n:0,list:[]});c.n++;c.list.push('apple');G.drop(S,th);G.credit(S,th.room,1);E('pick',S,{carry:c,thing:th})},'kneel']}
     if(onlyFruit(C)&&th===pantry(S)){const w=recipeWants(S);if(C.list.some(k=>w.includes(k)))return th.k==='stove'?undefined:'needstove';
       return[.5,()=>{const c=drop(S,b,th);if(c)G.chore(S,th,{who,n:c.n,pay:2*c.n})},'pour']}}});
-function windfall(S,m){const t=G.pick(S,m.trees),i=item(S,'apple',{near:t,room:t.room});if(!i)return false;m.n--;i.fell=S.now;return true}
+function windfall(S,m){const t=G.pick(S,m.trees),i=item(S,'apple',{near:t,room:t.room});if(!i)return false;m.n--;return true}
 
 /* ---------- hens ---------- wander wherever they like; each clap sends one a good way home. need 'bed' = it belongs elsewhere */
 mech('hens',{on:(spec,S)=>uses('hens')(spec)&&!!S&&!!G.st(S,'coop'),
@@ -517,8 +515,8 @@ function lumber(S,m,dt,s){const p=G.npc(S,'rex'),w=G.st(S,'woodpile');if(!p||!(S
 const unlog=p=>{p.log=0;p.instant=0;if(p.bubble==='wood')p.bubble=null};
 const HATS=['knit','ushanka','cone','chef','crown','beanie','santa'];
 mech('fire',{on:(spec,S)=>uses('fire')(spec)&&!!S&&!!G.st(S,'fire')&&!!G.st(S,'woodpile'),
-  init(S){const d=cfg(S,'fire',{sec:B.wood}).sec*S.slow,s=G.st(S,'fire');S.m.fire={d,t:d,cold:0,hats:0};s.state='lit';s.burn=1;S.stats.fireout=0},
-  step(S,dt){const m=S.m.fire,s=G.st(S,'fire'),day=S.phase==='day';if(day&&m.t>0){m.t=Math.max(0,m.t-dt);if(!m.t){s.state='out';m.hats=1;inc(S,'fireout');E('burn',S,{thing:s,fire:1});
+  init(S){const d=cfg(S,'fire',{sec:B.wood}).sec*S.slow,s=G.st(S,'fire');S.m.fire={d,t:d,cold:0};s.state='lit';s.burn=1;S.stats.fireout=0},
+  step(S,dt){const m=S.m.fire,s=G.st(S,'fire'),day=S.phase==='day';if(day&&m.t>0){m.t=Math.max(0,m.t-dt);if(!m.t){s.state='out';inc(S,'fireout');E('burn',S,{thing:s,fire:1});
         S.npc.forEach((p,i)=>{if(!p.hat&&!p.hen&&!/^(baron|biscuit|oscar|robot)$/.test(p.who)){p.hat=HATS[i%HATS.length];if(G.isFree(p)&&!p.path.length){p.pose='shiver';p.wait=3}}});S.n.hat=S.n.hat||'knit';G.bark(S,'cold',null,true)}}
     s.burn=m.t/m.d;m.cold=SN.clamp(m.cold+(m.t?-dt:dt)*.4,0,1);s.bubble=day&&s.burn<.3?'wood':null;lumber(S,m,dt,s)},
   tap(S,th){if(!th.log)return;unlog(th);th.busy='wood';th.tw=.5;th.seat=null;const w=G.st(S,'woodpile');G.send(S,th,G.stand(S,th,w),80);inc(S,'asked');E('helper',S,{who:'rex',state:'go',npc:th});G.bark(S,'helper','rex',true);return true},
@@ -647,7 +645,7 @@ mech('midnight',{on:uses('midnight'),
 const KNICK=['mug','book','picture','flowers','candle','glass','hat','applebowl','books','lamp'];
 mech('cat',{on:uses('cat'),
   init(S){const c=cfg(S,'cat',{sec:B.cat.sec,n:10}),m=S.m.cat={c,l:[],cushion:0,stay:2,i:0};S.who='baron';for(const w of['baron','dasha'])if(G.npc(S,w))S.npc.splice(S.npc.indexOf(G.npc(S,w)),1);
-    walls(S,S.P.shelves,c.n).slice(0,c.n).forEach((p,i)=>{const s=p.sx!=null?p:Object.assign({},p,{sx:p.x,sy:p.y,y:p.y-26});m.l.push(pop(S,s.k||KNICK[i%KNICK.length],s,{shelf:1,z:s.sy-8}))});
+    walls(S,null,c.n).slice(0,c.n).forEach((p,i)=>{const s=p.sx!=null?p:Object.assign({},p,{sx:p.x,sy:p.y,y:p.y-26});m.l.push(pop(S,s.k||KNICK[i%KNICK.length],s,{shelf:1,z:s.sy-8}))});
     /* she starts her round at the far end */
     const l=indoors(S).sort((a,b)=>W.dist(S.P,S.n,mid(b))-W.dist(S.P,S.n,mid(a)));m.round=l.map(mid);const d=m.d=G.person(S,'dasha',m.round[0]);d.own=1;d.hat='nightcap';d.tool='candle';d.face='tired'},
   left:S=>S.m.cat.l.length,

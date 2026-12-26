@@ -20,7 +20,7 @@ for(const[spec,times]of chosen)for(let seed=1;seed<=times;seed++){runs++;
   /* the thirty Tuesdays share their few seeds out among the two kinds of child */
   const no=seed+(spec.n?0:+spec.id.slice(1)),R=SN.rng(spec.id+spec.place+'/'+seed),again=no%2===0,lv=no%4,relaxed=no%3===0;let S,t=0,fav=[],fx=200,fy=300;
   const where=()=>`${spec.id}${spec.n?'':'@'+spec.place+' '+spec.mods} seed ${seed}${relaxed?' no clock':''}: ${S.t.toFixed(0)} s, ${S.phase}, left ${S.left}, queue [${S.q.map(t=>t.id)}], hands ${JSON.stringify(S.n.carry)}, hint ${(h=>h&&h.id)(G.hint(S))}`;
-  const off=[SN.on('mini',d=>d.done(R()<.2?{}:{score:R(),found:Math.floor(R()*5),n:4})),SN.on('scene',d=>d.done())];SN.errors.length=0;
+  const off=[SN.on('mini',d=>d.done(R()<.2?{}:{score:R(),found:Math.floor(R()*5),n:4})),SN.on('scene',d=>d.done()),SN.on('refuse',d=>{if(!SN.has('say.'+d.why))note('no words for the refusal '+d.why,where())})];SN.errors.length=0;
   S=G.begin(spec,{seed:seed*77+1,relaxed,tools:{shoes:lv,mop:lv,wash:lv,cook:lv,arms:lv,beans:lv},home:no%3===1?{lamp:1,catbed:1,books:1,garland:1,rocker:1,geran:1,cuckoo:1}:{}});
   const check=()=>{const day=S.phase==='day';
     if(!Number.isInteger(S.left)||S.left<0)note('the count is '+S.left,where());

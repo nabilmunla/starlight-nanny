@@ -13,7 +13,7 @@ module.exports=load;module.exports.tags=tags;module.exports.ROOT=ROOT;
 if(require.main===module){
   const bad=[],all=tags(),listed=new Set(all.map(t=>t.src)),vs=new Set(all.map(t=>t.v));
   const walk=d=>fs.readdirSync(path.join(ROOT,d),{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(d+'/'+e.name):[d+'/'+e.name]);
-  for(const f of walk('js'))if(f.endsWith('.js')&&!/\/_/.test(f)&&!listed.has(f))bad.push(f+' is not in index.html');
+  for(const f of walk('js'))if(f.endsWith('.js')&&!listed.has(f))bad.push(f+' is not in index.html');
   if(all.some(t=>!t.src))bad.push('inline script in index.html');
   if(vs.size!==1||vs.has(undefined))bad.push('scripts need one and the same ?v=, found '+[...vs].join(', '));
   if(all.at(-1).src!=='js/main.js')bad.push('main.js must be the last script');

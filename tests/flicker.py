@@ -2,7 +2,7 @@
 """No flickering: every frame that reaches the screen is looked at.
 
   python3 tests/flicker.py             everything
-  python3 tests/flicker.py day bar flow    parts
+  python3 tests/flicker.py steady day bar flow    parts
 
 After each animation frame, once the browser has had its paint, all canvases of the page are laid into one small picture
 (26 x 44 for the upper 664 px, in their places, with their opacity). It fails on
@@ -12,6 +12,10 @@ After each animation frame, once the browser has had its paint, all canvases of 
           While a card swings in, a page turns or the picture glides to a new height, much moves: then 9 and 60
   python3 tests/flicker.py day --keep  also puts the frame before, the bad one and the one after into /tmp/starlight/flicker
 Parts
+  steady  nothing about the quality of the picture changes in play. With a clock of our own, 30 frames a second as in Low Power
+          Mode are no slow phone; a phone that stutters is one, but the picture gets simpler on the pause card only. In
+          whole days, looked at in steps of 1/30 s: no transparency that a canvas refuses (it keeps the last one, and a room is white for one
+          frame), no light on people that is there in one frame and gone in the next
   day     60 s of the busiest day of two places (three seconds of the day in one of the clock), tapped by itself
   bar     while playing, on the title and in the room: the height slides 664 to 748 and back, as Safari's bar does,
           once as this browser does it (no 100svh to go by) and once as Safari does (100svh and 100lvh differ).
@@ -55,8 +59,25 @@ WATCH = r'''()=>{const W=26,H=44,c=document.createElement('canvas');c.width=W;c.
 AUTO = r'''()=>{let w=0,l=performance.now();__f.auto=()=>{const n=performance.now(),d=Math.min(.1,(n-l)/1000);l=n;const F=SN.flow,S=F.S;if(!S||F.mode!=='play')return;for(let r=d*2;r>1e-6&&F.mode==='play';r-=.05)SN.sim.step(S,Math.min(.05,r));if(F.mode!=='play')return;
   if((w+=d)>.25&&S.q.length<3){w=0;const t=SN.sim.hint(S);if(t){const h=SN.sim.hit(S,t);SN.sim.tap(S,t.bubble?h.bx:h.x,t.bubble?h.by:h.y,8)}}}}'''
 
+# a clock of our own: the page believes that so much time has passed between two frames, whatever this machine needs
+CLOCK = r'''(()=>{let t=0;const q=[];performance.now=()=>t;window.requestAnimationFrame=f=>{q.push(f);return q.length};window.cancelAnimationFrame=()=>{};
+  window.__run=(n,...ms)=>{for(let i=0;i<n;i++){t+=ms[i%ms.length];const l=q.splice(0);for(const f of l)f(t)}}})()'''
+STEADY = r'''()=>{const g=document.getElementById('g'),out=[],R=SN.render,V=SN.view,look=()=>[R.low,g.width,V.q,V.k].join();const d=SN.save.d;d.relaxed=true;d.seen.s01=1;SN.flow.card('d1');SN.flow.play();__run(3,16.7);
+  const play=(n,...ms)=>{const was=look();for(let i=0;i<n;i++){__run(60,...ms);if(SN.flow.mode!=='play'){out.push('the day has ended');return}if(look()!==was){out.push('in play '+was+' became '+look()+' at '+ms+' ms');return}}},pause=()=>{SN.flow.pause();__run(30,16.7);const l=look();document.getElementById('bResume').click();__run(3,16.7);if(look()!==l)out.push('changed after the pause card');return l};
+  const a=look();play(20,16.7);play(20,33.3);if(pause()!==a)out.push('30 a second is taken for a slow phone: '+look());play(6,33.3,33.3,34,33.3,60,33.3);if(pause()!==a)out.push('30 a second with a hitch is taken for a slow phone: '+look());
+  play(12,16.7,33.3);const b=pause();if(b===a)out.push('a phone that stutters gets no simpler picture');play(12,16.7,33.3);const c=pause();if(g.width>=+a.split(',')[1])out.push('a phone that goes on stuttering keeps the finest canvas');play(20,16.7,33.3);return out}'''
+WHOLE = r'''day=>{const P=CanvasRenderingContext2D.prototype,A=Object.getOwnPropertyDescriptor(P,'globalAlpha'),dr=P.drawImage,V=SN.view,out={},say=(k,v)=>{if(!out[k])out[k]=v};SN.test.still(day,{t:0,seed:2});const S=SN.flow.S,s=V.k*V.dpr,g=document.createElement('canvas');g.width=V.vw*V.dpr;g.height=V.vh*V.dpr;const x=g.getContext('2d');let c=0,w=0,sum=0,was=null,pose='',old='';
+  Object.defineProperty(P,'globalAlpha',{configurable:true,get:A.get,set(v){if(!(v>=0&&v<=1))say('globalAlpha '+v+new Error().stack.split('\n')[2].replace(/.*\/js/,' js').replace(/\?[^:]*/,''),day+' t'+S.t.toFixed(2));A.set.call(this,v)}});
+  /* the lit edges are kept half as fine as where they go: so they are known */
+  P.drawImage=function(...a){if(this===x&&a.length===9&&Math.abs(a[3]*2-a[7])<.01&&Math.abs(a[4]*2-a[8])<.01)sum+=this.globalAlpha;return dr.apply(this,a)};
+  try{while(S.phase!=='over'&&S.t<200){SN.sim.step(S,1/30);c+=1/30;SN.fx.step(1/30);if((w+=1/30)>.7&&S.q.length<2){w=0;const t=SN.sim.hint(S);if(t){const h=SN.sim.hit(S,t);SN.sim.tap(S,h.x,h.y,8)}}
+    sum=0;x.setTransform(s,0,0,s,V.ox*V.dpr,V.oy*V.dpr);SN.render.frame(x,S,c);old=pose;pose=S.npc.map(p=>p.anim+!!p.hidden+(p.bed||'')+p.asleep).join();if(was!=null&&old===pose&&Math.abs(sum-was)>.25)say('the light on somebody jumps',day+' t'+S.t.toFixed(2)+' '+was.toFixed(2)+' > '+sum.toFixed(2));was=sum}
+  }finally{Object.defineProperty(P,'globalAlpha',A);P.drawImage=dr}return Object.entries(out).map(e=>e.join(' ')).slice(0,12)}'''
+SHINE = r'''()=>{SN.test.still('d2',{t:3,seed:1});const S=SN.flow.S,g=document.getElementById('g'),x=g.getContext('2d'),V=SN.view,r=S.P.rooms[0],s=V.k*V.dpr,c=document.createElement('canvas');c.width=c.height=1;const y=c.getContext('2d',{willReadFrequently:true});
+  const at=(now,since)=>{S.now=now;S.rooms[r.id].shineAt=since;x.setTransform(s,0,0,s,V.ox*V.dpr,V.oy*V.dpr);SN.render.frame(x,S,9);y.drawImage(g,V.ox*V.dpr+r.x*s,V.oy*V.dpr+r.y*s,r.w*s,r.h*s,0,0,1,1);const d=y.getImageData(0,0,1,1).data;return d[0]+d[1]+d[2]};return[at(9,-99),at(1.6,0)]}'''
+
 def main():
-    keep = '--keep' in sys.argv; want = [a for a in sys.argv[1:] if a[0] != '-'] or ['day', 'bar', 'flow']; errs = []; total = 0
+    keep = '--keep' in sys.argv; want = [a for a in sys.argv[1:] if a[0] != '-'] or ['steady', 'day', 'bar', 'flow']; errs = []; total = 0
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox', '--disable-background-networking', '--disable-component-update'])
         url = shots.serve()
@@ -84,6 +105,14 @@ def main():
             pg.evaluate("js=>{__f.start();let n=0;__f.auto=()=>{if(++n===20)eval(js)}}", js); pg.wait_for_timeout(1500)
             if kind not in [q['kind'] for q in pg.evaluate('__f.stop()')['bad']]: errs.append(f'the watcher does not see {name}')
         c.close()
+        if 'steady' in want:
+            c = b.new_context(viewport={'width': 390, 'height': 664}, device_scale_factor=3, has_touch=True); pg = c.new_page(); pg.route('**/fonts.g*/**', lambda r: r.abort()); pg.add_init_script(CLOCK); pg.goto(url); pg.wait_for_function('window.SN&&SN.test')
+            r = pg.evaluate(STEADY); errs.extend('steady: ' + q for q in r); c.close(); print(f'flicker steady: 30 a second, a stutter, two pauses; {len(r)} bad')
+            c, pg = page(1); q = pg.evaluate(SHINE)
+            if abs(q[0] - q[1]) > 6: errs.append(f'steady: the last moment of a shining room is a flash, {q}')
+            for day in 'd9', 'd13', 'd23', 'd34':
+                r = pg.evaluate(WHOLE, day); errs.extend('steady: ' + q for q in r); print(f'flicker steady {day}: the whole day, {len(r)} bad')
+            c.close()
         if 'day' in want:
             for day in 'd9', 'd24':
                 c, pg = page(1.5); begin(pg, day); pg.evaluate(AUTO); pg.wait_for_timeout(1500); pg.evaluate('__f.start()')

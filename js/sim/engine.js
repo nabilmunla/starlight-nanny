@@ -55,7 +55,7 @@ function begin(spec,o={}){
   const S={id:spec.id,spec,P,t:0,now:0,tod:spec.tod?spec.tod[0]:0,phase:'day',held:0,
     rnd:SN.rng(seed),talk:SN.rng(seed+'talk'),relaxed:!!o.relaxed,slow:o.relaxed?T.slow:1,tools:o.tools||{},home:o.home||{},who:spec.who||'dasha',
     n:body({x:P.start[0],y:P.start[1]}),
-    q:[],items:[],npc:[],st:{},pops:[],wait:[],left:0,total:0,extra:0,coins:0,scan:0,
+    q:[],items:[],npc:[],st:{},pops:[],wait:[],left:0,total:0,extra:0,coins:0,
     chain:{n:0,gap:0,best:0,full:0},rooms:{},stats:{chores:0},got:{},
     goal:Object.assign({k:null,n:0},spec.heart,{have:0,ok:false}),
     dark:0,tilt:0,rain:0,noise:null,cosy:null,vase:o.vase||0,m:{},on:[],only:spec.rooms||null,
@@ -279,9 +279,8 @@ function work(S,b,q,dt){const me=b===S.n,who=b.who||S.who;
     return}
   q.shift();b.cur=null;if(a&&me)refuse(S,a,th)}
 const pose=b=>b.mv?b.climb?'climb':b.carry?'carry':b.run>70||b.hurry?'run':'walk':b.pose||'idle';
-/* say.<why>; until the words have a line of their own for it, the nearest one that exists */
-const LIKE={washfirst:'full',needstove:'full',many:'busy',needbear:'later',needfood:'nofood',nothungry:'nofood'};
-function refuse(S,why,th){while(why&&!SN.has('say.'+why))why=LIKE[why]||(why==='nothing'?null:'nothing');why=why||'nothing';E('refuse',S,{why,thing:th});if(why==='full')bark(S,'fullhands')}
+/* the words are say.<why> */
+function refuse(S,why,th){E('refuse',S,{why,thing:th});if(why==='full')bark(S,'fullhands')}
 
 /* ---------- touch ---------- */
 /* where a thing can be hit: a circle on the body and one of 16 on the bubble */
@@ -391,7 +390,7 @@ function goal(S,end){const g=S.goal;if(!g.k)return;g.have=S.stats[g.k]||0;const 
   if(ok&&!g.ok&&!max)E('goal',S);g.ok=ok;if(end)g.end=1}
 /* the heart of a lullaby is won after dark, so the goal is looked at once more */
 function result(S){goal(S,1);const star=!S.relaxed&&S.star?1:0,moon=S.relaxed&&S.star?1:0,heart=S.goal.k&&S.goal.ok?1:0;
-  return{star,moon,heart,time:S.t,coins:S.coins,bonus:(S.fainted?0:T.day)+(star||moon?T.star:0)+(heart?T.heart:0),scan:S.scan,tree:S.got.tree||0,disguise:S.got.disguise||null,find:S.got.find||null,stats:S.stats,fainted:S.fainted}}
+  return{star,moon,heart,time:S.t,coins:S.coins,bonus:(S.fainted?0:T.day)+(star||moon?T.star:0)+(heart?T.heart:0),disguise:S.got.disguise||null,find:S.got.find||null,stats:S.stats,fainted:S.fainted}}
 
 /* ---------- talk ----------
    bark.<trigger>.<who> in js/text; at most one at a time. Uses its own random numbers, so that new

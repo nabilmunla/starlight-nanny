@@ -169,8 +169,9 @@ function glow(x,S,P,clock=0){const L=at(S.tod),dark=S.dark||0,rain=S.rain||0,sun
     x.globalAlpha=Math.min(1,.52*v);within(x,K.glow(o.g||48,o.col||'#FF9A45'),o.x,o.y,r);x.globalAlpha=Math.min(1,.85*v);within(x,K.glow(o.g?o.g*.3:16,'#FFF0C8'),o.x,o.y,r)}
   if(P.fire){const f=fireOn(S,P)*(.8+.12*Math.sin(clock*9)+.08*Math.sin(clock*14.3))*lerp(.35,.85,Math.max(L.lamp,dark));if(f>.02){x.globalAlpha=f*.6;SN.put(x,K.glow(44,'#FF8A3C'),P.fire.x,P.fire.y);x.globalAlpha=f*.7;SN.put(x,K.glow(16,'#FFE0A0'),P.fire.x,P.fire.y+1)}}
   if(dark>.02){x.globalAlpha=dark*.45;SN.put(x,K.glow(58,'#FF9A45'),S.n.x+6*S.n.dir,S.n.y-20);x.globalAlpha=dark*.8;SN.put(x,K.glow(15,'#FFF0C8'),S.n.x+9*S.n.dir,S.n.y-18);}   // the warm rim of messes in the dark is drawn by fx.js
-  /* a shining room grows lighter for a moment; the band that crosses it belongs to fx.js */
-  for(const r of P.rooms){const s=S.rooms[r.id];if(!s)continue;const a=(S.now==null?S.t:S.now)-s.shineAt;if(a<0||a>1.6)continue;const p=a/1.6,e=Math.sin(p*3.1416);
+  /* a shining room grows lighter for a moment; the band that crosses it belongs to fx.js. Never let the strength fall below 0:
+     a canvas does not take such a globalAlpha and keeps the last one, 1. That was a room gone white for one frame */
+  for(const r of P.rooms){const s=S.rooms[r.id];if(!s)continue;const a=(S.now==null?S.t:S.now)-s.shineAt;if(a<0||a>=1.6)continue;const e=Math.sin(a/1.6*Math.PI);
     x.save();x.beginPath();x.rect(r.x,r.y,r.w,r.h);x.clip();x.globalAlpha=e*.14;x.fillStyle='#FFF0C0';x.fillRect(r.x,r.y,r.w,r.h);x.restore()}
   x.globalAlpha=1;if(P.art&&P.art.glow)P.art.glow(x,S,L,clock);
   x.globalAlpha=1;x.globalCompositeOperation='source-over'}
