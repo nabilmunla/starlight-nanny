@@ -10,7 +10,7 @@ After each animation frame, once the browser has had its paint, all canvases of 
   blink   the brightness of the whole picture jumps in one frame (by 2.5 of 255) and is back in the next
   spot    the same for a piece of 1/24 of the picture, strongly: something large was missing or doubled for one frame (20 of 255).
           While a card swings in, a page turns or the picture glides to a new height, much moves: then 9 and 60
-  python3 tests/flicker.py day --keep  also puts the frame before, the bad one and the one after into /home/claude/t/flicker
+  python3 tests/flicker.py day --keep  also puts the frame before, the bad one and the one after into /tmp/starlight/flicker
 Parts
   day     60 s of the busiest day of two places (three seconds of the day in one of the clock), tapped by itself
   bar     while playing, on the title and in the room: the height slides 664 to 748 and back, as Safari's bar does,
@@ -70,8 +70,8 @@ def main():
             nonlocal total
             r = pg.evaluate('__f.stop()'); total += r['n']
             if keep:
-                import base64; os.makedirs('/home/claude/t/flicker', exist_ok=True)
-                for i, q in enumerate(r['pics']): open(f"/home/claude/t/flicker/{name.replace(' ', '-')}-{i}.png", 'wb').write(base64.b64decode(q[22:]))
+                import base64; os.makedirs('/tmp/starlight/flicker', exist_ok=True)
+                for i, q in enumerate(r['pics']): open(f"/tmp/starlight/flicker/{name.replace(' ', '-')}-{i}.png", 'wb').write(base64.b64decode(q[22:]))
             print(f"flicker {name}: {r['n']} frames in {r['sec']:.0f} s, canvas allotted {r['sizes']} times, longest gap {r['gap']:.0f} ms, largest one-frame jump {r['worst'][0]:.1f} of 255 (whole), {r['worst'][1]:.1f} (piece); {len(r['bad'])} bad, {r['slow']} put down to a slow machine in a movement")
             for q in r['bad'][:25]: errs.append(f"{name}: {q['kind']} {q['v']} at {q['at']} ms, frame {q['frame']}, {q['state']}")
             if most is not None and r['sizes'] > most: errs.append(f"{name}: the canvas was allotted {r['sizes']} times")

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Sound without ears: renders every piece and effect offline, measures them, draws them.
 
-python3 tests/audio.py                everything, table and verdict, pictures to /home/claude/t/audio
+python3 tests/audio.py                everything, table and verdict, pictures to /tmp/starlight/audio
 python3 tests/audio.py mansion yacht  only these pieces (no effects)
 python3 tests/audio.py --fx           only the effects and the live page
 """
@@ -11,7 +11,7 @@ from scipy import signal
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.environ.get('AUDIO_OUT', '/home/claude/t/audio')
+OUT = os.environ.get('AUDIO_OUT', '/tmp/starlight/audio')
 SR = 44100
 SEC = 60
 PLACES = ['mansion', 'yacht', 'villa', 'train', 'granny', 'winter']

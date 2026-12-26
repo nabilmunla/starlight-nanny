@@ -950,7 +950,7 @@ If time runs short, cut in this order: kerchiefs, memories m2 and m6, endless mo
 
 ## Appendix A. Paint recipes that work
 
-Checked in Chrome at 4 px per unit; the picture and the full sketch exist on the build machine at `/home/claude/t/eng/look.png` and `look.html`. Port these into `art/kit.js`. All of it runs once, into a cached canvas.
+Checked in Chrome at 4 px per unit; the picture and the full sketch exist on the build machine at `(not kept) look.png` and `look.html`. Port these into `art/kit.js`. All of it runs once, into a cached canvas.
 
 ```js
 // colour: mix towards plum for shade and towards warm cream for light, never towards black or white

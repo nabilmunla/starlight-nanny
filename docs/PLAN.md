@@ -34,7 +34,7 @@ A2 and A3 may run on into wave B. D4 may start on chapters 1 to 3 as soon as C1 
 ### A1. Skeleton and brushes · opus
 **Goal.** The whole file tree with working stand-ins, and the real painting kit.
 **Files.** Everything listed in ARCHITECTURE 1 as a stand-in (people are coloured capsules with a name, stations are labelled boxes, sound is silent, a small `main.js` runs day 1). Final versions of `js/core.js`, `js/save.js`, `js/art/kit.js`, `tests/load.js`, `tests/save.js`, `tests/shots.py`, `tests/all.sh`.
-**Uses.** DESIGN 10.1-10.4, Appendix A; the working sketch `/home/claude/t/eng/look.html` (port it, do not reinvent it); DESIGN 12 for saves; `docs/CORPUS.md`.
+**Uses.** DESIGN 10.1-10.4, Appendix A; the working sketch `(not kept) look.html` (port it, do not reinvent it); DESIGN 12 for saves; `docs/CORPUS.md`.
 **Keep** version 1 as `docs/v1/index.html` for comparison and for old players' reference; the root `index.html` becomes version 2.
 **Done when.** `bash tests/all.sh` passes; `shots.py kit` draws a sheet with every material at 4 px per unit on light and dark ground; the sheet has no surface without gradient, lit edge and texture; stand-in day 1 starts from `file://` and over http with no console error; all save cases pass.
 

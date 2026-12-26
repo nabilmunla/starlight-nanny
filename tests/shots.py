@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pictures of the game, to be looked at. They go to /home/claude/t/shots (or --out DIR).
+"""Pictures of the game, to be looked at. They go to /tmp/starlight/shots (or --out DIR).
 
   shots.py d5 --t 40 --tod .7 --size 390x664 --lang ru     a day, played by itself to second 40, frozen
   shots.py title | room | map | shop | album | card | evening | pause
@@ -33,7 +33,7 @@ def main():
     a.add_argument('--panel', type=int, default=0); a.add_argument('--relaxed', action='store_true')
     a.add_argument('--dpr', type=float, default=3); a.add_argument('--http', action='store_true')
     a.add_argument('--hud', action='store_true'); a.add_argument('--only', default='')
-    a.add_argument('--out', default='/home/claude/t/shots')
+    a.add_argument('--out', default='/tmp/starlight/shots')
     o = a.parse_args()
     os.makedirs(o.out, exist_ok=True)
     url = serve() if o.http else 'file://' + ROOT + '/index.html'

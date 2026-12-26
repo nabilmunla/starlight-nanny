@@ -368,7 +368,7 @@ Run everything with `bash tests/all.sh`; it stops at the first failure. Chrome: 
 | `text.js` | A3 | Every key used exists in both languages, no Latin letters in Russian or Cyrillic in English, lengths (bark 38, button 18, day title 30), no repeats |
 | `place.js` | B2 | For each place: every station and spot reachable, spots 36 apart, no two hit areas nearer than 30 at their centres, all stations its days need exist |
 | `bot.js` | B1, D4 | Automatic player: `node tests/bot.js [day] [--think 1.2] [--runs 6]`; table of times against par; every day finishes, with and without the clock |
-| `shots.py` | A1 | Screens to `/home/claude/t/shots`: `shots.py d5 --t 40 --tod .7 --size 390x664 --lang ru` |
+| `shots.py` | A1 | Screens to `/tmp/starlight/shots`: `shots.py d5 --t 40 --tod .7 --size 390x664 --lang ru` |
 | `play.py` | C3 | Real taps on a real page: day 1 and day 2 from the title to the evening card, no console errors |
 | `flicker.py` | C3 | Looks at every frame of busy days, sliding browser bars and all screens: no empty canvas, no brightness that jumps for one frame; `--keep` saves the bad ones |
 | `perf.py` | B2 | The budgets of section 11, busiest day of each place |
