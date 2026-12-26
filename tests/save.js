@@ -1,4 +1,4 @@
-/* Saves: the rows of docs/CORPUS.md, the table in DESIGN 12, 200 damaged saves, full disks. */
+/* Saves: the rows of docs/CORPUS.md, the table in DESIGN 12, 200 damaged saves, full disks, the code for another phone. */
 'use strict';
 const assert=require('assert'),SN=require('./load.js')(),V=SN.save;
 const MAIN='starlight-nanny-2',COPY='starlight-nanny-2b',OLD='starlight-nanny';
@@ -49,6 +49,28 @@ test('one bad field spoils only itself',()=>{const d=V.check({v:2,done:7,coins:'
   assert.equal(d.done,7);assert.equal(d.coins,0);assert.equal(d.tools.shoes,0);assert.equal(d.tools.mop,2);assert.deepEqual(d.days,{d3:{s:1,m:0,h:0,t:0,n:0}});assert.equal(d.kerchief,'dots');assert.equal(d.music,1);assert.equal(Array.from(d.ded).length,60);assert.deepEqual(d.papers,['ok']);sane(d)});
 test('no tricks with prototypes',()=>{const d=V.check(JSON.parse('{"v":2,"home":{"__proto__":{"x":1},"constructor":1},"days":{"__proto__":{"s":1}}}'));sane(d);assert.equal({}.x,undefined);assert(!Object.hasOwn(d.home,'constructor'))});
 
+/* ---------- the save as a code for another phone ---------- */
+const plain=d=>{d=V.check(d);for(const k in d.days){d.days[k].t=0;d.days[k].n=1}for(const k in d.seen)if(/^x-/.test(k))delete d.seen[k];return d};
+const through=(d,why)=>{const c=V.code(d);assert(/^[1-9A-HJ-NP-Za-km-z]{8,}$/.test(c),'letters and digits only: '+c);const r=V.read(c);assert(r.d,why||'reads its own code');assert.deepEqual(r.d,plain(d));sane(r.d);return c};
+/* somebody who has finished day n the usual way */
+const upto=(n,ded='')=>{const d=V.fresh(),W=SN.words;Object.assign(d,{done:n,coins:432,relaxed:false,lang:'ru',ded});Object.assign(d.seen,{room:1,shop:1,map:3,album:22});for(const k in d.tools)d.tools[k]=n>30?3:n/10|0;
+  for(const s of SN.days){if(!/^d/.test(s.id)||s.n>n)continue;d.days[s.id]={s:s.n%6?1:0,m:0,h:s.n%5?1:0,t:90+s.n,n:2};d.papers.push(s.id);if(W.complaint[s.id])d.papers.push('c'+W.complaint[s.id]);for(const h of W.help[s.id]||[])d.seen['h-'+h]=1;for(const k in s.scene||{})if(s.scene[k])d.seen[s.scene[k]]=1;if(s.find&&s.n%7)d.finds[s.find]=1;if(s.photo)d.photos[s.photo]=2;if(/h$/.test(s.id))d.half[s.id]=1}
+  Object.keys(SN.shop.home).slice(0,n/3).forEach(k=>d.home[k]=1);return d};
+test('code: every length of a game, and short',()=>{for(let n=0;n<=40;n++)through(upto(n));for(const[n,l]of[[0,24],[5,38],[12,48],[40,68]]){const c=V.code(upto(n));assert(c.length<=l,`day ${n}: ${c.length} signs`)}
+  assert(through(upto(40,'Для той, кто всё это читает вслух по вечерам')).length<=110);for(const t of['Привет, «звёздочка» ✨','To Nala, with love ♥','İstanbul ẞ ǅ','x'.repeat(60),'🧦'.repeat(60),'\ud800','ЁЛКА ёлка 12:30'])through({...V.fresh(),ded:t,done:3})});
+test('code: a code of today is read for ever',()=>{const d=V.read('4Xt9w7YWSuXcgWx9LrqXu5yswXiU8nUsLrvpJAc').d;assert(d,'version 1 of the format has changed');assert.deepEqual(d,{...V.fresh(),done:3,coins:88,days:{d1:{s:1,m:0,h:1,t:0,n:1},d2:{s:0,m:0,h:1,t:0,n:1},d3:{s:1,m:0,h:0,t:0,n:1}},tools:{...T0,mop:1},home:{lamp:1},finds:{button:1},papers:['d1','d2','bad4'],seen:{s01:1,s02:1,room:1,map:1,'h-tap':1},best:{granny:2},relaxed:true,lang:'ru',ded:'Для Нади'})});
+test('code: anything a save may hold',()=>{through({...V.fresh(),done:23,half:{d8h:1},days:{d1:{s:1,m:0,h:1},d44:{s:1},'e-mansion':{s:1,m:1}},coins:1e6,tools:{...T3,mop:1},home:{lamp:1,rocket:1},kerchief:'velvet',kerchiefs:{stars:1,velvet:1},finds:{sock2:1,moonstone:1},photos:{1:2,12:1,p7:2,p9:'rex-blinked'},tricks:{palm:1},papers:['d2','d1','c7','news-3','bad4','tue2','d8h','d20h','c100'],mem:{m1:1,m9:1},vase:3,best:{mansion:31,moon:2.5},seen:{radio:'granny',help_vase:1,'x-home':1},relaxed:true,music:.5,fx:0,lang:'en',flags:{end:1,frame:2,v1:0,tip:7}});
+  const t=upto(40,'Маме');t.flags.ded=1+SN.hash('Маме')%999983;through(t);t.flags.ded=5;through(t)});
+test('code: 400 odd saves',()=>{const R=SN.rng(77),pick=a=>a[R()*a.length|0],junk=()=>pick([null,1,true,0,-1,.5,1e300,2**53,2**50,'','abc','a-b_c',[],['d3','d9'],{},{d3:{s:1}},{zz:1,yy:2}]);for(let i=0;i<400;i++){const d=upto(R()*41|0,pick(['','ok','Кот']));for(let j=R()*6|0;j--;){const k=pick(Object.keys(d)),o=d[k];if(o&&typeof o==='object'&&!Array.isArray(o)&&R()<.7)o[pick([...Object.keys(o),'new-one','d7','s09'])]=junk();else if(k!=='v')d[k]=junk()}through(d,'save no '+i)}});
+test('code: wrong ones are refused, never thrown',()=>{const c=V.code(upto(12));let n=0;for(let i=0;i<c.length;i++)for(const q of[c.slice(0,i)+c.slice(i+1),c.slice(0,i)+(c[i]==='7'?'8':'7')+c.slice(i+1),c.slice(0,i)+c[i+1]+c[i]+c.slice(i+2)])if(q!==c&&V.read(q).d)n++;assert.equal(n,0);
+  for(const t of[null,undefined,'',' \n',[]])assert.equal(V.read(t).why,'empty');for(const t of['привет','1','2','z'.repeat(500),'z'.repeat(1e5),c+c,'<b>',{},7,'https://example.com/index.html','1'.repeat(80)])assert.equal(V.read(t).why,'bad',String(t).slice(0,40));
+  const R=SN.rng(5),A='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';for(let i=0;i<3000;i++){let q='';for(let j=R()*90|0;j--;)q+=A[R()*58|0];assert(!V.read(q).d)}});
+test('code: a message around it, spaces and line breaks in it',()=>{const d=upto(9),c=V.code(d);for(const t of[' '+c+'\n','Вот код: '+c+' целую',c.slice(0,20)+'\n'+c.slice(20),c.slice(0,9)+'\u200b'+c.slice(9),'«'+c+'»'])assert.deepEqual(V.read(t).d,plain(d))});
+test('another game comes, the old one waits, and comes back once',()=>{const s=disk();V.load(s);assert.equal(V.kept(),null);V.d.done=3;V.d.coins=70;V.d.seen['x-home']=1;V.d.days.d1={s:1,m:0,h:0,t:99,n:2};V.write();const mine=JSON.stringify(V.check(V.d));
+  assert(V.bring(V.read(V.code(upto(20))).d));assert.equal(V.d.done,20);assert.equal(V.d.seen['x-home'],1,'this phone was already told');V.load(s);assert.equal(V.d.done,20);assert.equal(V.kept().done,3);
+  assert(V.undo());assert.equal(JSON.stringify(V.d),mine);assert.equal(V.kept(),null);assert.equal(V.undo(),false);V.load(s);assert.equal(JSON.stringify(V.d),mine);assert.equal(V.kept(),null)});
+test('an empty game is not worth keeping; a full disk still gives the old one back',()=>{const s=disk();V.load(s);V.bring(upto(5));assert.equal(V.kept(),null);const boom=()=>{throw new Error('Quota')};V.load({getItem:()=>null,setItem:boom});V.d.done=4;V.d.coins=9;assert.equal(V.bring(upto(8)),false);assert.equal(V.d.done,8);assert(V.undo());assert.equal(V.d.coins,9);assert.equal(V.undo(),false)});
+
 /* ---------- 200 damaged saves, always the same 200 ---------- */
 test('200 damaged saves',()=>{const R=SN.rng(2026),pick=a=>a[R()*a.length|0],
   junk=()=>pick([null,undefined,true,false,-1,1e308,-0,.5,NaN,'','abc','<b>',[],[[]],{},{a:{b:1}},'9'.repeat(400),{length:3},'💥',2**53]);
@@ -56,5 +78,5 @@ test('200 damaged saves',()=>{const R=SN.rng(2026),pick=a=>a[R()*a.length|0],
     {lv:9,st:{0:1,8:1},coins:400,up:{shoes:2,mop:1},snd:1,ru:1}]);
   const hurt=(o,d=0)=>{const k=pick(Object.keys(o));if(k==null)return;if(d<2&&o[k]&&typeof o[k]==='object'&&R()<.6)return hurt(o[k],d+1);if(R()<.25)delete o[k];else o[k]=junk()};
   for(let i=0;i<200;i++){const o=base(),key='v'in o?pick([MAIN,COPY]):OLD;for(let j=1+R()*5|0;j--;)hurt(o);let t=JSON.stringify(o);if(R()<.35){const a=R()*t.length|0;t=t.slice(0,a)+pick(['','"','}','\u0000','{','9'])+t.slice(a+(R()*6|0))}
-    const s=disk({[key]:t});let d;try{d=V.load(s);sane(d);V.write();sane(V.load(s));assert.equal(s.m[OLD],key===OLD?t:undefined);assert(!s.writes.includes(OLD))}catch(e){e.message+='\n  save no '+i+': '+t.slice(0,600);throw e}}});
+    const s=disk({[key]:t});let d;try{d=V.load(s);sane(d);V.write();sane(V.load(s));through(V.d);assert.equal(s.m[OLD],key===OLD?t:undefined);assert(!s.writes.includes(OLD))}catch(e){e.message+='\n  save no '+i+': '+t.slice(0,600);throw e}}});
 console.log('save: ok, '+n+' groups, 200 damaged saves');

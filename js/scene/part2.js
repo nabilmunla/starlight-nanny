@@ -20,11 +20,7 @@ const hand=()=>'600 1px Caveat,"Segoe Print","Comic Sans MS",cursive';
 /* handwriting inside a picture */
 const pen=(x,s,X,Y,size,c='#3F2A58',r=0,al0='center',mw=0)=>{x.save();x.translate(X,Y);x.rotate(r);x.font=hand().replace('1px',size+'px');x.textAlign=al0;x.fillStyle=c;if(mw)x.fillText(s,0,0,mw);else x.fillText(s,0,0);x.restore()};
 const ru=()=>SN.lang!=='en';
-/* a soft ribbon through points: a scarf in the hand. w wide */
-const ribbon=(x,p,w,o={})=>{const c=o.col||'#8ED0D6',go=()=>{x.beginPath();x.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length-1;i++){const e=i===p.length-2?p[i+1]:[(p[i][0]+p[i+1][0])/2,(p[i][1]+p[i+1][1])/2];x.quadraticCurveTo(p[i][0],p[i][1],e[0],e[1])}};
-  x.save();x.lineJoin='round';x.lineCap='butt';
-  const n=p.length,a=p[n-1],b=p[n-2],d=Math.atan2(a[1]-b[1],a[0]-b[0]),u=cos(d),v=sin(d);if(o.fringe!==0)for(let i=0;i<5;i++){const f=(i-2)*w*.2;for(const[c2,l]of[[INK,3.4],[c,1.7]]){x.strokeStyle=c2;x.lineWidth=l;x.lineCap='round';x.beginPath();x.moveTo(a[0]-v*f-u,a[1]+u*f-v);x.lineTo(a[0]-v*f*1.15+u*w*.42,a[1]+u*f*1.15+v*w*.42);x.stroke()}}
-  x.lineCap='butt';go();x.strokeStyle=INK;x.lineWidth=w+4;x.stroke();go();x.strokeStyle=dk(c,.16);x.lineWidth=w;x.stroke();go();x.strokeStyle=c;x.lineWidth=w*.72;x.stroke();x.save();x.translate(-w*.06,-w*.12);go();x.strokeStyle=lt(c,.5);x.lineWidth=w*.2;x.stroke();x.restore();go();x.strokeStyle='rgba(47,120,140,.35)';x.lineWidth=w*.06;x.setLineDash([w*.5,w*.35]);x.stroke();x.restore()};
+const ribbon=S.ribbon,fist=S.fist;
 const smoke=()=>spr('smoke2',40,40,20,20,g=>{g.fillStyle=rad(g,0,0,20,[0,'rgba(238,236,250,.75)'],[.5,'rgba(230,228,246,.35)'],[1,'rgba(230,228,246,0)']);g.fillRect(-20,-20,40,40)},2);
 /* the mug with the chip in its lip, as a thing to hold; `tool` finds it by name like any other */
 SN.cast.brush.TOOL.chip=[20,18,9,10,x=>{x.scale(1.3,1.3);const c='#2FA9AE';path(x,'M3.6 -3.4C7.6 -3.8 7.4 2.2 3.4 1.8',null,INK,2.9);path(x,'M3.6 -3.4C7.6 -3.8 7.4 2.2 3.4 1.8',null,c,1.3);
@@ -235,7 +231,6 @@ Z.s18=[
   props:[{z:305,x:0,y:0,draw(x,T){const q=T.l(0),a=io(N(2.2,3,q)),b=io(N(5.2,6.8,q));if(b>=1)return;/* held; then to the eyes; then given back */const X=lerp(212,150,b),Y=lerp(lerp(384,318,a),432,b),w=lerp(24,30,a),f=sin(T.t*1.3)*2;
       ribbon(x,[[X+lerp(40,30,a),Y+lerp(76,96,a)],[X+lerp(44,36,a),Y+34],[X+lerp(24,26,a),Y-2],[X,Y+lerp(5,-6,a)],[X-lerp(26,28,a),Y-2],[X-lerp(46,38,a)+f,Y+36],[X-lerp(42,32,a)+f,Y+lerp(82,104,a)]],w);if(b<.4)for(const s of[-1,1])SN.put(x,fist(),X+s*lerp(24,26,a),Y+lerp(4,8,a),{sx:5.6*s,sy:5.6,rot:s*-.5})}},
     {z:440,x:0,y:0,draw(x,T){const b=T.l(0)>6.6?1:0;cradle(x,92,476,2.5,T,{scarf:b,dir:1})}}] }];
-const fist=()=>spr('fist',14,12,4,6,g=>SN.cast.brush.hand(g,'g',{l:'#fff1e2',m:'#ffdcc0',d:'#efb294',line:INK}));
 
 /* ================= Granny's ================= */
 /* the mountain with two peaks. X = middle, Y = foot, k 1 = 260 wide. One would have been lonely */
@@ -498,7 +493,7 @@ const cometT=(x,X,Y,k,r=0)=>SN.put(x,spr('comet26',36,56,18,50,g=>{shape(g,rd(-9
 /* the cot from close by, as on the third evening of the story */
 const cotB=()=>big('cotB',428,190,14,0,g=>{const c='#E9B8C6';for(let i=0;i<14;i++){const X=6+i*31;shape(g,rd(X,16,9,70,3),X,16,9,70,{col:lt(c,.2),side:true,lw:1.2})}shape(g,rd(-30,6,470,17,7),-30,6,470,17,{col:c,lw:1.4});shape(g,rd(-30,98,470,60,16),-30,98,470,60,{col:'#FFF9F2',lw:1.4,tex(){for(let i=0;i<9;i++)soft(g,`M${10+i*46} 104q8 22 -4 48`,'#C9B0CC',5,.4)}});shape(g,'M-30 120Q60 102 130 126Q118 156 120 196H-30z',-30,106,160,90,{col:'#A5D8D0',lw:1.3,tex(){folds(g,[[40,120,30,186,9],[84,120,90,186,8]],'#A5D8D0',.5)}})});
 const cotF=()=>big('cotF',428,100,14,0,g=>{const c='#E9B8C6';for(let i=0;i<9;i++){const X=-8+i*52;shape(g,rd(X,50,14,70,4),X,50,14,70,{col:lt(c,.16),side:true,lw:1.5})}shape(g,rd(-30,40,470,21,9),-30,40,470,21,{col:c,lw:1.6})});
-const nestS=()=>big('nest2',150,60,75,34,g=>{const c='#8ED0D6';shape(g,'M-62 12C-66 -4 -40 -14 -18 -12C6 -18 34 -16 50 -4C66 0 64 16 48 18C20 24 -40 24 -62 12z',-66,-16,130,40,{col:c,ink:1,lw:2.2,tex(){folds(g,[[-30,-12,-46,20,10],[-4,-14,-10,22,9],[24,-12,30,22,10]],c,.6)}});for(let i=0;i<5;i++)path(g,`M${50+i*1.4} ${-2+i*4}l12 ${-3+i*2.4}`,null,INK,3.4),path(g,`M${50+i*1.4} ${-2+i*4}l12 ${-3+i*2.4}`,null,c,1.8)});
+const nestS=S.nest;
 const zzz=(x,X,Y,T)=>{for(let i=0;i<3;i++){const u=(T.t*.26+i/3)%1;SN.put(x,spr('z',14,14,7,7,g=>path(g,'M-4 -4H4L-4 4H4',null,'#FFF6E6',2.2)),X+u*28,Y-u*66,{sx:.6+u*.8,sy:.6+u*.8,a:sin(u*PI)*.9})}};
 /* far below, a town that is awake tonight */
 const townS=()=>big('town',440,130,20,130,g=>{const R=SN.rng(4);path(g,'M-20 0V-40Q60 -66 140 -48T300 -56T420 -40V0z','#5E6AAE');for(let i=0;i<13;i++){const a=-14+i*34+R()*8,h=26+R()*20,w=24+R()*10;path(g,rd(a,-h,w,h,1),mix('#4A5294','#5E66A8',R()));path(g,`M${a-4} ${-h}L${a+w/2} ${-h-14}L${a+w+4} ${-h}z`,'#D3DAF2');for(let j=0;j<3;j++)if(R()<.8)rr(g,a+4+j*8,-h+8+(j%2)*8,4.4,5.6,.6,'#FFD98A')}path(g,'M-20 0V-8Q100 -20 220 -8T420 -12V0z','#C9D3EE')},1.6);
@@ -534,7 +529,7 @@ Z.s26=[
   props:[{z:10.5,x:T=>lerp(106,122,io(N(3.6,5.2,T.t))),y:486,draw(x,T){x.scale(4.5,4.5);x.translate(0,-15);x.rotate(.165*io(N(3.8,5.2,T.t)));x.translate(0,15);SN.put(x,timScarf(),0,0)}},{z:6,x:366,y:326,when:T=>T.t>1.2,draw(x){/* it is allowed to look the other way for once */SN.put(x,big('camS',70,56,35,50,g=>at(g,0,-24,2.3,q=>{SN.cast.brush.TOOL.camera[4](q)})),0,0,{});}}] },
 { music:'night',tod:1,wait:1.6,still:4,sfx:[],move:{zoom:1.06,at:[170,320],dur:18},
   light:{amb:'#7672B4',pools:[[326,190,170,'#FFD9A8',1],[318,330,130,'#FFC384',.8],[96,90,90,'#E8ECFF',.8],[130,330,170,'#E4D4F0',.9]],glow:[[330,150,90,'#FF9A45',.35]],vig:.5},
-  back:{paint:x=>{room(x,{z:2.4,line:262,wall:{col:'#BCDFE3',motif:'flower',rail:24},floor:{col:'#D9A066'}});at(x,284,44,2.4,g=>S.door(g,0,0,34,91,{open:lin(g,0,0,0,91,[0,'#FFE9B8'],[1,'#F0BE7E'])}));pane(x,262,262,84,180,-.35,'#FFD9A0',.5,1,1);at(x,46,40,2.4,g=>win(g,0,0,42,40,()=>{fill(g,lin(g,0,0,0,40,[0,'#3A4690'],[1,'#8C88D0']),0,0,42,40);moon(g,28,11,4.6);for(const[a,b]of[[12,8],[16,24],[25,26],[34,28],[7,16],[20,12]])el(g,a,b,.8,.8,'#fff');K.snow(g,0,33,42,8,{kind:'drift',col:'#D3DCF4'})},{curtain:'#D98AA0'}));garl(x,-10,8,410,8,14,12)}},
+  back:{paint:x=>{room(x,{z:2.4,line:262,wall:{col:'#BCDFE3',motif:'flower',rail:24},floor:{col:'#D9A066'}});at(x,284,44,2.4,g=>S.door(g,0,0,34,91,{open:lin(g,0,0,0,91,[0,'#FFE9B8'],[1,'#F0BE7E'])}));pane(x,262,262,84,180,-.35,'#FFD9A0',.5,1,1);at(x,46,40,2.4,g=>win(g,0,0,42,40,()=>{fill(g,lin(g,0,0,0,40,[0,'#3A4690'],[1,'#8C88D0']),0,0,42,40);moon(g,29,12,4.6,{half:1});for(const[a,b]of[[12,8],[16,24],[25,26],[34,28],[7,16],[20,12]])el(g,a,b,.8,.8,'#fff');K.snow(g,0,33,42,8,{kind:'drift',col:'#D3DCF4'})},{curtain:'#D98AA0'}));garl(x,-10,8,410,8,14,12)}},
   live(x,T){garlG(x,-10,8,410,8,14,12,T)},
   cast:[{who:'dasha',x:318,y:318,k:2.05,dir:-1,anim:'idle',t:easy,face:T=>T.t>3?'calm':'smile',look:[-1,.3],tool:'mug',z:10},{who:'gloria',x:92,y:424,k:3.9,dir:1,anim:'idle',t:1,face:'calm',talk:T=>T.t>.6&&T.t%4.2<3.3&&sin(T.t*2.4)>-.5,look:[.8,1],rot:.07,shadow:false,z:15},{who:'coco',x:214,y:402,k:4.3,dir:1,anim:'sleep',face:'sleep',z:30,shadow:false}],
   props:[{z:20,x:0,y:0,draw(x){SN.put(x,cotB(),0,284)}},{z:29,x:0,y:0,draw(x,T){x.translate(290,404);x.scale(1+.012*sin(T.t*1.5),1);SN.put(x,nestS(),0,0)}},{z:40,x:0,y:0,draw(x){SN.put(x,cotF(),0,396)}}],

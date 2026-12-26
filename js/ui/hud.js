@@ -14,7 +14,8 @@
      S.card={icon,items:[{icon,got:0|1|2,n}]}   an errand or recipe card at the lower right (null = none).
                                                 got 2 done, 1 in hand, 0 to do. SN.sim.recipe is asked by itself
      SN.sim.list(S)                             the same place: [{icon,done}]
-     S.cosy={have,need}, S.noise=0..100, S.m.inspect.card   a gauge under the top bar
+     S.cosy={have,need}, S.noise=0..100, S.m.inspect.card   a gauge in the bottom bar, beside the goal:
+                                                nothing hangs over the house, the highest rooms begin right under the bar
    Tips (help.<id>) come up when what they are about is on screen: see WHEN. */
 (function(SN){'use strict';
 const $=id=>document.getElementById(id),K=SN.kit,{lin,rad,path,rr,el:oval,soft,grain,inside}=K,al=SN.alpha,dk=SN.dk,lt=SN.lt,T=SN.t,clamp=SN.clamp;
@@ -103,7 +104,9 @@ let sunC=null,sunX=null,sunW=0;
 const hand=el('div','',bottom),queue=el('div','',bottom),goal=el('button','',bottom);hand.id='hHand';queue.id='hQueue';goal.id='hGoal';goal.type='button';
 const[handC,handX]=canvas(50,50,hand,'c'),handN=el('b','',hand);handN.hidden=true;
 skin(left,'tag');skin(purse,'tag');skin(pause,'knob');skin(bottom,'plank');skin(hand,'pocket');skin(goal,'slip',{r:7});
-const gauge=el('div','',$('stage'));gauge.id='gauge';gauge.hidden=true;skin(gauge,'tag');
+const gauge=el('div','');gauge.id='gauge';gauge.hidden=true;bottom.insertBefore(gauge,goal);skin(gauge,'slip',{r:7});
+/* how many jobs fit between the pocket and the slips. The slips come, go and grow: then it is counted again */
+let crowd=true;const count=()=>{crowd=false;const n=clamp(Math.floor((queue.clientWidth-6)/47),2,10);if(n!==room){room=n;F.more=-1}};
 const bump=e=>{e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')};
 
 /* the sky of the day: the sun rolls along a thread towards the star, and then towards the moon */
@@ -142,7 +145,8 @@ function carry(S){const c=S.n.carry,k=c?c.k+c.n+(c.recipe||'')+(c.list||[]).map(
 
 const clean=e=>e.replaceChildren(...e.querySelectorAll('.skin'));   // everything but the paper
 function ing(name,got,px=24){const d=el('div','ing'+(got?'':' no'));d.append(icon(name,px));if(got===2)d.append(icon('check',15));return d}
-function aim(S){let card=S.card;const todo=!card&&S.phase==='day'&&SN.sim.list&&SN.sim.list(S);
+function aim(S){const was=F.aim;aims(S);if(F.aim!==was)crowd=true}
+function aims(S){let card=S.card;const todo=!card&&S.phase==='day'&&SN.sim.list&&SN.sim.list(S);
   /* errands, costumes, bags: what to look for, with ticks; two rows when there are many */
   if(todo&&todo.length){const k='l'+todo.map(i=>i.icon+(i.done?1:0)).join();if(!set('aim',k))return;clean(goal);goal.hidden=false;goal.classList.toggle('two',todo.length>3);const l=todo.length>6?todo.filter(i=>!i.done).concat(todo.filter(i=>i.done)).slice(0,6):todo;for(const i of l){const d=ing(i.icon,i.done?2:1,todo.length>3?21:25);if(i.done)d.classList.add('ok');goal.append(d)}return}
   goal.classList.remove('two');const g=S.goal,r=!card&&S.phase==='day'&&SN.sim.recipe&&SN.sim.recipe(S);if(r)card={icon:r.id,items:r.state==='need'?r.need.map(n=>({icon:n.k,got:n.got})):[],r:r.state};
@@ -152,13 +156,15 @@ function aim(S){let card=S.card;const todo=!card&&S.phase==='day'&&SN.sim.list&&
   goal.hidden=false;clean(goal);goal.append(icon(max&&!g.ok?'heartOff':'heart',30));if(max?g.ok&&!g.n:g.ok)goal.append(icon('check',22));else if(txt)el('span','',goal,txt)}
 goal.addEventListener('click',()=>{const k=S0&&'day.'+S0.id+'.heart';if(k&&SN.has(k))note({icon:'heart',text:T('ui.goal.is',{x:T(k)}),sec:3.4})});
 
-function gauges(S){const v=S.m.inspect&&S.m.inspect.card;
-  /* the inspection: who is coming, to which room, and how soon */
-  if(v){const k='v'+v.room+Math.ceil(v.t/v.d*40);if(!set('gauge',k))return;if(set('gkind','v'+v.room)){clean(gauge);gauge.append(icon('inspect',26),icon('room:'+v.room,30));gauge.bar=el('i','',gauge)}gauge.hidden=false;gauge.classList.toggle('loud',v.t<4);gauge.bar.style.setProperty('--p',clamp(v.t/v.d,0,1).toFixed(2));return}
-const loud=S.noise!=null,c=!loud&&S.cosy;if(!loud&&!c){if(set('gauge',''))gauge.hidden=true;return}
-  const p=loud?S.noise/100:c.have/Math.max(1,c.need),k=(loud?'n':'c')+Math.round(p*50)+(c?c.have:'');if(!set('gauge',k))return;
-  if(set('gkind',loud?'n':'c')){clean(gauge);gauge.append(icon(loud?'shh':'cushion',24));gauge.bar=el('i','',gauge);gauge.num=el('span','',gauge)}
-  gauge.hidden=false;gauge.bar.style.setProperty('--p',clamp(p,0,1).toFixed(2));gauge.num.textContent=c?c.have+'/'+c.need:'';gauge.num.hidden=!c;gauge.classList.toggle('loud',loud&&p>.7)}
+/* what a gauge shows: pictures (and a number) over a bar */
+function dial(kind,pics,px,num){if(!set('gkind',kind))return;clean(gauge);const r=el('div','',gauge);for(const p of pics)r.append(icon(p,px));gauge.num=num?el('span','',gauge):null;gauge.bar=el('i','',gauge)}
+function gauges(S){const v=S.m.inspect&&S.m.inspect.card,loud=!v&&S.noise!=null,c=!v&&!loud&&S.cosy;
+  if(!v&&!loud&&!c){if(set('gauge','')&&!gauge.hidden){gauge.hidden=true;crowd=true}return}
+  /* an inspection says who is coming, to which room, and how soon */
+  const p=v?v.t/v.d:loud?S.noise/100:c.have/Math.max(1,c.need);if(!set('gauge',(v?'v'+v.room:loud?'n':'c'+c.have+'/'+c.need)+Math.ceil(p*50)))return;
+  if(v)dial('v'+v.room,['inspect','room:'+v.room],28);else if(loud)dial('n',['shh'],31);else{dial('c',['cushion'],23,1);gauge.num.textContent=c.have+'/'+c.need}
+  if(gauge.hidden){gauge.hidden=false;gauge.classList.remove('pop');void gauge.offsetWidth;gauge.classList.add('pop')}crowd=true;
+  gauge.bar.style.setProperty('--p',clamp(p,0,1).toFixed(2));gauge.classList.toggle('loud',v?v.t<4:loud&&p>.7)}
 
 /* ================= words in the field ================= */
 const V=()=>SN.view,sx=x=>V().ox+x*V().k,sy=y=>V().oy+y*V().k;
@@ -169,13 +175,16 @@ const bark=bubble('bark'),no=bubble('refuse');
 function talk(b,text,sec){b.d.textContent=text;b.o.classList.remove('bye');b.o.hidden=false;b.d.style.animation='none';void b.d.offsetWidth;b.d.style.animation='';b.w=b.d.offsetWidth;b.h=b.d.offsetHeight;b.t=sec;b.last=''}
 function place(b,X,Y){const v=V(),half=b.w/2,x=clamp(X,half+8,Math.max(half+8,v.vw-half-8)),y=Math.max(Y-b.h-9,v.top+4),k=Math.round(x-half)+','+Math.round(y);if(k===b.last)return;b.last=k;b.o.style.transform=`translate3d(${Math.round(x-half)}px,${Math.round(y)}px,0)`;b.d.style.setProperty('--tail',Math.round(clamp(X-x,-half+16,half-16))+'px')}
 function speak(b,dt){if(b.t<=0)return;b.t-=dt;if(b.t<=0){b.o.hidden=true;return}if(b.t<.22&&!b.o.classList.contains('bye'))b.o.classList.add('bye');
-  const p=b.npc;if(p)place(b,sx(p.x),sy(p.y-(p.asleep||p.bed?26:H(p.who||S0.who))-(p.bubble?34:3)));else place(b,sx(b.X),sy(b.Y))}
+  const p=b.npc;if(p)place(b,sx(p.x),sy(p.y-(p.asleep||p.bed?26:H(p.who||S0.who))-(p.bubble?34:3))-(p===S0.n&&!chain.hidden?27:0));else place(b,sx(b.X),sy(b.Y))}
 
-const chain=el('div','fly',over);chain.id='chain';chain.hidden=true;const chainD=el('div','',chain);chainD.append(icon('note',17));const chainN=el('span','',chainD);
+let lean=0;const chain=el('div','fly',over);chain.id='chain';chain.hidden=true;const chainD=el('div','',chain);chainD.append(icon('note',17));const chainN=el('span','',chainD);
 function ribbon(S){const n=S.chain.n;if(n<3||S.phase!=='day'||S.m.hour){if(set('chain',0))chain.hidden=true;return}
   if(set('chain',n)){chain.hidden=false;chainN.textContent=n;chain.classList.toggle('big',n>=16);chainD.classList.remove('pop');void chainD.offsetWidth;chainD.classList.add('pop')}
-  /* beside her, never over the kerchief; on the other side when the wall is near */
-  const r=sx(S.n.x+17),x=Math.round(r+52>V().vw?sx(S.n.x-17)-50:r),y=Math.round(sy(S.n.y-H(S.who)*.5)-12);chain.style.transform=`translate3d(${x}px,${y}px,0)`}
+  /* over her head, never beside her: what she is working on lies there. It leans away from that thing, and further if the thing hangs high */
+  const v=V(),w=chain.offsetWidth||46,t=S.n.job?S.n.job.thing:S.q[0],h=t&&t.x!=null?SN.sim.hit(S,t):null,X=sx(S.n.x),top=Math.max(v.top+3,sy(S.n.y-H(S.who))-29),d=h?h.x-S.n.x:0;
+  if(h&&Math.abs(d)>5)lean=d>0?-1:1;else if(!h)lean=0;else if(!lean)lean=S.n.x<SN.W/2?1:-1;
+  let x=X-w/2+lean*w*.3;if(h&&lean)for(const[a,b,r]of t.bubble?[[h.x,h.y,h.r],[h.bx,h.by,15]]:[[h.x,h.y,h.r]]){const Y=sy(b),R=r*v.k+3;if(Y+R>top&&Y-R<top+26)x=lean<0?Math.min(x,sx(a)-R-w):Math.max(x,sx(a)+R)}
+  if(x<8||x>v.vw-w-8)x=clamp(X-w/2,8,v.vw-w-8);const k=Math.round(x)+'px,'+Math.round(top)+'px';if(k!==chain.at){chain.at=k;chain.style.transform=`translate3d(${k},0)`}}
 
 /* ================= the pointing hand ================= */
 const finger=el('div','fly',over);finger.id='hand';finger.hidden=true;finger.append(icon('finger',58));
@@ -237,7 +246,7 @@ SN.hud={sign:SIGN,
     this.first=S.spec.n===1&&tips[0]==='tap';for(const b of[bark,no]){b.t=0;b.o.hidden=true}chain.hidden=finger.hidden=true;gauge.hidden=true;goal.hidden=false;
     for(const s of slots){s.t=s.was=null;s.k='';s.b.hidden=true}more.hidden=true},
   show(v){on=v;top.hidden=bottom.hidden=over.hidden=!v;if(!v){hush();later.length=0;gauge.hidden=true;F.gauge=null}else{F.sky=null;this.fit()}},
-  fit(){if(!on)return;const w=queue.clientWidth;room=clamp(Math.floor((w-6)/47),3,10);F.more=-1;F.sky=null},
+  fit(){if(!on)return;count();F.more=-1;F.sky=null},
   /* the world stands still until the very first tap: nobody is in a hurry to learn */
   waiting:S=>SN.hud.first&&S.phase==='day'&&S.now>.7&&!S.q.length&&S.stats.chores===0,
   touched(swept){this.first=false;if(swept){G.swiped=true;G.path=null;if(slip&&slip.key==='swipe')slipT=Math.min(slipT,.8)}},
@@ -247,6 +256,6 @@ SN.hud={sign:SIGN,
     if(set('mode',bed)){broom.replaceChildren(icon(bed?'sleep':'broom',30))}
     if(set('left',kids)){leftN.textContent=kids;bump(left)}
     if(set('coins',S.coins)){coinN.textContent=S.coins;bump(purse)}
-    sky(S);tickets(S);carry(S);aim(S);gauges(S);ribbon(S);
+    sky(S);aim(S);gauges(S);if(crowd)count();tickets(S);carry(S);ribbon(S);
     speak(bark,dt);speak(no,dt);advise(S,dt);guide(S,dt);slips(dt)}};
 })(globalThis.SN=globalThis.SN||{});

@@ -36,7 +36,8 @@ const cv=(w,h)=>{const c=document.createElement('canvas');c.width=Math.ceil(w);c
 const pal=L=>{const n=Math.pow(L.lamp,1.7),g=max(0,1-abs(L.t-.72)/.24);return(c,far=0)=>{c=mix(c,L.sky[2],far*(1-n*.6));c=mix(c,'#E8935A',g*.46);return mix(c,far>.4?'#333E7A':far>.1?'#232C62':'#161C48',min(.93,n*1.02)*(far>.4?.86:.9))}};
 /* the light map is undone at the glass */
 const glassLight=L=>mix(mix(L.amb,L.win,min(1,L.winA*.85)),'#FFCB90',L.lamp*.6);
-const night=L=>{const g=max(0,1-abs(L.t-.74)/.22),n=L.lamp*L.lamp;return[mix(mix(L.sky[0],'#C4688A',g*.7),'#1B2350',n*.72),mix(mix(L.sky[1],'#FA9A66',g*.8),'#333D7E',n*.74),mix(mix(L.sky[2],'#FFCF7A',g*.8),'#7472B4',n*.62)]};
+/* the sky from above to the horizon. In the evening violet, rose and gold, on purpose stronger than the table says: the panes are small */
+const night=L=>{const g=min(1,1.25*max(0,1-abs(L.t-.72)/(L.t<.72?.38:.25))),n=L.lamp*L.lamp*max(0,1-g*.5);return[mix(mix(L.sky[0],'#7E7CC2',g*.8),'#1B2350',n*.8),mix(mix(L.sky[1],'#F2919A',g*.86),'#333D7E',n*.8),mix(mix(L.sky[2],'#FFC566',g*.9),'#7472B4',n*.68)]};
 const fir=(x,X,Y,h,c,R)=>{const w=h*.24;let d=`M${X} ${Y-h}`;for(let i=1;i<=4;i++)d+=`L${X+w*i/4*1.1} ${Y-h+h*i/4.4}L${X+w*i/4*.5} ${Y-h+h*i/4.6}`;d+=`L${X+1} ${Y}H${X-1}`;for(let i=4;i>0;i--)d+=`L${X-w*i/4*.5} ${Y-h+h*i/4.6}L${X-w*i/4*1.1} ${Y-h+h*i/4.4}`;path(x,d+'z',c)};
 const birch=(x,X,Y,h,c,t)=>{line(x,`M${X} ${Y}Q${X+h*.03} ${Y-h*.5} ${X-h*.02} ${Y-h}`,t,h*.05);for(const[a,b,r]of[[-.1,-.94,.2],[.12,-.8,.19],[-.14,-.7,.17],[.04,-1.02,.16]])el(x,X+a*h,Y+b*h,r*h*.8,r*h,c)};
 /* a wooden house with its lamps lit. Somebody is still up */
@@ -46,7 +47,7 @@ const W1=560,W2=1080,W3=420;                                       // lengths of
 const tile=(k,w,f)=>s1('out/'+hour+'/'+k,w+1,BH,0,0,x=>{x.save();x.beginPath();x.rect(0,0,w+1,BH);x.clip();for(const o of[-w,0,w]){x.save();x.translate(o,0);f(x);x.restore()}x.restore()},1.7);
 function layers(L){const T=pal(L),un=c=>SN.light.un(c,glassLight(L)),u=(c,f)=>un(T(c,f)),n=L.lamp,lit=n>.25?mix('#F0DDB0','#FFA544',n):u('#5E6E8E',.1),N=night(L);
   return{
-  sky:s1('out/'+hour+'/sky',400,BH,0,0,x=>{x.fillStyle=lin(x,0,0,0,HOR+3,[0,un(N[0])],[.6,un(N[1])],[1,un(N[2])]);x.fillRect(0,0,400,BH);const R=R0('st');if(n>.3){x.globalAlpha=(n-.3)*1.4;for(let i=0;i<120;i++)dot(x,R()*400,R()*R()*24,.25+R()*.45,'#FFFBE8');x.globalAlpha=1}},1.7),
+  sky:s1('out/'+hour+'/sky',400,BH,0,0,x=>{x.fillStyle=lin(x,0,0,0,HOR+3,[0,un(mix(N[0],N[1],.15))],[.5,un(N[1])],[.95,un(N[2])]);x.fillRect(0,0,400,BH);const R=R0('st');if(n>.3){x.globalAlpha=(n-.3)*1.4;for(let i=0;i<120;i++)dot(x,R()*400,R()*R()*24,.25+R()*.45,'#FFFBE8');x.globalAlpha=1}},1.7),
   /* far: hills, a wood along their foot, one light on a mast that hardly moves */
   far:tile('far',W1,x=>{const h=(k,a,p,c,f)=>{let d=`M0 ${BH}V${HOR}`;for(let i=0;i<=56;i++){const X=i*10,t=X/W1*TAU;d+=`L${X} ${(HOR-a*(.5+.5*sin(t*2+p))*(.62+.38*sin(t*3+p*2))-k).toFixed(1)}`}path(x,d+`V${BH}z`,lin(x,0,HOR-a-2,0,HOR+6,[0,u(c,f)],[1,u(lt(c,.2),f)]))};h(2,11,1,'#6E8EA0',.62);h(0,6.4,3.4,'#5E8478',.42);
     const R=R0('wd');for(let i=0;i<150;i++){const X=R()*W1,q=2.4+R()*3.6;path(x,`M${X-q*.3} ${HOR+1.6}L${X} ${HOR+1.6-q}L${X+q*.3} ${HOR+1.6}z`,u('#3E6A5E',.3))}
@@ -92,10 +93,12 @@ function outside(x,b,L,h,clock){const l=LY,i=b[4],Y=b[5],o=OFF[i];
 /* above, below and at the sides, seen on tall and on wide screens */
 const A0={x:-40,y:-125,w:480,h:870},SQ=1.25;
 function paintSky(L){const x=skyC.getContext('2d'),un=c=>SN.light.un(c,L.out),T=pal(L),u=(c,f)=>un(T(c,f)),n=L.lamp,N=night(L),R=R0('sky');x.setTransform(SQ,0,0,SQ,-A0.x*SQ,-A0.y*SQ);
-  x.fillStyle=lin(x,0,-125,0,560,[0,un(N[0])],[.24,un(mix(N[0],N[1],.6))],[.75,un(N[1])],[1,un(N[2])]);x.fillRect(-40,-125,480,870);
+  x.fillStyle=lin(x,0,-125,0,560,[0,un(dk(N[0],.06))],[.11,un(N[0])],[.185,un(N[1])],[.235,un(N[2])],[.6,un(N[2])],[1,un(lt(N[2],.12))]);x.fillRect(-40,-125,480,870);
+  /* long clouds, lit from below while the sun goes */
+  {const g=max(0,1-abs(L.t-.7)/.28);if(g>.05)for(const[X,Y,w,h]of[[40,-92,120,7],[250,-78,150,8],[120,-56,170,6],[360,-44,110,6],[20,-30,130,5],[250,-20,160,4.5],[110,-2,150,3.6],[330,6,120,3]])for(const[o,c,a]of[[0,mix(N[0],'#8E5E94',.5),.34],[h*.34,mix(N[2],'#FF9E7A',.4),.75]]){x.save();x.translate(X,Y+o);x.scale(1,h/w);x.globalAlpha=g*a;x.fillStyle=rad(x,0,0,w,[0,un(c)],[.5,al(un(c),.7)],[1,al(un(c),0)]);x.fillRect(-w,-w,2*w,2*w);x.restore()}}
   if(n>.3){x.globalAlpha=(n-.3)*1.4;for(let i=0;i<9;i++){const X=-20+i*52,Y=-20-i*9;x.fillStyle=rad(x,X,Y,42,[0,'rgba(190,196,255,.12)'],[1,'rgba(190,196,255,0)']);x.fillRect(X-42,Y-42,84,84)}for(let i=0;i<190;i++){const b=i%4,X=-40+R()*480,Y=b?-125+R()*400:-6-(X+20)*.17+(R()-.5)*40;dot(x,X,Y,.3+R()*R()*.8,i%5?'#FFFBE8':'#CFD8FF')}star(x,96,-66,2,'#FFFBE8');star(x,214,-92,1.6,'#FFFBE8');
     x.fillStyle=rad(x,318,-52,60,[0,'rgba(255,244,208,.5)'],[.3,'rgba(255,240,205,.18)'],[1,'rgba(255,240,205,0)']);x.fillRect(258,-112,120,120);dot(x,318,-52,15,'#FFF5D4');for(const[a,b,r]of[[-5,-4,3.2],[4,5,2.4],[6,-5,1.7],[-3,7,1.5]])dot(x,318+a,-52+b,r,'rgba(214,196,190,.45)');x.globalAlpha=1}
-  else{x.fillStyle=rad(x,80+L.t*250,-60+L.t*70,80,[0,'rgba(255,250,225,.95)'],[.16,'rgba(255,246,214,.6)'],[1,'rgba(255,240,200,0)']);x.fillRect(-40,-125,480,200)}
+  else{x.fillStyle=rad(x,80+L.t*250,-74+L.t*110,80,[0,'rgba(255,250,225,.95)'],[.16,'rgba(255,246,214,.6)'],[1,'rgba(255,240,200,0)']);x.fillRect(-40,-125,480,200)}
   /* the ground: grass that goes down from the embankment */
   x.fillStyle=lin(x,0,560,0,745,[0,u('#8E8A6A',.05)],[.3,u('#6E7A4E')],[1,u('#3E4E3A')]);x.fillRect(-40,560,480,190)}
 /* the way itself: rails, sleepers, stones. Two sprites: as it is, and as it looks at speed */
@@ -110,7 +113,7 @@ function sky(x,S,L,clock=0){travel(S,clock);const k=''+Math.round(L.t*12);if(!sk
   /* what lies outside the carriages: the air above, two strips at the sides, the way below */
   const V=SN.view,side=V.ox>3*V.k,part=(X,Y,w,h)=>x.drawImage(skyC,(X-A0.x)*SQ,(Y-A0.y)*SQ,w*SQ,h*SQ,X,Y,w,h);
   const up=max(-125,Math.floor(-V.oy/V.k)-1),low=min(745,Math.ceil((V.vh-V.oy)/V.k)+1),here=platform(S)===0;   // what the platform covers is not drawn
-  part(-40,up,480,30-up);if(side){part(-40,30,48,540);part(392,30,48,540)}if(!here){part(-40,560,480,26);if(low>610)part(-40,610,480,low-610)}
+  if(side){part(-40,28,48,544);part(392,28,48,544)}part(-40,up,480,30-up);if(!here){part(-40,560,480,26);if(low>610)part(-40,610,480,low-610)}
   {const s=tops();for(let X=-40-((pos*20)%480);X<440;X+=480)SN.put(x,s,X,-34)}
   if(side){const s=tops();for(let j=0;j<3;j++){const y=TY[j];for(let X=-40-((pos*24+TO[j])%480);X<440;X+=480){SN.putIn(x,s,X,y,-40,30,6,570);SN.putIn(x,s,X,y,394,30,440,570)}}}
   if(!here){const v=speed(S),a=clamp(v*2.4-.5,0,1);if(a<1)for(let X=-40-((pos*170)%441);X<440;X+=441)SN.put(x,bed(),X,574);if(a>0){x.globalAlpha=a;for(let X=-40-((pos*170)%420);X<440;X+=420)SN.put(x,blur(),X,574);x.globalAlpha=1}
@@ -172,8 +175,6 @@ const mapper=r=>{const X=r.x,w=r.w,Y=r.y,B=r.line,F=Y+140,i=10;return(u,h,t)=>[l
 const poly=(m,...p)=>'M'+p.map(q=>{const[a,b]=m(...q);return a.toFixed(2)+' '+b.toFixed(2)}).join('L')+'z';
 const bounds=(m,...p)=>{const l=p.map(q=>m(...q)),X=min(...l.map(a=>a[0])),Y=min(...l.map(a=>a[1]));return[X,Y,max(...l.map(a=>a[0]))-X,max(...l.map(a=>a[1]))-Y]};
 const face=(x,m,c,o,...p)=>{const b=bounds(m,...p);return shape(x,poly(m,...p),...b,{col:c,lw:.6,...o})};
-/* padded leather with buttons */
-const buttons=(x,m,f,n,k,c)=>{for(let i=0;i<n;i++)for(let j=0;j<k;j++){const[a,b]=f(i,j);el(x,a+.2,b+.5,1.1,.9,'rgba(40,14,40,.35)');el(x,a,b,.9,.75,lt(c,.3))}};
 function shell(x,r,o){const m=mapper(r),X=r.x,Y=r.y,w=r.w,B=r.line,F=Y+140,R=R0(r.id),wc=o.wall,pc=o.panel;
   /* back wall: lacquer above, varnished panels below */
   K.wall(x,X+9,Y,w-18,B-Y,{col:wc,rail:0,motif:o.motif||'diamond',col2:lt(wc,.32),rnd:R,skirt:0});
@@ -190,20 +191,30 @@ function aisle(x,X,F,w,h,R){x.save();x.beginPath();x.rect(X,F,w,h);x.clip();K.bo
   x.fillStyle='rgba(240,190,160,.22)';x.beginPath();for(let q=(Math.ceil(X/14))*14;q<X+w+8;q+=14){x.moveTo(q,y+H/2-3.4);x.lineTo(q+4.6,y+H/2);x.lineTo(q,y+H/2+3.4);x.lineTo(q-4.6,y+H/2);x.closePath()}x.fill();
   const Q=SN.rng(Math.round(X*7+F));for(const l of[0,1]){x.strokeStyle=l?'rgba(255,190,180,.16)':'rgba(60,10,40,.16)';x.lineWidth=.42;x.beginPath();for(let i=0;i<w*4;i++){const a=X+Q()*w,b=y+1+Q()*(H-1);x.moveTo(a,b);x.lineTo(a+.3,b-.95)}x.stroke()}
   x.fillStyle=lin(x,0,F,0,F+5,[0,'rgba(40,14,40,.4)'],[1,'rgba(40,14,40,0)']);x.fillRect(X,F,w,5);grain(x,X,F,w,h,.55);x.restore()}
-/* the lower bench along a side wall, seen from its end */
-function bench(x,m,s,c,o={}){const U=v=>s?1-v:v,H=.2,W0=.25,W1=.275,R=R0('b'+c+s+(o.id||''));
-  {const[a,b]=m(U(.15),0,1);contact(x,a,b-2,25,5,.5)}
-  /* back cushion on the wall, then the seat, then its front */
-  const hb=.43,v=.085;path(x,poly(m,[U(0),hb+.03,.02],[U(v),hb,.02],[U(v),hb,.93],[U(0),hb+.03,.93]),lt(c,.24),dk(c,.45),.5);
-  face(x,m,dk(c,.14),{light:.16,dark:.3},[U(v),hb,.02],[U(v),hb,.93],[U(v),H,.93],[U(v),H,.02]);
-  const top=face(x,m,c,{light:.34,dark:.1,tex:g=>{for(let i=1;i<4;i++){const a=m(U(0),H,i/4),b=m(U(W1),H,i/4);soft(g,`M${a}L${b}`,dk(c,.6),1.5,.45);line(g,`M${a[0]} ${a[1]+1.2}L${b[0]} ${b[1]+1.2}`,'rgba(255,240,215,.3)',.6)}}},[U(0),H,.02],[U(W0),H,.02],[U(W1),H,.93],[U(0),H,.93]);
-  buttons(x,m,(i,j)=>m(U(.075+i*.12),H,.13+j*.25),2,4,c);
-  const q=m(U(0),H,.93),e=m(U(W1),H,.93),f=m(U(W1),0,.93),X=min(q[0],e[0]),w=abs(e[0]-q[0]);
-  wood(x,X+1,q[1]+5,w-2,f[1]-q[1]-5,1,DARK);inset(x,X+4,q[1]+9.4,w-8,f[1]-q[1]-13,{col:DARK});for(const a of[X+w*.32,X+w*.68])dot(x,a,q[1]+17,.9,BRASS);
-  shape(x,rd(X,q[1]-1,w,7,3),X,q[1]-1,w,7,{col:lt(c,.06),lw:.7});stitch(x,`M${X+3} ${q[1]+3.6}h${w-6}`,'rgba(255,240,215,.45)',.45);
-  face(x,m,dk(c,.02),{side:!s},[U(0),hb+.03,.93],[U(v),hb,.93],[U(v),H-.01,.93],[U(0),H-.01,.93]);
-  /* a white cloth where heads will be */
-  if(o.cloth!==0){const d=poly(m,[U(v),hb+.005,.34],[U(v),hb+.005,.72],[U(v),hb-.06,.72],[U(v),hb-.06,.34]),b=bounds(m,[U(v),hb,.34],[U(v),hb-.13,.72]);path(x,poly(m,[U(0),hb+.036,.34],[U(v),hb+.005,.34],[U(v),hb+.005,.72],[U(0),hb+.036,.72]),'#FFFDF6','#B9A8BC',.45);path(x,d,lin(x,0,b[1],0,b[1]+b[3],[0,'#FBF6F0'],[1,'#E6DCE6']))}}
+/* the lower bench along a side wall, seen from its end: a back with a rolled top, a broad seat one could put a cup on, a round
+   front edge where the knees go, and under it nothing but the heating. Painted on the left; the right one is its mirror */
+function bench(x,m,s,c,o={}){const q=(u,h,t)=>{const p=m(s?1-u:u,h,t);return s?[mx-p[0],p[1]]:p},mx=s?m(0,0,1)[0]+m(1,0,1)[0]:0,T0=.4,T1=.93,H=.2,W=.275,V=.09,hb=.42,pl=(...l)=>'M'+l.map(p=>q(...p).map(v=>v.toFixed(2)).join(' ')).join('L')+'z';
+  x.save();if(s){x.translate(mx,0);x.scale(-1,1)}
+  const[X,Y]=q(0,H,T1),[E]=q(W,H,T1),w=E-X,yb=q(0,H,T0)[1],F=q(0,0,T1)[1],top=q(0,hb,T1)[1],cap=w*.33;
+  /* its shadow on the floor; the heating pipe and two turned legs in the dark */
+  contact(x,X+w*.55,F-1,w*.6,4.6,.5);path(x,`M${X} ${Y}H${E-1}L${E-2.4} ${F-1}H${X}z`,lin(x,0,Y,0,F,[0,'#2A1428'],[.55,'#452434'],[1,'#6A3E3C']));
+  for(const y of[F-9,F-5.4])brass(x,X+2,y,w-6,1.7,{r:.8,lw:.3});for(const a of[X+1.4,E-6])K.metal(x,a,F-4,3.6,4,{col:BRASS,r:.6,lw:.4});for(const a of[X+1.6,E-5.8])wood(x,a,Y+3,3.2,F-Y-7,.6,DARK,{side:true,lw:.5});
+  /* the seat: light, because the lamp and the window both look at it */
+  const sd=pl([0,H,T0],[W,H,T0],[W+.004,H,T1],[0,H,T1]);path(x,sd,lin(x,0,yb,0,Y,[0,dk(c,.12)],[.3,lt(c,.12)],[1,lt(c,.34)]),dk(c,.5),.6);
+  inside(x,sd,()=>{x.save();x.translate(X+w*.66,lerp(yb,Y,.62));x.scale(1,.42);x.fillStyle=rad(x,0,0,w*.42,[0,'rgba(255,226,196,.36)'],[1,'rgba(255,226,196,0)']);x.fillRect(-w,-w,2*w,2*w);x.restore();
+    const R=R0('b'+c+s+(o.id||''));x.strokeStyle='rgba(255,240,215,.15)';x.lineWidth=.4;x.beginPath();for(let i=0;i<120;i++){const a=X+R()*w,b=yb+R()*(Y-yb);x.moveTo(a,b);x.lineTo(a+1.8,b-.5)}x.stroke();
+    x.fillStyle=lin(x,X+cap-1,0,X+cap+7,0,[0,'rgba(40,10,40,.42)'],[1,'rgba(40,10,40,0)']);x.fillRect(X,yb-1,cap+7,Y-yb+2)});
+  line(x,`M${q(W-.02,H,T0+.03)}L${E-1.9} ${Y-1}`,'rgba(255,240,215,.38)',.6);
+  /* its front edge, rounded, with a piping */
+  shape(x,rd(X-.2,Y-1.6,w+1,8.6,4),X,Y-1.6,w+1,8.6,{col:lt(c,.1),lw:.8,light:.42,dark:.34});line(x,`M${X+3} ${Y+4.4}H${E-2.6}`,'rgba(255,236,206,.38)',.55);x.fillStyle=lin(x,0,Y+7,0,Y+11,[0,'rgba(20,6,30,.5)'],[1,'rgba(20,6,30,0)']);x.fillRect(X,Y+7,w-1,4);
+  /* the back: its face, its rolled top, its end towards us */
+  path(x,pl([V,hb,T0],[V,hb,T1],[V,H,T1],[V,H,T0]),dk(c,.2),dk(c,.5),.5);path(x,pl([0,hb+.03,T0],[V,hb+.01,T0],[V,hb+.01,T1],[0,hb+.03,T1]),lin(x,X,0,X+cap+3,0,[0,lt(c,.1)],[1,lt(c,.32)]),dk(c,.5),.5);
+  shape(x,`M${X} ${Y+3}V${top+3}Q${X} ${top-3} ${X+5} ${top-3}H${X+cap-4}Q${X+cap+1} ${top-3} ${X+cap+1} ${top+3}V${Y}Q${X+cap+1} ${Y+3} ${X+cap-2} ${Y+3}z`,X,top-3,cap+1,Y-top+6,{col:lt(c,.04),lw:.8,side:true,light:.3});
+  /* a linen cloth over the top of it, for heads */
+  if(o.cloth!==0){const B=top+9,n=4,g=(cap+3)/n;let d=`M${X-1} ${B}V${top+2}Q${X-1} ${top-4} ${X+5} ${top-4}H${X+cap-4}Q${X+cap+2} ${top-4} ${X+cap+2} ${top+2}V${B}`;for(let i=0;i<n;i++)d+=`q${-g/2} ${3.4} ${-g} 0`;
+    x.save();x.translate(0,1.4);soft(x,d+'z','#2a0e2a',1.6,.35);x.restore();path(x,pl([0,hb+.045,T1-.26],[V+.004,hb+.025,T1-.26],[V+.012,hb+.02,T1],[0,hb+.04,T1]),'#F1E8E6','#A995AC',.4);
+    path(x,d+'z',lin(x,X,0,X+cap+2,0,[0,'#E9DDE0'],[.4,'#FFFDF6'],[1,'#F3EAE4']),'#A08CA6',.5);line(x,`M${X+.4} ${B-1.8}H${X+cap+.8}`,'#C9576A',.7);for(let i=0;i<n;i++)dot(x,X-1+g*(i+.5),B+.4,.45,'#A08CA6')}
+  x.restore()}
 /* the upper one: a shelf on straps with somebody's night on it. o.who: colour of the blanket, o.feet: colour of the socks */
 function bunk(x,m,s,o={}){const U=v=>s?1-v:v,H=o.h||.62,c=o.col||DARK,a0=m(U(0),H,.04),a1=m(U(.2),H,.04),b0=m(U(0),H,.9),b1=m(U(.245),H,.9),X=min(b0[0],b1[0]),w=abs(b1[0]-b0[0]);
   /* its shadow on the wall */
@@ -234,7 +245,8 @@ const tableLamp=(x,X,Y,k=1,c='#F0A06A')=>K.lamp(x,X-7*k,Y-18*k,14*k,18*k,{kind:'
 const teaS=()=>s1('tea',14,18,7,15,x=>{contact(x,0,.4,5.6,1.6,.4);x.save();line(x,'M2.6 -10L4.4 -15.4','#8E94AA',1);line(x,'M2.4 -10L4.2 -15.2','#F6F8FF',.5);x.restore();path(x,'M-3.4 -12.4H3.4L3 -1H-3z',lin(x,0,-12,0,0,[0,'rgba(255,250,240,.6)'],[.16,'rgba(255,250,240,.35)'],[.2,'#E88A2E'],[1,'#A8461E']),'#8E5A4A',.5);el(x,-.4,-9.4,2.2,.8,'#FFE07A','#D9A02E',.3);K.metal(x,-4,-6.8,8,7,{col:'#C9D0DC',r:1.2,lw:.6});for(const q of[-2,0,2])dot(x,q,-3.4,.65,'#6E7488');line(x,'M4 -5.8q3.6 0 3.4 2.4t-3.4 2','#5E6478',1.5);line(x,'M4 -5.8q3.6 0 3.4 2.4t-3.4 2','#DDE3EC',.7);line(x,'M-2.6 -11.6v4','rgba(255,255,255,.8)',.5)});
 /* what stands at the front of every wall between two compartments */
 function post(x,X,Y,B,w=4){contact(x,X+w/2,B+1,6,2,.45);wood(x,X-.6,Y,w+1.2,B-Y,.4,'#8E5640',{side:true,lw:.6});x.fillStyle='rgba(255,224,180,.35)';x.fillRect(X+.4,Y,.7,B-Y);for(const y of[Y+84])brass(x,X-1.2,y,w+2.4,2.2,{r:.8});brass(x,X-1,B-5,w+2,5,{r:.6,dir:'v'})}
-const suitcase=(x,X,Y,w,h,c,o={})=>{path(x,`M${X+w*.38} ${Y+.6}q0 -2.8 ${w*.12} -2.8t${w*.12} 2.8`,null,dk(c,.45),1);shape(x,rd(X,Y,w,h,1.6),X,Y,w,h,{col:c,lw:.6});for(const q of[.18,.74]){x.fillStyle=al(dk(c,.5),.6);x.fillRect(X+w*q,Y,1.6,h);x.fillStyle=BRASS;x.fillRect(X+w*q-.1,Y+h*.4,1.8,1.5)}if(o.tag)at(x,X+w*.5,Y+h*.55,o.tag,1,g=>rr(g,-2.4,-1.6,4.8,3.2,.4,'#FFF6E6',dk(c,.4),.35))};
+/* luggage that has arrived where it belongs is quiet: half in the shade of the ceiling */
+const suitcase=(x,X,Y,w,h,c,o={})=>{c=mix(c,'#80604F',.46);path(x,`M${X+w*.38} ${Y+.6}q0 -2.8 ${w*.12} -2.8t${w*.12} 2.8`,null,dk(c,.45),1);shape(x,rd(X,Y,w,h,1.6),X,Y,w,h,{col:c,lw:.6});for(const q of[.18,.74]){x.fillStyle=al(dk(c,.5),.6);x.fillRect(X+w*q,Y,1.6,h);x.fillStyle=mix(BRASS,c,.45);x.fillRect(X+w*q-.1,Y+h*.4,1.8,1.5)}if(o.tag)at(x,X+w*.5,Y+h*.55,o.tag,1,g=>rr(g,-2.2,-1.4,4.4,2.8,.4,mix('#FFF6E6',c,.4),dk(c,.4),.3))};
 
 /* ---------- 1: the fisherman, and whoever sleeps above him ---------- */
 const OAK={wall:'#B98458',panel:'#9A5E40',motif:'none'},LACK={wall:'#4F8474',panel:'#9A5E40',motif:'diamond'};
@@ -321,20 +333,23 @@ function galley(x){/* one zinc counter from the sink to the stove, a copper hood
   at(x,349,87,.03,1,g=>{soft(g,rd(-9,-13,19,27,1),'#3a1238',2,.3);rr(g,-9.6,-14,19.2,27,.8,'#3F5A54','#A8683E',1.6);for(let i=0;i<3;i++){path(g,`M-6 ${-6+i*6}q3 -4.4 6 0z`,'#F2D09A');line(g,`M2 ${-7+i*6}h4.6`,'rgba(255,253,240,.7)',.6)}path(g,'M-6 9.4h5q-.4 2.4 -2.5 2.4t-2.5 -2.4z','#D9E3DC');line(g,'M-7 12.4L7 8.6','#F2A08A',.8)});
   /* partition between guests and pots: a rail with a curtain */
   wood(x,212.6,38,4,77,.4,'#8E5640',{side:true})}
-/* the chess player: has not moved since boarding, and it shows */
+/* the chess player has not moved since boarding. His men have: one a day, and on the last evening the black king lies down */
+const MOVES=[[1,1,0],[5,5,2],[2,3,2],[0,3,0],[4,4,1]],dayNo=S=>clamp((+String(S.spec&&S.spec.id||'').replace(/\D/g,'')||25)-24,1,5);
 const CH={k:1,dir:1,anim:'sit',clock:1.2,ph:0,p:0,face:'think',look:[.8,.5],hold:null,tool:null,shadow:true};
 const chair=(x,s)=>{contact(x,0,.6,11,2.6,.45);for(const q of[-6.4,5])wood(x,q,-12,1.8,12,.6,DARK,{side:true});wood(x,-8,-14.6,16,4,1.4,DARK);shape(x,rd(-7,-17,14,4,1.8),-7,-17,14,4,{col:VELVET,lw:.6});wood(x,s<0?-8.4:6.4,-38,2.2,25,.8,DARK,{side:true});shape(x,rd(s<0?-8:-6.6,-37,14.6,17,3),-8,-37,15,17,{col:VELVET,lw:.7})};
-function chessTable(x){contact(x,0,1,24,5,.5);line(x,'M0 0V-20',DARK,3);wood(x,-8,-2.4,16,3,1,DARK);const c='#F6EEE0',d='M-19 -26H19L22 -11Q17 -7.6 11.4 -10.6T0 -10T-11.4 -10.6T-22 -11z',p=shape(x,d,-22,-26,44,18,{col:c,lw:.9,line:'#8E6E86',dark:.14});inside(x,p,()=>folds(x,[[-12,-24,-15,-8,3],[0,-24,1,-8,3],[12,-24,15,-8,3]],'#C9B4CC',.45));shape(x,'M-18 -31H18L20 -25H-20z',-20,-31,40,6,{col:'#FFFBF2',lw:.8,line:'#8E6E86',under:.1});
+function chessTable(x,day=0){contact(x,0,1,24,5,.5);line(x,'M0 0V-20',DARK,3);wood(x,-8,-2.4,16,3,1,DARK);const c='#F6EEE0',d='M-19 -26H19L22 -11Q17 -7.6 11.4 -10.6T0 -10T-11.4 -10.6T-22 -11z',p=shape(x,d,-22,-26,44,18,{col:c,lw:.9,line:'#8E6E86',dark:.14});inside(x,p,()=>folds(x,[[-12,-24,-15,-8,3],[0,-24,1,-8,3],[12,-24,15,-8,3]],'#C9B4CC',.45));shape(x,'M-18 -31H18L20 -25H-20z',-20,-31,40,6,{col:'#FFFBF2',lw:.8,line:'#8E6E86',under:.1});
   /* the board: white to move, for eleven hours */
   const q=(u,v)=>[-9.6+u*19.2-(1-v)*0+(u-.5)*(v*2),-30.4+v*4.6];path(x,`M${q(0,0)}L${q(1,0)}L${q(1,1)}L${q(0,1)}z`,'#F0D9AE','#7E4A38',.6);for(let i=0;i<6;i++)for(let j=0;j<3;j++)if((i+j)%2)path(x,`M${q(i/6,j/3)}L${q((i+1)/6,j/3)}L${q((i+1)/6,(j+1)/3)}L${q(i/6,(j+1)/3)}z`,'#8E5640');
-  for(const[u,v,w,h]of[[.08,.3,1,4],[.24,.5,1,3],[.4,.9,1,3],[.58,.2,0,3],[.76,.55,0,5],[.92,.4,0,3.4]]){const[a,b]=q(u,v);path(x,`M${a-1.1} ${b}L${a-.5} ${b-h}h1L${a+1.1} ${b}z`,w?'#FFFBEE':'#4A2A3E','#5E3A48',.35);dot(x,a,b-h-.5,.85,w?'#FFFBEE':'#4A2A3E')}
+  const men=[[0,0,1,4],[1,1,1,3],[2,2,1,3],[3,0,0,3],[4,1,0,5],[5,1,0,3.4]];                          // file, rank, white?, height
+  MOVES.slice(0,day).forEach(([i,f,r])=>{men[i][0]=f;men[i][1]=r});men.sort((a,b)=>a[1]-b[1]);
+  for(const[f,r,w,h]of men){const[a,b]=q((f+.5)/6,(r+.62)/3),k=day>4&&!w&&h===5;at(x,a,b,k?1.45:0,1,g=>{path(g,`M-1.1 0L-.5 ${-h}h1L1.1 0z`,w?'#FFFBEE':'#4A2A3E','#5E3A48',.35);dot(g,0,-h-.5,.85,w?'#FFFBEE':'#4A2A3E')})}
   K.lamp(x,11,-49,13,19,{kind:'table',col:'#F07F5A',col2:BRASS})}
 const web=x=>{for(const[a,b]of[[0,0],[5,-1],[10,-4],[13,-9]])line(x,`M0 0L${a+3} ${b+9}`,'rgba(250,248,255,.6)',.35);line(x,'M1 3Q5 3 8 1M2 6Q8 6 12 1','rgba(250,248,255,.6)',.35)};
 const props=[
   {id:'chess0',x:20,y:141,w:30,h:46,ax:15,ay:42,paint:x=>chair(x,-1)},
   {id:'chess1',x:20,y:141.4,w:70,h:100,ax:30,ay:90,paint:x=>SN.cast.draw(x,'guest6',0,0,CH),when:S=>!S.npc.some(p=>p.who==='guest6')},
   {id:'chess2',x:70,y:141,w:30,h:46,ax:15,ay:42,paint:x=>chair(x,1)},
-  {id:'chess3',x:45,y:147,w:56,h:62,ax:28,ay:56,paint:x=>{chessTable(x);at(x,-13,-34,0,.8,web)}},
+  ...[1,2,3,4,5].map(d=>({id:'chess3'+d,x:45,y:147,w:56,h:62,ax:28,ay:56,paint:x=>{chessTable(x,d);at(x,-13,-34,0,.8,web)},when:S=>dayNo(S)===d})),
   /* the cello: a ticket on its case, the best place by the window, and a blanket */
   {id:'cello',x:290,y:334,w:40,h:86,ax:18,ay:80,paint:cello},
   {id:'stool',x:81,y:500,w:26,h:24,ax:13,ay:20,paint:x=>{contact(x,0,.4,11,2.6,.45);for(const q of[-7,5.4])wood(x,q,-11,1.8,11,.6,DARK,{side:true});wood(x,-8.6,-13,17.2,3,1,'#A9704A');K.knit(x,-8,-16,16,4.4,{col:'#5E86B4',col2:'#F2C777',r:2,lw:.5})}},
@@ -358,7 +373,7 @@ const pendS=()=>s1('pend',26,26,13,1,g=>K.lamp(g,-10,0,20,18,{kind:'pendant',col
 const sconS=()=>s1('scon',18,26,9,13,g=>K.lamp(g,-7,-11,14,20,{kind:'sconce',col:'#F0906A',col2:BRASS}));
 const bobS=()=>s1('bob',8,26,4,1,g=>{line(g,'M0 0V16','rgba(240,232,214,.7)',.4);el(g,0,18,2.2,2.8,'#FFFDF6','#7E3A48',.5);path(g,'M-2.2 18a2.2 2.8 0 0 1 4.4 0z','#E0525E')});
 const GL=[['c1',56,274,0],['c1',66,275,.3],['c2',192,274,.1]];
-function live(x,S,clock){const low=SN.render.low,sw=swing(S,clock);
+function live(x,S,clock){const low=SN.render.low,sw=swing(S,clock);sweep(x,S);
   /* 1 smoke of the restaurant's stove, over the roof */
   const v=speed(S);for(let i=0;i<(low?3:6);i++){const u=(clock*.3+i/6)%1;SN.put(x,puffS(),277-u*u*150*v+sin(clock+i)*2,12-u*(20+30*(1-v)),pose(.4+u*1.3,null,0,.75*(1-u)*min(1,u*6)))}
   SN.put(x,s1('pipe',14,18,7,16,g=>{K.metal(g,-3.4,-12,6.8,14,{col:'#8E94AA',r:.6,lw:.6});K.metal(g,-5,-14.4,10,3,{col:'#A9AFC2',dir:'v',r:1,lw:.5})}),277,24);
@@ -392,13 +407,17 @@ const brickS=()=>s1('plat/b',484,126,242,0,x=>{x.save();x.beginPath();x.rect(-24
 const lampPost=(x,X)=>{contact(x,X,14,7,2.4,.5);K.metal(x,X-1.2,-52,2.4,65,{col:'#4E566E',r:.6,lw:.5});K.metal(x,X-3,8,6,6,{col:'#4E566E',r:1,lw:.5});path(x,`M${X-4.6} -53L${X-3} -62H${X+3}L${X+4.6} -53z`,rad(x,X,-56,8,[0,'#FFFBE0'],[1,'#FFC45E']),'#3E4258',.8);path(x,`M${X-4.4} -62L${X} -66H${X}L${X+4.4} -62z`,'#4E566E','#2A2440',.6);K.metal(x,X-5,-53.6,10,2,{col:'#4E566E',dir:'v',r:.6,lw:.4})};
 
 /* ================= light of its own ================= */
-const patch=()=>s1('patch',64,110,32,0,x=>{for(const e of[1,.84,.68])path(x,`M${-13*e} ${10-8*e}H${13*e}L${25*e} ${92+10*e}H${-7*e-8}z`,lin(x,0,0,0,104,[0,'rgba(255,232,186,.05)'],[.3,'rgba(255,232,186,.26)'],[1,'rgba(255,232,186,.04)']));},1);
+/* a window made of light, leaning, with the shadow of its bars; it lies on walls and floors only, never on people */
+const patch=()=>s1('patch',84,100,42,0,x=>{const X=(u,v)=>(u-.5)*(40+v*20)-v*18+9,Y=v=>4+v*88;for(const e of[1.6,.6,-.4])for(const[a,b]of[[0,.47],[.53,1]])for(const[c,d]of[[0,.36],[.41,1]]){const k=e/50,l=e/90;path(x,`M${X(a-k,c-l)} ${Y(c-l)}L${X(b+k,c-l)} ${Y(c-l)}L${X(b+k,d+l)} ${Y(d+l)}L${X(a-k,d+l)} ${Y(d+l)}z`,lin(x,0,4,0,92,[0,'rgba(255,226,170,.24)'],[.35,'rgba(255,226,170,.4)'],[1,'rgba(255,214,150,.22)']))}},1);
 const SWEEP=['c1','c2','c3','c4','c5','vest','diner'].map((id,i)=>({r:room(id),T:[6.1,7.3,8.4,6.7,7.9,8.8,5.6][i],d:i*2.17}));
-function glow(x,S,L,clock){const dark=1-(S.dark||0),v=speed(S);
+function sweep(x,S){const v=speed(S),h=platform(S),L=SN.light.at(S.tod),k=(S.calm?.4:1)*(.4+.6*L.lamp)*(1-(S.dark||0)*.4);if(v>.02&&!(S.still&&h===0))for(const s of SWEEP){const r=s.r;let u,a;
+    /* the lamps of a station go past the lowest carriage in their own time; elsewhere it is somebody else's lamp */
+    if(h!=null&&r.y>390){const l=h+(abs(134+h-r.x-r.w/2)<abs(266+h-r.x-r.w/2)?134:266);u=.5-(l-r.x-r.w/2)/(r.w+90);if(u<=0||u>=1)continue;a=sin(u*3.1416)*min(1,v*4)}
+    else{if(v<.3)continue;u=((pos+s.d)%s.T)/1.5;if(u>=1)continue;a=sin(u*3.1416)*v}
+    const X=lerp(r.x-30,r.x+r.w+30,u);x.save();x.beginPath();x.rect(r.x,r.y+4,r.w,r.h-6);x.clip();SN.put(x,patch(),X,r.y+30,pose(1.1,1.2,0,a*k));x.restore()}}
+function glow(x,S,L,clock){const dark=1-(S.dark||0);
   /* the lamps on the tables; they burn by day too, only less: it is a train of principles */
   const n=max(L.lamp,.22)*dark*(S.phase==='over'?0:1);for(const[id,X,Y,c]of[['diner',62.6,106,1],['c5',213,448,1],['c3',309,266,1],['c1',82,266,1],['c2',214,266,1]]){const r=S.rooms[id];if(r&&r.lamp===0)continue;x.globalAlpha=n*.42;SN.put(x,K.glow(26,'#FF9A55'),X,Y);x.globalAlpha=n*.7;SN.put(x,K.glow(8,'#FFF0C8'),X,Y)}
-  /* light from outside goes through every compartment, one after another, never two at once in the same */
-  if(v>.3){x.globalAlpha=1;for(const s of SWEEP){const u=((pos+s.d)%s.T)/1.5;if(u>=1)continue;const r=s.r,X=lerp(r.x-26,r.x+r.w+26,u),a=sin(u*3.1416)*v*(S.calm?.25:.68)*(.35+.65*L.lamp);x.save();x.beginPath();x.rect(r.x,r.y+4,r.w,r.h-6);x.clip();x.globalAlpha=a;SN.put(x,patch(),X,r.y+14,pose(1.15,1.4,0,1));x.restore()}}
   /* tail lamp, and the beam ahead */
   if(SN.view.ox>3*SN.view.k){x.globalAlpha=.4+.6*L.lamp;SN.put(x,K.glow(18,'#FF4A3E'),-7,118.6);SN.put(x,K.glow(26,'#FFE3A0'),424,545)}
   const h=platform(S);if(h!=null){const a=max(.2,L.lamp);for(const X of[134,266]){x.globalAlpha=a*.75;SN.put(x,K.glow(44,'#FFB25E'),X+h,507);x.globalAlpha=a;SN.put(x,K.glow(11,'#FFF3CF'),X+h,507);x.globalAlpha=a*.3;SN.put(x,K.glow(70,'#FF9A3E'),X+h,590,pose(1.3,.42))}x.globalAlpha=a*.6;SN.put(x,K.glow(34,'#FFB25E'),316+h,574)}
@@ -447,7 +466,8 @@ const parts=[x=>{ends(x);body(x)},under,diner,c1,c2,c3,c4,c5,vest,bends,x=>{hatc
 P.art={parts:parts.map(each),props,sky,live,glow,front,station,
   base(x,opt){for(const f of parts){x.save();f(x,opt);x.restore()}},
   drop(){if(skyC){skyC.width=0;skyC=null}hour='';skyKey='';was=null},bytes(){return skyC?skyC.width*skyC.height*4:0}};
-/* Jokes in the scenery. The chess player has not moved since boarding: a spider lives between him and the pawns. The cello has
+/* Jokes in the scenery. The chess player has not moved since boarding: a spider lives between him and the pawns,
+   which do move, one a day. The cello has
    a ticket and the best bench, and is tucked in. The fisherman dries a week of socks and one fish. The menu: a pie, a pie,
    a pie, no soup. Regulations forbid everything but one heart. Of the counted tea-glass holders one is missing. At the level
    crossing a car has been waiting since yesterday. The station is called after its pies. */

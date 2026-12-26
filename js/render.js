@@ -18,6 +18,7 @@
                                    that differ belong into props with fade: S=>S.rooms.living.warm (or 1- that).
                                    art.amb(room,S,L) gives a room its own ambient; the light map follows warmth by itself.
                                    For scenes: SN.render.picture(id,r,q,{warm:0..1}).
+     item(x,S,t,clock) -> true     a mess that looks different here; tied(x,S,npc,clock): the rope round a prisoner
    Pictures reach from -125 to 745 upwards and downwards: a tall phone sees 124 units above and below the field. */
 (function(SN){'use strict';
 const K=SN.kit, TOP=-125, BOT=745;
@@ -128,7 +129,7 @@ function thing(x,S,t,clock,P){if(t.paint){if(t.fade&&(t.a=SN.clamp(t.fade(S),0,1
     const s=SN.spr(P.id+'/prop/'+t.id,t.w,t.h,t.ax,t.ay,t.paint);SN.put(x,s,t.x,t.y,t.fade?{a:t.a}:null);if(t.live)t.live(x,S,clock);return}
   switch(t.type){
     case'station':SN.stations.draw(x,S,t,clock);return;
-    case'item':iopt.v=t.v;iopt.age=S.t-t.born;iopt.glint=t.glint||0;iopt.clock=clock;iopt.t=t;SN.items.mess(x,t.k,t.x,t.y,iopt);return;
+    case'item':if(P.art.item&&P.art.item(x,S,t,clock))return;iopt.v=t.v;iopt.age=S.t-t.born;iopt.glint=t.glint||0;iopt.clock=clock;iopt.t=t;SN.items.mess(x,t.k,t.x,t.y,iopt);return;
     case'pop':if(SN.items.pop)SN.items.pop(x,S,t,clock);else if(t.who)person(x,S,t,clock);else{iopt.v=t.v;iopt.age=S.t-t.born;SN.items.mess(x,t.k,t.x,t.y,iopt)}return;
     default:person(x,S,t,clock)}}
 
@@ -143,24 +144,41 @@ function dial(x,X,Y,p){SN.put(x,face(),X,Y);x.fillStyle='#2FA9AE';x.beginPath();
 const H=who=>SN.cast.H(who);
 /* who works at this? The dial then stands over that head: never on a face, and one always knows whose it is */
 function worker(S,t){if(S.n.job&&S.n.job.thing===t&&!S.n.hidden)return S.n;for(const p of S.npc)if(p.job&&p.job.thing===t)return p;return null}
-function clockFor(x,S,t,X,Y){const w=worker(S,t);if(w){X=w.x;Y=Math.max(-SN.view.oy/SN.view.k+(SN.view.top||0)/SN.view.k+9,w.y-H(w.who||S.who)-12)}dial(x,X,Y,t.ring)}
+function clockFor(x,S,t,X,Y){const w=worker(S,t);if(w){X=w.x;Y=Math.max(roof(),w.y-H(w.who||S.who)-12)}find(UPS,X,Y,8.5,null);dial(x,X+best[0],Y+best[1],t.ring)}
 /* where the bubble or mark of a thing goes */
 const spot=[0,0];
 function markAt(S,t){const P=S.P;if(t.type==='station'){const d=P.stations[t.id];spot[0]=t.x+d.hit[0]+(d.size?Math.min(16,d.size[0]*.42):12);spot[1]=t.y+d.hit[1]-Math.min(16,(d.size?d.size[1]:28)*.42)}
   else if(t.type==='npc'||t.who){spot[0]=t.x+13;spot[1]=t.y-H(t.who)*.86}else{spot[0]=t.x+11;spot[1]=t.y-17}}
-/* A bubble makes way for the one the player leads: a little up when it only touches her head, otherwise to the side.
-   It never goes further than a finger's width, so a tap on it still finds its owner. */
-const BK=.85,off=[0,0],away=new WeakMap(),reachX=15,GO=24;
-function dodge(S,t,X,Y){const n=S.n;let gx=0,gy=0;if(!n.hidden&&!LIE[n.anim]){const h=H(n.who||S.who),top=n.y-h-(n.job?21:1),bot=n.y+2,R=11.5,low=Y+R+6.5,dx=X-n.x,over=reachX+R+1-Math.abs(dx);
-    if(over>0&&low>top&&Y-R<bot){const up=low-top;if(up<=13)gy=-up;else gx=(dx>=0||X<30?1:-1)*Math.min(GO,over)*Math.min(1,up/6)}}
-  let o=away.get(t);if(!o)away.set(t,o=[gx,gy]);const k=S.still?1:.16;o[0]+=(gx-o[0])*k;o[1]+=(gy-o[1])*k;off[0]=o[0];off[1]=o[1]}
+/* Bubbles and dials keep off every face, and bubbles off each other. Each has a few places it may move to; the nearest free
+   one wins, or the one that covers least. A bubble never goes further than a finger's width, so a tap on it still finds its
+   owner, and it changes places only when that is clearly better: otherwise it would jump about in a crowd. */
+const BK=.85,GO=24,off=[0,0],best=[0,0],away=new WeakMap(),FX=[],FY=[],FR=[],BX1=[],BY1=[];let nf=0,nb=0;
+const roof=()=>(-SN.view.oy+(SN.view.top||0))/SN.view.k+10;
+const SIDES=[0,0, 0,-5, 0,-10, 0,-15, 0,-GO, 9,-3, -9,-3, 13,-11, -13,-11, 18,0, -18,0, 19,-14, -19,-14, GO,0, -GO,0, 20,12, -20,12, 0,14];
+const UPS=[];for(let i=0;i<=72;i+=3)UPS.push(0,-i);for(const d of[10,18,26])for(let i=0;i<=48;i+=8)UPS.push(d,-i,-d,-i);
+function faces(S){nf=nb=0;for(let i=-1;i<S.npc.length;i++){const t=i<0?S.n:S.npc[i];if(t.hidden||t.asleep||LIE[t.anim]||inBed(S,t))continue;const h=H(t.who||S.who);FX[nf]=t.x;FY[nf]=t.y-h*.7;FR[nf++]=animal[t.who]?h*.3:h*.2+3}
+  for(const t of S.pops)if(t.k==='pap'){FX[nf]=t.x;FY[nf]=t.y-24;FR[nf++]=11}}
+/* what a disc of radius r would cover at X,Y */
+function covers(X,Y,r){let c=Math.max(0,roof()-Y)*3;for(let i=0;i<nf;i++){const d=FR[i]+r-Math.hypot(FX[i]-X,FY[i]-Y);if(d>0)c+=4+d*2}for(let i=0;i<nb;i++){const d=r+9.5-Math.hypot(BX1[i]-X,BY1[i]-Y);if(d>0)c+=1+d}return c}
+const price=(l,i,X,Y,r)=>covers(X+l[i],Y+l[i+1],r)+Math.abs(l[i])*.14+Math.abs(l[i+1])*.1;
+function find(l,X,Y,r,o){let b=0,v=1e9;for(let i=0;i<l.length&&v>.01;i+=2){const p=price(l,i,X,Y,r);if(p<v-.01){v=p;b=i}}
+  if(o){if(o[2]>=0&&o[2]<l.length&&price(l,o[2],X,Y,r)<v+4)b=o[2];o[2]=b}best[0]=l[b];best[1]=l[b+1]}
+function dodge(S,t,X,Y){let o=away.get(t);const fresh=!o;if(!o)away.set(t,o=[0,0,-1]);find(SIDES,X,Y,10.5,o);const k=S.still||fresh?1:.16;o[0]+=(best[0]-o[0])*k;o[1]+=(best[1]-o[1])*k;off[0]=o[0];off[1]=o[1];BX1[nb]=X+best[0];BY1[nb++]=Y+best[1]}
+/* three or more people round one table who want the same: one bubble over the table speaks for all */
+const crowd={};
+function table(S,t){if(!t.bubble)return null;for(const id in S.st){const s=S.st[id];if(s.k!=='table')continue;if(s===t)return s;if(t.type==='npc'&&t.room===s.room&&Math.abs(t.x-s.x)<92&&Math.abs(t.y-s.y)<46)return s}return null}
+function together(S){for(const k in crowd)crowd[k].n=0;for(let i=0;i<n;i++){const t=list[i];if(t.paint||t===S.n)continue;const s=table(S,t);if(!s)continue;const c=crowd[s.id+t.bubble]||(crowd[s.id+t.bubble]={n:0,at:s,ring:0,top:0,col:null,shape:null});
+    if(!c.n){c.at=s;c.ring=0;c.top=1e9;c.col=c.shape=null}c.n++;if((t.ring||0)>=c.ring){c.ring=t.ring||0;c.col=t.ringCol||null;c.shape=t.shape||null}if(t.type==='npc')c.top=Math.min(c.top,t.y-H(t.who))}}
+const shared=(S,t)=>{const s=table(S,t);return!!s&&crowd[s.id+t.bubble].n>2};
 /* the ring round what comes next lies on the floor, under everybody */
 function ring(x,S,clock){const f=S.q[0];if(!f||S.phase==='over')return;x.globalAlpha=.7+.25*Math.sin(clock*5);const d=f.type==='station'?S.P.stations[f.id]:null,k=1+.05*Math.sin(clock*5);SN.put(x,aim(),f.x,d&&d.z?d.z+2:f.y+1,{sx:k,sy:k});x.globalAlpha=1}
 function unlit(x,S,clock){const P=S.P,A=P.art,V=SN.view,l=Math.max(-40,-V.ox/V.k)+15,r=Math.min(440,(V.vw-V.ox)/V.k)-15;
   if(A.over)A.over(x,S,clock);
+  faces(S);together(S);
   for(const t of S.items)if(flat(t)&&t.ring>0&&t.ring<1)clockFor(x,S,t,t.x,t.y-26);
+  for(const k in crowd){const c=crowd[k];if(c.n<3)continue;const y=Math.max(roof()+4,c.top-15);bopt.ring=c.ring;bopt.col=c.col;bopt.shape=c.shape;bopt.clock=clock;dodge(S,c,c.at.x,y);x.save();x.translate(SN.clamp(c.at.x+off[0],l,r),y+off[1]);SN.items.bubble(x,0,0,k.slice(c.at.id.length),bopt);x.restore()}
   for(let i=0;i<n;i++){const t=list[i];if(t.paint||t===S.n)continue;
-    if(t.bubble){const d=t.type==='station'?P.stations[t.id].bub:null,bx=SN.clamp(t.x+(d?d[0]:0),l,r),by=t.y+(d?d[1]:t.type==='pop'?(t.who||t.k==='pap'?-46:-34):-H(t.who||'dasha')-15);bopt.ring=t.ring||0;bopt.col=t.ringCol||null;bopt.shape=t.shape||null;bopt.clock=clock;dodge(S,t,bx,by);x.save();x.translate(SN.clamp(bx+off[0],l,r),by+off[1]);x.scale(BK,BK);SN.items.bubble(x,0,0,t.bubble,bopt);x.restore()}
+    if(t.bubble){if(shared(S,t))continue;const d=t.type==='station'?P.stations[t.id].bub:null,bx=SN.clamp(t.x+(d?d[0]:0),l,r),by=t.y+(d?d[1]:t.type==='pop'?(t.k==='pap'?-60:t.who?-46:-34):-H(t.who||'dasha')-15);bopt.ring=t.ring||0;bopt.col=t.ringCol||null;bopt.shape=t.shape||null;bopt.clock=clock;dodge(S,t,bx,by);x.save();x.translate(SN.clamp(bx+off[0],l,r),by+off[1]);x.scale(BK,BK);SN.items.bubble(x,0,0,t.bubble,bopt);x.restore()}
     else if(t.ring>0&&t.ring<1){if(t.type==='station'){const d=P.stations[t.id];clockFor(x,S,t,t.x+d.hit[0],t.y+d.hit[1]-(d.size?d.size[1]*.5:14)-8)}else clockFor(x,S,t,t.x,t.y-(t.type==='pop'?44:t.who?H(t.who)+10:26))}}
   for(let i=S.q.length-1;i>=0;i--){const t=S.q[i];if(!i&&S.n.job&&S.n.job.thing===t)continue;markAt(S,t);   // at work the dial says it
     SN.put(x,badge(i+1,i===0),spot[0],spot[1]+(i?0:Math.sin(clock*4)*.8))}}
@@ -171,11 +189,14 @@ function watch(){const now=performance.now(),d=now-prev;prev=now;if(d>250||d<=0)
 /* what is only a stain has no height: it lies under everybody's feet (or SN.item(k,{flat:1})) */
 const FLAT={mud:1,puddle:1,prints:1};
 const flat=t=>FLAT[t.k]||SN.itemKinds[t.k]&&SN.itemKinds[t.k].flat;
-function field(x,S,clock,P,A){n=0;for(const t of S.items)if(flat(t))thing(x,S,t,clock,P);
+/* whoever works at something stands before it, however low the bin: arms reach round it, a face behind it says nothing */
+function before(t,z){const s=t.job&&t.job.thing;return s&&s.y!=null&&s!==t?Math.max(z,(s.z||deep(s)||s.y)+.12):z}
+let here=null;const deep=s=>{const d=s.type==='station'&&here?here.stations[s.id]:null;return d&&d.z||0};
+function field(x,S,clock,P,A){here=P;n=0;for(const t of S.items)if(flat(t))thing(x,S,t,clock,P);
   for(const id in S.st){const st=S.st[id],d=P.stations[id];push(st,d&&d.z||st.y)}
-  for(const t of S.items)if(!flat(t))push(t,t.z||t.y);for(const t of S.npc)if(!t.hidden)push(t,t.z||t.y+.1);for(const t of S.pops||[])push(t,t.z||t.y);if(!S.n.hidden)push(S.n,S.n.z||S.n.y+.15);
+  for(const t of S.items)if(!flat(t))push(t,t.z||t.y);for(const t of S.npc)if(!t.hidden)push(t,before(t,t.z||t.y+.1));for(const t of S.pops||[])push(t,t.z||t.y);if(!S.n.hidden)push(S.n,before(S.n,S.n.z||S.n.y+.15));
   if(A.props)for(const t of A.props)if(!t.when||t.when(S))push(t,t.z||t.y);
-  actors(x,S,clock);for(let i=0;i<n;i++)if(slot[i]>=0)actor(x,S,list[i],slot[i],clock);else thing(x,S,list[i],clock,P)}
+  actors(x,S,clock);for(let i=0;i<n;i++)if(slot[i]>=0){actor(x,S,list[i],slot[i],clock);if(list[i].tied&&A.tied)A.tied(x,S,list[i],clock)}else thing(x,S,list[i],clock,P),list[i].tied&&A.tied&&A.tied(x,S,list[i],clock)}
 /* The bars lie over the picture. Where there is air above the house, the picture moves up until the garden
    (y 612) clears the bottom bar; the first floor (y 52) never goes under the top bar. main.js sets
    SN.view.oy when the size changes and reads it for taps, so moving it here moves both. */

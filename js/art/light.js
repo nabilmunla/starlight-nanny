@@ -5,7 +5,7 @@
    SN.light.floor(x,S,P)     sun on the floor, before things are drawn on it
    SN.light.on(S,X,Y)        where the light on a person comes from {dx,a,sun,col}
    SN.light.multiply(x,S,P)  one draw over the field; people carry a little light of their own in it
-   SN.light.glow(x,S,P,clock) shafts, dust in the sun, lamps, fire, lantern, a shining room
+   SN.light.glow(x,S,P,clock) dust in the sun, lamps, fire, lantern, a shining room
    SN.light.un(col,map)      the colour that looks like col after being multiplied by map (for skies)
    SN.light.drop()           when leaving a place
 
@@ -22,15 +22,18 @@
 (function(SN){'use strict';
 const K=SN.kit, lerp=SN.lerp, clamp=SN.clamp;
 /* tod, ambient, window light, its strength, sun, lamps, sky top / middle / horizon, slant of the sun, reach */
+/* The gold hour (.5 to .8): the sky goes from violet through coral to gold, but the light in the rooms stays nearly white, a
+   little rose in the shade and gold where it falls in: a brown light would turn whites beige and greens to mud. */
 const T=[
  [0,  '#E3EBF6','#FFF8E6',1,.85,0,  ['#9FD8EA','#DFF3EE','#FDEEC8'],.22,.62],
  [.35,'#EEF1F6','#FFFBEF',.90,.35,0,  ['#8FD0EE','#CDECF4','#F4F6E6'],.10,.50],
- [.70,'#D49A86','#FFD08A',.90,.95,.35,['#F7B98A','#FFD9A0','#FFF0C4'],.78,1],
- [.90,'#9A7FA6','#E9A6B4',.55,.15,.85,['#5A5AA0','#B97FA8','#F2A98C'],1.0,1],
+ [.52,'#F1E2DF','#FFE9BE',.92,.78,.08,['#86B6E4','#F1D2C4','#FFE3A4'],.48,.78],
+ [.70,'#DCC0C8','#FFD69A',.92,.95,.35,['#7480C6','#F39A90','#FFD07C'],.78,1],
+ [.90,'#9A84AE','#EDACB6',.55,.15,.85,['#3E4894','#A56EAE','#F79C82'],1.0,1],
  [1,  '#6A66A6','#9DB4EA',.35,.20,1,  ['#27306B','#4A4F94','#7A6FAE'],.42,.80]];
 const memo=new Map();
 function at(t){t=Math.round(clamp(t||0,0,1)*200)/200;let L=memo.get(t);if(L)return L;
-  let i=0;while(i<3&&t>T[i+1][0])i++;const a=T[i],b=T[i+1],k=clamp((t-a[0])/(b[0]-a[0]),0,1),m=n=>SN.mix(a[n],b[n],k),l=n=>lerp(a[n],b[n],k);
+  let i=0;while(i<T.length-2&&t>T[i+1][0])i++;const a=T[i],b=T[i+1],k=clamp((t-a[0])/(b[0]-a[0]),0,1),m=n=>SN.mix(a[n],b[n],k),l=n=>lerp(a[n],b[n],k);
   L={t,amb:m(1),win:m(2),winA:l(3),sun:l(4),lamp:l(5),sky:a[6].map((c,j)=>SN.mix(c,b[6][j],k)),slant:l(7),reach:l(8)};
   /* out of doors there is no wall to keep the light away */
   L.out=SN.mix(L.amb,SN.mix(L.win,'#ffffff',.55),lerp(.72,.2,L.lamp));
@@ -67,7 +70,7 @@ function paintMap(S,P,L,A){
     let a=P.art&&P.art.amb&&P.art.amb(r,S,L)||(dark&&s&&s.lit?L.amb:amb);x.fillStyle=a;x.fillRect(r.x-2,r.y-2,r.w+4,r.h+4);
     if(r.amb){x.globalCompositeOperation='multiply';x.fillStyle=r.amb;x.fillRect(r.x-2,r.y-2,r.w+4,r.h+4)}
     /* corners first, so that a lamp in a corner still wins */
-    x.globalCompositeOperation='multiply';const ca=lerp(.18,.2,L.lamp),cr=Math.min(78,r.w*.45),cc=L.t<.5?'96,104,150':'120,80,130';
+    x.globalCompositeOperation='multiply';const ca=lerp(.18,.15,L.lamp),cr=Math.min(78,r.w*.45),cc=L.t<.5?'96,104,150':'112,88,146';
     for(const X of[r.x,r.x+r.w])for(const Y of[r.y,r.y+r.h]){x.fillStyle=K.rad(x,X,Y,cr,[0,`rgba(${cc},${ca})`],[1,`rgba(${cc},0)`]);x.fillRect(r.x-2,r.y-2,r.w+4,r.h+4)}
     x.globalCompositeOperation='screen';const fl=r.line||r.floor&&r.floor[0]-8||r.y+r.h*.46;
     for(const w of P.windows){if(w.room!==r.id)continue;const c=w.win||L.win,p=L.winA*(1-rain*.4)*(1-dark*.6),cx=w.x+w.w/2;
@@ -91,7 +94,7 @@ const fireOn=(S,P)=>P.art&&P.art.fireOn?P.art.fireOn(S):1;
 
 /* ---------- sun ---------- */
 /* Each window has two small pictures of light: four panes on the floor, which lie under everybody (floor()),
-   and a faint beam in the air above it, which ends before it reaches the things on the floor (glow()). */
+   and a faint beam in the air above it, which ends before it reaches the things on the floor. */
 function paintShaft(s,P,L){const w=s.w,r=s.r,fl=r.line||r.floor&&r.floor[0]-8||r.y+r.h*.46,c=s.c,x=c.getContext('2d'),R=L.reach,sl=L.slant;
   const n=2,pw=(w.w-1.8)/n,Y0=fl+lerp(12,20,R),ph=lerp(9,15,R),Y1=Y0+ph*2+3,dx=y=>sl*(y-w.y-w.h*.4)*.62,kx=y=>1+(y-fl)*.0022;
   const X=(i,y)=>w.x+w.w/2+(i-.5)*(pw+1.8)*kx(y)+dx(y);           // i: 0 or 1 = middle of a pane
@@ -128,8 +131,9 @@ function build(S,P,clock=0){const first=cur!==S||S.still;if(cur!==S)reset(S,P);c
   if(!map){map=mk(AREA.w*Q,AREA.h*Q);near=mk(AREA.w*Q,AREA.h*Q);key=''}
   if(first||k!==key||clock<mapAt){key=k;mapAt=clock;paintMap(S,P,L,1)}}
   buildShafts(S,P,L,first)}
-/* the panes of sun on the floor: after the base picture, before anybody stands on it */
-function floor(x,S,P){const a=at(S.tod).sun*(1-(S.rain||0))*(1-(S.dark||0));if(a<.02)return;x.globalCompositeOperation='screen';x.globalAlpha=Math.min(1,a);for(const s of shafts)bands(x,S,s,s.f,s.fy,s.fh);x.globalAlpha=1;x.globalCompositeOperation='source-over'}
+/* the sun: panes on the floor and the beam in the air, after the base picture and before anybody stands there. The beam lies on
+   walls and floor only: over a face it is a grey veil. Whoever stands in it is lit by on() and people() instead */
+function floor(x,S,P){const a=at(S.tod).sun*(1-(S.rain||0))*(1-(S.dark||0));if(a<.02)return;x.globalCompositeOperation='screen';x.globalAlpha=Math.min(1,a);for(const s of shafts){bands(x,S,s,s.f,s.fy,s.fh);bands(x,S,s,s.c,s.y,s.h)}x.globalAlpha=1;x.globalCompositeOperation='source-over'}
 /* where the light on somebody at X,Y comes from: {dx -1 left..1 right, a strength, sun 0..1 in a sunbeam, col} (one object, reused) */
 const hit={dx:0,a:0,sun:0,col:'#FFFFFF'};
 function on(S,X,Y){const P=S.P,L=at(S.tod),day=(1-(S.dark||0))*(1-(S.rain||0));let r=null,best=0,src=X;for(const q of P.rooms)if(X>=q.x&&X<=q.x+q.w&&Y>=q.y&&Y<=q.y+q.h){r=q;break}
@@ -153,7 +157,7 @@ const fract=v=>v-Math.floor(v);
 /* a glow that ends at the walls */
 const within=(x,s,X,Y,r)=>SN.putIn(x,s,X,Y,r.x-2,r.y-1,r.x+r.w+2,r.y+r.h+1);
 function glow(x,S,P,clock=0){const L=at(S.tod),dark=S.dark||0,rain=S.rain||0,sun=L.sun*(1-rain)*(1-dark);x.globalCompositeOperation='screen';
-  if(sun>.02){x.globalAlpha=Math.min(1,sun);for(const s of shafts)bands(x,S,s,s.c,s.y,s.h);
+  if(sun>.02){
     /* dust in the light: a few motes per beam, slow, twinkling */
     if(L.lamp<.8&&!SN.render.low){const m=mote();for(let j=0;j<shafts.length;j++){const s=shafts[j],w=s.w;for(let i=0;i<5;i++){const u=fract(i*.381+j*.17+clock*.011*(1+i%3*.4)),h=fract(i*.618+j*.29),Y=w.y+w.h*.4+u*96,X=w.x+w.w*(.1+h*.8)+L.slant*(Y-w.y-w.h*.4)*.62+Math.sin(clock*.5+i*2+j)*3;
       x.globalAlpha=sun*(.35+.35*Math.sin(clock*1.3+i*1.7+j))*Math.sin(u*3.14);SN.put(x,m,X,Y)}}}

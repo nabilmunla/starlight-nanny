@@ -27,7 +27,8 @@ SN.place({ id:'yacht', water:336,
     {room:'hold',at:[200,556],node:'l3'}],
   stations:{
     /* deck; eat = chairs round the table: dx, dy, dir */
-    line:{kind:'line',room:'deck',x:122,y:140,size:[92,58],stand:[14,10],hit:[0,-32,23],bub:[0,-70]},
+    /* as near to the steps as it goes: washer to line is the longest way on board */
+    line:{kind:'line',room:'deck',x:134,y:140,size:[92,58],stand:[18,12],hit:[0,-32,23],bub:[0,-70]},
     table:{kind:'table',room:'deck',x:278,y:152,size:[92,40],stand:[-12,10],hit:[0,-18,25],bub:[0,-62],
       eat:[[-32,-17,1],[11,-17,-1],[-11,-17,1],[32,-17,-1],[-50,-3,1],[50,-3,-1]]},
     /* saloon */
@@ -42,7 +43,7 @@ SN.place({ id:'yacht', water:336,
     dish:{kind:'dish',room:'galley',x:296,y:270,size:[30,34],stand:[-2,12],hit:[0,-18,16],bub:[0,-52]},
     warmer:{kind:'warmer',room:'galley',x:326,y:270,size:[22,46],stand:[-2,12],hit:[0,-27,15],bub:[0,-60]},
     coffee:{kind:'coffee',room:'galley',x:356,y:270,size:[25,53],stand:[-4,12],hit:[0,-28,15],bub:[0,-64]},
-    bin:{kind:'bin',room:'galley',x:230,y:319,size:[22,26],stand:[15,0],hit:[0,-11,15],bub:[2,-40]},
+    bin:{kind:'bin',room:'galley',x:230,y:319,size:[22,26],stand:[23,2],hit:[0,-11,15],bub:[2,-40]},
     bowl:{kind:'bowl',room:'galley',x:340,y:323,size:[20,9],stand:[-16,0],hit:[0,-5,14],bub:[0,-26]},
     /* children's cabin: two berths in the wall, one above the other (painted in yacht.art.js) */
     bedR:{kind:'bed',room:'kids',x:70,y:373,z:403.8,size:[56,29],stand:[18,42],hit:[-9,-14,16],bub:[-12,-34]},
