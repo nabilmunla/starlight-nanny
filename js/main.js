@@ -12,6 +12,7 @@
    What a day may ask for in its spec: scene {pre,mid,post}, mini, find, photo (number of the photograph it
    leaves in the album; 2 instead of 1 is kept when the day's heart was earned). */
 (function(SN){'use strict';
+SN.typeset();
 const $=id=>document.getElementById(id),cv=$('g'),x=cv.getContext('2d',{alpha:false}),vc=$('v'),vx=vc.getContext('2d'),stage=$('stage'),ask=new URLSearchParams(location.search),T=SN.t,clamp=SN.clamp,B=SN.screens;
 const quiet=typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion: reduce)');
 let S=null,mode='title',back='title',clock=0,last=0,dirty=true,wait=0,cap=2.6e6,where=null,snap=null;
