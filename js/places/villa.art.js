@@ -68,7 +68,7 @@ function terrace(x){const G='#C8D2DC';
 const ST={x:234,top:150,bot:470,n:46,da:.44,r:16.4};
 function stair(x,w){const n=ST.n,dy=(ST.bot-ST.top)/n,c=w?'#C99564':'#DCE3EB',ed=w?OAK2:'#8D99AB',A=i=>i*ST.da+.9,pt=(i,r)=>[ST.x+cos(A(i))*r,ST.bot-i*dy+sin(A(i))*r*.32],back=i=>sin(A(i))<0;
   /* holes in three floors for it to pass through */
-  for(const y of[170,380]){x.fillStyle=lin(x,0,y,0,y+4.4,[0,'rgba(48,34,66,.6)'],[1,'rgba(48,34,66,.3)']);x.fillRect(ST.x-14,y,28,4.4)}
+  for(const y of[170,380]){x.fillStyle=lin(x,0,y,0,y+4.4,[0,'rgba(48,34,66,.36)'],[1,'rgba(48,34,66,.16)']);x.fillRect(ST.x-14,y,28,4.4)}
   el(x,ST.x,157,18.4,7.6,w?'#8A5A3A':'#9AA6B8');el(x,ST.x,157.6,17,6.6,lin(x,0,150,0,165,[0,'#3E3452'],[1,'#6A6484']));path(x,`M${ST.x-17} 157.6a17 6.6 0 0 0 34 0q-3 4.4 -17 4.4t-17 -4.4z`,w?'#B98658':'#D3DBE5');
   /* the wedge of a step, and its thickness */
   const tread=i=>{const[a,b]=pt(i-.62,ST.r),[p,q]=pt(i+.62,ST.r),[m,k]=pt(i,ST.r*1.06),y=ST.bot-i*dy,s=sin(A(i))*.5+.5,f=mix(dk(c,.2),lt(c,.24),s);
@@ -117,7 +117,7 @@ function pendant(x,X,Y,b,w,k=1){path(x,`M${X} ${Y}V${b-7*k}`,null,w?'#7E5A44':'#
 function glassWall(x,w){const l=wins('living'),a=l[0],z=l[2],X=a.x-4,Y=a.y-4,W=z.x+z.w+4-X,H=a.h+8,c=w?'#C99A6C':'#8E99AA';
   x.save();x.translate(.8,1.8);soft(x,rd(X,Y,W,H,1),'#3a1238',2.4,.3);x.restore();B(x,X,Y,W,H,1,c,{light:.3,dark:.14});
   for(const q of l){x.save();x.globalCompositeOperation='destination-out';x.fillStyle='#000';x.fillRect(q.x,q.y,q.w,q.h);x.restore();
-    x.save();x.beginPath();x.rect(q.x,q.y,q.w,q.h);x.clip();x.fillStyle='rgba(235,246,255,.10)';x.fillRect(q.x,q.y,q.w,q.h);path(x,`M${q.x+2} ${q.y+q.h}L${q.x+q.w*.62} ${q.y}h6L${q.x+9} ${q.y+q.h}z`,'rgba(255,255,255,.16)');x.fillStyle=lin(x,0,q.y,0,q.y+4,[0,'rgba(58,18,56,.28)'],[1,'rgba(58,18,56,0)']);x.fillRect(q.x,q.y,q.w,4);x.restore();
+    x.save();x.beginPath();x.rect(q.x,q.y,q.w,q.h);x.clip();if(!w){x.fillStyle='rgba(235,246,255,.07)';x.fillRect(q.x,q.y,q.w,q.h);path(x,`M${q.x+2} ${q.y+q.h}L${q.x+q.w*.62} ${q.y}h6L${q.x+9} ${q.y+q.h}z`,'rgba(255,255,255,.12)')}x.fillStyle=lin(x,0,q.y,0,q.y+4,[0,'rgba(58,18,56,.28)'],[1,'rgba(58,18,56,0)']);x.fillRect(q.x,q.y,q.w,4);x.restore();
     if(w){for(const f of[.34])B(x,q.x,q.y+q.h*f,q.w,1.6,0,c,{lw:.35,under:0})}rr(x,q.x,q.y,q.w,q.h,0,null,al(dk(c,.55),.55),.5)}
   if(w)B(x,X-3,Y+H-2,W+6,4,1,'#D9AE80',{lw:.5});else{x.fillStyle='rgba(58,40,86,.2)';x.fillRect(X,Y+H,W,1.4)}}
 function sofa(x,X,F,W,w){const c=w?'#A9705A':'#DDE4EB',H=30,ln=w?null:mix(dk(c,.3),GRAPH,.4),o={lw:.65,line:ln||undefined};contact(x,X+W/2,F+1,W*.6,5,.45);
@@ -290,8 +290,8 @@ const cold=[behind,beside,roofs,terrace,shell,...IDS.map(id=>x=>paint(x,id,0)),g
 const parts=[...cold,...IDS.map(warmPart)];
 
 /* ---------- warmth spreads ---------- from this x, over the room */
-const FROM={loft:178,living:38,kitchen:296,bath:311,gallery:130}, SOFT=.75, FAR={};for(const id of IDS){const r=room(id);FAR[id]=Math.max(FROM[id]-r.x,r.x+r.w-FROM[id])}
-const share=(w,u)=>{const t=SN.clamp((w*(1+SOFT)-u)/SOFT,0,1);return t*t*(3-2*t)};
+const FROM={loft:178,living:38,kitchen:296,bath:311,gallery:130}, SOFT=.5, FAR={};for(const id of IDS){const r=room(id);FAR[id]=Math.max(FROM[id]-r.x,r.x+r.w-FROM[id])}
+const share=(w,u)=>{w=Math.pow(w,.8);const t=SN.clamp((w*(1+SOFT)-u)/SOFT,0,1);return t*t*(3-2*t)};
 /* the pixels of a room in a picture whose first pixel is the point ux,uy of the world */
 const cut=[0,0,0,0],px=(id,q,ux,uy,c)=>{const r=room(id);cut[0]=Math.max(0,Math.round((r.x-ux)*q));cut[1]=Math.max(0,Math.round((r.y-uy)*q));cut[2]=Math.min(c.width,Math.round((r.x+r.w-ux)*q))-cut[0];cut[3]=Math.min(c.height,Math.round((r.y+r.h-uy)*q))-cut[1];return cut[2]>0&&cut[3]>0};
 /* lays the warm picture c over what is in x (both the same pixels), as far as w says */
@@ -330,7 +330,7 @@ function view(x,X,Y,w,h,L,v,warm){const T=land(L),R=R0('v'+v),lit=mix(L.amb,L.wi
   else if(v==='loft1'){hill(.3,.3,'#B08A50',.8)}
   else{hill(.55,.2,'#B4B592',.7);hill(.4,.8,'#A8A068',.7);for(const[a,b,s,c]of[[.2,1.02,.6,0],[.62,.94,.46,2],[.96,1.06,.62,1]])blobTree(x,X+w*a,Y+h*b,h*s,LEAVES[c],u,T,R)}
   x.restore()}
-function sky(x,S,L,clock=0){const w=Math.round(whole(S)*4)/4,k=Math.round(L.t*80)+'/'+w;
+function sky(x,S,L,clock=0){const w=Math.round(whole(S)*4)/4,k=Math.round(L.t*50)+'/'+w;
   if(!skyC){skyC=cv(SKY.w*SQ,SKY.h*SQ);skyKey='';const l=wins('living'),lf=wins('loft');cells=[{x:l[0].x,y:l[0].y,w:l[2].x+l[2].w-l[0].x,h:l[0].h,v:'living'},{...lf[0],v:'loft1'},{...lf[1],v:'loft2'},...wins('kitchen'),...wins('bath'),...wins('gallery')];let X=0,H=0;for(const c of cells){c.v=c.v||c.room;c.cx=X;X+=Math.ceil(c.w*2.4)+2;H=Math.max(H,c.h)}winC=cv(X,H*2.4)}
   if(k!==skyKey){skyKey=k;paintSky(L,w);const g=winC.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,winC.width,winC.height);for(const c of cells){g.setTransform(2.4,0,0,2.4,c.cx-c.x*2.4,-c.y*2.4);view(g,c.x,c.y,c.w,c.h,L,c.v,w)}}
   x.drawImage(skyC,SKY.x,SKY.y,SKY.w,SKY.h);
@@ -451,4 +451,12 @@ SN.places.villa.art={parts,props,sky,live,glow,amb,lightKey,station,
   fireOn:burning,
   drop(){if(skyC){skyC.width=winC.width=0;skyC=winC=null}free()},
   bytes(){return(skyC?(skyC.width*skyC.height+winC.width*winC.height)*4:0)+(WARM?WARM.c.width*WARM.c.height*8:0)}};
+/* Jokes in the scenery
+   Loft: a ball on a cube, with a label; the blind is down by exactly a quarter. Later the slippers do not match.
+   Kitchen: nobody can find the handles. Everybody then adds one: a bow, a wooden spoon, a coat button, a cup's ear.
+   Living room: six white stones instead of a fire; the sofa is patched on the arm; the mantel clock is never wound.
+   Bath: The Towel, under glass, with a label. Later it hangs with the others and has a paw print on it.
+   Gallery: two white pictures of nothing become a pancake with a face and Tree Number Two behind a princess;
+   the coffee machine is an exhibit; the bust gets a hat and a moustache; the white sculpture by the door is a coat.
+   Outside: one twig of the third bush has got away; one pigeon on the roof, and one more for every warm room. */
 })(globalThis.SN=globalThis.SN||{});

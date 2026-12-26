@@ -126,7 +126,7 @@ function stalk(S,sp){const m=S.m.vase,b=m.cat,l=inner(S).filter(r=>r.id!==b.room
 /* ---------- bad disguises ---------- */
 SN.item('kiss',{sec:.9,anim:'dust',pay:2,noise:3});
 SN.mech('disguise',{on:spec=>!!spec.disguise,
-  init(S){const d=S.spec.disguise,id=d.id||d,P=S.P.disguise&&S.P.disguise[id];S.m.disguise={id,at:P||null,state:'soon',t:d.at==null?G.between(S,A.disguise.first):d.at,shy:0,pop:null,npc:null,left:0,talk:0}},
+  init(S){const o=S.spec.disguise,d=typeof o==='object'?o:{id:o},id=d.id,P=S.P.disguise&&S.P.disguise[id];S.m.disguise={id,at:P||null,state:'soon',t:d.at==null?G.between(S,A.disguise.first):d.at,shy:0,pop:null,npc:null,left:0,talk:0}},
   left:S=>S.m.disguise.state==='soon'||S.m.disguise.state==='here'?1:0,
   later:S=>S.m.disguise.state==='soon'?1:0,
   hurry(S){const m=S.m.disguise;if(m.state==='soon'){appear(S);return true}

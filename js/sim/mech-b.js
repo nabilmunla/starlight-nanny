@@ -312,7 +312,7 @@ mech('tea',{on:(spec,S)=>uses('tea','guests')(spec)&&!!S&&!!G.st(S,'kettle'),
     for(let i=m.glass.length-1;i>=0;i--){const g=m.glass[i];if((g.t-=dt)>0)continue;if(!item(S,'glass',{near:g,by:g.p}))continue;m.glass.splice(i,1);if(g.p.gs==='drink'){g.p.gs='talk';g.p.instant=1;g.p.bubble='letter';g.p.tt=0;g.p.mood='sly'}}
     if(m.ask&&(m.t-=dt)<=0)m.t=ask(S,m)?m.c.every*(.8+S.rnd()*.4):1;
     /* the door */
-    if(m.come.length&&(m.gt-=dt)<=0&&!S.npc.some(p=>p.gs==='door'||p.gs==='walk')&&S.npc.filter(p=>p.gs==='in'||p.need==='tea').length<2){m.gt=m.g.every;const e=S.P.entry,p=G.person(S,m.come.shift(),{x:e[0],y:e[1]}),d=first(S,'door','doormat');
+    if(m.come.length&&(m.gt-=dt)<=0&&!S.npc.some(p=>p.gs==='door'||p.gs==='walk')&&S.npc.filter(p=>p.gs==='in'||p.need==='tea').length<2){m.gt=m.g.every;let w=m.come.shift();if(G.npc(S,w))w=[1,2,3,4,5,6,7].map(i=>'guest'+i).find(g=>!G.npc(S,g))||w;const e=S.P.entry,p=G.person(S,w,{x:e[0],y:e[1]}),d=first(S,'door','doormat');
       p.gs='walk';p.busy='guest';if(d)G.send(S,p,G.stand(S,p,d),70);m.door=d}
     for(const p of S.npc){
       if(p.gs==='walk'&&!p.path.length){p.gs='door';p.tt=0;p.pose='wave';E('guest',S,{state:'ring',npc:p});if(!m.door)enter(S,m,p);else m.door.bubble='doorbell'}
@@ -553,7 +553,7 @@ mech('dumplings',{on:(spec,S)=>uses('dumplings')(spec)&&!!S&&!!G.st(S,'table')&&
       if(th===s&&C&&C.k==='food'&&C.list.some(k=>from[k])&&!C.list.some(k=>recipeWants(S).includes(k)))return'later';   // the stove would only throw it away
       const l=miss.filter(k=>from[k]===th);if(l.length)return C&&C.k!=='food'?'full':[.5,()=>{const c=b.carry||(b.carry={k:'food',n:0,list:[]});c.list.push(...l);c.n+=l.length;E('pick',S,{carry:c,thing:th})},'kneel'];return}
     if(th===t&&m.st==='make')return C?'full':m.parts>0?[B.dough.sec,()=>part(S,m,t,who,B.dough.each),'stir']:'wait';
-    if(th===t&&m.st==='tray')return C?'full':[.4,()=>{m.st='carry';take(S,b,th,{k:'dumplings'})},'kneel'];
+    if(th===t&&m.st==='tray')return C?'full':s.state!=='idle'||S.m.cook&&S.m.cook.cur&&S.m.cook.cur.state==='cook'?'busy':[.4,()=>{m.st='carry';take(S,b,th,{k:'dumplings'})},'kneel'];
     if(th===s&&C&&C.k==='dumplings')return s.state!=='idle'?'busy':[.5,()=>{drop(S,b,th);m.st='boil';s.recipe='dumplings';G.run(S,s,B.dough.boil*(1-T.cook*levels(S,'cook')))},'pour'];
     if(th===s&&m.st==='boil')return s.state==='run'?'wait':C?C.k==='food'?[.3,()=>{drop(S,b,th)},'pour']:'full':[.3,()=>{s.state='idle';s.bubble=null;m.st='serve';take(S,b,th,{k:'dinner',recipe:'dumplings'})},'kneel'];
     if(th===t&&m.st==='serve'&&C&&C.recipe==='dumplings')return[.6,()=>{drop(S,b,th);m.st='eat';m.t=B.dough.eat;t.state='eat';t.recipe='dumplings';E('serve',S,{recipe:'dumplings'});G.chore(S,t,{who,pay:5});feast(S,t)},'pour'];
@@ -688,7 +688,9 @@ SN.on('start',({S,thing:th,who})=>{const m=S&&S.m.heels;if(!m||who!==S.who||S.no
 /* ================= DAY 40: QUIET HOUR =================
    Dasha sleeps in the armchair. You are all the others: tap a thing, and whoever is nearest and good at it goes on
    tiptoe. The queue is everybody's; one tap is the whole errand, there and back. The chores still play the lullaby,
-   this time over her head. Then the kettle, and Gloria with the chipped mug, as slowly as you like. */
+   this time over her head, and it does not break off. Then the kettle, and Gloria with the chipped mug, as slowly as
+   you like: her steps play the rest of it, and the thirty-third note is the tea.
+   (Those steps are 'chore' events with n:0, step:1: a note, nothing done.) */
 /*        sec  pose     noise  where to         who likes it */
 const JOB={toys:[.9,'kneel',4,null,['max','biscuit','ruby']],ball:[.7,'kneel',3,null,['biscuit','max']],confetti:[1,'sweep',3,null,['zoya','ruby','captain']],puddle:[1.4,'mop',5,null,['tim','gloria']],mud:[1.4,'mop',5,null,['rex']],sand:[1.3,'mop',5],dust:[1,'dust',3,null,['violetta','gloria']],
   cable:[1,'wind',3,null,['tim']],shards:[1.1,'sweep',7,null,['zoya','tim']],suitcase:[1,'kneel',7,null,['rex']],trash:[.4,'kneel',5,['bin'],['rex','captain']],plates:[.5,'kneel',12,['dish','sink'],['gloria','zoya']],glass:[.4,'kneel',8,['dish','sink'],['violetta','gloria']],
@@ -722,8 +724,9 @@ mech('hour',{on:uses('hour'),
     if(m.stage==='kettle'&&th===m.k&&(!m.g||S.q.includes(th)))return[j[0],fn,'pour'];if(m.stage==='mug'&&th===m.g)return[B.hour.step,fn,'carry'];
     return th.type==='npc'||th.type==='pop'?null:'nothing'},
   work(S,dt){const n=S.n;n.path=[];n.job=null;n.mv=0;if(!frozen(S)&&S.phase==='day')crew(S,S.m.hour,dt);return true},
-  step(S,dt){const m=S.m.hour,d=m.d;d.anim='doze';d.face=frozen(S)?'tired':S.m.quiet&&S.noise>70?'flat':'sleep';if(S.phase!=='day'||frozen(S))return;
-    const total=S.total||24,did=1-S.left/total,open=S.items.some(i=>!i.free)||S.pops.some(t=>t.dear)||Object.values(S.st).some(s=>s.dirty)||m.crew.some(p=>p.task)||S.toSpawn||S.wait.length;
+  step(S,dt){const m=S.m.hour,d=m.d;d.anim='doze';d.face=frozen(S)?'tired':S.m.quiet&&S.noise>70?'flat':'sleep';if(S.phase!=='day')return;S.chain.gap=0;                                       // today nobody lets the tune break off
+    if(m.stage==='mug'||m.stage==='end')S.said=S.now;                    // and now nobody says a word
+    if(frozen(S))return;const total=S.total||24,did=1-S.left/total,open=S.items.some(i=>!i.free)||S.pops.some(t=>t.dear)||Object.values(S.st).some(s=>s.dirty)||m.crew.some(p=>p.task)||S.toSpawn||S.wait.length;
     if(m.stage==='mess'&&m.later.length&&(did>=(PERSONAL.find(p=>p[0]===m.later[0])||[0,0])[1]||!open)){const k=m.later.shift(),p=spotBy(S,m.nap,d.room);pop(S,k,p,{dear:1,glow:1})}
     else if(m.stage==='mess'&&!m.later.length&&!open){m.stage='kettle';m.k.bubble='kettle';gather(S,m)}
     if(m.stage==='mug')mug(S,m,dt);
@@ -767,14 +770,17 @@ function credit(S,m,p,th,j){p.task=null;p.rest=0;m.done++;th.noise=j[2];p.mood='
 function boil(S,m,p,k,sec){const q=S.m.quiet;if(q){q.hold=1;S.noise=Math.max(S.noise*.9,SN.clamp(k.t/sec,0,1)*96)}m.k.bubble=null;
   if(k.t>sec*.6)for(const o of m.crew)if(o!==p&&!o.path.length)o.anim='freeze';if(k.t<sec)return;
   if(q)q.hold=0;S.noise=20;const i=S.q.indexOf(m.k);if(i>=0)S.q.splice(i,1);p.task=null;m.g=p;take(S,p,m.k,{k:'mug',chipped:1});G.chore(S,{type:'station',k:'kettle',x:m.k.x,y:m.k.y,room:m.k.room,def:{},noise:0},{pay:3});
-  m.stage='mug';m.wait=0;m.step=0;m.hold=0;p.instant=1;p.need='mug';gather(S,m);const s=around(S,m,m.d.dir>0?1:0);p.path=W.route(S.P,p,s)}
+  m.stage='mug';m.wait=0;m.step=0;m.hold=0;p.instant=1;p.need='mug';gather(S,m);const s=around(S,m,m.d.dir>0?1:0);p.path=W.route(S.P,p,s);
+  /* what is left of the lullaby lies along her way, a note every few steps; the last one is the mug on the table */
+  m.way=Math.max(1,W.dist(S.P,p,s));m.gone=0;m.from=S.chain.n;m.notes=Math.max(0,32-S.chain.n);m.sung=0}
 /* a finger on her keeps her going; it need not follow her. Lifted, she waits, and nothing is spilt */
 function mug(S,m,dt){const g=m.g,f=S.finger;if(S.m.quiet)S.noise=0;
   if(!f)m.hold=0;else if(!m.hold&&(hyp(f.x-g.x,f.y-(g.y-28))<46||hyp(f.x-g.x,f.y-(g.y-76))<24))m.hold=1;
   if(S.q.length){S.q.length=0;m.step=B.hour.step}m.step=Math.max(0,m.step-dt);const go=m.hold||m.step>0;m.wait=go?0:m.wait+dt;g.instant=1;g.bubble=m.wait>.7?'finger':null;
-  if(go){G.walk(g,B.hour.mug,dt);g.room=W.room(S.P,g.x,g.y)}else g.mv=0;g.anim='carry';g.face=go?'flat':'smile';
+  if(go){G.walk(g,B.hour.mug,dt);g.room=W.room(S.P,g.x,g.y);m.gone+=B.hour.mug*dt;
+    if(m.sung<m.notes&&m.gone>=m.way*(m.sung+.5)/m.notes){m.sung++;S.chain.n=m.from+m.sung;E('chore',S,{thing:g,coins:0,note:S.chain.n-1,n:0,who:S.who,step:1})}}else g.mv=0;g.anim='carry';g.face=go?'flat':'smile';
   for(const p of m.crew)if(p!==g&&!p.path.length){face(p,g);p.face=hyp(p.x-g.x,p.y-g.y)<60?'o':'love'}
-  if(g.path.length)return;g.instant=0;g.need=null;g.bubble=null;g.mv=0;face(g,m.d);g.face='love';m.stage='end';m.t=2.6;S.finger=null;G.chore(S,{type:'station',k:'mug',x:m.d.x,y:m.d.y,room:m.d.room,def:{},noise:0},{pay:5});for(const p of m.crew){face(p,m.d);p.face='love'}}
+  if(g.path.length)return;g.instant=0;g.need=null;g.bubble=null;g.mv=0;face(g,m.d);g.face='love';m.stage='end';m.t=2.6;S.finger=null;if(S.chain.n<32||m.notes)S.chain.n=32;G.chore(S,{type:'station',k:'mug',x:m.d.x,y:m.d.y,room:m.d.room,def:{},noise:0},{pay:5});for(const p of m.crew){face(p,m.d);p.face='love'}}
 /* the engine's evening would draw the curtains, and it is ten in the morning: straight to the two seconds of nothing */
 function finish(S,m){m.stage='over';S.star=1;for(const o of S.on)if(o.evening&&o.name!=='hour'&&o.name!=='bed')o.evening(S);if(S.spec.bed)for(const p of S.npc)if(G.isKid(p))p.asleep=1;S.q.length=0;S.phase='bed';S.still=0}
 G.finger=(S,x,y)=>{S.finger=x==null?null:{x,y}};

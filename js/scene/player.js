@@ -18,7 +18,7 @@
      props  [{draw(x,T),x,y,z,when}]   x,y = where 0,0 is; sorted with the people by z or y
      front  fn(x)      painted once, soft, nearest to the eye: it moves more than the rest
      live(x,T)         every frame, behind the people        over(x,T)   every frame, on top, unlit
-     move   {pan:[dx,dy],zoom,at:[x,y],dur}     dim(T) 0..1  the light goes out
+     move   {pan:[dx,dy],zoom,at:[x,y],dur}     dim(T) 0..1  the light goes out    mem 1  a memory: the edges melt into the paper
      fx 'rain'|'snow'|'dust'|'petals'|'leaves'  sfx 'name' | [[seconds,'name',{v}],...]   loop 'rain'   music 'tender'
      delay  seconds before the first line    wait  seconds before a tap counts    still  the moment tests look at
      style  by itself from who speaks: letter, note, telegram, speech
@@ -39,7 +39,9 @@ const drop=c=>{if(c)c.width=c.height=0};
 function paintLight(j,g){const p=j.p,l=p.light||{},x=j.map.getContext('2d'),y=j.glow.getContext('2d');
   const on=(c,s)=>c.setTransform(s,0,0,s,M*s,M*s);on(x,.5);on(y,.5);
   if(l.amb){x.globalCompositeOperation='multiply';x.fillStyle=l.amb;x.fillRect(-M,-M,W+2*M,H+2*M)}
-  for(const[X,Y,r,c,a,o]of l.pools||[]){x.globalCompositeOperation=o||'screen';x.globalAlpha=a==null?1:a;x.fillStyle=rad(x,X,Y,r,[0,c],[.42,al(c,.55)],[.72,al(c,.18)],[1,al(c,0)]);x.fillRect(X-r,Y-r,2*r,2*r)}
+  /* lamplight replaces the blue of the evening, daylight and moonlight are added to it */
+  const warm=c=>parseInt(c.slice(1,3),16)-parseInt(c.slice(5,7),16)>70;
+  for(const[X,Y,r,c,a,o]of l.pools||[]){x.globalCompositeOperation=o||(warm(c)?'source-over':'screen');x.globalAlpha=a==null?1:a;x.fillStyle=rad(x,X,Y,r,[0,c],[.42,al(c,.55)],[.72,al(c,.18)],[1,al(c,0)]);x.fillRect(X-r,Y-r,2*r,2*r)}
   x.globalAlpha=1;const v=l.vig==null?.34:l.vig;x.globalCompositeOperation='multiply';x.fillStyle=x.createRadialGradient(W/2,H*.48,W*.36,W/2,H*.48,W*.8);x.fillStyle.addColorStop(0,'rgba(84,54,110,0)');x.fillStyle.addColorStop(1,`rgba(84,54,110,${v})`);x.fillRect(-M,-M,W+2*M,H+2*M);x.globalCompositeOperation='source-over'}
 
 function cropSteps(j){const p=j.p,b=p.back,base=SN.places[b.place],P=b.variant&&SN.places[b.place+'-'+b.variant]||base,A=P.art||base.art,z=b.zoom||2,q=j.q;
@@ -91,7 +93,8 @@ function frame(j,x,T){const p=j.p,q=j.q,m=p.move||{},D=m.dur||16,u=T.calm?0:clam
   x.globalCompositeOperation='screen';if(p.back&&p.back.place||(p.light&&p.light.baked)){x.globalAlpha=p.dim?1-val(p.dim,T):1;x.drawImage(j.glow,-M,-M,W+2*M,H+2*M)}
   for(const[X,Y,r,c,a,f]of(p.light&&p.light.glow)||[]){const g=K.glow(64,c),b=val(a,T);x.globalAlpha=clamp((b==null?.6:b)*(1+(f==null?.05:f)*sin(T.t*7.3+X)*sin(T.t*3.1+Y)),0,1);SN.put(x,g,X,Y,{sx:r/64,sy:r/64})}
   x.globalAlpha=1;x.globalCompositeOperation='source-over';if(p.fx&&!FX[p.fx].under)FX[p.fx].draw(x,T);
-  if(p.over){x.save();p.over(x,T);x.restore()}x.setTransform(1,0,0,1,0,0)}
+  if(p.over){x.save();p.over(x,T);x.restore()}
+  if(p.mem){x.setTransform(q,0,0,q,0,0);x.fillStyle=j.haze||(j.haze=(()=>{const g=x.createRadialGradient(W/2,H/2,150,W/2,H/2,300);for(const[o,a]of[[0,0],[.35,.12],[.62,.6],[.85,.97],[1,1]])g.addColorStop(o,`rgba(251,240,220,${a})`);return g})());x.save();x.translate(W/2,H/2);x.scale(1,1.08);x.translate(-W/2,-H/2);x.fillRect(-20,-40,W+40,H+80);x.restore()}x.setTransform(1,0,0,1,0,0)}
 
 /* ================= weather ================= */
 const FX={
@@ -148,11 +151,13 @@ function measure(){const V=SN.view,cs=getComputedStyle(document.documentElement)
 function build(P,n){const m=P.m,id=P.id,p=P.panels[n-1],lines=linesOf(id,n),pg={n,p,lines,T:clockOf(p,lines),el:div({position:'absolute',inset:0,overflow:'hidden',transformOrigin:'0 50%',backfaceVisibility:'hidden'})};
   const bg=document.createElement('canvas');css(bg,{position:'absolute',inset:0,width:'100%',height:'100%'});pg.el.append(bg);paper(bg,m.w,m.h,[m.x,m.y,m.pw,m.ph],n);pg.bg=bg;
   const c=pg.c=canvas(W*m.q,H*m.q);css(c,{position:'absolute',left:m.x+'px',top:m.y+'px',width:m.pw+'px',height:m.ph+'px',borderRadius:'2px'});c.setAttribute('role','img');pg.el.append(c);pg.x=c.getContext('2d',{alpha:false});
-  const cap=div({position:'absolute',left:(m.w-min(m.w-32,372))/2+'px',width:min(m.w-32,372)+'px',top:m.y+m.ph+13+'px',height:m.cap+'px',display:'flex',flexDirection:'column',justifyContent:'center',gap:'5px',textAlign:'center'},pg.el);cap.setAttribute('aria-live','polite');
+  const cap=div({position:'absolute',left:(m.w-min(m.w-32,372))/2+'px',width:min(m.w-32,372)+'px',top:m.y+m.ph+13+'px',height:m.cap+'px',display:'flex',flexDirection:'column',justifyContent:'center',gap:'5px',textAlign:'center'},pg.el);cap.setAttribute('aria-live','polite');pg.cap=cap;
   if(!m.small||lines.length<3)cap.style.justifyContent='center';const who=lines[0]&&lines[0].who,mode=p.style||(PLAIN[who]?who:'speech');pg.els=caption(cap,lines,mode,m.small);
   const dots=div({position:'absolute',left:0,right:0,bottom:m.sb+12+'px',display:'flex',gap:'7px',justifyContent:'center',alignItems:'center'},pg.el);for(let i=1;i<=P.panels.length;i++)div({width:i===n?'9px':'7px',height:i===n?'9px':'7px',borderRadius:'50%',background:i===n?'#F45F8A':i<n?'#D9A9B4':'transparent',boxShadow:'0 0 0 1.3px '+(i===n?'#8E2F52':'#B98A94')},dots);
   const ar=pg.arrow=div({position:'absolute',right:'18px',bottom:m.sb+6+'px',width:0,height:0,borderTop:'8px solid transparent',borderBottom:'8px solid transparent',borderLeft:'13px solid #F45F8A',opacity:0,filter:'none',transition:'opacity .4s'},pg.el);
   if(!SN.calm&&ar.animate)ar.animate([{transform:'translateX(-3px)'},{transform:'translateX(3px)'},{transform:'translateX(-3px)'}],{duration:1300,iterations:1/0,easing:'ease-in-out'});return pg}
+/* a phone without our fonts, a long line: smaller letters rather than letters on the picture */
+function shrink(pg){const c=pg.cap,room=c.clientHeight;for(let i=0;i<7&&c.scrollHeight>room+1;i++)for(const e of c.querySelectorAll('*')){const f=parseFloat(getComputedStyle(e).fontSize);if(f>14)e.style.fontSize=max(14,f*.93)+'px'}}
 const close=pg=>{if(!pg)return;drop(pg.c);drop(pg.bg);pg.el.remove()};
 
 /* sprites are asked for at the scale of the scene, not of the field; put back at the end */
@@ -162,7 +167,7 @@ function sound(P,p,n){const A=SN.audio;if(p.music&&p.music!==P.music){P.music=p.
 
 function open(P,n){const old=P.pg,p=P.panels[n-1];P.n=n;let j=P.next;P.next=null;if(!j||j.p!==p){free(j);j=job(p,P.m.q)}done(j);SN.cast.reset();
   const pg=build(P,n);pg.j=j;P.pg=pg;P.t0=performance.now();P.last=P.t0;P.murmur=-1;if(P.o.t!=null){P.t0-=P.o.t*1000}else if(P.o.panel!=null)P.t0-=lookAt(p,pg.T)*1000;
-  P.pages.prepend(pg.el);if(P.j)free(P.j);P.j=j;sound(P,p,n);if(P.o.panel!=null)P.cues=[];tick(P);
+  P.pages.prepend(pg.el);shrink(pg);if(P.j)free(P.j);P.j=j;sound(P,p,n);if(P.o.panel!=null)P.cues=[];tick(P);
   const gone=()=>{close(old);P.turning=false};
   if(old){if(P.o.panel!=null||!old.el.animate)gone();else{P.turning=true;const a=SN.calm?old.el.animate([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'}):old.el.animate([{transform:'perspective(1500px) rotateY(0)',filter:'brightness(1)'},{transform:'perspective(1500px) rotateY(-96deg)',filter:'brightness(.72)'}],{duration:290,easing:'cubic-bezier(.45,.05,.75,.6)',fill:'forwards'});a.onfinish=gone;setTimeout(()=>P.turning&&P.pg===pg&&gone(),600)}}
   /* the next picture is painted while this one is being read, a slice at a time */

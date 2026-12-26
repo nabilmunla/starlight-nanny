@@ -86,10 +86,13 @@ function puppet(x,who,X,Y,o){if(animal[who]&&SN.animals&&SN.animals.draw)SN.anim
 /* Somebody with light on the side the light comes from, and round the one the player leads a thin cream line.
    All puppets go onto one sheet first, a cell each, and are read back from it only once: a canvas that is painted and
    read in turns is copied by the browser every time. The outline, moved aside and cut out of itself, leaves the lit edge. */
-const LIE={sleep:1,faint:1,tantrum:1,inbed:1},BX={l:42,r:42,t:92,b:13},COLS=4,MANY=12;
+const LIE={sleep:1,faint:1,tantrum:1,inbed:1},BX={l:42,r:42,t:92,b:13},COLS=2,MANY=4;
 let sheet=null,edge=null,rim=null,CW=0,CH=0,used=0;const slot=[],PX=[],PY=[],DX=[],GO1=[],LA=[],SB=[],COL=[];
 const shade=()=>SN.spr('render/shade',44,16,22,8,x=>K.contact(x,0,0,20,6.6,.5));
-function actors(x,S,clock){used=0;const M=x.getTransform(),q=Math.hypot(M.a,M.b);for(let i=0;i<n;i++){const t=list[i],me=t===S.n;slot[i]=-1;if(t.paint||!me&&t.type!=='npc'||used>=MANY||!SN.light.on||SN.render.low>0&&!me||LIE[t.anim]||inBed(S,t))continue;slot[i]=used++}
+function actors(x,S,clock){used=0;const M=x.getTransform(),q=Math.hypot(M.a,M.b);for(let i=0;i<n;i++){const t=list[i],me=t===S.n;slot[i]=-1;if(t.paint||!me&&t.type!=='npc'||!SN.light.on||SN.render.low>0&&!me||LIE[t.anim]||inBed(S,t))continue;slot[i]=used++}
+  /* more people than cells: those in the least light go without an edge */
+  while(used>MANY){let w=-1,a=9;for(let i=0;i<n;i++)if(slot[i]>=0&&list[i]!==S.n){const L=SN.light.on(S,list[i].x,list[i].y).a;if(L<a){a=L;w=i}}if(w<0)break;slot[w]=-1;used--}
+  used=0;for(let i=0;i<n;i++)if(slot[i]>=0)slot[i]=used++;
   if(!used)return;const W=Math.ceil((BX.l+BX.r)*q/2)*2,h=Math.ceil((BX.t+BX.b)*q/2)*2,rows=Math.ceil(used/COLS);
   if(!sheet){sheet=canvas(1,1);edge=canvas(1,1);rim=canvas(1,1)}
   if(CW!==W||CH!==h||sheet.height<rows*h){CW=W;CH=h;const r=Math.max(2,rows);sheet.width=W*COLS;sheet.height=h*r;edge.width=W*COLS/2;edge.height=h*r/2;rim.width=W;rim.height=h}
@@ -125,6 +128,9 @@ const aim=()=>SN.spr('render/aim',44,20,22,10,x=>{for(const[w,c,a]of[[4.4,'#FFF6
 const face=()=>SN.spr('render/dial',20,20,10,10,x=>{K.contact(x,0,1.6,9,8,.35);K.el(x,0,0,7.4,7.4,K.rad(x,-2,-2.4,12,[0,'#FFFFFF'],[1,'#F3E4CC']),'#4A1F3D',1.2)});
 function dial(x,X,Y,p){SN.put(x,face(),X,Y);x.fillStyle='#2FA9AE';x.beginPath();x.moveTo(X,Y);x.arc(X,Y,5.6,-1.5708,-1.5708+6.2832*Math.max(.02,p));x.closePath();x.fill();x.fillStyle='#4A1F3D';x.beginPath();x.arc(X,Y,1.1,0,6.2832);x.fill()}
 const H=who=>SN.cast.H(who);
+/* who works at this? The dial then stands over that head: never on a face, and one always knows whose it is */
+function worker(S,t){if(S.n.job&&S.n.job.thing===t&&!S.n.hidden)return S.n;for(const p of S.npc)if(p.job&&p.job.thing===t)return p;return null}
+function clockFor(x,S,t,X,Y){const w=worker(S,t);if(w){X=w.x;Y=Math.max(-SN.view.oy/SN.view.k+(SN.view.top||0)/SN.view.k+9,w.y-H(w.who||S.who)-12)}dial(x,X,Y,t.ring)}
 /* where the bubble or mark of a thing goes */
 const spot=[0,0];
 function markAt(S,t){const P=S.P;if(t.type==='station'){const d=P.stations[t.id];spot[0]=t.x+d.hit[0]+(d.size?Math.min(16,d.size[0]*.42):12);spot[1]=t.y+d.hit[1]-Math.min(16,(d.size?d.size[1]:28)*.42)}
@@ -132,18 +138,19 @@ function markAt(S,t){const P=S.P;if(t.type==='station'){const d=P.stations[t.id]
 /* A bubble makes way for the one the player leads: a little up when it only touches her head, otherwise to the side.
    It never goes further than a finger's width, so a tap on it still finds its owner. */
 const BK=.85,off=[0,0],away=new WeakMap(),reachX=15,GO=24;
-function dodge(S,t,X,Y){const n=S.n;let gx=0,gy=0;if(!n.hidden&&!LIE[n.anim]){const h=H(n.who||S.who),top=n.y-h-1,bot=n.y+2,R=11.5,low=Y+R+6.5,dx=X-n.x,over=reachX+R+1-Math.abs(dx);
+function dodge(S,t,X,Y){const n=S.n;let gx=0,gy=0;if(!n.hidden&&!LIE[n.anim]){const h=H(n.who||S.who),top=n.y-h-(n.job?21:1),bot=n.y+2,R=11.5,low=Y+R+6.5,dx=X-n.x,over=reachX+R+1-Math.abs(dx);
     if(over>0&&low>top&&Y-R<bot){const up=low-top;if(up<=13)gy=-up;else gx=(dx>=0||X<30?1:-1)*Math.min(GO,over)*Math.min(1,up/6)}}
   let o=away.get(t);if(!o)away.set(t,o=[gx,gy]);const k=S.still?1:.16;o[0]+=(gx-o[0])*k;o[1]+=(gy-o[1])*k;off[0]=o[0];off[1]=o[1]}
 /* the ring round what comes next lies on the floor, under everybody */
 function ring(x,S,clock){const f=S.q[0];if(!f||S.phase==='over')return;x.globalAlpha=.7+.25*Math.sin(clock*5);const d=f.type==='station'?S.P.stations[f.id]:null,k=1+.05*Math.sin(clock*5);SN.put(x,aim(),f.x,d&&d.z?d.z+2:f.y+1,{sx:k,sy:k});x.globalAlpha=1}
 function unlit(x,S,clock){const P=S.P,A=P.art,V=SN.view,l=Math.max(-40,-V.ox/V.k)+15,r=Math.min(440,(V.vw-V.ox)/V.k)-15;
   if(A.over)A.over(x,S,clock);
-  for(const t of S.items)if(flat(t)&&t.ring>0&&t.ring<1)dial(x,t.x,t.y-26,t.ring);
+  for(const t of S.items)if(flat(t)&&t.ring>0&&t.ring<1)clockFor(x,S,t,t.x,t.y-26);
   for(let i=0;i<n;i++){const t=list[i];if(t.paint||t===S.n)continue;
     if(t.bubble){const d=t.type==='station'?P.stations[t.id].bub:null,bx=SN.clamp(t.x+(d?d[0]:0),l,r),by=t.y+(d?d[1]:-H(t.who||'dasha')-15);bopt.ring=t.ring||0;bopt.col=t.ringCol||null;bopt.shape=t.shape||null;bopt.clock=clock;dodge(S,t,bx,by);x.save();x.translate(SN.clamp(bx+off[0],l,r),by+off[1]);x.scale(BK,BK);SN.items.bubble(x,0,0,t.bubble,bopt);x.restore()}
-    else if(t.ring>0&&t.ring<1){if(t.type==='station'){const d=P.stations[t.id];dial(x,t.x+d.hit[0],t.y+d.hit[1]-(d.size?d.size[1]*.5:14)-8,t.ring)}else dial(x,t.x,t.y-(t.who?H(t.who)+10:26),t.ring)}}
-  for(let i=S.q.length-1;i>=0;i--){const t=S.q[i];markAt(S,t);SN.put(x,badge(i+1,i===0),spot[0],spot[1]+(i?0:Math.sin(clock*4)*.8))}}
+    else if(t.ring>0&&t.ring<1){if(t.type==='station'){const d=P.stations[t.id];clockFor(x,S,t,t.x+d.hit[0],t.y+d.hit[1]-(d.size?d.size[1]*.5:14)-8)}else clockFor(x,S,t,t.x,t.y-(t.who?H(t.who)+10:26))}}
+  for(let i=S.q.length-1;i>=0;i--){const t=S.q[i];if(!i&&S.n.job&&S.n.job.thing===t)continue;markAt(S,t);   // at work the dial says it
+    SN.put(x,badge(i+1,i===0),spot[0],spot[1]+(i?0:Math.sin(clock*4)*.8))}}
 
 /* ---------- the frame ---------- */
 function watch(){const now=performance.now(),d=now-prev;prev=now;if(d>250||d<=0){sum=cnt=0;return}sum+=d;cnt++;
@@ -165,7 +172,7 @@ function settle(x){const V=SN.view;if(V.top!=null||V.settled===V.oy)return;   //
 function frame(x,S,clock=0){settle(x);const P=S.P,A=artOf(P),c=ready(P),L=SN.light.at(S.tod);if(!S.still)watch();
   SN.light.build(S,P,clock);
   const t=S.tilt||0;c.tilted=t;if(t){x.save();x.translate(200,310);x.rotate(t*(S.calm?.005:.028));x.scale(1+Math.abs(t)*.03,1+Math.abs(t)*.03);x.translate(-200,-310)}
-  A.sky(x,S,L,clock);blit(x,c,c.base);if(c.twin)twin(x,c,S);SN.light.floor(x,S,P);if(A.live)A.live(x,S,clock);if(SN.home&&SN.home.travel)SN.home.travel(x,S,clock);ring(x,S,clock);
+  A.sky(x,S,L,clock);blit(x,c,c.base);if(c.twin)twin(x,c,S);if(A.live)A.live(x,S,clock);SN.light.floor(x,S,P);if(SN.home&&SN.home.travel)SN.home.travel(x,S,clock);ring(x,S,clock);
   direct=!t&&Math.abs(c.q-SN.view.k*SN.view.dpr)<.002?c:null;field(x,S,clock,P,A);direct=null;if(c.front)blit(x,c,c.front,c.tiles);
   SN.light.multiply(x,S,P);SN.light.glow(x,S,P,clock);unlit(x,S,clock);if(t)x.restore();SN.fx.draw(x)}
 
@@ -178,7 +185,7 @@ function picture(id,r,q,o={}){let P=SN.places[id];if(o.variant&&SN.places[id+'-'
   const V=SN.view,old=V.q;if(o.sharp!==false&&q>old*1.15){SN.spr.free('');V.q=Math.min(q,5)}
   SN.light.build(S,P,0);A.sky(x,S,L,0);x.drawImage(b,r.x,r.y,r.w,r.h);b.width=0;
   if(A.warm&&o.warm>0){const[w,wx]=mkc();A.base(wx,optOf(P,r,'warm'));x.globalAlpha=o.warm;x.drawImage(w,r.x,r.y,r.w,r.h);x.globalAlpha=1;w.width=0}
-  SN.light.floor(x,S,P);if(A.live)A.live(x,S,0);field(x,S,0,P,A);
+  if(A.live)A.live(x,S,0);SN.light.floor(x,S,P);field(x,S,0,P,A);
   if(!empty(A.front)){const[f,fx]=mkc();A.front(fx,optOf(P,r));x.drawImage(f,r.x,r.y,r.w,r.h);f.width=0}
   SN.light.multiply(x,S,P);SN.light.glow(x,S,P,0);if(V.q!==old){V.q=old;SN.spr.free('')}SN.light.drop();return out}
 

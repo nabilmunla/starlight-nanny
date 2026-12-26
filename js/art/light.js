@@ -96,7 +96,7 @@ function paintShaft(s,P,L){const w=s.w,r=s.r,fl=r.line||r.floor&&r.floor[0]-8||r
   const n=2,pw=(w.w-1.8)/n,Y0=fl+lerp(12,20,R),ph=lerp(9,15,R),Y1=Y0+ph*2+3,dx=y=>sl*(y-w.y-w.h*.4)*.62,kx=y=>1+(y-fl)*.0022;
   const X=(i,y)=>w.x+w.w/2+(i-.5)*(pw+1.8)*kx(y)+dx(y);           // i: 0 or 1 = middle of a pane
   /* only as much canvas as the light covers */
-  s.x=Math.max(r.x,Math.floor(Math.min(X(0,w.y),X(0,Y1))-pw*.7-1));s.W=Math.min(r.x+r.w,Math.ceil(Math.max(X(1,w.y),X(1,Y1))+pw*.7+1))-s.x;s.h=Math.min(r.y+r.h,Math.ceil(Y1+3))-s.y;
+  s.x=Math.max(r.x,Math.floor(Math.min(X(0,w.y),X(0,Y1))-pw*.7-1));s.W=Math.min(r.x+r.w,Math.ceil(Math.max(X(1,w.y),X(1,Y1))+pw*.7+1))-s.x;s.h=Math.min(r.y+r.h,Math.ceil(Y0+3))-s.y;
   s.sl=sl;s.Y0=Y0;s.Y1=Y1;c.width=s.W;c.height=s.h;x.translate(-s.x,-s.y);
   /* beam */
   const g=x.createLinearGradient(0,w.y,0,Y0+2);g.addColorStop(0,hexs(L.win,.02));g.addColorStop(.25,hexs(L.win,.34));g.addColorStop(.62,hexs(L.win,.17));g.addColorStop(1,hexs(L.win,0));x.fillStyle=g;

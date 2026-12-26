@@ -157,11 +157,11 @@ def main():
         if not args:
             got = ' '.join(f'{n}:{d}' for n, d in pg.evaluate('SN.LULLABY'))
             check(got == LULLABY, 'the lullaby is not the one in DESIGN 11.1')
-            ms = min(pg.evaluate('paintTime()') for _ in range(6))  # the best of six: other programs share the machine
-            check(ms < 400, f'instruments painted in {ms:.0f} ms')
+            ms, wall = paint_time(pg)
+            check(20 < ms < 400, f'instruments painted in {ms:.0f} ms of processor time')
             worst = max(pg.evaluate('loopSeams()'), key=lambda r: r[2])
             check(worst[2] < .12, f'loop seam {worst}')
-            print(f'lullaby 33 notes ok: {got == LULLABY}   instruments painted in {ms:.0f} ms   worst loop seam {worst[2]:.3f} ({worst[0]})')
+            print(f'lullaby 33 notes ok: {got == LULLABY}   instruments painted in {ms:.0f} ms of processor time ({wall:.0f} on the clock)   worst loop seam {worst[2]:.3f} ({worst[0]})')
         if names != ['--']:
             print(f"{'piece':9} {'LUFS':>6} {'peak':>5} {'>8k %':>6} {'>3k %':>6} {'<150 %':>6} {'quiet s':>7} {'voices':>6} {'drop':>4} {'notes':>5}  repeats")
         lufs = {}
@@ -219,6 +219,20 @@ def main():
     srv.shutdown()
     print('\n'.join(['FAILED'] + fails) if fails else 'audio ok')
     sys.exit(1 if fails else 0)
+
+
+def paint_time(pg):
+    """processor time of the page's own thread, so that other programs on the machine do not count"""
+    c = pg.context.new_cdp_session(pg)
+    c.send('Performance.enable', {'timeDomain': 'threadTicks'})
+    now = lambda: {m['name']: m['value'] for m in c.send('Performance.getMetrics')['metrics']}['ThreadTime']
+    best = (1e9, 1e9)
+    for _ in range(5):
+        a = now()
+        wall = pg.evaluate('paintTime()')
+        best = min(best, (1000 * (now() - a), wall))
+    c.detach()
+    return best
 
 
 def extra(pg):

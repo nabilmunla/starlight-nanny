@@ -65,8 +65,8 @@ SN.place({ id:'yacht', water:336,
     [113,574,'hold'],[142,552,'hold'],[171,574,'hold'],[229,574,'hold'],[261,557,'hold'],[294,574,'hold'],[321,549,'hold']],
   dust:[{x:80,y:213,sx:80,sy:282,room:'saloon'},{x:340,y:213,sx:336,sy:282,room:'galley'},
     {x:161,y:347,sx:161,sy:416,room:'kids'},{x:256,y:349,sx:256,sy:416,room:'star'},{x:233,y:485,sx:226,sy:546,room:'hold'}],
-  /* snorkels: a wet face rises behind the rail, whose upper edge is y 113; the deck hose is by the mast */
-  hedge:[{x:44,y:113,sx:56,sy:140},{x:183,y:113,sx:183,sy:140},{x:218,y:113,sx:216,sy:140},{x:346,y:113,sx:340,sy:142}],
+  /* snorkels: a wet face rises behind the rail, whose upper edge is y 111; the hose is on the mast */
+  hedge:[{x:44,y:123,sx:56,sy:140},{x:183,y:123,sx:183,sy:140},{x:218,y:123,sx:216,sy:140},{x:346,y:123,sx:340,sy:142}],
   hose:{x:200,y:126},
   mast:[240,51],                                              // Bosun's place, on the furled sail
   seats:[{id:'table1',x:246,y:135,room:'deck',dir:1},{id:'table2',x:267,y:135,room:'deck',dir:1},
