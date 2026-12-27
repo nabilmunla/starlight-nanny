@@ -29,18 +29,21 @@ Every file: `(function(SN){'use strict'; ... })(globalThis.SN=globalThis.SN||{})
 | `js/text.js` | S | the blocks 11 and 11.2 of DESIGN |
 | `js/data/house.js` | S | the registry of the houses and the builder of a map: `SN.houses SN.at SN.build` (section 3) |
 | `js/data/levels.js` | S | the registry `SN.levels` and levels 1 to 3 |
-| `js/houses/<id>/data.js` | S | map, family, guests, words of the house. In `index.html` for every house that is out |
+| `js/houses/<id>/words.js` | S | the words of the house (from the penthouse on). In `index.html`, after `text.js`, for every house that is out |
+| `js/houses/<id>/data.js` | S | map, family, guests. In `index.html` for every house that is out |
 | `js/houses/<id>/levels.js` | S | its levels. In `index.html` for every house that is out |
 | `js/data/tune.js` | S | every number of DESIGN 7 and 8, nothing hard-coded elsewhere |
 | `js/sim/nav.js` | S | grid, doors, A*, distances |
 | `js/sim/engine.js` | S | state, step, queue, jobs, hands, chain, score, end |
-| `js/sim/chains.js` | S | bins, laundry, dinner, baby, coffee, leak |
-| `js/sim/family.js` | S | ideas, dust, catching, strolling, fights, eating |
-| `js/sim/calls.js` | S | the timetable: calls, leaks, pets, the visitor, helper; later wishes, runners, heat (DESIGN 7.14 to 7.20) |
+| `js/sim/chains.js` | S | bins, laundry, dinner, baby, coffee, kettle, leak; the machines stand still in the dark |
+| `js/sim/family.js` | S | ideas, dust, catching, strolling, fights, eating, the sleepwalker |
+| `js/sim/calls.js` | S | the timetable: calls, wishes, runners, leaks, pets, the visitor, helper, the shop's robot, melting snow, plants that wilt in the heat (DESIGN 7.14 to 7.20) |
 | `js/art/iso.js` | | projection, brushes, sprite cache, glow, registry of the furniture (`SN.furn`) |
 | `js/art/kit.js` | | brushes `SN.kit`; building blocks for a world picture: floors by kind, rug, wall, window, picture, door, kerb, palm, tree, fence, sun, shadows; `SN.shell` |
 | `js/houses/<id>/shell.js` | | the world picture of the house as a list of steps, its kerb. The villa's stands in `index.html`, the others come through `need.js` |
-| `js/houses/<id>/furn.js` | | its skins, its new furniture, its people and animals. As above; the villa needs none |
+| `js/houses/<id>/furn.js` | | its skins, its new furniture. As above; the villa needs none |
+| `js/houses/<id>/cast.js` | | its people and animals. As above |
+| `js/houses/<id>/scenes.js` | | the pictures of its stories: `SN.scenes[house]={'o2.1'(x,w,h){},...}`, and `over`, `ded` in place of the villa's. As above |
 | `js/houses/<id>/music.js` | | its piece. As above |
 | `js/art/furn-a.js` | | kitchen, bath, laundry, nursery, small things |
 | `js/art/furn-b.js` | | living room, bedroom, plants, piano, aquarium, bins |
@@ -75,12 +78,13 @@ SN.P(gx,gy,z=0) -> [X,Y]      // units.   SN.G(X,Y) -> [gx,gy] on the floor.   S
 ```js
 SN.houses.list=[{id:'villa',n:1,from:1,to:10,out:1},{id:'penthouse',n:2,from:11,to:20,out:0},{id:'chalet',n:3,from:21,to:30,out:0},{id:'court',n:4,from:31,to:40,out:0}]
                                                  // the only place that says which houses are released
-SN.houses.add(def)                               // data.js: rows (id,kind,x,y,w,d,h,face,...use,{more}), rooms, low, front, stroll, views, mess, seats, table, family, guests, babies, pets, drips, music, title. The first house added is the present one at once
+SN.houses.add(def)                               // data.js: rows (id,kind,x,y,w,d,h,face,...use,{more}), rooms, low, front, stroll, views, mess, seats, table, family, guests, babies, pets, drips, song, dock, music, title. The first house added is the present one at once
+                                                 // pets: {who:{home: cell | id of its piece, walk,run,stride, in: it wants in, not out}}; dock: cell of the shop's robot (else stroll[0])
 SN.houses.byId
 SN.houses.of('l12') -> 'penthouse'
 SN.at(id) -> H                                   // this house is SN.house from now on; runs all builders. Nothing if it is so already. SN.sim.begin(level) calls it
 SN.build(fn)                                     // fn(H): works out a module's tables; called at once if there is a house, and after every SN.at, in the order of the scripts
-SN.levels.add('chalet',{l21:{...}})              // fills what is missing (SN.levels.fill): calls leaks fights help pets needs [], dinner 0, mood null, relax 0, patience 35, every kind of floor; id, n and house by the name
+SN.levels.add('chalet',{l21:{...}})              // fills what is missing (SN.levels.fill): calls leaks fights help pets needs [], dinner 0, mood null, relax 0, patience 35, every kind of floor; id, n and house by the name. guests, wishes, runs, songs may be missing
 SN.levels.order                                  // the levels of all houses that are out, 1 upwards. for(id in SN.levels) runs over every one that is loaded
 SN.folk(who) -> {walk,stride,kid,beds,home}|null // family, guests and pets of the present house, else the family of another one (guests)
 ```
@@ -91,9 +95,9 @@ The ids of what the rules know are the same in every house: `washer dryer dresse
 
 ### 3.2 Fetching
 ```js
-SN.need(id) -> Promise<true|false>               // shell.js, furn.js, music.js of the house, each once, in this order, with the same ?v= as the page; false after two tries
+SN.need(id,tell(0..1)) -> Promise<true|false>    // shell, furn, cast, music, scenes of the house, in this order, with the same ?v= as the page; false if one failed twice or was silent for 20 s twice. What has arrived is not fetched again by the next call
 ```
-`index.html` carries everything of the villa and data and levels of what is out. The pictures of a house are asked for when it is entered, and quietly in advance once the last level but one of the house before has been won. The page starts in the house of `save.last`. `flow.enterHouse(id)`: travel card, `need`, `SN.at`, `R.prepare(tell)`. No connection: the card says `ui.lost` and leads back to the houses.
+`index.html` carries everything of the villa and data and levels of what is out. The pictures of a house are asked for when it is entered, and quietly in advance once the last level but one of the house before has been won. The page starts in the house of `save.last`. If its files are not there after 12 s, it starts in the villa. Scripts of `need.js` carry `data-late`: `boot.js` does not take them for lost parts of the page. `travel(id,then)` in `main.js`: travel card, `need`, then `move()`: the last picture is kept at half size and stands still (`still()`), `SN.at` frees the old house, `R.prepare(tell)`, and the new house stands behind the card. She can turn back until the files are there; if they do not come, nothing has changed and the card says `way.lost`. The first time a button leads on, later it goes by itself. A page that begins in another house and gets no files begins in the villa.
 
 ### 3.3 A house
 ```js
@@ -108,9 +112,10 @@ All houses fill 28 x 21 cells, so camera limits, world rectangle and zoom are on
 A level after `add`:
 ```js
 {id,n,house,cast:[who],guests:[who],pets:[id],cam,start,perfect,limit,first,every,tell,made,
- floor:{rubbish,puddle,clothes,toy,sand,snow,case}, dirty:[id], ideas:{who:['sofa',{k:'sand'},{k:'song'}]},
- needs:[{at,kind,who:'tick'}],patience, calls:[[at,kind,place|who]], wishes:[[at,kind,place|who]], runs:[[at,who]], leaks:[[at,'basin'|'roof'|'washer'|'fount']], fights:[[at,a,b]],
- dinner:0|1|2, help:[who], wilt:{every,max}, mood:null|'rain'|'eve'|'storm'|'night'|'lamps', relax:0|1, card:[who,pose,face]}
+ floor:{rubbish,puddle,clothes,toy,sand,snow,case}, dirty:[id], ideas:{who:['sofa',{k:'sand'},{k:'song'}]},   // song: the high note, shakes the pieces H.song
+ needs:[{at,kind,who:'tick'}],patience, calls:[[at,kind,place|who]], wishes:[[at,kind,who waits | the piece it is brought to]], runs:[[at,who]], leaks:[[at,'basin'|'roof'|'washer'|'fount']], fights:[[at,a,b]], songs:[[at,who]] (his high note at that hour, whatever is clean; it waits for another cloud and for dinner),
+ dinner:0|1|2, help:[who], sleep:who (walks in his sleep, all others lie in bed), wilt:{every,max}, mood:null|'rain'|'eve'|'storm'|'night'|'lamps', relax:0|1, card:[who,pose,face],
+  ring:1 (hide and seek is a search: nobody creeps in, the ring is found last), dance:[who] (they go to the room H.dance and dance) }
 ```
 Cells are given by their corner; somebody "in" cell a,b stands at a+.5,b+.5. Floor messes lie at the middle of their cell.
 **All `x,y` in the state (`n`, `ppl`, `items`, `seat`, `fight`) are points, cell corner + .5; `path`, `use`, `from`, `floor`, `stroll` are cells.** `SN.nav` takes both and rounds down. Whoever drops something on the floor (family, leak, fight) takes a cell with `hidden < .4`: a third of the free cells cannot be seen. Some floor messes of DESIGN 9 were moved for this reason; `data/levels.js` is what counts.
@@ -119,22 +124,30 @@ Cells are given by their corner; somebody "in" cell a,b stands at a+.5,b+.5. Flo
 
 ```js
 S={ id,lv,t,clock,limit,perfect,easy,up:{shoes,mop,...: step 0..3}, rnd, phase:'play'|'won'|'lost',
-  n:{x,y,a,path:[[gx,gy]],mv,ph, job:null|{ref,sec,t,anim,tool,group}, hold:null|{k:'bag'|'nappy'|'clothes'|'wet'|'dry'|'food'|'dish'|'cake'|'dishes'|'bottle',n}, boost, idle},
-  q:[ref], f:{sofa:{id,dirty:0|1,by:who|null,state:null|'run'|'ready'|'cook'|'full'|'eat'|'cake'|'dishes'|'warm'|'photo'|'shut'|'open',t,sec,next:0|1,ask:null|icon}},   // next: glows yellow; ask: a violet badge with this icon (SN.items.ICONS), e.g. the fridge
-  items:[{id,k,x,y,v,born}],                                  // k rubbish|puddle|clothes|toy|sand|paws|drip; v 0..3 looks; drip: here it drips from the roof (ask 'drop')
-  ppl:[{who,x,y,a,path,mv,ph,anim,seat:null|{x,y,z},dust:null|{t,sec,for:ref,held:0|1},good,fight:0|1,ask,ring,hid:0|1}],                  // hid: sits inside a piece that giggles: neither drawn nor hit
+  n:{x,y,a,path:[[gx,gy]],mv,ph, job:null|{ref,sec,t,anim,tool,group}, hold:null|{k:'bag'|'nappy'|'clothes'|'wet'|'dry'|'food'|'dish'|'cake'|'dishes'|'bottle'|'log'|'kibble'|'tea'|'juice'|'bauble'|'case',n}, boost, idle},
+  q:[ref], f:{sofa:{id,dirty:0|1,by:who|null,state:null|'run'|'ready'|'cook'|'full'|'eat'|'cake'|'dishes'|'warm'|'photo'|'shut'|'open'|'low'|'off'|'asleep'|'empty'|'t1'..'t5',t,sec,next:0|1,ask:null|icon}},   // next: glows yellow; ask: a violet badge with this icon (SN.items.ICONS), e.g. the fridge
+  items:[{id,k,x,y,v,born}],                                  // k rubbish|puddle|clothes|toy|sand|paws|foam|snow|case|drip; v 0..3 looks (case 0..4: which suitcase); drip: here it drips from the roof (ask 'drop'); by: who dropped it; snow turns into a puddle after tune.floor.snow.melt
+  ppl:[{who,x,y,a,path,mv,ph,anim,seat:null|{x,y,z},dust:null|{t,sec,for:ref,held:0|1,song:0|1},good,fight:0|1,ask,ring,hid:0|1,sleep:0|1}],  // sleep: walks in his sleep (anim 'sleepwalk'). hid: sits inside a piece that giggles: neither drawn nor hit. Grows when guests come by the bell; S.guests: those still to come
   baby:{need:null|{kind,t,sec,late:0|1},mood:'sleep'|'sit'|'call'|'cry'|'happy'},
   fight:null|{x,y,t,sec,who,pair:[a,b]},                      // drawn as a cloud
   chain:{group,n}, score, made, left, left0, order, stats:{caught,chains,...} }
 ref={type:'f'|'item'|'who', id}                                // who: a baby, a member of the family, a guest, a pet, a runner
 S.house  S.babies=[{id,crib,need,mood,joy,nap}]  (S.baby===S.babies[0], or one that never needs anything)
 S.calls=[{id,kind,ref,t,sec}]   // sec 0: waits for ever
-S.wishes=[{id,kind,ref,from,stage:'on'|'take'|'make'|'ready'|'carry',t,sec,late}]
-S.runs=[{who,kind,x,y,z,a,path,ph,mv,anim,n,t}]   S.pets=[{who,x,y,a,path,ph,mv,anim,out}]     // out 1: in the garden, not drawn. In ppl's manner: whoever draws or aims at a person can do it with them
+S.wishes=[{id,kind,ref,stage:'on'|'take'|'carry',t,sec,late}]   // ref: who waits (he stands still) or the piece it is brought to; sec 0: waits for ever (trim); take: the thing is in her hands, not ready (dress); carry: ready
+                                             // what has to boil is the kettle's own state, as with the bottle: f.kettle null|'warm'|'ready'
+S.runs=[{who,x,y,z,a,path,ph,mv,anim,ask,ring,n,t}]   // only while it is out; z its height. A pet whose home is a thing (the parrot's cage) is no S.pets entry
+S.pets=[{who,x,y,a,path,ph,mv,anim,out}]     // out 1: outside, not drawn. In ppl's manner: whoever draws or aims at a person can do it with them
+S.robot=null|{who:'beetle',x,y,a,path,ph,mv,anim:'idle'|'walk'|'eat'}   // the shop's, only if bought; drawn like a pet, not tapped
 S.visitor=null|{who:'courier',x,y,a,path,ph,mv,anim,hold}     // outside of the front door      S.bucket=null|{x,y}      S.meal=null|{stage,course,...}
-S.leaks={basin:1}  (S.leak = how many run)   S.dark:0|1   S.trims:0..4   S.cases:0..5                       // wishes, runs, dark, trims, cases: from the release that needs them
+S.leaks={basin:1}  (S.leak = how many run)   S.dark:0|1 (the fuse is out)   S.trims:0..4 (things on the tree)   S.cases:0..5 (in the wardrobe: S.f.ward.state 't1'..'t5')   S.finds (looked at in a search)
 S.f[id].ask icon|null   .ring 0..1|-1   .giggle 0|1    ppl[].ask .ring    items[].ask    // signs; render.js knows no kinds
-SN.tune.calls  .leaks  .floor                                  // one row per kind: icon, wait, sec, pts, front ... (DESIGN 7.15 to 7.19). What a call does: KINDS in calls.js: come(S,place) ok(S,c) late(S,c)->refs
+SN.tune.calls  .leaks  .floor  .wishes  .runners               // one row per kind: icon, wait, sec, pts, front ... (DESIGN 7.15 to 7.19). What a call does: KINDS in calls.js: come(S,place) ok(S,c) late(S,c)->refs
+// a wish row: {icon, from, take, via | to, give, hold, sec, wait, pts, penalty, boil, make, tool, wants}: take, make and give are the job names, hold what she carries, wants the state of the piece meanwhile.
+// With boil the source runs that long after `make` (kettle, press: S.f[from].state 'warm'|'ready')
+// a runner row: {icon, home, speed, stride, z, rest, keep, every, first, max, drop, sec, pts, go, stop, caught, anim}: go, stop, caught its poses, anim hers
+// SN.tune.stow {sec,pts} (a suitcase into the wardrobe)   SN.tune.finds (what a search turns up, in order)
+// jobs beyond the call kinds: gown iron give (the dress), wood stoke, sack fill, boil cup tea, press glass juice, box hang, case stow (a suitcase goes like the bag: she takes it away herself), bird peacock robot (runners, their own names), valve (a leak that is shut with full hands: tune.leaks[src].any), fix, drip
 SN.tune.shop[k]=[[price,from level],...]   SN.tune.up[k]=[worth at step 0,1,...]
 ```
 The thing she walks to is `q[0]`; when the work starts its ref moves from `q` to `n.job.ref` (both glow white-gold, only `q` has numbers). Badges come from the state by themselves (`render.js`): `baby.need`, `ppl[].dust`, `fight`, `leak`, `f[].ask`; `f[].state` `ready full dishes` = turquoise with a picture, `run cook warm` = turquoise clock with `t/sec`.
@@ -151,14 +164,15 @@ SN.sim.result(S) -> {won,clock,perfect,star,score,bonus,coins,stats}
 SN.nav.path(from,to,{others}) -> [[gx,gy]]|null   SN.nav.dist(from,to)   SN.nav.free(gx,gy)   SN.nav.near(from,cells) -> the cell reached first|null   SN.nav.room(gx,gy) -> id|null
                                         // path: cells after the start, [] if already there
 SN.family={begin(S),step(S,dt),...}   SN.chains={begin(S),step(S,dt),open}   SN.calls={begin(S),step(S,dt),hush(S)}   // called by engine.js in this order; begin before left is counted
-SN.sim._.who(S,id) -> the baby, person, guest, pet or runner of that name|null
-SN.job(kind,{can(S,ref),sec,anim,tool,group,done(S,ref)->points})      // table of all work; engine.js, chains.js, family.js and calls.js fill it
+SN.sim._.person(S,id) -> the person, guest or runner of that name|null
+SN.calls.who(S,id) -> the job a tap on him means|'!why'      SN.calls.source(S,ref) -> where a tap on somebody who waits for a thing sends her first
+SN.job(kind,{can(S,ref),sec,anim,tool,group,start(S,ref),done(S,ref)->points})      // table of all work; engine.js, chains.js, family.js and calls.js fill it
 ```
 
 **Path search:** A* on cells, 8 directions; a diagonal only if both straight neighbours are free and no kerb lies between. After it, a straight-line pass removes needless corners. A target cell that is taken by the family is still valid.
 
 **Events** (`SN.emit`, always with `S`): `begin queue{ref,n} unqueue{ref} clear refuse{why,ref,k} start{ref,sec,group} done{ref,group,pts,n} pick{k,n} drop{k} lastcloth chain{n,ref} all{group} bonus{sec} penalty{sec,why} dust{who,ref} settle{who,ref} catch{who,ref} fight{state:'on'|'peace'|'lost',at} need{kind,state:'on'|'cry'|'ok'|'late'} machine{id,state:'run'|'ready'|'empty'} meal{state:'cook'|'ready'|'smoke'|'serve'|'eat'|'dishes'|'end'} coffee{state:'full'|'drink'|'end'} leak{state:'on'|'drip'|'fixed'} hint{id,ref} left{n} over{won,result}`. Names are fixed; adding data is allowed, renaming is not.
-From release 1: `need` and `chain` as before, `need` with `who`; `call{id,kind,ref,state:'on'|'ok'|'late'} wish{id,kind,ref,state:'on'|'take'|'make'|'ready'|'ok'|'late'} run{who,kind,state:'out'|'drop'|'home',ref} leak{state,src} pet{who,state:'out'|'in'|'shake'} song{state:'on'|'stop'|'lost'} help{who,ref} melt{ref} wilt{ref} dark{on} guest{who}`.
+From release 1: `need` and `chain` as before, `need` with `who`; `call{id,kind,ref,state:'on'|'ok'|'late'} wish{id,kind,ref,state:'on'|'take'|'ready'|'ok'|'late',pts,n} run{who,kind,state:'out'|'drop'|'home',ref} leak{state,src} pet{who,state:'out'|'in'|'shake'|'eat'} song{who,state:'on'|'stop'|'lost'} help{who,ref} melt{ref} sleep{who,state:'bed'|'up'} robot{ref} wilt{ref} stow{ref,n,left} guest{who}`; `call` 'ok' of a search carries `find`. Dark and light are the call `fuse`.
 
 ## 5. Drawing
 
@@ -228,8 +242,8 @@ SN.render.mark=ref|null                  // the bouncing yellow arrow of a hint 
 
 ```js
 SN.hud.show(on) .on .update(S,dt) .hint(text|null) .height() -> css px of the bar with the safe area under it (asked at every change of size)
-SN.screens.title({play,levels,settings,lang,star}) .write({text,earlier},done(text)) .story(ids,done) .level(id,go) .result(r,{next,again,shop}) .over({again,easy}) .shop(back,page) .map(back,go) .travel(id,tell) .gift(id,done) .soon(done) .move({back,first}) .settings(back) .pause({resume,restart,home}) .dedication(text,done) .hide()
-SN.flow={title,enter,story,start(id),pause,over(result),house(id),closing(id),end}
+SN.screens.title({play,levels,settings,lang,star}) .write({text,earlier},done(text)) .story(ids,done) .level(id,go) .result(r,{next,again,shop}) .over({again,easy}) .shop(back,page) .map(back,go) .invite(id,go,back) .travel(id,{go|null,back,again})->{tell(0..1),packed(),ready(),lost()} .gift(id,done) .soon(done) .move({back,first}) .settings(back) .pause({resume,restart,home}) .dedication(text,done) .hide()
+SN.flow={title,enter,story,start(id),pause,over(result),closing(id),end}      // every way into a level goes through approach(id) in main.js: another house -> travel(); its first time -> the invitation before it
                                          // title → [opening of the house] → level card → play → result → shop → story → next level ... → closing cards → present → travel to the next house, or "to be continued" ... → finale → dedication → title
 ```
 `SN.flow` also has `mode` (`load title card play end pause still stopped`), `S`, `play`, `drift`, `end`. Two events of the interface: `setting{k}` after a change in `SN.save.d`, `buy{k}`. Elements main.js needs: `#stage #g #hud #screen #safe #load #wait`. Story cards find their words by name (`o<n>.*` opening of house n, `s<level>`, `c<n>.*` closing, `f.*` finale; levels 1 to 3 keep `open.* mid2.1 mid3.1`), their pictures in `SN.scenes[key]=(x,w,h)`, else painted from the level: its `cam`, its mess, the person of `card`.
@@ -260,7 +274,7 @@ Lists in the code are part of its format: what is new later is written by its na
 6. No transition, opacity or `will-change` on anything that covers the whole canvas during play. Pictures melt into each other inside the canvas. Card follows card in one frame.
 7. `globalAlpha` is clamped to 0..1 before use (a negative value means "no change" and flashes).
 8. A sideways drag must never go "back": `touch-action:none` on the canvas and `overscroll-behavior:none` on the page are not enough for Safari, only a cancelled `touchstart` is. `main.js` cancels it on the canvas, and within 24 px of the left and right edge everywhere but on `button`, `a` and `input`. Pointer events and the waking of the sound (`touchend`) go on as before.
-9. **One house at a time:** budgets 2 hold for every house; `perf.py` measures the fullest level of each. Changing the house: old pictures freed before new ones are painted, at most 2.5 s on the test machine, behind the travel card. Files of a house that are fetched later: at most 180 KB together. What `index.html` loads may grow from 500 to at most 650 KB (unpacked) with all four houses out, and the first page stays within 1.1 times its present time.
+9. **One house at a time:** budgets 2 hold for every house; `perf.py` measures the fullest level of each. Changing the house: old pictures freed before new ones are painted, at most 2.5 s on the test machine, behind the travel card. Files of a house that are fetched later: at most 180 KB together. What `index.html` loads may grow to at most 330 KB compressed with all four houses out, and the first page stays within 1.1 times its present time.
 10. The light layer is one rectangle and at most 14 sprites; if rule 3 finds the phone slow, lamps, rain and snow go with the live details, the tint stays.
 11. At most 8 people, 1 pet and 1 runner in a level.
 12. Sound starts inside the first tap; the wake-up code of version 2 stays as it is.
@@ -290,7 +304,7 @@ In Node: `const SN=require('./load.js')()`, then `SN.sim` with refs. `?lang=en&l
 | `text.js` | the blocks of DESIGN 11 letter for letter, both languages complete, no Latin in Russian, no Cyrillic in English (except `ui.lang`, which names the other language), lengths |
 | `shots.py` | pictures to `/tmp/sn3/shots`: `shots.py l3 --t 40 --size 390x664,844x340 --lang ru`, any level, `--house chalet sheet:people`, `edges` |
 | `fingers.py` | real touches: 20 drags = 0 taps, 20 trembling taps = 20, slip, inertia, pinch, arrow, turning the phone, 60 aimed taps at 375x553, a finger from the edge, signs clear of the camera at 844x340, reach of the camera of the house, the held star and the dedication, once through all cards in both languages |
-| `play.py` | real taps and drags from the title through one level of each new kind to the present and "to be continued", three sizes, both languages, no error; part `save`: a save of each earlier release goes in and nothing is missing |
+| `play.py` | real taps and drags from the title through one level of each new kind to the present and "to be continued", three sizes, both languages, no error; parts `save` and `moved`: a save of each earlier release goes in and nothing is missing; from house to house, also with a line that breaks |
 | `code.js` | 2000 made-up saves there and back, broken, cut and old codes |
 | `flicker.py` `perf.py` | rules of section 8 |
 | `icon.py` | B | no test: makes `icon-180.png` from the portrait of the nanny |

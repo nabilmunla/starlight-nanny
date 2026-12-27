@@ -61,9 +61,8 @@ h1,h2,p{margin:0}
 @media (orientation:landscape) and (max-height:499px){.hint{font-size:14px}.hint.under{bottom:calc(var(--bar) + var(--sb) + 32px);right:calc(84px + var(--sr))}}
 .hint.in{animation:drop .35s cubic-bezier(.2,1.5,.5,1)}
 @keyframes drop{from{transform:scale(.7);opacity:0}}
-.point{position:absolute;left:0;top:0;width:42px;height:42px;border-radius:50%;background:linear-gradient(#FFF3A0,#FFC21E 55%,#F59F12);box-shadow:inset 0 0 0 3px #fff,0 0 0 2px #9A5B0A,0 4px 10px rgba(6,40,54,.45)}
+.point{pointer-events:none;position:absolute;left:0;top:0;width:42px;height:42px;border-radius:50%;background:linear-gradient(#FFF3A0,#FFC21E 55%,#F59F12);box-shadow:inset 0 0 0 3px #fff,0 0 0 2px #9A5B0A,0 4px 10px rgba(6,40,54,.45)}
 .point i{position:absolute;inset:0;display:block}
-.point::after{content:"";position:absolute;inset:-4px}
 .point i::before{content:"";position:absolute;left:11px;top:10px;width:23px;height:22px;background:#4A2A04;clip-path:polygon(0 32%,48% 32%,48% 0,100% 50%,48% 100%,48% 68%,0 68%)}
 
 /* ================= cards ================= */
@@ -72,7 +71,7 @@ h1,h2,p{margin:0}
 @keyframes rise{from{transform:translateY(18px) scale(.94)}}
 .head{position:relative;padding:11px 14px 10px;background:linear-gradient(#6FE0EC,#2BC0D2 42%,#1793AD 55%,#0E7F99);box-shadow:inset 0 -3px 0 rgba(6,50,66,.35)}
 .head::before{content:"";position:absolute;left:14px;right:14px;top:4px;height:30%;border-radius:12px;background:rgba(255,255,255,.3)}
-.head h2{position:relative;font:italic 900 25px/1.12 Rubik,"Trebuchet MS",sans-serif;color:#fff;text-shadow:0 2px 0 #084E63,0 0 3px #084E63,0 3px 6px rgba(0,0,0,.3)}
+.head h2{position:relative;text-wrap:balance;font:italic 900 25px/1.12 Rubik,"Trebuchet MS",sans-serif;color:#fff;text-shadow:0 2px 0 #084E63,0 0 3px #084E63,0 3px 6px rgba(0,0,0,.3)}
 .art{display:block;width:100%;flex:none}
 .art.scene{height:220px;height:clamp(112px,29svh,240px);background:#38B4D4}
 .body{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 16px 2px}
@@ -182,6 +181,12 @@ html[lang=en] .ribbon-of{font-size:11.5px}
 .num .mini{position:absolute;left:14px;bottom:-11px;width:24px;height:24px}.num.done span{position:relative;top:-3px}
 .btn.again{width:100%;max-width:342px}
 .c-soon .body{padding-top:14px;gap:12px}
+/* the invitation: the postcard comes flying, light behind it; the bar that fills on the way */
+.c-soon.won .body{position:relative;overflow:hidden;padding-bottom:8px;background:radial-gradient(circle at 50% 38%,#FFF9D0,#FFD98A 60%,#FFC56A)}.c-soon.won .body>*{position:relative}.c-soon.won .body>.rays{position:absolute;left:50%;top:38%}
+.c-soon.won .post{animation:post .7s .1s cubic-bezier(.25,1.35,.45,1) backwards}
+@keyframes post{from{transform:translate(120px,-190px) scale(.2) rotate(50deg)}}
+.trip{width:100%;height:18px;margin:4px 0 6px;border-radius:10px;overflow:hidden;background:#D9EDF2;box-shadow:inset 0 0 0 2px #9CCBD7}
+.trip i{display:block;height:100%;border-radius:10px;background:linear-gradient(#FFF3A0,#FFC21E 55%,#F59F12);transform:scaleX(0);transform-origin:0 50%;transition:transform .2s}
 .art.hero.whole{left:0;width:100%}.c-gift .rays{left:50%}.c-gift .stage{height:clamp(150px,34svh,260px);background:radial-gradient(circle at 50% 50%,#FFF9D0,#FFD98A 45%,#F59F4A)}
 
 /* ---------- the code ---------- */
@@ -248,6 +253,7 @@ textarea.code{display:block;border-style:solid;font-size:16px;text-align:left;re
   .btn.way{grid-column:1/-1}
   .c-settings .foot{flex-direction:row;max-width:none;padding-top:8px;justify-content:center}.c-settings .foot .btn{width:270px;min-height:48px}.c-settings .old{margin:0}
   .c-soon .body{flex-direction:row;gap:18px;padding:14px 18px 4px}.c-soon .post{flex:0 0 342px}
+  .c-soon.won .foot{flex-direction:row;max-width:560px}.c-soon.won .foot .btn{flex:1 1 0}
   .c-move.wide .foot{flex-direction:row;max-width:none;padding-top:8px}.c-move.wide .foot .btn{flex:1 1 0;min-height:48px}
   .into{flex-direction:row}.into .btn{flex:0 0 150px}textarea.code{height:62px}
   .c-gift .stage{grid-column:1;grid-row:2/4;height:auto;min-height:236px}

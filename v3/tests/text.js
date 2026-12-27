@@ -6,12 +6,12 @@ const fs=require('fs'),path=require('path'),vm=require('vm'),load=require('./loa
 const bad=[],ok=(c,t)=>{if(!c)bad.push(t)},read=f=>fs.readFileSync(path.join(load.ROOT,f),'utf8');
 const dict=SN.dict,keys=Object.keys(dict);
 
-/* DESIGN 11, as it is: the block of the first three levels, and 11.2. The words of the later houses come with their houses */
+/* DESIGN 11, as it is: the block of the first three levels, 11.2, and the block of every later house that is out (houses/<id>/words.js) */
 const design=fs.readFileSync(path.join(load.ROOT,'..','docs','v3','DESIGN.md'),'utf8'),want={};
-for(const head of['## 11. Words','### 11.2 '])vm.runInNewContext(design.slice(design.indexOf(head)).match(/```js\n([\s\S]*?)```/)[1],{SN:{text:o=>Object.assign(want,o)}});
+for(const head of['## 11. Words','### 11.2 ',...SN.houses.list.filter(h=>h.out&&h.n>1).map(h=>`### 11.${h.n+1} `)])vm.runInNewContext(design.slice(design.indexOf(head)).match(/```js\n([\s\S]*?)```/)[1],{SN:{text:o=>Object.assign(want,o)}});
 for(const k in want){ok(k in dict,'missing: '+k);if(k in dict)for(const i of[0,1])ok(dict[k][i]===want[k][i],`${k} differs from DESIGN 11: ${dict[k][i]}`)}
-const EXTRA=['h1.blue','say.cook','say.warm','ui.done','ded.note','news.1','news.star','ui.paste','move.now'];
-for(const why of'hands hands.wash hands.meal hands.bottle clothes run bottle food coffee cook warm'.split(' '))ok('say.'+why in dict,'no words for the refusal '+why);
+const EXTRA=['h1.blue','say.cook','say.warm','say.dress','say.iron','ui.done','ded.note','news.1','news.star','ui.paste','move.now','news.house','way.1','way.2','way.back','way.lost'];
+for(const why of'hands hands.wash hands.meal hands.bottle clothes run bottle food coffee cook warm dress iron'.split(' '))ok('say.'+why in dict,'no words for the refusal '+why);
 for(const k of keys)ok(k in want||EXTRA.includes(k),'not in DESIGN 11 and not listed here: '+k);
 
 /* both languages, the right letters, the same blanks */
@@ -26,19 +26,19 @@ for(const k of keys){const v=dict[k];
 
 /* lengths: the longest that fits its place */
 const LIMIT=[[/^hud\.(chaos|order)$/,7],[/^hud\./,11],[/^ui\.(play|next|again|skip|menu|resume|levels|shop|settings|back|home|sounds|music|easy|old)$/,18],
-  [/^ui\.(restart|move|move\.have|copy|copied|bring|undo|paste|pack|gift)$/,24],[/^fx\./,28],[/^say\./,40],[/^h\d+$/,90],[/^h-/,66],[/^h2\./,24],[/^place\./,22],[/^(open\.|mid\d|end\.|s\d+$|c\d|soon)/,120],[/^l\d+\.title$/,22],[/^l\d+\.sub$/,44],
-  [/^news\./,44],[/^move\./,100],[/^(wear|band)\./,24],[/^shop\.\w+\.\d$/,40],
+  [/^ui\.(restart|move|move\.have|copy|copied|bring|undo|paste|pack|gift)$/,24],[/^fx\./,28],[/^say\./,40],[/^h\d+$/,90],[/^h-/,67],[/^h2\./,24],[/^place\./,22],[/^(open\.|mid\d|end\.|s\d+$|c\d|o\d|soon)/,120],[/^l\d+\.title$/,22],[/^l\d+\.sub$/,44],
+  [/^news\./,44],[/^way\./,72],[/^move\./,100],[/^(wear|band)\./,24],[/^shop\.\w+\.\d$/,40],
   [/^res\./,32],[/^over\./,60],[/^shop\.\w+$/,20],[/^shop\.\w+\.line$/,36],[/^ded\.note$/,44],[/^ded\./,30]];
 for(const k of keys)for(const[re,n]of LIMIT)if(re.test(k)){for(const s of dict[k])ok(s.length<=n,`too long (${s.length} of ${n}): ${k}: ${s}`);break}
 
 /* every key the interface names */
 for(const f of['js/ui/hud.js','js/ui/screens.js','js/ui/map.js','js/main.js']){const s=read(f);
   for(const m of s.matchAll(/(?:\bT|SN\.t)\('([\w.-]+)'(\+)?/g))if(!m[2]&&!m[1].endsWith('.'))ok(m[1] in dict,`${f} asks for a missing key ${m[1]}`)}
-/* every hint has something that shows it: named in hud.js, or its kind is a call or a leak of the rules */
+/* every hint has something that shows it: named in hud.js, or its kind is a call, a leak, a wish or a runner of the rules */
 {const hud=read('js/ui/hud.js');for(let i=1;i<=11;i++)ok('h'+i in dict,'no hint h'+i);
-  for(const k of keys)if(/^h(\d+|-.+)$/.test(k)&&k!=='h1.blue')ok(new RegExp(`'${k}'|\\b${k}:`).test(hud)||k.slice(2)in SN.tune.calls||k.slice(2)in SN.tune.leaks,'hint '+k+' has no trigger')}
-for(const id of SN.levels.order)for(const k of[id+'.title',id+'.sub',id==='l1'?'open.1':id==='l2'?'mid2.1':id==='l3'?'mid3.1':'s'+id.slice(1)])ok(k in dict,'missing '+k);
-for(const h of SN.houses.list){for(const k of['h2.','place.'])ok(k+h.id in dict,'missing '+k+h.id);if(h.out)for(const k of['.1','.2'])ok('c'+h.n+k in dict,'missing c'+h.n+k)}
+  for(const k of keys)if(/^h(\d+|-.+)$/.test(k)&&k!=='h1.blue')ok(new RegExp(`'${k}'|\\b${k}:`).test(hud)||k.slice(2)in SN.tune.calls||k.slice(2)in SN.tune.leaks||k.slice(2)in SN.tune.wishes||k.slice(2)in SN.tune.runners,'hint '+k+' has no trigger')}
+for(const id of SN.levels.order)for(const k of[id+'.title',id+'.sub',id==='l1'?'open.1':id==='l2'?'mid2.1':id==='l3'?'mid3.1':/1$/.test(id)?'o'+(1+id.slice(1)/10|0)+'.1':'s'+id.slice(1)])ok(k in dict,'missing '+k);
+for(const h of SN.houses.list){for(const k of['h2.','place.'])ok(k+h.id in dict,'missing '+k+h.id);if(h.out)for(const k of['.1','.2'])ok('c'+h.n+k in dict,'missing c'+h.n+k);if(h.out&&h.n>1)for(const k of['.1','.2','.3'])ok('o'+h.n+k in dict,'missing o'+h.n+k)}
 /* the shop: a line for every step the houses that are out can sell; the outfit */
 const far=Math.max(...SN.houses.list.filter(h=>h.out).map(h=>h.to));
 for(const[k,l]of Object.entries(SN.tune.shop))l.forEach(([,from],i)=>{if(from<=far)for(const q of i?['.'+(i+1)]:['','.line'])ok('shop.'+k+q in dict,'missing shop.'+k+q)});

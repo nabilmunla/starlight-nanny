@@ -343,7 +343,7 @@ Everything after level 3 is one tap, like everything before it. Five engines car
 | `snow` | cyan, thin | `mop` | .8 | 30 | after 25 s it has melted into a puddle (1.5 s, 40): being quick pays |
 | `paws` | cyan, thin | `mop` | .9 | 30 | three paw prints |
 | `foam` | cyan | `mop` | 1.2 | 40 | |
-| `case` | orange | - | .6 | 0 | a suitcase, hands full, one at a time; into the wardrobe 1.2 s, 60 points |
+| `case` | orange | - | .6 | 0 | a suitcase, hands full, one at a time; into the wardrobe 1.2 s, 60 points. Like the bag: when idle, and before any other work, she takes it there herself |
 
 ### 7.16 Calls
 | kind | place | sign | waits | sec | points | missed |
@@ -359,7 +359,7 @@ Everything after level 3 is one tap, like everything before it. Five engines car
 - **Dog.** Bagel (from level 5) and Snowdrift (from level 21) are always about: they stroll, sleep, get stroked by the family. For a call the dog goes to the door, sits down and looks at it. Bagel runs out into the garden for 14 s; when it rains (level 9) he brings two `paws` back. Snowdrift comes in and shakes himself: 2 `snow` within 3 cells, 4 if he had to wait.
 - **Photographer.** The same man all through the game, each time better hidden: in the bushes (1), in a window cleaner's cradle (2), as a snowman (3), as a potted palm (4). He rises behind the pane, lifts the camera, the ring runs. She closes the blind (it stays down for 20 s). In level 40 he is a guest.
 - **Bell.** With `guests` in the level each ring lets the next one or two in; without them it is the courier, who hands her a parcel and goes.
-- **Seek.** The child that is nearest and has time creeps into the piece and is not to be seen until it is found; if none has time, the piece giggles all the same. Several at once are fine. In level 37 five pieces glint instead: a sock, a spoon, a button, a marble, and always last the ring.
+- **Seek.** The child that is nearest and has time creeps into the piece and is not to be seen until it is found; if none has time, the piece giggles all the same. Several at once are fine. In level 37 five pieces glint instead and nobody hides: what she finds, in the order she looks, is a sock, a spoon, a button, a marble, and always last the ring.
 
 ### 7.17 Wishes
 Take it, bring it: a tap on the one who waits sends her to the source first, as with the bottle. Hands are full on the way. Late: 5 s, once, and the wish stays.
@@ -379,8 +379,8 @@ Whoever waits for tea or lemonade sits down or stands still for it. Four times `
 | kind | from | speed | drops | every | at most | sec | points |
 |---|---|---|---|---|---|---|---|
 | `bird` | cage | 3.2, flies | `sand` (feathers) | 7 | 3 | .6 | 75 |
-| `peacock` | fountain | 1.6 | `sand` (petals and feathers) | 9 | 3 | 1.0 | 75 |
-| `robot` | toy shelf | 2.0 | `sand` (dust) | 6 | 4 | .6 | 75 |
+| `peacock` | fountain | 1.6 | `sand` (petals and feathers) | 9, the first after 3 | 3 | 1.0 | 75 |
+| `robot` | toy shelf | 2.0 | `sand` (dust) | 6, the first after 2 | 4 | .6 | 75 |
 
 They walk from place to place of the house's strolling list, never within 3 cells of her on purpose; she aims at where they are. Caught: they go home and stay there. After the last drop they still run, but harmlessly.
 
@@ -388,12 +388,13 @@ They walk from place to place of the house's strolling list, never within 3 cell
 `basin` as in 7.9. `roof` (level 9): drops fall on one spot of the living room; there stands a drop with a badge, a bucket ends it (1.2 s); until then a new puddle near it every 9 s, at most 2 lying. `washer` (level 18): `foam` every 7 s, at most 3 lying; shut it 2.0 s. `fountain` (33, 39): a puddle every 7 s, at most 3; 2.5 s. 100 points each.
 
 ### 7.20 The family again
-- **Song** (Victor, idea `song`): notes come out of the cloud, 7 s. Missed: every clean picture and the awards hang askew and dusty, three things at once. Stopped: 75 points and "Bravo. Enough!".
+- **Song** (Victor): notes come out of the cloud, 7 s. It comes by the timetable of the level (15: at 14, 95 and 180; 20: at 150), as soon as he is free and nobody else is up to something. Missed: every clean picture and the awards hang askew and dusty, three things at once. Stopped: 75 points and "Bravo. Enough!".
 - **Quarrel** `[second, who, with whom]`: any two children.
 - **Helper** (`help`): every 16 s this child goes to the nearest thing on the floor (rubbish, toy, sand) and clears it in 2.5 s, with a proud face. Never the last one of its kind, no points. In relaxed levels only.
 - **Sleepwalker** (level 28): only Grandpa is up, eyes closed, arms out. His ideas come faster than usual; to catch him means to lead him to bed. The others lie in their beds (`bed` has the state `asleep`).
 - **Heat** (level 38, `wilt`): every 40 s one watered plant hangs its leaves again, four times in all.
 - **Two courses** (`dinner:2`): when the dishes are in the machine, the cake waits in the fridge: fridge .8, table .8 (100 points), they eat 8 s, dishes 1.2, dishwasher .8. The counter adds 2 for it.
+- **Dance class** (levels 36 and 39): the pupils, and whoever else the level names, keep going to the studio to dance; they make mischief like everybody.
 - At most eight people besides her are in the house.
 
 ### 7.21 Light and weather
@@ -452,6 +453,7 @@ Times are tuned with `tests/bot.js`, see the rule below. In levels 2 and 3 ideas
 ### The times
 **Rule.** A calm player shall get the star. The bot stands in for one: it thinks **2.5 s** before every tap, has bought only quick sneakers and wonder mop in house 1 and the four first things of the shop afterwards, and gets the star in **at least 80 of 100 games**, in the relaxed levels nearly always. So the perfect time is the time within which nine of ten calm games end, a twentieth more, rounded up to ten seconds, ten more in a relaxed level (`bot.js --tune`); when in doubt, longer. The limit is **twice the perfect time**, rounded up to half a minute, and nobody loses who thinks 3.5 s and has bought nothing. Perfect times first seemed fine with a bot that thinks 1.2 s; that was wrong by more than a minute: real fingers scroll, look and enjoy.
 Levels 2 and 3 follow the same rule: perfect 4:00 and 5:15, limit 8:00 and 11:00. Level 1 stays at 1:30 and 4:00. A best time that lies within a new perfect time gets its star.
+From level 11 on the times are more generous: the calm player gets the star in at least 95 of 100 games; perfect is the time within which nineteen of twenty of them end, a sixth more, up to the next quarter minute.
 
 **Pace.** `~` marks the relaxed levels: 4, 8, 14, 16, 19, 24, 27, 34, 37, never two hard ones without one of these near. A house begins gently and ends with a feast. Playing time of the calm player 2:15 to 5:00.
 
@@ -466,36 +468,36 @@ Levels 2 and 3 follow the same rule: perfect 4:00 and 5:15, limit 8:00 and 11:00
 | 8 ~ | tantrum; Theo helps | lina theo sonya | 5 rubbish, 2 puddle, 5 toy, 3 sand; 6 pieces | tantrum 30 · cuddle 60 · tantrum 95 | 2:40 / 5:30 |
 | 9 | rain: paw prints, two leaks | mark lina theo sonya | 4 rubbish, 4 puddle, 4 clothes, 2 toy; 8 pieces | dog 19 · leak basin 69 · bottle 113 · leak roof 148 · dog 182 | 4:40 / 9:30 |
 | 10 | two courses, doorbell | mark lina theo sonya | 6 rubbish, 2 puddle, 4 clothes, 2 toy, 3 sand; 11 pieces | dinner and cake · bell 20 · bell 70 · bottle 95 · photo 130 · cuddle 160 · quarrel 185 | 5:20 / 11:00 |
-| 11 | twins | stella margo | 6 rubbish, 3 puddle, 3 toy; 9 pieces | bottle 28 · bottle 62 · nappy 105 | 3:00 / 6:00 |
-| 12 | parrot out of the cage | victor stella margo | 6 rubbish, 2 puddle, 3 toy, 6 sand; 13 pieces | bird 15 · cuddle 52 · bird 75 · bottle 115 · bird 130 | 3:35 / 7:30 |
-| 13 | ironing a dress | victor stella margo | 6 rubbish, 2 puddle, 11 clothes; 15 pieces | dress 20 · photo 62 · nappy 88 · dress 115 · photo 150 | 3:55 / 8:00 |
-| 14 ~ | telephone | victor margo | 6 rubbish, 2 puddle, 2 toy; 8 pieces | phone 14 · phone 50 · nappy 70 · phone 90 · phone 130 | 2:40 / 5:30 |
-| 15 | aria: crooked pictures; guest | victor stella margo critic* | 5 rubbish, 4 puddle, 4 clothes, 4 toy; 12 pieces | dinner · bottle 60 · bottle 95 | 4:25 / 9:00 |
-| 16 ~ | friends with wet feet | stella margo pal* pal2* | 8 rubbish, 8 puddle, 1 sand; 8 pieces | bell 18 · bell 75 · cuddle 100 | 2:55 / 6:00 |
-| 17 | photographer in a cradle, two windows at once | victor stella margo | 7 rubbish, 3 puddle, 5 clothes, 2 toy; 13 pieces | photo 18 · photo 18 · nappy 48 · photo 70 · dress 90 · photo 125 · photo 130 · bottle 150 | 4:10 / 8:30 |
-| 18 | foam | victor stella margo | 7 rubbish, 4 puddle, 8 clothes; 13 pieces | leak washer 25 · cuddle 60 · phone 80 · leak washer 125 · nappy 155 | 4:15 / 8:30 |
-| 19 ~ | popcorn: one long chain | victor stella margo pal* | 11 rubbish, 9 sand; 6 pieces | bird 60 · bottle 90 | 3:00 / 6:00 |
-| 20 | gala: everything of the house | victor stella margo critic* pal* | 3 rubbish, 3 puddle, 3 clothes, 2 toy, 3 sand; 10 pieces | dinner and cake · dress 35 · bottle 70 · photo 90 · bottle 110 · bird 140 · photo 170 · cuddle 190 | 5:10 / 10:30 |
-| 21 | snow that melts | vera micky ricky vicky | 6 rubbish, 5 toy, 10 snow; 13 pieces | - | 3:05 / 6:30 |
-| 22 | fire needs logs | zakhar zoya micky vicky | 6 rubbish, 2 puddle, 2 toy, 9 sand; 12 pieces | log 18 · log 80 · log 140 | 3:30 / 7:00 |
-| 23 | dog shakes off snow; bowl | vera kostya vicky | 6 rubbish, 3 puddle, 6 clothes, 4 snow; 11 pieces | dog 18 · bowl 55 · dog 95 · bowl 140 | 3:55 / 8:00 |
-| 24 ~ | tea for somebody | vera zakhar zoya | 3 rubbish, 2 puddle, 5 toy; 6 pieces | tea 14 · tea 70 · log 100 · tea 125 | 3:00 / 6:00 |
-| 25 | three quarrels in a circle | kostya micky ricky vicky | 5 rubbish, 7 clothes, 7 toy; 11 pieces | quarrel 30 · seek 55 · seek 55 · seek 55 · quarrel 85 · quarrel 140 | 3:55 / 8:00 |
-| 26 | power cut | vera kostya zakhar zoya ricky | 6 rubbish, 3 puddle, 6 sand, 5 snow; 14 pieces | dinner · fuse 35 · log 75 · fuse 140 · log 165 | 4:15 / 8:30 |
-| 27 ~ | trimming the tree; Vicky helps | vera zoya micky vicky | 5 rubbish, 3 toy, 8 sand; 7 pieces | trim 12 · trim 45 · trim 80 · trim 115 | 2:50 / 6:00 |
-| 28 | sleepwalker | zakhar | 5 rubbish, 4 puddle, 5 clothes, 6 toy; 10 pieces | log 60 | 3:30 / 7:00 |
-| 29 | doorbell, snow and quarrel together | vera kostya zoya micky ricky mark* lina* | 5 rubbish, 4 clothes, 2 toy, 6 snow; 10 pieces | dinner · bell 20 · bell 75 · bowl 100 · dog 130 · quarrel 150 · tea 170 | 4:50 / 10:00 |
-| 30 | New Year: seven at home | vera kostya zakhar zoya micky ricky vicky | 6 rubbish, 3 puddle, 3 toy, 5 sand, 4 snow; 15 pieces | dinner and cake · trim 25 · photo 60 · log 95 · quarrel 125 · photo 150 · trim 180 | 5:00 / 10:00 |
-| 31 | toddler | jasmine rafi zuzu | 8 rubbish, 5 toy, 6 sand; 12 pieces | tantrum 25 · tantrum 90 | 3:10 / 6:30 |
-| 32 | peacock | amir jasmine leila | 6 rubbish, 3 puddle, 7 clothes, 3 sand; 12 pieces | peacock 15 · peacock 78 · peacock 140 | 3:30 / 7:00 |
-| 33 | fountain runs over | amir rafi zuzu rosa | 4 rubbish, 5 puddle, 5 clothes, 3 toy; 9 pieces | leak fount 20 · tantrum 75 · leak fount 115 | 3:55 / 8:00 |
-| 34 ~ | robot in reverse | jasmine leila rafi | 5 rubbish, 2 toy, 8 sand; 9 pieces | robot 14 · robot 62 · robot 115 | 3:00 / 6:00 |
-| 35 | suitcases; juice | amir leila zuzu rosa | 6 rubbish, 4 puddle, 4 sand, 5 case; 13 pieces | juice 62 · juice 140 | 3:40 / 7:30 |
-| 36 | dance pupils; photographer as a palm | jasmine leila pupil* pupil2* pupil3* | 7 rubbish, 4 puddle, 12 clothes; 16 pieces | bell 16 · photo 58 · juice 90 · photo 120 | 3:50 / 8:00 |
-| 37 ~ | search for the ring | amir jasmine rosa | 6 rubbish, 2 puddle, 5 sand; 9 pieces | seek 12 · seek 12 · seek 12 · seek 12 · seek 12 | 2:45 / 5:30 |
-| 38 | heat: plants wilt again | amir jasmine leila rafi zuzu | 8 rubbish, 3 puddle, 6 clothes; 15 pieces | juice 25 · juice 85 · tantrum 115 · juice 150 | 4:25 / 9:00 |
-| 39 | everything of the house | amir jasmine leila rafi zuzu rosa | 5 rubbish, 2 puddle, 5 clothes, 3 toy, 5 sand; 12 pieces | peacock 20 · bell 50 · leak fount 75 · bell 105 · robot 125 · quarrel 160 | 4:35 / 9:30 |
-| 40 | guests from all houses | amir jasmine leila zuzu mark* lina* stella* zoya* | 6 rubbish, 3 puddle, 3 toy, 6 sand; 12 pieces | dinner and cake · bell 18 · bell 60 · juice 85 · bell 105 · peacock 130 · juice 150 · photo 200 | 4:50 / 10:00 |
+| 11 | twins | stella margo | 6 rubbish, 3 puddle, 3 toy; 9 pieces | bottle 28 · bottle 62 · nappy 105 | 3:30 / 7:00 |
+| 12 | parrot out of the cage | victor stella margo | 6 rubbish, 2 puddle, 3 toy, 6 sand; 13 pieces | bird 15 · cuddle 52 · bird 75 · bottle 115 · bird 130 | 4:15 / 8:30 |
+| 13 | ironing a dress | victor stella margo | 6 rubbish, 2 puddle, 11 clothes; 15 pieces | dress 20 · photo 62 · nappy 88 · dress 115 · photo 150 | 5:00 / 10:00 |
+| 14 ~ | telephone | victor margo | 6 rubbish, 2 puddle, 2 toy; 8 pieces | phone 14 · phone 50 · nappy 70 · phone 90 · phone 130 | 3:00 / 6:00 |
+| 15 | aria: crooked pictures; guest | victor stella margo critic* | 5 rubbish, 4 puddle, 4 clothes, 4 toy; 12 pieces | dinner · song 14 · bottle 60 · song 95 · bottle 95 · song 180 | 5:30 / 11:00 |
+| 16 ~ | friends with wet feet | stella margo pal* pal2* | 8 rubbish, 8 puddle, 1 sand; 8 pieces | bell 18 · bell 75 · cuddle 100 | 3:15 / 6:30 |
+| 17 | photographer in a cradle, two windows at once | victor stella margo | 7 rubbish, 3 puddle, 5 clothes, 2 toy; 13 pieces | photo 18 · photo 18 · nappy 48 · photo 70 · dress 90 · photo 125 · photo 130 · bottle 150 | 5:15 / 10:30 |
+| 18 | foam | victor stella margo | 7 rubbish, 4 puddle, 8 clothes; 13 pieces | leak washer 25 · cuddle 60 · phone 80 · leak washer 125 · nappy 155 | 4:45 / 9:30 |
+| 19 ~ | popcorn: one long chain | victor stella margo pal* | 11 rubbish, 9 sand; 6 pieces | bird 60 · bottle 90 | 3:15 / 6:30 |
+| 20 | gala: everything of the house | victor stella margo critic* pal* | 3 rubbish, 3 puddle, 3 clothes, 2 toy, 3 sand; 10 pieces | dinner and cake · dress 35 · bottle 80 · photo 105 · song 150 · bird 170 · photo 200 · cuddle 220 | 6:00 / 12:00 |
+| 21 | snow that melts | vera micky ricky vicky | 6 rubbish, 5 toy, 10 snow; 13 pieces | - | 3:45 / 7:30 |
+| 22 | fire needs logs | zakhar zoya micky vicky | 6 rubbish, 2 puddle, 2 toy, 9 sand; 12 pieces | log 18 · log 80 · log 140 | 4:30 / 9:00 |
+| 23 | dog shakes off snow; bowl | vera kostya vicky | 6 rubbish, 3 puddle, 6 clothes, 4 snow; 11 pieces | dog 18 · bowl 55 · dog 95 · bowl 140 | 5:15 / 10:30 |
+| 24 ~ | tea for somebody | vera zakhar zoya | 3 rubbish, 2 puddle, 5 toy; 6 pieces | tea 14 · tea 70 · log 100 · tea 125 | 3:30 / 7:00 |
+| 25 | three quarrels in a circle | kostya micky ricky vicky | 5 rubbish, 7 clothes, 7 toy; 11 pieces | quarrel 30 · seek 55 · seek 55 · seek 55 · quarrel 85 · quarrel 140 | 4:30 / 9:00 |
+| 26 | power cut | vera kostya zakhar zoya ricky | 6 rubbish, 3 puddle, 6 sand, 5 snow; 14 pieces | dinner · fuse 35 · log 75 · fuse 140 · log 165 | 5:15 / 10:30 |
+| 27 ~ | trimming the tree; Vicky helps | vera zoya micky vicky | 5 rubbish, 3 toy, 8 sand; 7 pieces | trim 12 · trim 45 · trim 80 · trim 115 | 3:15 / 6:30 |
+| 28 | sleepwalker | zakhar | 5 rubbish, 4 puddle, 5 clothes, 6 toy; 10 pieces | log 60 | 4:15 / 8:30 |
+| 29 | doorbell, snow and quarrel together | vera kostya zoya micky ricky mark* lina* | 5 rubbish, 4 clothes, 2 toy, 6 snow; 10 pieces | dinner · bell 20 · bell 75 · bowl 100 · dog 130 · quarrel 150 · tea 170 | 6:00 / 12:00 |
+| 30 | New Year: seven at home | vera kostya zakhar zoya micky ricky vicky | 6 rubbish, 3 puddle, 3 toy, 5 sand, 4 snow; 15 pieces | dinner and cake · trim 25 · photo 60 · log 95 · quarrel 125 · photo 150 · trim 180 | 6:00 / 12:00 |
+| 31 | toddler | jasmine rafi zuzu | 8 rubbish, 5 toy, 6 sand; 12 pieces | tantrum 25 · tantrum 90 | 3:45 / 7:30 |
+| 32 | peacock | amir jasmine leila | 6 rubbish, 3 puddle, 7 clothes, 3 sand; 12 pieces | peacock 15 · peacock 78 · peacock 140 | 4:15 / 8:30 |
+| 33 | fountain runs over | amir rafi zuzu rosa | 4 rubbish, 5 puddle, 5 clothes, 3 toy; 9 pieces | leak fount 20 · tantrum 75 · leak fount 115 | 4:00 / 8:00 |
+| 34 ~ | robot in reverse | jasmine leila rafi | 5 rubbish, 2 toy, 8 sand; 9 pieces | robot 14 · robot 62 · robot 115 | 3:15 / 6:30 |
+| 35 | suitcases; juice | amir leila zuzu rosa | 6 rubbish, 4 puddle, 4 sand, 5 case; 13 pieces | juice 62 · juice 140 | 4:45 / 9:30 |
+| 36 | dance pupils; photographer as a palm | jasmine leila pupil* pupil2* pupil3* | 7 rubbish, 4 puddle, 12 clothes; 16 pieces | bell 16 · photo 58 · bell 75 · juice 90 · photo 120 | 5:15 / 10:30 |
+| 37 ~ | search for the ring | amir jasmine rosa | 6 rubbish, 2 puddle, 5 sand; 9 pieces | seek 12 · seek 12 · seek 12 · seek 12 · seek 12 | 3:15 / 6:30 |
+| 38 | heat: plants wilt again | amir jasmine leila rafi zuzu | 8 rubbish, 3 puddle, 6 clothes; 15 pieces | juice 25 · juice 85 · tantrum 115 · juice 150 | 5:30 / 11:00 |
+| 39 | everything of the house | amir jasmine leila rafi zuzu rosa pupil* pupil2* | 5 rubbish, 2 puddle, 5 clothes, 3 toy, 5 sand; 12 pieces | peacock 20 · bell 50 · leak fount 75 · bell 105 · robot 125 · quarrel 160 | 5:00 / 10:00 |
+| 40 | guests from all houses | amir jasmine leila zuzu mark* lina* stella* zoya* | 6 rubbish, 3 puddle, 3 toy, 6 sand; 12 pieces | dinner and cake · bell 18 · bell 60 · juice 85 · bell 105 · peacock 130 · juice 150 · photo 200 | 5:45 / 11:30 |
 
 The counter stands at 16 to 42 at the start. For the calm player it may stand still for a while when wishes and mischief come as fast as she works: 75 s at most (`bot.js` checks it), otherwise the timetable is spread.
 
@@ -528,7 +530,7 @@ Accessibility: `prefers-reduced-motion` stops drift, pulse and shake; contrast o
 
 ## 11. Words
 
-Order `[ru, en]`. The first block goes into `v3/js/text.js` as it is, the second too; the blocks of the later houses go into `js/houses/<id>/data.js`. `tests/text.js` compares them letter for letter. The player is «вы» or not addressed by gender at all; the family speaks for itself. `{n}` is filled in.
+Order `[ru, en]`. The first block goes into `v3/js/text.js` as it is, the second too; the blocks of the later houses go into `js/houses/<id>/words.js`. `tests/text.js` compares them letter for letter. The player is «вы» or not addressed by gender at all; the family speaks for itself. `{n}` is filled in.
 
 ```js
 SN.text({
@@ -661,12 +663,12 @@ SN.text({
 'l13.title':['Платье для Стеллы','A dress for Stella'], 'l13.sub':['Вешалка, утюг, Стелла','Rail, iron, Stella'],
 's13':['Стелле нечего надеть. Это подтвердят все сорок два её платья.','Stella has nothing to wear. All forty-two of her dresses can confirm it.'],
 'l14.title':['Вас к телефону','It’s for you'], 'l14.sub':['Звонит телефон. Или попугай','The phone is ringing. Or the parrot is'],
-'s14':['Марго ждёт очень важного звонка. Поэтому трубку берёт кто угодно, кроме Марго.','Margo is expecting a very important call. So anyone may answer it, except Margo.'],
+'s14':['Марго ждёт очень важного звонка. Поэтому звонят все, кроме того, кого она ждёт.','Margo is expecting a very important call. So everybody rings, except the one she is waiting for.'],
 'l15.title':['Верхняя нота','The high note'], 'l15.sub':['Виктор поёт, и картины косятся','Victor sings and the pictures go crooked'],
 's15':['На ужин придёт критик. Виктор распевается. Картины держатся за стены.','A critic is coming to dinner. Victor is warming up. The pictures are holding on to the walls.'],
 'l16.title':['Вечеринка у воды','Pool party'], 'l16.sub':['Мокрые следы ведут прямо в столовую','Wet footprints lead to the dining room'],
 's16':['Марго позвала «пару друзей». Лифт ездит уже целый час.','Margo invited “a couple of friends”. The lift has not stopped for an hour.'],
-'l17.title':['Фотограф на 40-м этаже','Forty floors up'], 'l17.sub':['Мойщик окон почему-то с фотоаппаратом','The window cleaner has a camera. How odd'],
+'l17.title':['Фотограф на 40-м этаже','Forty floors up'], 'l17.sub':['Мойщик окон с фотоаппаратом. Странно','The window cleaner has a camera. How odd'],
 's17':['Мойщик окон третий раз моет одно и то же окно. У него отклеились усы.','The window cleaner is doing the same window for the third time. His moustache has come off.'],
 'l18.title':['Пенная симфония','Foam symphony'], 'l18.sub':['Остановите пену, пока она не вызвала лифт','Stop the foam before it calls the lift'],
 's18':['Виктор решил постирать сам. Порошка насыпал от души. Душа у него большая.','Victor decided to do the washing himself. He put in a heartfelt amount of powder. He has a big heart.'],

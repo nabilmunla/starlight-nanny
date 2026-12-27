@@ -1,8 +1,9 @@
-/* The page of the houses with its four postcards, the present of a finished house, "to be continued". DESIGN 8 and 10.
+/* The page of the houses with its four postcards, the present of a finished house, the invitation to the next one and the way there,
+   "to be continued". DESIGN 8 and 10.
    A postcard is painted 342 x 150: sky, a view, the house standing in the game's own angle, something close by in front. The name lies on
    it as text of the page. A house that is not out yet lies under tracing paper; one corner of it is turned up. */
 (function(SN){'use strict';
-const T=SN.t,B=SN.screens,{el,card,btn,head,art,show,chip,star,glint,big,sum}=B.kit,TAU=Math.PI*2,W=342,H=150;
+const T=SN.t,B=SN.screens,{el,card,btn,head,art,show,chip,star,glint,big,sum,trunk}=B.kit,TAU=Math.PI*2,W=342,H=150;
 const{lt,dk,al,grad,poly,rr,box,onL,onR}=SN.iso,K=SN.kit,P=SN.P;
 
 /* ---------- brushes of the postcards ---------- */
@@ -128,12 +129,12 @@ function front(to,h,d){const f=el('div','post'+(h.out?'':' later'),null,to);art(
 
 Object.assign(B,{
   /* go(id): a level that is open was tapped. more: {text,go} the dedication again */
-  map(back,go,more){const d=SN.save.d,s=card('map','tall'),list=SN.levels.order;head(s,T('ui.map'));const b=el('div','body',null,s),next=list.find(id=>!d.lv[id]);let here=null;
-    for(const h of SN.houses.list){const p=el('section','place',null,b);p.setAttribute('aria-label',T('ui.house',{n:h.n}));front(p,h,d);if(h.id===SN.house.id)here=p;if(!h.out)continue;const g=el('div','nums',null,p);
+  map(back,go,more){const d=SN.save.d,s=card('map','tall'),list=SN.levels.order;head(s,T('ui.map'));const b=el('div','body',null,s),next=list.find(id=>!d.lv[id]),open=next?SN.houses.of(next):SN.house.id;let here=null;
+    for(const h of SN.houses.list){const p=el('section','place',null,b);p.setAttribute('aria-label',T('ui.house',{n:h.n}));front(p,h,d);if(h.id===open)here=p;if(!h.out)continue;const g=el('div','nums',null,p);
       for(let n=h.from;n<=h.to;n++){const id='l'+n,l=d.lv[id],e=btn(String(n),()=>go(id),'num'+(l?' done':id===next?' next':''),g);e.disabled=!l&&id!==next;
         e.setAttribute('aria-label',T('ui.level',{n})+(id in SN.levels?': '+T(id+'.title'):''));if(l)art(e,'mini',(x,w,q)=>star(x,w/2,q*.54,w*.42,null,!l.star))}}
     if(more)btn(more.text,more.go,'btn again',b);
-    btn(T('ui.back'),back,'btn big',el('div','foot',null,s));show();if(here)b.scrollTop=here.offsetTop-b.offsetTop-8},
+    btn(T('ui.back'),back,'btn big',el('div','foot',null,s));show();if(here)b.scrollTop=here.offsetTop-b.offsetTop-44},
 
   /* the present of a finished house: an apron and coins (the flow has put them into the save) */
   gift(id,done){const d=SN.save.d,[apron]=SN.tune.wear.apron.find(w=>w[1]===id),s=card('gift','won');head(s,T('ui.gift'));const stage=el('div','stage',null,s);el('i','rays',null,stage);
@@ -141,6 +142,20 @@ Object.assign(B,{
       for(const[u,v,r]of[[.2,.22,.08],[.8,.18,.1],[.13,.6,.05],[.88,.56,.06]])glint(x,w*u,h*v,h*r)});
     const b=el('div','body',null,s);el('p','verdict',T('wear.'+apron),b);el('p','words',T('h2.'+id),b);chip(b,'money',T('res.coins',{n:SN.tune.gift}),true);
     const f=el('div','foot',null,s);btn(T('ui.wear'),()=>{d.wear.apron=apron;d.seen['w-'+apron]=1;SN.save.write();SN.emit('setting',{k:'wear'});done()},'btn big',f);btn(T('ui.next'),done,'btn',f);show();SN.audio.fx('star')},
+
+  /* a new house is open: its postcard has come */
+  invite(id,go,back){const s=card('soon','won');B.open='invite';head(s,T('news.house',{t:T('h2.'+id)}));const b=el('div','body',null,s);el('i','rays',null,b);front(b,SN.houses.list.find(h=>h.id===id),SN.save.d);el('p','words',T('soon.2'),b);
+    const f=el('div','foot',null,s);btn(T('ui.pack'),go,'btn big',f);btn(T('ui.back'),back,'btn',f);show();SN.audio.fx('star')},
+
+  /* On the way: Dasha and her suitcase before the postcard, a bar that fills while the pictures of the house come and are painted.
+     go: "off we go", only the first time; back: as long as nothing has been put away; again: the line was too weak.
+     -> tell(0..1), packed(): no way back now, ready(), lost() */
+  travel(id,{go,back,again}){const s=card('way');head(s,T('h2.'+id));
+    art(s,'scene',(x,w,h)=>{const k=Math.max(w/W,h/H);x.save();x.translate((w-W*k)*.85,(h-H*k)/2);x.scale(k,k);VIEW[id](x);x.restore();trunk(x,w*.4,h*.95,h*.62);big(x,w,h,'dasha',{u:.17,size:.92,anim:'wave',face:'beaming',a:Math.PI*.2})});
+    const b=el('div','body',null,s),say=el('p','words',T(go?'way.1':'way.back'),b),bar=el('div','trip',null,b),i=el('i',null,null,bar),f=el('div','foot',null,s),off=go&&btn(T('ui.go'),go,'btn big',f),home=btn(T('ui.back'),back,'btn',f);say.setAttribute('role','status');if(off)off.disabled=true;show();
+    const tell=u=>{i.style.transform='scaleX('+SN.clamp(u,0,1)+')'};
+    return{tell,packed(){home.remove()},ready(){tell(1);if(off){off.disabled=false;say.textContent=T('way.2')}},
+      lost(){say.textContent=T('way.lost');bar.remove();if(off)off.remove();f.prepend(btn(T('ui.again'),again,'btn big',f))}}},
 
   /* the end of what there is: the next house, not yet to be entered */
   soon(done){const s=card('soon'),h=SN.houses.list.find(h=>!h.out);head(s,T('soon.1'));const b=el('div','body',null,s);front(b,h,SN.save.d);el('p','words',T('soon.2'),b);

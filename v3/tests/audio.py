@@ -241,7 +241,7 @@ def music(pg):
     say(f'\ninstruments painted in {ms:.0f} ms')
     say(f"{'render':12} {'sec':>3} {'LUFS':>6} {'peak':>5} " + ' '.join(f'{n:>7}' for n, _, _ in BANDS) + f" {'centre':>6} {'gap s':>5} {'voices':>6} {'drop':>4}   (bands: % of power)")
     lufs = {}
-    for label, name, busy, sec in [('sunny', 'sunny', 0, 90), ('sunny busy', 'sunny', 1, 90), ('title', 'title', 0, 90), ('tender', 'tender', 0, 62)]:
+    for label, name, busy, sec in [('sunny', 'sunny', 0, 90), ('sunny busy', 'sunny', 1, 90), ('title', 'title', 0, 90), ('city', 'city', 0, 90), ('city busy', 'city', 1, 90), ('city title', 'city', -1, 90), ('tender', 'tender', 0, 62)]:
         r = pg.evaluate('([n,s,b])=>renderTrack(n,s,b)', [name, sec, busy])
         x = pcm(r)
         bands, centre = spectrum(x)
@@ -255,12 +255,12 @@ def music(pg):
         if '--wav' in sys.argv:
             import scipy.io.wavfile
             scipy.io.wavfile.write(f"{OUT}/{label.replace(' ', '-')}.wav", SR, (x * 32767).astype('<i2'))
-    three = [lufs[k] for k in ('sunny', 'sunny busy', 'title')]
-    say(f'loudness spread sunny / busy / title {max(three) - min(three):.1f} dB (limit 1.5); tender {lufs["tender"]:.1f}')
+    three = [lufs[k] for k in ('sunny', 'sunny busy', 'title', 'city', 'city busy', 'city title')]
+    say(f'loudness spread of the pieces, busy and behind the title {max(three) - min(three):.1f} dB (limit 1.5); tender {lufs["tender"]:.1f}')
     check(max(three) - min(three) <= 1.5, f'loudness spread {max(three) - min(three):.1f} dB')
 
     say('\nby the rules, over three passes of each piece')
-    for name, busy in [('sunny', 0), ('sunny', 1), ('title', 0), ('tender', 0)]:
+    for name, busy in [('sunny', 0), ('sunny', 1), ('title', 0), ('city', 0), ('city', 1), ('tender', 0)]:
         log = pg.evaluate('([n,b,s])=>written(n,b,s)', [name, busy, 420])
         rep = repeats(log)
         label = name + (' busy' if busy else '')
@@ -311,9 +311,12 @@ def events(b, url, errs):
     check(pg.evaluate('SN.audio.stats().state') == 'locked', 'sound before the first tap')
     pg.click('#m button:last-child')
     pg.wait_for_timeout(2500)
-    rows = pg.evaluate('events()')
+    r = pg.evaluate('events()')
+    rows = r['out']
     bad = [r for r in rows if r[1] != r[2]]
     say(f'\nevents: {len(rows) - len(bad)} of {len(rows)} make exactly their sound')
+    if r['mute']:
+        say(f"   jobs without a word about their sound (no house that is out has them): {' '.join(r['mute'])}")
     for r in bad:
         say(f'   {r[0]}: heard "{r[1]}", wanted "{r[2]}"')
     check(not bad, f'events {bad[:4]}')

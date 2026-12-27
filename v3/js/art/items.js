@@ -2,7 +2,7 @@
    mess and dust draw in units of the house; badge, icon, tick, arrow, next in css px. */
 (function(SN){'use strict';
 const{INK,lt,dk,al,grad,path}=SN.iso,TAU=Math.PI*2,sin=Math.sin,cos=Math.cos;
-const COL={rubbish:'#0C8A28',puddle:'#12C4F2',clothes:'#FF7A12',toy:'#F0141E',sand:'#D62FA0',paws:'#12C4F2',drip:'#12C4F2'};
+const COL={rubbish:'#0C8A28',puddle:'#12C4F2',clothes:'#FF7A12',toy:'#F0141E',sand:'#D62FA0',paws:'#12C4F2',drip:'#12C4F2',foam:'#12C4F2'};
 /* a shape written as a path: filled, then edged */
 const shape=(x,d,f,e,w=1.1)=>{path(d)(x);if(f){x.fillStyle=f;x.fill()}if(e){x.strokeStyle=e;x.lineWidth=w;x.lineJoin='round';x.lineCap='round';x.stroke()}};
 const oval=(x,a,b,w,h,f,e,lw=1.1,r=0)=>{x.beginPath();x.ellipse(a,b,w,h,r,0,TAU);if(f){x.fillStyle=f;x.fill()}if(e){x.strokeStyle=e;x.lineWidth=lw;x.stroke()}};
@@ -16,6 +16,17 @@ const heap=(x,v)=>{const R=SN.rng('sand'+v),m=v%2?-1:1;x.save();x.scale(m,1);sha
 const shell=(x,X,Y,s,r,c,e)=>{x.save();x.translate(X,Y);x.rotate(r);x.scale(s,s);shape(x,'M-1.6 4.2Q-6.6 1.4 -5.6 -2.4Q-4.4 -3.6 -3.2 -3Q-2.4 -5.2 0 -5.2Q2.4 -5.2 3.2 -3Q4.4 -3.6 5.6 -2.4Q6.6 1.4 1.6 4.2z',two(x,-3,-5,3,4,lt(c,.45),c),e,1.2/s);shape(x,'M0 3.6L0 -4.4M-.8 3.6L-3.6 -2.4M.8 3.6L3.6 -2.4',null,al(e,.6),.8);x.restore()};
 const star=(x,X,Y,s)=>{x.save();x.translate(X,Y);x.scale(s,s*.86);x.rotate(.2);shape(x,'M0 -5.6Q1 -2.2 1.7 -1.9Q3.4 -1.7 5.6 -1.8Q3.6 .6 2.7 1.3Q2.8 2.6 3.6 5Q1.2 3.6 0 3.1Q-1.2 3.6 -3.6 5Q-2.8 2.6 -2.7 1.3Q-3.6 .6 -5.6 -1.8Q-3.4 -1.7 -1.7 -1.9Q-1 -2.2 0 -5.6z',two(x,-3,-4,3,4,'#FF9A5C','#E8582C'),'#7A2A0E',1.15/s);for(const[a,b]of[[0,-2.6],[2.4,-.6],[-2.4,-.6],[1.5,2.4],[-1.5,2.4],[0,0]])oval(x,a,b,.55,.55,'#FFE3C4');x.restore()};
 const snail=(x,X,Y)=>{x.save();x.translate(X,Y);shape(x,'M-6.4 3Q-7 -3 -1.4 -4.6Q4.4 -5 5 -.4Q7.6 .4 8.6 3.4Q4 4.6 -1 4Q-5 4.4 -6.4 3z',two(x,-4,-5,4,4,'#FFE9D2','#D9A07A'),'#6E3C22',1.2);shape(x,'M4.4 .6Q3.6 -3 -.4 -3Q-4 -2.6 -3.8 .4Q-3 2.4 -.8 1.8Q.8 .8 -.4 -.4',null,'#8A4E30',1);x.restore()};
+
+/* what the vacuum takes in the penthouse: feathers of the parrot, or popcorn when it is evening */
+const FEATHER=[['#F0474B','#FF9A8C','#7A1420'],['#3E86E8','#9CCBFF','#153C80'],['#FFC93A','#FFF0A6','#8A5206']];
+const plume=(x,X,Y,s,r,k)=>{const[c,l,e]=FEATHER[k];x.save();x.translate(X,Y);x.rotate(r);x.scale(s,s);shape(x,'M-9.6 1.2Q-6 -4.6 1 -5Q8 -5 11 -1.4Q8.4 -.6 8 .6Q5.6 .4 5 2.4Q2.4 1.8 1.4 3.8Q-4 4.6 -9.6 1.2z',two(x,-6,-5,6,5,l,c),e,1.25/s);shape(x,'M-13.4 2.6Q-4 -.4 8.6 -2',null,'#FFFFFF',1.3);shape(x,'M-3.6 2.8L-1.4 -.2M.6 2.8L2.2 -.9M-4.4 -3L-1.6 -.6M1 -4.4L2.6 -1.4',null,al(e,.45),.8);x.restore()};
+const fluffs=(x,l)=>{for(const[a,b,q]of l){oval(x,a,b,q*1.3,q,'#FFFFFF','#8C86A0',.9);shape(x,`M${a-q} ${b}Q${a} ${b-q*.7} ${a+q} ${b}`,null,'rgba(140,134,160,.6)',.7)}};
+const feathers=[[[-7,-2.4,.95,-.35,0],[7,-3.4,.86,.5,1],[1.4,4.4,.9,.06,2]],[[6.4,-2.6,.95,.3,0],[-6,4,.9,.2,2],[-8,-4,.7,-.6,0]],[[-5.4,-4,.95,.24,1],[7,1.6,1,-.3,0],[-7,4.6,.72,.4,0]],[[0,-4.6,.95,-.12,2],[-8,2.4,.86,-.5,0],[8.4,4,.86,.3,1]]]
+  .map((l,v)=>x=>{shade(x,16,5.6,2.6);fluffs(x,[[-14,-3.6,1.7],[13.4,-5.4,1.5],[-1,7,1.6],[14,6.4,1.2]].slice(v%2));for(const p of l)plume(x,...p)});
+const corn=(x,X,Y,s,r)=>{x.save();x.translate(X,Y);x.rotate(r);x.scale(s,s);x.beginPath();for(const[a,b,q]of[[-2.4,.6,2.6],[2.2,1,2.7],[-.4,-2,2.9],[.4,2.2,2.3]]){x.moveTo(a+q,b);x.arc(a,b,q,0,TAU)}x.strokeStyle='#8A5A1C';x.lineWidth=2.3/s;x.stroke();x.fillStyle='#FFFDF2';x.fill();oval(x,1.5,1.7,1.7,1.2,'#FFD766');oval(x,-2.6,-.2,1,.7,'#FFE9A6');oval(x,.4,-.1,.8,.6,'#E9A93A');x.restore()};
+const tub=(x,X,Y,r)=>{x.save();x.translate(X,Y);x.rotate(r);shape(x,'M-6.4 -5.6L6.4 -5.6L4.6 6.4Q0 8 -4.6 6.4z','#FFFFFF','#7A1420',1.3);shape(x,'M-4.6 -5.6L-1.8 -5.6L-1.4 7.2L-3.4 6.8zM1.4 -5.6L4 -5.6L3 6.8L1 7.2z','#EE3F46');oval(x,0,-5.6,6.4,2.3,'#C98A2E','#7A1420',1.1);x.restore()};
+const popcorn=[0,1,2,3].map(v=>x=>{const R=SN.rng('corn'+v);shade(x,15,5.6,2.6);if(v===1)tub(x,-6,-1.6,-1.25);if(v===3)tub(x,7,-1,1.2);
+  for(const[a,b]of[[-11,2.6],[-6,-3.4],[-1.6,1],[4,-4.4],[9.4,-1],[5.4,4.6],[-6.6,6.4],[13,4],[0,6.8]].slice(v%2?2:0)){corn(x,a+R()*2.4-1.2,b+R()*2-1,.86+R()*.3,R()*TAU)}for(let i=0;i<4;i++){const a=R()*TAU;oval(x,cos(a)*(15+R()*3),1+sin(a)*(6+R()*2),1.2,.95,'#E9A93A','#7A4A10',.8)}});
 
 /* ================= what lies on the floor =================
    round 0,0 = the middle of the cell, at most 38 x 26 units, four looks of each */
@@ -44,8 +55,16 @@ const PIC={
     x=>{heap(x,2);snail(x,-3.6,-1.8);shell(x,8,2.4,.75,.2,'#FFB56B','#8A4A14')},x=>{heap(x,3);/* a little spade */x.save();x.translate(1,-2.4);x.rotate(.42);shape(x,'M-12 -1L-3 -1L-3 1L-12 1z','#FFD23A','#7A5208',1.1);shape(x,'M-13.6 -2.6L-11.4 -2.6L-11.4 2.6L-13.6 2.6z','#FFD23A','#7A5208',1.1);shape(x,'M-3.4 -3.2L4 -3.4Q8.6 -1.4 8.6 0Q8.6 1.4 4 3.4L-3.4 3.2z',two(x,0,-3,0,3,'#FF7A66','#D02A38'),'#6A1020',1.2);shape(x,'M-1.6 -1.4L4 -1.6',null,'rgba(255,255,255,.75)',1.1);x.restore();shell(x,9.6,3.6,.7,.4,'#FF9FB4','#8C2F4C')}],
   /* three muddy paws */
   paws:[0,1,2,3].map(v=>x=>{const s=v%2?-1:1,r=[-.35,.1,.5,-.8][v];x.save();x.rotate(r*.35);x.scale(s,1);for(const[a,b,u]of[[-11,3.4,-.5],[0,-4.2,-.2],[11,2.6,-.45]]){x.save();x.translate(a,b);x.scale(1,.74);x.rotate(u+1.35);const c='#8A5834',e='#4E2C14';shape(x,'M0 -1.6Q3.4 -1.4 4.4 1.8Q4.8 4.6 2.4 4.6Q0 3.6 -2.4 4.6Q-4.8 4.6 -4.4 1.8Q-3.4 -1.4 0 -1.6z',c,e,1.1);for(const[p,q]of[[-5,-1.6],[-1.9,-4.6],[1.9,-4.6],[5,-1.6]])oval(x,p,q,1.55,2,c,e,1,p*.08);oval(x,-1.2,1.2,1.3,.8,'rgba(255,220,180,.55)');x.restore()}for(const[a,b]of[[-5.4,-4.4],[6,-2.8],[5.6,6]])oval(x,a,b,1.1,.75,'#8A5834','#4E2C14',.7);x.restore()}),
+  /* foam out of the washing machine */
+  foam:[0,1,2,3].map(v=>x=>{const R=SN.rng('foam'+v),s=v%2?-1:1,B=[[-11,1.6,5],[-4.6,-3,6.4],[3.6,-3.8,6.8],[10.6,.4,5.4],[-5.6,4.4,5],[2,4,6],[8.4,5,4]];x.save();x.scale(s,1);oval(x,.6,4.4,17.6,6.4,'rgba(120,205,240,.55)','#2B93C4',1.1);x.beginPath();for(const[a,b,q]of B){x.moveTo(a+q,b);x.arc(a,b,q,0,TAU)}x.strokeStyle='#4FA9D0';x.lineWidth=2.6;x.stroke();x.fillStyle=two(x,-3,-9,5,9,'#FFFFFF','#D3EFFC');x.fill();
+    for(const[a,b,q]of B)shape(x,`M${a-q*.62} ${b-q*.1}Q${a-q*.5} ${b-q*.72} ${a+q*.1} ${b-q*.66}`,null,'rgba(150,205,230,.55)',.9);
+    for(let i=0;i<7;i++){const a=R()*24-12,b=R()*9-4,q=1.2+R()*1.5;oval(x,a,b,q,q,['rgba(255,190,224,.75)','rgba(180,226,255,.9)','rgba(214,200,255,.8)'][i%3],'#8CC3DE',.7);oval(x,a-q*.3,b-q*.35,q*.34,q*.3,'#FFFFFF')}
+    for(const[a,b,q]of[[-17.4,-2.6,2],[16.6,-4.6,2.4],[12,-8.6,1.5]])oval(x,a,b,q,q,'rgba(236,250,255,.9)','#4FA9D0',1);x.restore()}),
   /* the wet spot under a leak in the ceiling. The drops come with the clock */
   drip:[0,1,2,3].map(()=>x=>{shape(x,'M-14 0Q-15 -5 -8 -5.6Q-3 -8 3 -6.4Q10 -7.6 13 -3Q17 1 11.4 4Q5 7.4 -2 5.6Q-11 7 -14 0z',two(x,-8,-7,8,7,'#B4F3FF','#3DBAEC'),'#0E74A8',1.25);oval(x,0,-.6,7.6,3.2,null,'rgba(255,255,255,.85)',1.1);oval(x,0,-.6,3.6,1.5,null,'rgba(255,255,255,.95)',1.1)})};
+PIC.feathers=feathers;PIC.popcorn=popcorn;COL.feathers=COL.popcorn=COL.sand;
+/* of which kind of dirt a heap for the vacuum is: that belongs to the house and to its light */
+const look=i=>i.k!=='sand'||SN.house.id!=='penthouse'?i.k:i.by!=='bird'&&SN.render.S&&SN.render.S.lv.mood==='eve'?'popcorn':'feathers';
 /* glow and picture are one sprite */
 const pic=(k,v,on)=>SN.spr('m/'+k+v+(on?'q':k==='toy'?SN.render.red:''),56,46,28,26,x=>{const b=SN.spr('mp/'+k+v,56,46,28,26,y=>PIC[k][v](y)),g=SN.glow(b,on?'#FFF3B8':k==='toy'?SN.render.red:COL[k],true);SN.put(x,g,0,0);SN.put(x,b,0,0);SN.spr.free('mp/'+k+v);SN.spr.free('g/mp/'+k+v)});
 
@@ -78,6 +97,12 @@ const ICON={
   /* somebody small howls */
   tear(x){O(x,0,.2,7.4,7.2,'#FFE0A6','#7A4A14');I(x,'M-5 -2.4L-2.2 -1L-5 .3M5 -2.4L2.2 -1L5 .3',null,'#5A2A14',1.3);O(x,0,3.6,2.5,2.2,'#A8323E','#5A1420',.7);O(x,0,4.9,1.5,.8,'#FF9AA4',null);for(const s of[-1,1])I(x,`M${s*5.6} .6Q${s*8.8} 4 ${s*8} 5.8Q${s*7} 7.4 ${s*5.4} 6.4Q${s*4.2} 4.6 ${s*5.6} .6z`,'#4FC4FF','#0E5A90',.8)},
   question(x){I(x,'M-4.4 -3.6Q-4.4 -8 .2 -8Q4.8 -8 4.8 -3.8Q4.8 -1.2 2.6 0Q1.3 .8 1.3 2.4L-1.5 2.4Q-1.7 -.4 .4 -1.8Q1.8 -2.6 1.8 -3.9Q1.8 -5.4 .2 -5.4Q-1.4 -5.4 -1.5 -3.4z');O(x,-.1,5.8,1.9,1.9,'#FFD93B')},
+  /* the receiver of the red telephone, ringing */
+  phone(x){x.save();x.rotate(-.5);I(x,'M-8 -2.4Q-8 -6 -4.6 -6L4.6 -6Q8 -6 8 -2.4L8 1.4Q8 3 6.4 3L4.4 3Q3 3 3 1.6L3 -.6L-3 -.6L-3 1.6Q-3 3 -4.4 3L-6.4 3Q-8 3 -8 1.4z');I(x,'M-8 -.4L-3 -.4L-3 1.6Q-3 3 -4.4 3L-6.4 3Q-8 3 -8 1.4zM8 -.4L3 -.4L3 1.6Q3 3 4.4 3L6.4 3Q8 3 8 1.4z','#FF5C4C');x.restore();I(x,'M-1.4 5.4Q1.6 7.8 4.8 6.6M.4 2.6Q2.6 4.4 5 3.4',null,'#FFFFFF',1.4)},
+  note(x){I(x,'M-3.4 -6.8L6.6 -8.6L6.6 3.4Q6.4 6.2 3.6 6.2Q1 5.8 1.8 3.4Q2.8 1.8 4.4 2.2L4.4 -4.2L-1.2 -3.2L-1.2 5.4Q-1.4 8.2 -4.2 8.2Q-6.8 7.8 -6 5.4Q-5 3.8 -3.4 4.2z');I(x,'M-3 -6.2L6.2 -7.9L6.2 -5.2L-3 -3.5z','#FFD23A',null)},
+  dress(x){I(x,'M0 -7.6Q-.2 -9.4 1.4 -9.2',null,'#FFFFFF',1.1);I(x,'M-5.4 -5.4L0 -7.6L5.4 -5.4',null,'#FFFFFF',1.3);I(x,'M-3.6 -5.8L-2.2 -3.8Q0 -3 2.2 -3.8L3.6 -5.8L4 -1.2L2.8 .8Q6.4 4 7.2 7.8Q3.6 9.2 0 8.2Q-3.6 9.2 -7.2 7.8Q-6.4 4 -2.8 .8L-4 -1.2z','#2FC08C','#0B4A34',1);I(x,'M-2.9 .6L2.9 .6',null,'#FFD93B',1.6);I(x,'M-2 3L-3.4 7.4M1.6 3L2.2 7.6',null,'rgba(255,255,255,.75)',.9)},
+  /* the parrot, from the side */
+  bird(x){I(x,'M-4.6 3Q-7.4 5.4 -8.4 8.8Q-5.4 8.6 -2 5.2z','#3E86E8');I(x,'M.4 -8Q5 -8.2 5.6 -3.8Q6.6 2.4 3 5.4Q-.6 7.8 -4 5Q-6.6 1.6 -3.8 -3.4Q-3 -7.6 .4 -8z','#FF4F4C','#6A0E1C',1);I(x,'M-3.4 -.8Q1 -1.8 1.8 1.6Q1.6 4.8 -2.6 6Q-6 4 -3.4 -.8z','#3E86E8',DK,.8);I(x,'M-2.8 .4Q.4 0 .8 2Q0 4 -2.4 4.4z','#FFD93B',null);O(x,2.6,-4.4,2.4,2.2,'#FFFFFF',null);O(x,2.9,-4.6,1,1.1,'#2A1B22',null);O(x,2.6,-5,.35,.35,'#FFFFFF',null);I(x,'M5 -5.4Q8.8 -5 7.6 -1.2Q6.4 -2.8 4.8 -2.8z','#FFE9BE',DK,.8);I(x,'M-.6 -7.6Q-1.6 -9.6 -3.2 -9.4M.8 -7.8Q.4 -9.8 -.8 -10.2',null,'#FFD93B',1.4)},
   cake(x){I(x,'M-7.4 .6L-7.4 5.4Q0 8.4 7.4 5.4L7.4 .6z','#F6D9A6');I(x,'M-7.4 3L7.4 3',null,'#FF7FA3',1.2);I(x,'M-7.8 -1.4Q0 -4.2 7.8 -1.4L7.8 1.4Q6.6 3.2 5.2 1.6Q3.8 3.8 2.2 2Q.6 4.2 -1.2 2Q-3 3.8 -4.4 1.8Q-6.2 3.2 -7.8 1.4z','#FFFFFF');I(x,'M-.9 -7L.9 -7L.9 -2.4L-.9 -2.4z','#59C8FF');I(x,'M0 -11Q1.9 -8.6 0 -7.4Q-1.9 -8.6 0 -11z','#FFD23A','#B8560A',.8);for(const a of[-4.6,4.6])O(x,a,-1.6,1.2,1.2,'#FF4F6A',DK,.7)},
   vac(x){I(x,'M-1.6 -1Q-1 -8.4 4.4 -8Q7.4 -7.4 7 -3L6.4 4.4',null,DK,3.2);I(x,'M-1.6 -1Q-1 -8.4 4.4 -8Q7.4 -7.4 7 -3L6.4 4.4',null,'#FFFFFF',1.7);I(x,'M3.6 4.4L9 4.4L9.4 7L3.2 7z','#FFD23A');O(x,-6.2,6,1.8,1.8,'#4A3A5C');O(x,.4,6,1.8,1.8,'#4A3A5C');O(x,-3,2,5.6,5,'#FF5C4C');I(x,'M-8.4 2.4L2.4 2.4',null,'#FFFFFF',1.7);O(x,-5,-.8,1.4,.9,'#FFFFFF',null,0,-.4)},
   glove(x){I(x,'M-3.6 3.4L-6.8 -.4Q-8 -2.4 -6.2 -3Q-4.8 -3.2 -3.8 -1.4L-3.6 -6.6Q-3 -8.4 -1.6 -7Q-.4 -9.6 1 -7.6Q2.6 -8.8 3.2 -6.6Q5.4 -7.2 5.4 -4.6L5 3.4z','#FFD23A');I(x,'M-1.4 -6.4L-1.2 -2.4M1 -7L1 -2.6M3.2 -6L3 -2.4',null,'#A86A0A',.9);I(x,'M-4.4 3.4L5.8 3.4L5.4 7.6L-3.8 7.6z');I(x,'M-4 5.4L5.4 5.4',null,'#FF7FA3',1.2)},
@@ -131,11 +156,11 @@ const drops=(x,X,Y,t)=>{const u=(t*1.15)%1;if(u<.55){const q=u/.55,Z=Y-96*(1-q*q
 const TK={sx:1,sy:1};
 SN.items={COL,ICONS:Object.keys(ICON),icon,
   /* item={k,x,y,v}, x and y in cells (the middle of the cell is .5,.5); queued: the glow turns white-gold */
-  mess(x,i,queued,clock){const X=(i.x-i.y)*24,Y=(i.x+i.y)*12;SN.blit(x,pic(i.k,i.v&3,queued),X,Y);if(i.k==='drip')drops(x,X,Y-.6,clock||0)},
+  mess(x,i,queued,clock){const X=(i.x-i.y)*24,Y=(i.x+i.y)*12;SN.blit(x,pic(look(i),i.v&3,queued),X,Y);if(i.k==='drip')drops(x,X,Y-.6,clock||0)},
   /* where the ceiling leaked: the bucket that ends it. X,Y the middle of its bottom */
   bucket(x,X,Y,clock){oval(x,X+1,Y+.6,9,4,'rgba(60,35,50,.24)');SN.people.bucket(x,X,Y);drops(x,X,Y-11,clock)},
   /* all pictures that may be needed, for render.prepare */
-  prepare:()=>Object.keys(PIC).flatMap(k=>[0,1,2,3].map(v=>()=>pic(k,v))).concat([0,1,2].map(i=>()=>{puff(i);puff(i,true)}),[()=>{for(let i=0;i<5;i++)fly(i);starS();boltS()}]),
+  prepare:()=>Object.keys(PIC).filter(k=>SN.house.id==='penthouse'?k!=='sand':k!=='feathers'&&k!=='popcorn'&&k!=='foam').flatMap(k=>[0,1,2,3].map(v=>()=>pic(k,v))).concat([0,1,2].map(i=>()=>{puff(i);puff(i,true)}),[()=>{for(let i=0;i<5;i++)fly(i);starS();boltS()}]),
   /* X,Y the middle of the disc, 30 px wide, tail downwards. ring: 0..1 how much of the time has gone; -1 none.
      hop: the clock, if this is the next step: then it hops in a gold frame, and no arrow is needed beside it */
   badge(x,X,Y,name,o){const col=o.col||'#7A4FD0',gold=o.hop>=0,s=SN.spr('b/'+col+(gold?'g':''),48,56,24,22,y=>{

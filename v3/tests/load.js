@@ -15,8 +15,8 @@ module.exports=load;module.exports.tags=tags;module.exports.ROOT=ROOT;
 if(require.main===module){
   const bad=[],all=tags(),listed=new Set(all.map(t=>t.src));
   const walk=d=>fs.readdirSync(path.join(ROOT,d),{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(d+'/'+e.name):[d+'/'+e.name]);
-  /* of a house: map and levels once it is out; pictures and music come through need.js, only the villa's shell stands in the page */
-  const out=load().houses.list.filter(h=>h.out).map(h=>h.id),later=f=>{const m=/^js\/houses\/(\w+)\/(\w+)\.js$/.exec(f);return!!m&&!(/^(data|levels)$/.test(m[2])?out.includes(m[1]):m[1]==='villa'&&m[2]==='shell')};
+  /* of a house: words, map and levels once it is out; pictures and music come through need.js, only the villa's shell stands in the page */
+  const out=load().houses.list.filter(h=>h.out).map(h=>h.id),later=f=>{const m=/^js\/houses\/(\w+)\/(\w+)\.js$/.exec(f);return!!m&&!(/^(words|data|levels)$/.test(m[2])?out.includes(m[1]):m[1]==='villa'&&m[2]==='shell')};
   for(const f of walk('js'))if(f.endsWith('.js')&&listed.has(f)===later(f))bad.push(f+(later(f)?' must not be in index.html yet':' is not in index.html'));
   if(all.some(t=>!t.src))bad.push('inline script in index.html');
   const page=read('index.html'),vs=new Set([...page.matchAll(/(?:src|href)="[^"]+\.(?:js|css)(\?v=\w+)?"/g)].map(m=>m[1]));
@@ -24,7 +24,7 @@ if(require.main===module){
   if(all.at(-1).src!=='js/main.js')bad.push('main.js must be the last script');
   if(all[0].src!=='js/boot.js')bad.push('boot.js must be the first script');
   /* the order of ARCHITECTURE 1; which files there are, the disk says */
-  const order='boot core save code text need data/house data/levels @data @levels data/tune sim/nav sim/engine sim/chains sim/family sim/calls art/iso art/kit art/furn-a art/furn-b houses/villa/shell art/people art/pets art/items fx render audio/synth audio/score audio/sfx ui/hud ui/screens ui/map main'
+  const order='boot core save code text @words need data/house data/levels @data @levels data/tune sim/nav sim/engine sim/chains sim/family sim/calls art/iso art/kit art/furn-a art/furn-b houses/villa/shell art/people art/pets art/items fx render audio/synth audio/score audio/sfx ui/hud ui/screens ui/map main'
     .split(' ').flatMap(f=>f[0]==='@'?['villa','penthouse','chalet','court'].map(h=>'houses/'+h+'/'+f.slice(1)):[f]).map(f=>'js/'+f+'.js').filter(f=>fs.existsSync(path.join(ROOT,f))&&!later(f));
   if(all.map(t=>t.src).join()!==order.join())bad.push('files or their order differ from ARCHITECTURE 1');
   const NO=/\b(document|window|localStorage|AudioContext|Path2D|requestAnimationFrame|setTimeout|setInterval|performance|Math\s*\.\s*random|Date)\b/;

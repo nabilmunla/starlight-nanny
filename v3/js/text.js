@@ -62,9 +62,11 @@ SN.text({
 /* not in DESIGN 11: the first hint when the glow is set to blue */
 'h1.blue':['Синий контур — значит беспорядок. Нажмите на диван!','A blue outline means a mess. Tap the sofa!'],
 /* two more refusals of the rules (why = cook, warm) */
-'say.cook':['Ещё готовится','It is still cooking'], 'say.warm':['Бутылочка ещё греется','The bottle is still warming'],
+'say.cook':['Ещё готовится','It is still cooking'], 'say.warm':['Бутылочка ещё греется','The bottle is still warming'], 'say.dress':['Сначала платье с вешалки','The dress from the rail first'], 'say.iron':['Сначала погладить платье','The dress needs ironing first'],
 /* on the title, for somebody who comes back */
-'news.1':['Новое: 7 уровней, наряды, карта домов','New: 7 levels, outfits, a map of the houses'], 'news.star':['Новых звёзд: {n}. Время стало добрее','New stars: {n}. The times are kinder now'],
+'news.1':['Новое: {n} уровней, наряды, карта домов','New: {n} levels, outfits, a house map'], 'news.star':['Новых звёзд: {n}. Время стало добрее','New stars: {n}. The times are kinder now'], 'news.house':['Новый дом открыт: {t}','A new house is open: {t}'],
+/* on the way to another house */
+'way.1':['Укладываем чемодан…','Packing the suitcase…'], 'way.2':['Всё влезло! С третьего раза.','Everything fits! At the third attempt.'], 'way.back':['Даша возвращается. Её уже ждут.','Dasha is coming back. They are waiting for her.'], 'way.lost':['Чемодан застрял по дороге: слабая связь. Попробуем ещё раз?','The suitcase got stuck on the way: a weak connection. Try again?'],
 /* the code: a tap instead of typing, and what happens to the game that is here */
 'ui.paste':['Вставить','Paste'], 'move.now':['Сейчас здесь: пройдено {n}, звёзд {m}. Эта игра уступит место, но её можно будет вернуть','Here now: {n} levels, {m} stars. This game will make room, but you can bring it back']
 });

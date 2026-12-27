@@ -1,21 +1,23 @@
 # Version 3: progress
 
-A new game beside the earlier one: the same nanny, but a house seen from above at an angle, small people, dirty furniture that glows, a clock, a counter, chains. Four houses are planned, forty levels; the first house and its ten levels are finished. The earlier game at `../` is untouched.
+A new game beside the earlier one: the same nanny, but a house seen from above at an angle, small people, dirty furniture that glows, a clock, a counter, chains. Four houses are planned, forty levels; the first two houses and their twenty levels are playable. The earlier game at `../` is untouched.
 
 | What | Result |
 |---|---|
-| Levels | 1 to 10 in Villa Mimosa. New since the first release: sand, a dog, hide and seek, a photographer, a child in tears, a child that helps, rain, a leaking roof, a doorbell, a second course |
-| Around them | page of the houses, story before each level, closing cards, present, shop with steps, outfit, the game as a code for another phone |
-| Earlier players | a save written by the first release opens with everything it had and goes on with level 4; `play.py save` |
+| Levels | 1 to 10 in Villa Mimosa. New since the first release: sand, a dog, hide and seek, a photographer, a child in tears, a child that helps, rain, a leaking roof, a doorbell, a second course. 11 to 20 in the Cloud Nine Penthouse: twins, a parrot, a dress to be ironed, a telephone, an aria, guests by the lift, a photographer at two windows, foam, popcorn, evening light |
+| Around them | page of the houses, story before each level, closing cards, present, shop with steps, outfit, the game as a code for another phone; an invitation and a travel card between the houses |
+| Earlier players | a save written by the first release opens with everything it had and goes on with level 4, one written after ten levels goes on into the penthouse; `play.py save moved` |
 | Rules | levels 1 to 3 as in the first release, seed for seed; `rules`, `bot` |
-| Real taps | all ten levels won by taps and drags at 390x664, three more each at 844x340 and 1280x800; 1 of 777 taps meant something else (her arrow came gliding under the finger) |
-| Sound | 129 of 129 events make exactly their sound |
-| Speed (test machine, no graphics chip) | script 3 to 4 ms a frame, 7 to 14 ms with drawing, pictures 72 MB, page ready 1.04 to 1.09 times as late as with three levels |
+| Real taps | all twenty levels won by taps and drags at 390x664, five more each at 844x340 and 1280x800, two at 375x553; none of 1617 taps meant something else |
+| Change of house | 0.6 to 1.2 s at 3 px to the px; pictures 61 MB in the villa, 67 in the penthouse, the same after going there and back twice; no flicker, also when the phone is turned on the way; a lost file leaves everything as it was |
+| Sound | 162 of 162 events make exactly their sound |
+| Speed (test machine, no graphics chip) | script 2 to 4 ms a frame, 6 to 16 ms with drawing, pictures and canvas 77 MB on level 20 |
 
 ## Bugs worth remembering: where it showed, where it started
 
 - The game stood in the pause for no reason. Showed: at the end of a level in the test. Started: Chrome gives a tap that lands a few px beside a button to the button. The menu pill no longer has a touch area wider than it looks.
 - A slow phone could be thrown into the pause when the browser's bar moved. Started: the coarser picture for slow phones was chosen in the middle of a level, and the next measuring took it for a turned phone. The choice is now made only when a level begins; `tests/fingers.py`.
+- A drag did nothing, four times in a row, now and then. Started: the yellow pointer of a hint was a button of its own and lay where the thumb begins to drag, just when she wants to go there. A finger now goes through it to the house; `tests/fingers.py`.
 - A phone that saves power lost fire, steam and fish. Started: 30 pictures a second were taken for slowness.
 - A finger from the edge of the screen would have led "back" out of the game. Started: only `touchmove` was cancelled, Safari asks at `touchstart`.
 - The camera could look at more lawn than house. Started: its limits were a rectangle, the house is a diamond.

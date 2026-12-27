@@ -30,13 +30,13 @@ addEventListener('resize',()=>{clearTimeout(turn);turn=setTimeout(again,350)});
 
 /* ---------- a corner of the house ----------
    o: at [gx,gy] in the middle, k css px per unit, lv whose light and weather, dirty [ids], items [[k,gx,gy]], ppl [[who,gx,gy,a,anim,seat]],
-   pets the same, sit: the nanny on a seat, state {id:state} */
+   pets and runs the same, sit: the nanny on a seat, state {id:state} */
 function house(o){const f={};for(const p of SN.house.f)f[p.id]={id:p.id,dirty:0,by:null,state:o.state&&o.state[p.id]||null,t:0,sec:0,next:0,ask:null,ring:-1,giggle:0};
   for(const id of o.dirty||[])f[id].dirty=1;
   const man=(who,x,y,a,anim,seat)=>({who,x:seat?seat.x:x+.5,y:seat?seat.y:y+.5,a,anim,ph:1,mv:0,path:[],seat:seat||null,dust:null,hold:null,job:null,fight:0,good:0,ask:null,ring:-1});
   const babies=SN.house.babies.map(b=>({id:b.id,crib:b.crib,need:null,mood:o.mood||'sleep',joy:0,nap:0}));
   return{id:'card',house:SN.house.id,lv:SN.levels[o.lv||'l1'],t:0,clock:0,phase:'won',q:[],f,n:o.sit?man('dasha',0,0,Math.PI/2,'sit',o.sit):man('dasha',-40,-40,0,'idle'),
-    items:(o.items||[]).map((i,n)=>({id:'c'+n,k:i[0],x:i[1]+.5,y:i[2]+.5,v:n%4,born:0})),ppl:(o.ppl||[]).map(p=>man(...p)),pets:(o.pets||[]).map(p=>man(...p)),visitor:null,bucket:null,
+    items:(o.items||[]).map((i,n)=>({id:'c'+n,k:i[0],x:i[1]+.5,y:i[2]+.5,v:n%4,born:0})),ppl:(o.ppl||[]).map(p=>man(...p)),pets:(o.pets||[]).map(p=>man(...p)),visitor:null,bucket:null,runs:(o.runs||[]).map(p=>Object.assign(man(...p),{z:0})),
     babies,baby:babies[0],calls:[],leaks:{},leak:0,fight:null,order:1,left:0,score:0,made:0,chain:{group:null,n:0},stats:{}}}
 /* the game's own frame, on another canvas: the camera is lent for one picture and given back */
 function view(x,w,h,o){const R=SN.render,V=SN.cam,old=Object.assign({},V),bare=R.bare,was=R.S,mark=R.mark,d=x.canvas.width/w;
@@ -67,7 +67,12 @@ function trunk(x,X,Y,s){x.save();x.translate(X,Y);x.scale(s/100,s/100);x.lineJoi
   R(-47,-66,94,38,8,'#C96A3A','#5C2413');R(-41,-61,82,30,4,'#FFE9C9','#9A6A4A');x.beginPath();for(let i=-30;i<41;i+=12){x.moveTo(i,-61);x.lineTo(i,-31)}x.strokeStyle='rgba(224,120,140,.4)';x.lineWidth=3;x.stroke();
   for(const[a,c,w]of[[-38,'#5FBCEB',26],[-14,'#FFFFFF',24],[8,'#FF9AB6',28]])R(a,-41,w,14,5,c,'#4A4058');
   R(-50,-32,100,32,7,'#E07E43','#5C2413');x.fillStyle='rgba(255,255,255,.32)';x.beginPath();x.roundRect(-46,-29,92,7,4);x.fill();for(const a of[-34,26])R(a,-34,9,34,2,'#8A4322','#4A1C10');for(const a of[-34,26])R(a+1,-21,7,6,1.5,'#FFD34E','#7A4A06');R(-10,-22,20,7,3.5,'#8A4322','#4A1C10');x.restore()}
-/* pictures of the stories, by the name of their words. A house may add its own; what has none is painted from its level */
+/* a warm evening over a picture */
+function dusk(x,w,h){x.save();x.globalCompositeOperation='multiply';const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#FFB08A');g.addColorStop(.55,'#FFD0A0');g.addColorStop(1,'#C9A0C8');x.fillStyle=g;x.fillRect(0,0,w,h);
+    x.globalCompositeOperation='screen';const r=x.createRadialGradient(w*.72,h*.2,4,w*.72,h*.2,w*.5);r.addColorStop(0,'rgba(255,190,90,.55)');r.addColorStop(1,'rgba(255,190,90,0)');x.fillStyle=r;x.fillRect(0,0,w,h);x.restore()}
+/* Pictures of the stories, by the name of their words. A house brings its own (houses/<id>/scenes.js: SCENES[house]), also in place of
+   one that stands here; what has none is painted from its level */
+const scene=id=>(SCENES[SN.house.id]||{})[id]||SCENES[id];
 const SCENES=SN.scenes={
   'open.1'(x,w,h){view(x,w,h,{at:[9,3],k:h/520,z:0});},
   'open.2'(x,w,h){view(x,w,h,{at:[16,4],k:.78,fit:1,dirty:LIVING,items:MESS});veil(x,w,h);
@@ -111,12 +116,11 @@ const SCENES=SN.scenes={
   over(x,w,h){view(x,w,h,{at:[17,3],k:.85,fit:1,dirty:LIVING,items:MESS});veil(x,w,h);big(x,w,h,'dasha',{u:.5,size:.9,anim:'sorry',face:'sad'})},
   /* warm evening: Dasha on the sofa in the living room, the sea in the window */
   ded(x,w,h){const s=SN.house.byId.sofa.seats[0];view(x,w,h,{at:[15.3,1.3],k:1.45,fit:1,sit:{x:s.x,y:s.y,z:s.z},z:46});
-    x.save();x.globalCompositeOperation='multiply';const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#FFB08A');g.addColorStop(.55,'#FFD0A0');g.addColorStop(1,'#C9A0C8');x.fillStyle=g;x.fillRect(0,0,w,h);
-    x.globalCompositeOperation='screen';const r=x.createRadialGradient(w*.72,h*.2,4,w*.72,h*.2,w*.5);r.addColorStop(0,'rgba(255,190,90,.55)');r.addColorStop(1,'rgba(255,190,90,0)');x.fillStyle=r;x.fillRect(0,0,w,h);x.restore()}
+    dusk(x,w,h)}
 };
 
 /* the picture of a level: painted from the level itself, and the one it is about in front */
-const plan=id=>SCENES.level[id]||((x,w,h)=>{const[who,anim,face]=SN.levels[id].card;room(x,w,h,id);const small=!!SN.pets[who];big(x,w,h,who,{u:.17,size:small?.6:who==='photo'?.9:SN.people.H[who]<60?.7:.88,anim,face:face||'smile',tool:anim==='mop'?'mop':null,hold:anim==='carry'?{k:'cake'}:null,clock:.33})});
+const plan=id=>SCENES.level[id]||((x,w,h)=>{const[who,anim,face]=SN.levels[id].card;room(x,w,h,id);const small=!!SN.pets[who];big(x,w,h,who,{u:.17,size:small?.6:/photo|cleaner/.test(who)?.9:SN.people.H[who]<60?.7:.88,anim,face:face||'smile',tool:{mop:'mop',work:'squeegee'}[anim]||null,hold:anim==='carry'?{k:SN.levels[id].dinner===2?'cake':'clothes',n:5}:null,clock:.33})});
 /* a large head: portrait of somebody, its middle at X,Y, s high */
 function face(x,who,f,X,Y,s){const c=document.createElement('canvas');c.width=c.height=Math.round(s*dpr());SN.people.portrait(c,who,f);x.drawImage(c,X-s/2,Y-s/2,s,s)}
 
@@ -164,7 +168,8 @@ const GOODS={
   hands(x,w){disc(x,w,'#FFD37A','#D9772B');on48(x,w,P=>{const glove=()=>{P('M-8 14L-8 2Q-15 -2 -14.5 -7Q-12.5 -9.6 -9.6 -6.8L-6.4 -3L-6.4 -13Q-4.6 -16 -2.4 -13L-2 -6L-1.4 -15.4Q.8 -18 3 -15.2L3 -6L4.4 -13.4Q6.8 -15.6 8.4 -12.8L7.4 -4.6L10 -8.8Q12.6 -10 13.2 -7.2Q12 1 8.4 5L8.4 14z','#FF7FA3');P('M-9.4 9.4L9.6 9.4L9.6 15.4L-9.4 15.4z','#FFFFFF')};x.save();x.rotate(-.12);glove();x.restore()});star(x,w*.76,w*.27,w*.09,'#FFE85A')},
   cook(x,w){disc(x,w,'#FF8A70','#B02A3C');on48(x,w,(P,O)=>{P('M-13 -3L13 -3L12 9Q11.4 13 7 13L-7 13Q-11.4 13 -12 9z','#EAF2F8');P('M-15 -6.6L15 -6.6L15 -2.6L-15 -2.6z','#FFFFFF');O(0,-8.6,2.3,'#3B2A53');P('M-18 1L-13 1M13 1L18 1',null,'#4A1F2A',3.4);P('M-9 1L-8.4 8',null,'#FFFFFF',2.4);for(const a of[-6,1,8])P(`M${a} -12Q${a-3} -14.6 ${a} -17Q${a+3} -19.4 ${a} -22`,null,'#FFFFFF',2)})},
   warm(x,w){disc(x,w,'#7FD8C0','#1E7F78');on48(x,w,(P,O)=>{P('M8 -3Q17 -5 16 2Q15 9 8 8',null,'#123F48',4.6);P('M8 -3Q17 -5 16 2Q15 9 8 8',null,'#FF9A5A',2.4);P('M-8 -1L-17 -7L-18 -3L-9 6z','#FF9A5A');P('M-9 -6Q0 -12 9 -6L11 9Q10.6 13 7 13L-7 13Q-10.6 13 -11 9z','#FF9A5A');P('M-6 -7.4Q0 -11 6 -7.4z','#FFFFFF');O(0,-11.4,2,'#3B2A53');P('M-6 -2L-7 7',null,'#FFE3C8',2.4)});SN.items.icon(x,'heart',w*.5,w*.55,w*.22)},
-  bag(x,w){disc(x,w,'#9FDB7C','#3C8A3E');SN.items.icon(x,'bag',w/2,w/2+1,w*.7)}};
+  bag(x,w){disc(x,w,'#9FDB7C','#3C8A3E');SN.items.icon(x,'bag',w/2,w/2+1,w*.7)},
+  cookies(x,w){disc(x,w,'#8FD0F2','#2F6FB8');on48(x,w,(P,O)=>{O(8.4,-12.4,5.6,'#D9944A');O(6.6,-13.4,1,'#5A2E16');O(10.4,-11,1,'#5A2E16');P('M-13 -7.4Q-15 -5 -15 -1L-15 11Q-14.6 15.4 -10 15.4L8 15.4Q12.6 15.4 13 11L13 -1Q13 -5 11 -7.4z','rgba(255,255,255,.55)');for(const[a,b]of[[-9,10],[-1,11],[7,9.6],[-5,3.6],[3.4,3.4]]){O(a,b,4.6,'#E0A055');O(a-1.4,b-1.2,.8,'#5A2E16');O(a+1.5,b+.9,.8,'#5A2E16')}P('M-14.6 -11.6L6 -11.6L6 -7.4L-14.6 -7.4z','#FF7A5A');P('M-12.4 -3L-12.4 9',null,'#FFFFFF',2)})}};
 /* small drawings on a disc: 48 units wide, 0,0 in the middle. P: a path, O: a dot, both edged in dark */
 function on48(x,w,fn){x.save();x.translate(w/2,w/2);x.scale(w/48,w/48);x.lineJoin=x.lineCap='round';
   fn((d,c,e,lw)=>{SN.iso.path(d)(x);if(c){x.fillStyle=c;x.fill()}x.strokeStyle=e||'#3B2A53';x.lineWidth=lw||1.5;x.stroke()},(a,b,r,c)=>{x.beginPath();x.arc(a,b,r,0,TAU);x.fillStyle=c;x.fill();x.strokeStyle='#3B2A53';x.lineWidth=1.2;x.stroke()});x.restore()}
@@ -180,7 +185,7 @@ function count(e,n){if(SN.calm||!n){e.textContent=String(n);return}const mine=op
 /* stars and levels of a save, in one house or in all */
 const sum=(d,h)=>{let n=0,m=0;for(const k in d.lv)if(!h||SN.houses.of(k)===h.id){n++;m+=d.lv[k].star}return{n,m}};
 /* the furthest level she may play: things of the shop wait for it */
-const reached=d=>Math.max(0,...Object.keys(d.lv).map(k=>+k.slice(1)))+1;
+const reached=d=>Math.min(SN.levels.order.length,Math.max(0,...Object.keys(d.lv).map(k=>+k.slice(1)))+1);
 /* an apron comes with the present of a house, a hairband with so many stars; w: its row in SN.tune.wear */
 const owned=(d,kind,w)=>kind==='band'?sum(d).m>=w[1]:!w[1]||!!d.seen['gift-'+w[1]];
 const KINDS=['apron','band'],news=d=>KINDS.flatMap(k=>SN.tune.wear[k].filter(w=>w[1]&&owned(d,k,w)&&!d.seen['w-'+w[0]]).map(w=>w[0]));
@@ -192,17 +197,18 @@ const B=SN.screens={open:null,
   hide(){clear();box.hidden=true;box.className='';B.open=null},
 
   /* map: null on a first visit, so that there is one thing to do. move: the code of another phone, only on a first visit.
-     next: the level behind "Play". stars: so many came with the longer times */
-  title({play,map,settings,lang,star:held,move,next,stars}){const d=SN.save.d,s=card('title'),top=el('div','top',null,s),h=el('h1','logo',null,top),has=sum(d);h.setAttribute('aria-label',T('ui.name'));secret(art(h,'name',lettering),held);
+     next: the level behind "Play". stars: so many came with the longer times. house: one that has just been opened, and that she has not seen */
+  title({play,map,settings,lang,star:held,move,next,stars,house}){const d=SN.save.d,s=card('title'),top=el('div','top',null,s),h=el('h1','logo',null,top),has=sum(d);h.setAttribute('aria-label',T('ui.name'));secret(art(h,'name',lettering),held);
     const row=el('div','have',null,top);el('p','ribbon',T('h2.'+SN.house.id),row);
     if(has.n){const p=el('p','ribbon mine',null,row);art(p,'coin',(x,w,h)=>star(x,w/2,h*.54,w*.42));el('b',null,String(has.m),p);art(p,'coin',(x,w)=>coin(x,w));el('b',null,String(d.coins),p)}
-    const low=el('div','low',null,s);if(stars)el('p','news',T('news.star',{n:stars}),low);else if(d.seen.end&&!d.lv.l4)el('p','news',T('news.1'),low);
+    const low=el('div','low',null,s);if(stars)el('p','news',T('news.star',{n:stars}),low);else if(d.seen.end&&!d.lv.l4)el('p','news',T('news.1',{n:SN.levels.order.length-3}),low);
+    else if(house)el('p','news',T('news.house',{t:T('h2.'+house)}),low);
     const b=btn(T('ui.play'),play,'btn big play',low);if(next&&has.n)el('small',null,T('ui.level',{n:next.slice(1)})+': '+T(next+'.title'),b);
     const l=el('div','links',null,low);if(map)btn(T('ui.map'),map,'link',l);if(move)btn(T('ui.move.have'),move,'link',l);btn(T('ui.settings'),settings,'link',l);const g=btn(T('ui.lang'),lang,'link',l);g.lang=SN.lang==='ru'?'en':'ru';show()},
 
   /* ids: keys of the words, one card each */
   story(ids,done){let i=0;const go=()=>{if(i>=ids.length)return done();const id=ids[i++],s=card('story');
-      btn(T('ui.skip'),done,'skip',box);art(s,'scene',SCENES[id]||plan('l'+id.slice(1)));el('p','words',T(id),s);
+      btn(T('ui.skip'),done,'skip',box);art(s,'scene',scene(id)||plan('l'+id.slice(1)));el('p','words',T(id),s);
       const f=el('div','foot',null,s);if(ids.length>1){const d=el('div','dots',null,f);for(let j=0;j<ids.length;j++)el('i',j===i-1?'on':'',null,d)}
       btn(T('ui.next'),go,'btn big',f);show()};go()},
 
@@ -226,7 +232,7 @@ const B=SN.screens={open:null,
     const f=el('div','foot',null,s);btn(T('ui.next'),next,'btn big',f);const p=el('div','pair',null,f);btn(T('ui.again'),again,'btn',p);btn(T('ui.shop'),shop,'btn',p);
     show();if(r.star&&!SN.calm)later(()=>SN.audio.fx('star'),600)},
 
-  over({again,easy}){const s=card('over');head(s,T('over.title'));art(s,'scene',SCENES.over);const b=el('div','body',null,s);el('p','words',T('over.1'),b);el('p','small',T('over.2'),b);
+  over({again,easy}){const s=card('over');head(s,T('over.title'));art(s,'scene',scene('over'));const b=el('div','body',null,s);el('p','words',T('over.1'),b);el('p','small',T('over.2'),b);
     const f=el('div','foot',null,s);btn(T('ui.again'),again,'btn big',f);btn(T('ui.easy'),easy,'btn',f);show()},
 
   /* two pages: the things (page 'shop') and what she wears ('look') */
@@ -273,13 +279,13 @@ const B=SN.screens={open:null,
     const p=el('div','pair',null,f);btn(T('ui.settings'),()=>B.settings(()=>B.pause({resume,restart,home})),'btn',p);btn(T('ui.home'),home,'btn',p);show()},
 
   /* the line that will stand on the last card. earlier: what stands there now without it, only shown in grey */
-  write({text,earlier},done){const s=card('ded','write');B.open='write';art(s,'scene',SCENES.ded);const b=el('div','body',null,s);el('h2',null,T('ded.head'),b);
+  write({text,earlier},done){const s=card('ded','write');B.open='write';art(s,'scene',scene('ded'));const b=el('div','body',null,s);el('h2',null,T('ded.head'),b);
     const f=el('form',null,null,b),i=el('input','hand line',null,f);i.type='text';i.maxLength=60;i.value=text||'';i.placeholder=earlier||'';i.autocomplete='off';i.spellcheck=false;i.setAttribute('enterkeyhint','done');i.setAttribute('aria-label',T('ded.note'));
     let over=false;const go=()=>{if(over)return;over=true;const v=i.value;i.blur();scrollTo(0,0);done(v)};f.addEventListener('submit',e=>{e.preventDefault();go()});el('p','small',T('ded.note'),b);
     btn(T('ui.done'),go,'btn big',el('div','foot',null,s));show();i.focus()},
 
   /* text: up to 60 characters of somebody's own words, or ''. It goes in as text */
-  dedication(text,done){const s=card('ded');art(s,'scene',SCENES.ded);const b=el('div','body',null,s);
+  dedication(text,done){const s=card('ded');art(s,'scene',scene('ded'));const b=el('div','body',null,s);
     if(text){el('h2',null,T('ded.head'),b);el('p','hand',text,b)}el('p','thanks',T('ded.foot'),b);
     const f=el('div','foot wait',null,s);btn(T('ui.next'),done,'btn big',f);show();
     later(()=>{f.classList.remove('wait');focus()},2000)}
@@ -311,6 +317,6 @@ function outfit(b,d){for(const k of news(d))d.seen['w-'+k]=1;const on=Object.ass
 function copy(e,ok){const old=()=>{const r=document.createRange(),s=getSelection();r.selectNodeContents(e);s.removeAllRanges();s.addRange(r);try{if(document.execCommand('copy'))ok()}catch(_){}};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(e.textContent).then(ok,old);else old()}
 
-/* for js/ui/map.js */
-B.kit={el,card,btn,head,art,show,chip,star,glint,big,sum};
+/* for js/ui/map.js and the scenes of the houses */
+B.kit={el,card,btn,head,art,show,chip,star,glint,big,sum,trunk,view,veil,sock,face,dusk};
 })(globalThis.SN=globalThis.SN||{});

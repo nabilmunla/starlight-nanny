@@ -14,7 +14,7 @@ import argparse, base64, functools, http.server, json, os, re, sys, threading
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SCREENS = 'title map open story level result over shop look settings move pause gift soon ded write'.split()
+SCREENS = 'title map open story level result over shop look settings move pause gift soon ded write invite way'.split()
 LEVEL = re.compile(r'l\d+$')
 ARGS = ['--no-sandbox', '--disable-background-networking', '--disable-component-update', '--disable-sync', '--no-first-run']
 

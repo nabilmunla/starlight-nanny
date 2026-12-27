@@ -29,23 +29,31 @@ for(const o of H.f){for(const c of o.use){reach(c,o.id+': use');const dx=Math.ma
   for(const s of o.seats){reach(s.from,o.id+': seat from');if(s.x<o.x||s.y<o.y||s.x>o.x+o.w||s.y>o.y+o.d)no(o.id+': seat outside');if(Math.hypot(s.x-s.from[0]-.5,s.y-s.from[1]-.5)>2.6)no(o.id+': a long hop to the seat')}}
 for(const c of H.stroll){reach(c,'stroll');const h=H.hidden(...c);if(h>.4)no('stroll '+c+' is hidden: a mess dropped there would not be seen')}
 for(const v of H.views)reach(v.cell,'view');
+if(H.dock){reach(H.dock,'dock');if(H.hidden(...H.dock)>.4)no('the dock of the robot is hidden')}
 for(const l of[H.family,H.pets])for(const w in l){const h=l[w].home;if(typeof h!=='string')reach(h,'home of '+w);else if(!H.byId[h])no('no '+h+' for '+w)}
 for(const k of['mess','seats'])for(const id in H[k])if(!H.byId[id])no(k+' of a thing that is not there: '+id);
 for(const b of H.babies)if(!H.byId[b.crib])no('no crib for '+b.id);
-for(const s in H.drips){if(s!=='roof'&&!H.byId[s])no('nothing there that leaks: '+s);reach(H.drips[s].near,'drip')}
+for(const s in H.drips){if(s!=='roof'&&!H.byId[s])no('nothing there that leaks: '+s);reach(H.drips[s].near,'drip');for(const r of H.drips[s].rooms||[])if(!H.rooms.some(q=>q.id===r))no(s+': no room '+r)}
+for(const id of H.song||[])if(!H.byId[id]||!H.byId[id].mess)no(id+' cannot be shaken crooked');
 /* ---------- the levels ---------- */
 for(const id in SN.levels){const L=SN.levels[id];if(L.house!==house)continue;const no=t=>bad.push(id+': '+t),l=Object.entries(L.floor).flatMap(([k,v])=>v.map(c=>({k,c}))),here=[...L.cast,...L.guests||[]];
   if(SN.houses.of(id)!==house)no('belongs to '+SN.houses.of(id));
   for(const m of l){reach(m.c,id+': '+m.k);const h=H.hidden(...m.c);if(h>.4)no(`${m.k} ${m.c} is ${Math.round(h*100)}% hidden`)}
   for(let i=0;i<l.length;i++)for(let j=0;j<i;j++){const a=P(...l[i].c),b=P(...l[j].c),d=Math.hypot(a[0]-b[0],a[1]-b[1])*.84;if(d<40)no(`${l[i].k} ${l[i].c} and ${l[j].k} ${l[j].c} lie only ${d.toFixed(0)} px apart`)}
   for(const d of L.dirty)if(!H.byId[d]||!H.byId[d].mess)no(d+' cannot be dirty');
-  for(const w of L.cast)if(!H.family[w])no(w+' does not live here');for(const w of L.pets)if(!H.pets[w])no('no pet '+w);
-  for(const w in L.ideas){if(!L.cast.includes(w))no(w+' is not there');for(const i of L.ideas[w])if(typeof i==='string'?!H.byId[i]||!H.byId[i].mess:!(i.k in SN.tune.floor))no('idea '+JSON.stringify(i))}
+  for(const w of L.cast)if(!H.family[w])no(w+' does not live here');
+  for(const w of L.guests||[]){if(!H.guests[w])no('no guest '+w);else reach(H.guests[w].home,id+': home of '+w)}for(const w of L.pets)if(!H.pets[w])no('no pet '+w);
+  for(const w in L.ideas){if(!here.includes(w))no(w+' is not there');for(const i of L.ideas[w])if(typeof i==='string'?!H.byId[i]||!H.byId[i].mess:!(i.k in SN.tune.floor||i.k==='song'&&H.song))no('idea '+JSON.stringify(i))}
   for(const[,a,b]of L.fights)if(!H.family[a].kid||!H.family[b].kid||!here.includes(a)||!here.includes(b))no('a quarrel of '+a+' and '+b);
   for(const[,s]of L.leaks)if(!SN.tune.leaks[s]||!H.drips[s])no('nothing leaks at '+s);
-  for(const[,k,p]of L.calls){if(!SN.tune.calls[k])no('no call '+k);if(!H.byId[p]&&!here.includes(p))no('call '+k+' at '+p);if(k==='dog'&&!L.pets.length)no('a dog wants out, and there is none')}
+  for(const[,k,p]of L.calls){if(!SN.tune.calls[k])no('no call '+k);if(H.byId[p]&&!H.byId[p].use.length)no(k+' at '+p+', and nobody can stand at it');if(!H.byId[p]&&!here.includes(p))no('call '+k+' at '+p);if(k==='dog'&&!L.pets.length)no('a dog wants out, and there is none')}
+  for(const[,k,w]of L.wishes||[]){const d=SN.tune.wishes[k];if(!d||!H.byId[d.from]||d.via&&!H.byId[d.via]||(d.to?w!==d.to||!H.byId[w]:!here.includes(w)))no('wish '+k+' of '+w)}
+  if(L.sleep&&!L.cast.includes(L.sleep))no(L.sleep+' walks in his sleep and is not there');
+  for(const[,w]of L.runs||[])if(!SN.tune.runners[w]||!L.pets.includes(w)||!H.byId[SN.tune.runners[w].home])no('nothing runs: '+w);
+  /* the courier comes from outside; a door in the middle of the plan is a lift, and who rings there must be a guest */
+  {const bells=L.calls.filter(c=>c[1]==='bell').length;if(bells&&H.byId.door.x<H.W-1&&(L.guests||[]).length<bells)no('a doorbell without a guest to let in')}
   for(const w of L.help)if(!H.family[w].kid||!L.cast.includes(w))no(w+' cannot help');
-  for(const k of['calls','leaks','fights'])for(let i=1;i<L[k].length;i++)if(L[k][i][0]<L[k][i-1][0])no(k+' are not in order');
+  for(const k of['calls','wishes','runs','leaks','fights'])for(let i=1;i<(L[k]||[]).length;i++)if(L[k][i][0]<L[k][i-1][0])no(k+' are not in order');
   if(L.perfect*2>L.limit)no('the limit is less than twice the perfect time');
   reach(L.start,id+': start')}
 /* ---------- the paths ---------- */

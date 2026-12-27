@@ -1,0 +1,35 @@
+/* Penthouse "Cloud Nine": its words. DESIGN 11.3 letter for letter (tests/text.js). */
+(function(SN){'use strict';
+SN.text({
+'o2.1':['Пентхаус «Седьмое небо». Сороковой этаж, лифт и ни одной лужайки.','The Cloud Nine Penthouse. Fortieth floor, one lift and no lawn at all.'],
+'o2.2':['Виктор поёт в опере. Стелла снимается в кино. Дома оба делают и то и другое.','Victor sings at the opera. Stella is a film star. At home they both do both.'],
+'o2.3':['«Я на недельку», — говорит Даша и ставит чемодан. Попугай смеётся.','“Just for a week,” says Dasha and puts down her suitcase. The parrot laughs.'],
+'l11.title':['Тик и Так','Tick and Tock'], 'l11.sub':['Близнецы. Спят строго по очереди','Twins. They sleep strictly in turns'],
+'l12.title':['Маэстро на свободе','Maestro is out'], 'l12.sub':['Поймайте попугая, пока перья не везде','Catch the parrot before it snows feathers'],
+'s12':['Попугай Маэстро сам открывает клетку. Закрывать её он считает ниже своего достоинства.','Maestro the parrot opens his cage by himself. Closing it is beneath him.'],
+'l13.title':['Платье для Стеллы','A dress for Stella'], 'l13.sub':['Вешалка, утюг, Стелла','Rail, iron, Stella'],
+'s13':['Стелле нечего надеть. Это подтвердят все сорок два её платья.','Stella has nothing to wear. All forty-two of her dresses can confirm it.'],
+'l14.title':['Вас к телефону','It’s for you'], 'l14.sub':['Звонит телефон. Или попугай','The phone is ringing. Or the parrot is'],
+'s14':['Марго ждёт очень важного звонка. Поэтому звонят все, кроме того, кого она ждёт.','Margo is expecting a very important call. So everybody rings, except the one she is waiting for.'],
+'l15.title':['Верхняя нота','The high note'], 'l15.sub':['Виктор поёт, и картины косятся','Victor sings and the pictures go crooked'],
+'s15':['На ужин придёт критик. Виктор распевается. Картины держатся за стены.','A critic is coming to dinner. Victor is warming up. The pictures are holding on to the walls.'],
+'l16.title':['Вечеринка у воды','Pool party'], 'l16.sub':['Мокрые следы ведут прямо в столовую','Wet footprints lead to the dining room'],
+'s16':['Марго позвала «пару друзей». Лифт ездит уже целый час.','Margo invited “a couple of friends”. The lift has not stopped for an hour.'],
+'l17.title':['Фотограф на 40-м этаже','Forty floors up'], 'l17.sub':['Мойщик окон с фотоаппаратом. Странно','The window cleaner has a camera. How odd'],
+'s17':['Мойщик окон третий раз моет одно и то же окно. У него отклеились усы.','The window cleaner is doing the same window for the third time. His moustache has come off.'],
+'l18.title':['Пенная симфония','Foam symphony'], 'l18.sub':['Остановите пену, пока она не вызвала лифт','Stop the foam before it calls the lift'],
+'s18':['Виктор решил постирать сам. Порошка насыпал от души. Душа у него большая.','Victor decided to do the washing himself. He put in a heartfelt amount of powder. He has a big heart.'],
+'l19.title':['Кино на дом','Movie night'], 'l19.sub':['Попкорн на полу: длинные цепочки!','Popcorn on the floor: long chains!'],
+'s19':['Вечер кино. На экране Стелла. На диване тоже Стелла: она всё объясняет.','Movie night. Stella is on the screen. Stella is also on the sofa, explaining everything.'],
+'l20.title':['Большая премьера','Opening night'], 'l20.sub':['Платье, гости и тишина в детской','A dress, guests and a quiet nursery'],
+'s20':['Сегодня премьера, а после неё все едут сюда. Даже те, кто не понял фильм.','Tonight is the premiere, and then everybody comes here. Even those who did not get the film.'],
+'c2.1':['Гости уехали. Тик спит. Так спит. Одновременно! И никто этого не видел.','The guests have gone. Tick is asleep. Tock is asleep. At the same time! And nobody saw it.'],
+'c2.2':['Маэстро принёс Даше зелёный носок. Нет, это снова тот же самый.','Maestro has brought Dasha a green sock. No, it is the same one again.'],
+'h-twins':['Близнецы! У каждого свой кружок и своё терпение','Twins! Each has a ring and a patience of their own'], 'h-bird':['Маэстро улетел! Нажмите на него, пока не насыпал перьев','Maestro is out! Tap him before he drops his feathers'],
+'h-dress':['Стелла ждёт платье: вешалка, утюг, Стелла','Stella wants a dress: rail, iron, Stella'], 'h-phone':['Телефон! Возьмите трубку, пока не взяла Марго','The phone! Answer it before Margo does'],
+'h-song':['Виктор берёт верхнюю ноту! Остановите его, пока висят картины','Victor is going for the high note! Stop him while the pictures hang'], 'h-foam':['Из машины лезет пена! Сначала машина, потом пена','Foam is coming out of the washer! First the washer, then the foam'],
+'fx.bird':['Поймали!','Got you!'], 'fx.phone':['Алло!','Hello?'], 'fx.dress':['Ах!','Oh, my!'], 'fx.song':['Браво. Хватит!','Bravo. Enough!'], 'fx.foam':['Пена кончилась!','No more foam!'],
+'shop.cookies':['Банка печенья','Cookie jar'], 'shop.cookies.line':['Семья шалит на 20% реже','The family misbehaves 20% less'],
+'name.victor':['Виктор','Victor'], 'name.stella':['Стелла','Stella'], 'name.margo':['Марго','Margo'], 'name.tick':['Тик','Tick'], 'name.tock':['Так','Tock'], 'name.bird':['Маэстро','Maestro'], 'name.critic':['Критик','The critic']
+});
+})(globalThis.SN=globalThis.SN||{});

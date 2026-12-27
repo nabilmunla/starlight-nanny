@@ -11,7 +11,7 @@ SN.build(h=>{H=h;MESSY=H.f.filter(o=>o.mess).map(o=>o.id);BINS=H.f.filter(o=>o.k
 /* ================= the table of all work =================
    sec, group: value or fn(S,ref). hands: needs empty hands. with: carries on with this in her hands. any: goes with full hands. done -> points */
 SN.jobs={};
-SN.job=(kind,def)=>{SN.jobs[kind]=Object.assign({kind,sec:1,anim:'work',tool:null,group:null,hands:0,with:null,any:0,can:()=>true,done(){}},def)};
+SN.job=(kind,def)=>{SN.jobs[kind]=Object.assign({kind,sec:1,anim:'work',tool:null,group:null,hands:0,with:null,any:0,can:()=>true,start(){},done(){}},def)};
 /* a piece of furniture with a use of its own, by its id or else its kind; the cribs are all 'crib'.
    wants(S,id): does a tap make sense now or in a plan? act(S,id): the job, '!why' or '~' */
 const stations={},station=(id,def)=>{stations[id]=def},stationOf=id=>stations[id]||stations[H.byId[id].kind];
@@ -19,9 +19,11 @@ const val=(v,S,r)=>typeof v==='function'?v(S,r):v;
 
 /* ================= refs ================= */
 const same=(a,b)=>!!a&&!!b&&a.type===b.type&&a.id===b.id;
-const item=(S,id)=>{for(const i of S.items)if(i.id===id)return i;return null},person=(S,id)=>{for(const p of S.ppl)if(p.who===id)return p;return null},baby=(S,id)=>{for(const b of S.babies)if(b.id===id)return b;return null};
+const item=(S,id)=>{for(const i of S.items)if(i.id===id)return i;return null},person=(S,id)=>{for(const p of S.ppl)if(p.who===id)return p;for(const p of S.runs)if(p.who===id)return p;return null},baby=(S,id)=>{for(const b of S.babies)if(b.id===id)return b;return null};
 /* what waits for her at this place or person: DESIGN 7.16 */
-const call=(S,r)=>{for(const c of S.calls)if(same(c.ref,r))return c;return null};
+const call=(S,r)=>{for(const c of S.calls)if(same(c.ref,r))return c;return null},wish=(S,who)=>{for(const w of S.wishes)if(w.ref.id===who)return w;return null};
+/* who walks about while she is on the way: a runner, or somebody who waits for something */
+const roams=(S,r)=>r.type==='who'&&(wish(S,r.id)||S.runs.some(p=>p.who===r.id));
 const dustAt=(S,id)=>{for(const p of S.ppl)if(p.dust&&p.dust.for.type==='f'&&p.dust.for.id===id)return p;return null};
 const has=(S,ref)=>S.q.some(r=>same(r,ref)),inq=(S,id)=>S.q.some(r=>r.type==='f'&&r.id===id),lies=(S,k)=>{for(const i of S.items)if(i.k===k)return true;return false};
 /* the cloud over a sofa and its maker are one thing, so are a crib and its baby, and the two of a quarrel */
@@ -30,16 +32,17 @@ function norm(S,r){if(r.type==='f'){const p=dustAt(S,r.id);if(p)return{type:'who
   return{type:r.type,id:r.id}}
 /* does a tap on this mean anything now, or later in the queue? */
 function wants(S,r){if(r.type==='item')return!!item(S,r.id);if(call(S,r))return true;
-  if(r.type==='who'){const b=baby(S,r.id);if(b)return!!b.need;const p=person(S,r.id);return!!p&&!!(p.dust||p.fight)}
+  if(r.type==='who'){const b=baby(S,r.id);if(b)return!!b.need;const p=person(S,r.id);return!!p&&!!(p.dust||p.fight||wish(S,r.id)||S.runs.includes(p))}
   const f=S.f[r.id],s=f&&stationOf(r.id);return!!f&&(f.dirty===1||S.leaks[r.id]===1||!!s&&!!s.wants(S,r.id)||!!dustAt(S,r.id))}
 /* what she would do there if she stood there now */
 function kindOf(S,r){if(r.type==='item'){const i=item(S,r.id);return i?i.k:'!nothing'}
-  const c=call(S,r);if(r.type==='who'){if(cribOf[r.id])return stations.crib.act(S,r.id);const p=person(S,r.id);return p&&p.dust?'catch':p&&p.fight?'peace':c?c.kind:'!nothing'}
-  if(dustAt(S,r.id))return'catch';if(c)return c.kind;if(S.leaks[r.id])return'fix';const s=stationOf(r.id);if(s&&s.wants(S,r.id))return s.act(S,r.id);return S.f[r.id]&&S.f[r.id].dirty?'mess':'!nothing'}
+  const c=call(S,r);if(r.type==='who'){if(cribOf[r.id])return stations.crib.act(S,r.id);const p=person(S,r.id);return p&&p.dust?'catch':p&&p.fight?'peace':c?c.kind:SN.calls.who(S,r.id)}
+  if(dustAt(S,r.id))return'catch';if(c)return c.kind;if(S.leaks[r.id])return T.leaks[r.id].any?'valve':'fix';const s=stationOf(r.id);if(s&&s.wants(S,r.id))return s.act(S,r.id);return S.f[r.id]&&S.f[r.id].dirty?'mess':'!nothing'}
 /* cells to stand on, how far away she may stop, and the point she looks at */
 const piece=r=>H.byId[r.type==='who'?cribOf[r.id]:r.id],walker=r=>r.type==='who'&&!cribOf[r.id];
 function cells(S,r){if(r.type==='item'){const i=item(S,r.id);return i?[[fl(i.x),fl(i.y)]]:[]}
-  if(walker(r)){const p=person(S,r.id);if(!p)return[];if(p.fight&&S.fight)return[[fl(p.x),fl(p.y)]];if(!N.free(p.x,p.y)||p.seat)return p.on?H.byId[p.on].use:p.dust&&p.dust.for.type==='f'?H.byId[p.dust.for.id].use:[];return[[fl(p.x),fl(p.y)]]}
+  if(walker(r)){const p=person(S,r.id);if(!p)return[];if(p.fight&&S.fight)return[[fl(p.x),fl(p.y)]];if(!N.free(p.x,p.y)||p.seat){const u=p.on?H.byId[p.on].use:p.dust&&p.dust.for.type==='f'?H.byId[p.dust.for.id].use:[];
+      /* a chair at the table has no cell of its own to work from: the one behind it */return u.length||!p.chair?u:[p.chair.from]}return[[fl(p.x),fl(p.y)]]}
   /* not where the dog sits */
   const l=piece(r).use,m=l.filter(c=>!S.pets.some(p=>!p.out&&fl(p.x)===c[0]&&fl(p.y)===c[1]));return m.length?m:l}
 const early=(S,r)=>r.type==='item'?T.reach:walker(r)?T.near:0;
@@ -53,12 +56,13 @@ function begin(lv,o){o=o||{};if(typeof lv==='string')lv=SN.levels[lv];if(lv.hous
   const up={};for(const k in T.up)up[k]=0;
   const S={id:lv.id,lv,house:H.id,t:0,clock:0,limit:lv.limit,perfect:lv.perfect,easy:o.easy?1:0,up:Object.assign(up,o.up),rnd:SN.rng(lv.id+'/'+(o.seed==null?1:o.seed)),phase:'play',
     n:{who:'dasha',stride:T.stride,x:lv.start[0]+.5,y:lv.start[1]+.5,a:Math.PI/4,ta:Math.PI/4,path:[],mv:0,ph:0,anim:'idle',job:null,hold:null,boost:0,idle:0,to:null,at:null},
-    q:[],f:{},items:[],ppl:[],babies:H.babies.map(b=>({id:b.id,crib:b.crib,need:null,mood:'sleep',joy:0,nap:0})),calls:[],pets:[],leaks:{},leak:0,fight:null,
-    chain:{group:null,n:0},score:0,made:0,left:0,left0:0,order:0,stats:{caught:0,chains:0,all:0,jobs:0,peace:0,settled:0,late:0,refused:0,walk:0,work:0,idle:0},
+    q:[],f:{},items:[],ppl:[],runs:[],wishes:[],babies:H.babies.map(b=>({id:b.id,crib:b.crib,need:null,mood:'sleep',joy:0,nap:0})),calls:[],pets:[],leaks:{},leak:0,fight:null,
+    dark:0,cases:0,chain:{group:null,n:0},score:0,made:0,left:0,left0:0,order:0,stats:{caught:0,chains:0,all:0,jobs:0,peace:0,settled:0,late:0,refused:0,walk:0,work:0,idle:0},
     all:{},nudge:null,nid:0,slip:null};
   S.baby=S.babies[0]||{need:null,mood:'sleep'};
   for(const p of H.f)S.f[p.id]={id:p.id,dirty:lv.dirty.includes(p.id)?1:0,by:null,state:null,t:0,sec:0,next:0,ask:null,ring:-1,giggle:0};
-  for(const k in lv.floor)for(const c of lv.floor[k])add(S,k,c[0],c[1]);
+  /* the suitcases are told apart */
+  for(const k in lv.floor)lv.floor[k].forEach((c,i)=>{const o=add(S,k,c[0],c[1]);if(k==='case')o.v=i%5});
   SN.family.begin(S);SN.chains.begin(S);SN.calls.begin(S);
   S.left=S.left0=count(S);S.order=order(S);SN.emit('begin',{S});SN.emit('left',{S,n:S.left});return S}
 /* how good a thing from the shop is at the step she has of it */
@@ -67,7 +71,7 @@ const add=(S,k,cx,cy)=>{const i={id:k[0]+(++S.nid),k,x:cx+.5,y:cy+.5,v:S.nid%4,b
 
 /* ================= the counter: DESIGN 7.3 ================= */
 /* the drops from the roof are a leak, not one more thing on the floor */
-function count(S){let n=S.calls.length+S.leak;for(const i of S.items)if(i.k!=='drip')n++;for(const b of S.babies)if(b.need)n++;for(const id of MESSY)n+=S.f[id].dirty;for(const f of SN.chains.open)n+=f(S);return n}
+function count(S){let n=S.calls.length+S.wishes.length+S.runs.length+S.leak;for(const i of S.items)if(i.k!=='drip')n++;for(const b of S.babies)if(b.need)n++;for(const id of MESSY)n+=S.f[id].dirty;for(const f of SN.chains.open)n+=f(S);return n}
 const order=S=>1-clamp(S.left/Math.max(8,S.left0),0,1);
 function recount(S){const n=count(S);if(n!==S.left){S.left=n;S.order=order(S);SN.emit('left',{S,n})}if(!n&&S.phase==='play')over(S,true)}
 function over(S,won){if(S.phase!=='play')return;S.phase=won?'won':'lost';S.q.length=0;const n=S.n;n.path=[];n.mv=0;n.job=n.to=n.at=null;n.anim=won?'cheer':'idle';n.a=n.ta=Math.PI/4;S.nudge=null;
@@ -78,7 +82,7 @@ const bonus=(S,sec)=>{S.clock=Math.max(0,S.clock-sec);SN.emit('bonus',{S,sec})},
 const no=why=>({ok:false,why});
 /* what cannot wait goes to the front, in the order it was tapped: people first, then a crying baby */
 const crying=(S,r)=>{for(const b of S.babies)if(b.need&&b.mood==='cry'&&(r.id===b.id||r.id==='warmer'&&b.need.kind==='bottle'))return true;return false};
-const rank=(S,r)=>{const c=call(S,r);return walker(r)||c&&T.calls[c.kind].front?2:crying(S,r)?1:0};
+const rank=(S,r)=>{const c=call(S,r);return walker(r)&&!wish(S,r.id)||c&&T.calls[c.kind].front?2:crying(S,r)?1:0};
 function enqueue(S,ref){ref.u=rank(S,ref);let at=S.q.length;if(ref.u){at=0;while(at<S.q.length&&S.q[at].u>=ref.u)at++}S.q.splice(at,0,ref);SN.emit('queue',{S,ref,n:at+1});return at}
 /* a trip to the bin she thought of herself: a new wish comes first, unless she is nearly there */
 function forget(S){const i=S.q.findIndex(r=>r.auto);if(i<0)return;const n=S.n;if(i===0&&n.at&&hyp(n.at[0]+.5-n.x,n.at[1]+.5-n.y)<1.5)return;S.q.splice(i,1)}
@@ -88,32 +92,40 @@ function tap(S,raw){if(S.phase!=='play'||!raw)return no('nothing');
   if(i>=0){slip();if(S.q[i].auto){S.q[i].auto=0;return{ok:true,at:i}}S.q.splice(i,1);SN.emit('unqueue',{S,ref});return{ok:true,off:true}}
   if(!wants(S,ref))return no('nothing');
   /* what she is busy with needs no second tap, except a piece that leaks and is dirty too */
-  if(n.job&&same(n.job.ref,ref)&&!(n.job.kind==='fix'&&S.f[ref.id].dirty)&&!stationAgain(S,ref))return no('nothing');
+  if(n.job&&same(n.job.ref,ref)&&!(n.job.kind==='fix'&&S.f[ref.id].dirty||n.job.kind==='valve')&&!stationAgain(S,ref))return no('nothing');
   forget(S);if(S.q.length>=T.queue){SN.emit('refuse',{S,why:'full',ref});return no('full')}
   slip();
-  /* a hungry baby without a bottle means the warmer first; if one is on its way already, both */
-  const b=baby(S,ref.id),first=b&&b.need.kind==='bottle'&&!held(S,'bottle')&&!(n.job&&(n.job.kind==='bottle'||n.job.kind==='warm'))&&!inq(S,'warmer')?{type:'f',id:'warmer'}:ref;
+  /* a hungry baby without a bottle means the warmer first; if one is on its way already, both. Somebody who waits for a thing: its source first */
+  const b=baby(S,ref.id),first=b&&b.need.kind==='bottle'&&!spare(S)&&!(n.job&&(n.job.kind==='bottle'||n.job.kind==='warm'))&&!inq(S,'warmer')?{type:'f',id:'warmer'}:SN.calls.source(S,ref);
   /* with nothing else to do she says no at once, instead of walking there first */
   if(!S.q.length&&!n.job){const why=refusal(S,kindOf(S,first),first);if(why){refuse(S,why,ref);return no(why)}}
-  if(first!==ref){const at=enqueue(S,first);if(S.f.warmer.state&&S.q.length<T.queue)enqueue(S,ref);return{ok:true,at}}
+  if(first!==ref){const at=enqueue(S,first);
+    /* what is warming already is fetched and brought in one go */
+    if((b&&S.f.warmer.state||boiling(S,first.id))&&S.q.length<T.queue)enqueue(S,ref);return{ok:true,at}}
   return{ok:true,at:enqueue(S,ref)}}
+/* the kettle or the press is at work, or she is just setting it going */
+const boiling=(S,id)=>{for(const k in T.wishes){const w=T.wishes[k];if(w.boil&&w.from===id)return!!S.f[id].state||!!S.n.job&&S.n.job.kind===w.make}return false};
+/* a bottle in her hands that no other hungry baby is waiting for in the queue */
+const spare=S=>held(S,'bottle')&&S.n.hold.n>S.babies.filter(b=>b.need&&b.need.kind==='bottle'&&(S.q.some(r=>r.id===b.id)||S.n.job&&S.n.job.ref.id===b.id)).length;
 /* while she fills a machine it may be tapped for the next visit */
-const stationAgain=(S,ref)=>{const k=S.n.job.kind;return ref.type==='f'&&(k==='warm'||k==='wash'||k==='dry'||k==='cook')&&S.n.job.t>.3};
+const stationAgain=(S,ref)=>{const k=S.n.job.kind;return ref.type==='f'&&(k==='warm'||k==='boil'||k==='press'||k==='wash'||k==='dry'||k==='cook')&&S.n.job.t>.3};
 function clear(S){if(!S.q.length)return;S.q.length=0;S.n.idle=0;S.chain.group=null;S.chain.n=0;SN.emit('clear',{S})}
 /* things change while they wait in the queue: a cloud becomes a mess, a quarrel two toys. The wish stays */
 function swap(S,ref,...by){const i=S.q.findIndex(r=>same(r,ref));if(i<0)return;S.q.splice(i,1,...by.filter(r=>!has(S,r)).map(r=>({type:r.type,id:r.id,u:0})))}
 
 function useful(S){const l=[];for(const i of S.items)l.push({type:'item',id:i.id});for(const id in S.f)if(!inCrib[id]&&wants(S,{type:'f',id}))l.push({type:'f',id});
-  for(const p of S.ppl)if(wants(S,{type:'who',id:p.who}))l.push({type:'who',id:p.who});for(const b of S.babies)if(b.need)l.push({type:'who',id:b.id});return l}
+  for(const p of S.ppl)if(wants(S,{type:'who',id:p.who}))l.push({type:'who',id:p.who});for(const b of S.babies)if(b.need)l.push({type:'who',id:b.id});for(const p of S.runs)l.push({type:'who',id:p.who});return l}
 
 /* ================= hands ================= */
-const light=h=>!h||h.k==='bag'||h.k==='nappy',held=(S,k)=>!!S.n.hold&&S.n.hold.k===k;
+const light=h=>!h||h.k==='bag'||h.k==='nappy'||h.k==='case',held=(S,k)=>!!S.n.hold&&S.n.hold.k===k;
 const allowed=(S,d)=>d.any||light(S.n.hold)||d.with===S.n.hold.k;
 /* why she cannot do this now, or null. k: what kindOf() says */
 function refusal(S,k,ref){if(k==='~')return null;const d=SN.jobs[k];if(!d)return k.slice(1);if(!allowed(S,d))return'hands';const c=d.can(S,ref);return c===true?null:c||'nothing'}
-/* bag or nappy have to go first */
-const binFirst=(S,d)=>{const h=S.n.hold;return!!h&&light(h)&&(d.hands||d.kind==='rubbish'&&(h.k==='nappy'||h.n>=up(S,'bag')))};
-function toBin(S){const c=N.near([S.n.x,S.n.y],BINUSE);if(!c)return;const o=BINS.find(o=>o.use.includes(c)),i=S.q.findIndex(r=>r.type==='f'&&r.id===o.id);if(i>=0)S.q.splice(i,1);S.q.unshift({type:'f',id:o.id,u:9,auto:1})}
+/* bag or nappy have to go first; a suitcase is in the way of all work but what goes with full hands */
+const binFirst=(S,d)=>{const h=S.n.hold;return!!h&&light(h)&&(h.k==='case'?!d.any&&d.kind!=='stow':d.hands||d.kind==='rubbish'&&(h.k==='nappy'||h.n>=up(S,'bag')))};
+/* what she takes away by herself: rubbish and nappy to the nearest bin, a suitcase to the wardrobe */
+function toBin(S){let id='ward';if(!held(S,'case')){const c=N.near([S.n.x,S.n.y],BINUSE);if(!c)return;id=BINS.find(o=>o.use.includes(c)).id}
+  const i=S.q.findIndex(r=>r.type==='f'&&r.id===id);if(i>=0)S.q.splice(i,1);S.q.unshift({type:'f',id,u:9,auto:1})}
 function take(S,k,more){const h=S.n.hold;if(more&&h&&h.k===k)h.n++;else S.n.hold={k,n:1};SN.emit('pick',{S,k,n:S.n.hold.n})}
 function drop(S){const h=S.n.hold;if(!h)return;S.n.hold=null;SN.emit('drop',{S,k:h.k,n:h.n})}
 
@@ -137,13 +149,15 @@ function nanny(S,dt){const n=S.n;
   if(!ref){if(n.to||n.path.length)halt(n);idle(S,n,dt);return}
   n.idle=0;S.nudge=null;
   if(!wants(S,ref)){S.q.shift();halt(n);if(!ref.auto)SN.emit('unqueue',{S,ref});return}
-  if(!same(n.to,ref)){const d=SN.jobs[kindOf(S,ref)];if(d&&binFirst(S,d)){toBin(S);return}
+  if(!same(n.to,ref)||roams(S,ref)&&strayed(S,n,ref)){const d=SN.jobs[kindOf(S,ref)];if(d&&binFirst(S,d)){toBin(S);return}
     const c=N.near([n.x,n.y],cells(S,ref)),p=c&&N.path([n.x,n.y],c);if(!p){S.q.shift();halt(n);refuse(S,'nothing',ref);return}
     n.to=ref;n.at=c;n.path=p.length||early(S,ref)?p:[c]}
   const e=early(S,ref);
   if(e&&n.path.length){const m=middle(S,ref);if(hyp(m[0]-n.x,m[1]-n.y)<=e&&N.clear(n.x,n.y,m[0],m[1]))n.path=[]}
   if(n.path.length){n.anim=n.hold?'carry':'walk';S.stats.walk+=dt;if(!walk(n,speed(S),dt))return}
   arrive(S,n,ref,dt)}
+/* the one she is after is not where she was heading */
+function strayed(S,n,ref){const p=person(S,ref.id);return!p.seat&&(fl(p.x)!==n.at[0]||fl(p.y)!==n.at[1])}
 /* which thing from the shop helps with what */
 const FASTER={mop:'mop',wipe:'mop',scrub:'mop',vac:'vac',fluff:'hands',dust:'hands',tidy:'hands',water:'hands'};
 function arrive(S,n,ref,dt){const k=kindOf(S,ref);n.mv=0;look(n,eyes(S,n,ref));
@@ -152,7 +166,7 @@ function arrive(S,n,ref,dt){const k=kindOf(S,ref);n.mv=0;look(n,eyes(S,n,ref));
   if(!why&&binFirst(S,d)){halt(n);toBin(S);return}
   S.q.shift();halt(n);if(why){n.anim='idle';refuse(S,why,ref);return}
   const group=val(d.group,S,ref),sec=val(d.sec,S,ref)*(FASTER[group]?up(S,FASTER[group]):1);
-  n.job={kind:k,ref:{type:ref.type,id:ref.id},sec,t:0,anim:val(d.anim,S,ref),tool:val(d.tool,S,ref),group};n.anim=n.job.anim;SN.emit('start',{S,ref:n.job.ref,sec,group,kind:k})}
+  n.job={kind:k,ref:{type:ref.type,id:ref.id},sec,t:0,anim:val(d.anim,S,ref),tool:val(d.tool,S,ref),group};n.anim=n.job.anim;d.start(S,ref);SN.emit('start',{S,ref:n.job.ref,sec,group,kind:k})}
 function finish(S,j){const d=SN.jobs[j.kind],n=S.n,ref=j.ref,g=j.group;n.job=null;n.anim='idle';let pts=d.done(S,ref)||0,all=0;S.stats.jobs++;
   if(g){const c=S.chain;if(c.group===g)c.n++;else{c.group=g;c.n=1}pts+=Math.min(T.chain.max,(c.n-1)*T.chain.step);
     if(T.chain.at.includes(c.n)){S.stats.chains++;SN.emit('chain',{S,n:c.n,ref});bonus(S,T.chain.bonus)}
@@ -175,12 +189,15 @@ function hint(S){const n=S.n,sp=speed(S),from=N.field([n.x,n.y]);let best=null,b
     let v=way+val(d.sec,S,to);const g=val(d.group,S,to);
     if(k==='catch'){const u=person(S,t.id).dust;if(way>(u.sec-u.t)*1.6)continue;v-=60}
     else if(k==='peace')v-=50;
-    else if(T.calls[k]){const c=call(S,t),rest=c.sec?c.sec-c.t:1e9;if(way>rest)continue;v-=T.calls[k].front?45:rest<way+8?40:c.sec?12:4}
+    else if(T.runners[k])v-=45;
+    else if(/^(gown|wood|sack|box|boil|cup|press|glass)$/.test(k))v-=12;
+    else if(T.calls[k]){const c=call(S,t),rest=c.sec?c.sec-c.t:1e9;if(way>rest)continue;v-=T.calls[k].front?45:rest<way+8?40:c.sec?12:k==='fuse'?20:4}
     else if(cribOf[t.id]||k==='warm'||k==='bottle')v-=S.babies.some(b=>b.mood==='cry')?40:12;
     else if(d.with)v-=30;
     else if(/^(wet|dryout|dish|clear|food|cake)$/.test(k))v-=8;
     else if(k==='coffee')v+=S.left>8?-3:20;
-    else if(k==='fix'||k==='drip')v-=6;
+    else if(k==='fix'||k==='valve'||k==='drip')v-=6;
+    if(to.type==='item'&&item(S,to.id).k==='snow')v-=3;
     if(g&&g===S.chain.group&&any(S,g))v-=S.chain.n%4===2?3:1.5;
     if(v<bs){bs=v;best=t}}
   return best?{type:best.type,id:best.id}:null}
@@ -189,8 +206,9 @@ function hint(S){const n=S.n,sp=speed(S),from=N.field([n.x,n.y]);let best=null,b
 const rid=(S,ref)=>{const i=S.items.findIndex(i=>i.id===ref.id);if(i>=0)S.items.splice(i,1)};
 SN.job('rubbish',{sec:T.floor.rubbish.sec,group:'rubbish',anim:'reach',done(S,r){rid(S,r);take(S,'bag',1);return T.floor.rubbish.pts}});
 SN.job('puddle',{sec:T.floor.puddle.sec,group:'mop',anim:'mop',tool:'mop',done(S,r){rid(S,r);return T.floor.puddle.pts}});
-for(const k of['sand','paws'])SN.job(k,{sec:T.floor[k].sec,group:T.floor[k].group,anim:'mop',tool:k==='sand'?'vacuum':'mop',done(S,r){rid(S,r);return T.floor[k].pts}});
+for(const k of['sand','paws','foam','snow'])SN.job(k,{sec:T.floor[k].sec,group:T.floor[k].group,anim:'mop',tool:k==='sand'?'vacuum':'mop',done(S,r){rid(S,r);return T.floor[k].pts}});
 SN.job('toy',{sec:T.floor.toy.sec,group:'tidy',anim:'reach',done(S,r){rid(S,r);return T.floor.toy.pts}});
+SN.job('case',{sec:T.floor.case.sec,anim:'reach',hands:1,done(S,r){const v=item(S,r.id).v;rid(S,r);take(S,'case');S.n.hold.n=v;return T.floor.case.pts}});
 SN.job('clothes',{sec:T.floor.clothes.sec,group:'clothes',anim:'reach',hands:1,with:'clothes',done(S,r){rid(S,r);take(S,'clothes',1);if(!lies(S,'clothes'))SN.emit('lastcloth',{S});return T.floor.clothes.pts}});
 const M=r=>H.byId[r.id].mess,TOOL={fluff:null,wipe:'cloth',dust:'duster',scrub:'brush',water:'can'};
 SN.job('mess',{sec:(S,r)=>M(r).sec,group:(S,r)=>M(r).group,tool:(S,r)=>TOOL[M(r).group],anim:(S,r)=>M(r).group==='water'?'reach':'work',done(S,r){const f=S.f[r.id];f.dirty=0;f.by=null;return M(r).pts}});
@@ -203,5 +221,5 @@ function result(S){const won=S.phase==='won',star=won&&fl(S.clock+1e-6)<=S.perfe
   return{won,clock:S.clock,perfect:S.perfect,star,score,bonus:b,coins:won?Math.round(T.coins.base+score/T.coins.per+(star?T.coins.star:0)):0,stats:S.stats}}
 
 SN.sim={begin,step,tap,clear,useful,hint,result,
-  _:{same,item,person,baby,call,add,rid,recount,count,walk,turn,look,middle,kindOf,wants,cells,bonus,penalty,station,up,take,drop,held,light,lies,inq,has,swap,refuse,allowed}};
+  _:{same,item,person,baby,call,wish,add,rid,recount,count,walk,turn,look,middle,kindOf,wants,cells,bonus,penalty,station,up,take,drop,held,light,lies,inq,has,swap,refuse,allowed}};
 })(globalThis.SN=globalThis.SN||{});

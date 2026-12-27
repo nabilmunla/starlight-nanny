@@ -147,20 +147,20 @@ jingle('over',96,.16,'clarinet G4 0 1 .56, clarinet A4 1 1 .54, clarinet F4 2 1 
 /* ---------- the player: one per engine ---------- */
 const MIX={sunny:1.27,title:1.36,tender:1.34}; /* piece loudness, measured by tests/audio.py */
 class Player{
-  constructor(E,o){this.E=E;this.mood={busy:0,coffee:0};this.cur=null;this.old=[];this.name='none';this.o=o||{};this.log=this.o.log?[]:null;this.sense=null}
+  constructor(E,o){this.E=E;this.mood={busy:0,coffee:0};this.cur=null;this.old=[];this.name='none';this.slow=0;this.o=o||{};this.log=this.o.log?[]:null;this.sense=null}
   start(name,t,fade,o){const d=T[name],dk=this.E.deck(fade?0:1);if(d.mix)dk.mix=d.mix;const g=MIX[name]==null?1:MIX[name];
     if(fade)this.ramp(dk,0,g,t,fade);else{dk.g.gain.value=g;dk.f.gain.value=g}
-    this.cur={T:d,name,sec:0,bar:0,pass:0,next:t,dk,rnd:SN.rng((o&&o.seed)||name+(Math.random()*1e6|0)),talk:[]};this.name=name;return this.cur}
+    this.cur={T:d,name,sec:0,bar:0,pass:0,next:t,dk,slow:o&&o.slow?.8:1,rnd:SN.rng((o&&o.seed)||name+(Math.random()*1e6|0)),talk:[]};this.name=name;this.slow=o&&o.slow?1:0;return this.cur}
   ramp(dk,a,b,t,s){for(const g of[dk.g.gain,dk.f.gain]){g.setValueAtTime(a,t);g.linearRampToValueAtTime(b,t+s)}}
-  /* one piece crosses into the next; the same piece goes on unless o.again */
+  /* one piece crosses into the next; the same piece goes on unless o.again. o.slow: at .8 of its tempo, as behind a title */
   play(name,o){o=o||{};if(!(name in T))return false;const E=this.E,t=Math.max(E.ctx.currentTime+.06,o.at||0),fade=o.fade==null?.9:o.fade,c=this.cur;
-    if(name===this.name&&!o.again)return true;
+    if(name===this.name&&!!o.slow===!!this.slow&&!o.again)return true;
     if(c)this.leave(c,t,fade);
     if(!T[name]){this.cur=null;this.name='none';return true}
     this.start(name,c?t+Math.min(.25,fade*.3):t,c&&fade>.2?Math.min(.5,fade*.5):0,o);return true}
   leave(c,t,fade){const dk=c.dk;for(const g of[dk.g.gain,dk.f.gain]){g.cancelScheduledValues(t);g.setTargetAtTime(0,t,Math.max(.03,fade/3.2))}
     dk.off=t+fade*1.6+.2;for(const v of this.E.voices)if(v.dk===dk){if(v.t>t+fade*1.4){try{v.s.stop(t)}catch(e){}v.end=t}else v.keep=0}this.old.push(dk)}
-  write(c){const d=c.T,b=new Bar(c,d,d.parts[d.form[c.sec]],{busy:this.mood.busy||this.mood.coffee?1:0});d.bar(b);b.bpm=d.bpm*(d.rit?d.rit(b):1);return b}
+  write(c){const d=c.T,b=new Bar(c,d,d.parts[d.form[c.sec]],{busy:this.mood.busy||this.mood.coffee?1:0});d.bar(b);b.bpm=d.bpm*(d.rit?d.rit(b):1)*c.slow;return b}
   forward(c){if(++c.bar>=c.T.parts[c.T.form[c.sec]].ch.length){c.bar=0;if(++c.sec>=c.T.form.length){c.sec=0;c.pass++}}}
   /* put everything up to time `until` on the clock */
   pump(until){const E=this.E,now=E.ctx.currentTime;for(let i=this.old.length-1;i>=0;i--)if(this.old[i].off<now){E.drop(this.old[i]);this.old.splice(i,1)}

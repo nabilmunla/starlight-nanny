@@ -9,7 +9,7 @@ const KIND={
   star:{n:7,sec:.62,v:46,up:16,g:30,s:1},glint:{n:1,sec:.5,v:0,up:0,g:0,s:1},puff:{n:8,sec:.6,v:44,up:8,g:-14,s:1},bubble:{n:5,sec:.95,v:20,up:20,g:-16,s:1},drop:{n:5,sec:.5,v:42,up:44,g:210,s:1},
   heart:{n:5,sec:1.15,v:22,up:30,g:-6,s:1},bolt:{n:2,sec:.4,v:26,up:14,g:0,s:1},feather:{n:3,sec:1.1,v:30,up:26,g:34,s:1},conf:{n:10,sec:1.9,v:70,up:110,g:130,s:1},ring:{n:1,sec:.42,v:0,up:0,g:0,s:1},leaf:{n:4,sec:.9,v:26,up:26,g:50,s:1},
   /* grain: sand that jumps into the hose; flash: the light of a camera */
-  grain:{n:5,sec:.34,v:24,up:26,g:30,s:1},flash:{n:1,sec:.42,v:0,up:0,g:0,s:6}};
+  grain:{n:5,sec:.34,v:24,up:26,g:30,s:1},flash:{n:1,sec:.42,v:0,up:0,g:0,s:6},note:{n:1,sec:1.5,v:16,up:34,g:-8,s:1}};
 const COLS=['#FF5C86','#FFD02E','#3FA7F2','#4DC56A','#FF8A3C','#9A6BE0'];
 const SIGN={
   star:c=>SN.spr('p/star'+c,26,26,13,13,x=>{/* a soft light and a sharp four-pointed star */const g=x.createRadialGradient(0,0,0,0,0,11);g.addColorStop(0,'rgba(255,255,255,.75)');g.addColorStop(.35,SN.iso.al(c,.42));g.addColorStop(1,SN.iso.al(c,0));x.fillStyle=g;x.fillRect(-12,-12,24,24);SN.iso.path('M0 -11Q1.2 -1.2 11 0Q1.2 1.2 0 11Q-1.2 1.2 -11 0Q-1.2 -1.2 0 -11z')(x);x.fillStyle=SN.iso.lt(c,.55);x.fill();x.beginPath();x.arc(0,0,2.6,0,TAU);x.fillStyle='#FFFFFF';x.fill()}),
@@ -20,6 +20,7 @@ const SIGN={
   bolt:()=>SN.spr('p/bolt',16,20,8,10,x=>{SN.iso.path('M1.6 -8L-4.6 .6L-1 .6L-2.4 8L4.8 -1.8L1 -1.8L4 -8z')(x);x.fillStyle='#FFE04A';x.fill();x.strokeStyle='#A86A08';x.lineWidth=1.1;x.stroke()}),
   feather:()=>SN.spr('p/feather',20,16,10,8,x=>{SN.iso.path('M-7 4Q-4 -5 6.6 -6Q6 3 -4 4.4z')(x);x.fillStyle='#FFFFFF';x.fill();x.strokeStyle='#8C86A0';x.lineWidth=.9;x.stroke();x.beginPath();x.moveTo(-7.6,5.4);x.quadraticCurveTo(-2,0,4,-4);x.stroke()}),
   leaf:()=>SN.spr('p/leaf',16,12,8,6,x=>{SN.iso.path('M-6 2Q-2 -5 6 -3Q3 4 -6 2z')(x);x.fillStyle='#6CCB57';x.fill();x.strokeStyle='#2C6A34';x.lineWidth=.9;x.stroke()})};
+SIGN.note=c=>SN.spr('p/note'+c,22,24,11,12,x=>{SN.iso.path('M-2 -8.6L7.4 -10L7.4 3.4Q7.2 6.4 4 6.4Q1.2 6 2 3.6Q3 1.8 5.2 2.2L5.2 -5.6L.2 -4.8L.2 6.4Q0 9.4 -3.2 9.4Q-6 9 -5.2 6.6Q-4.2 4.8 -2 5.2z')(x);x.lineJoin='round';x.strokeStyle='#FFFFFF';x.lineWidth=3.6;x.stroke();x.strokeStyle=SN.iso.dk(c,.55);x.lineWidth=1.6;x.stroke();x.fillStyle=c;x.fill()});
 SIGN.glint=SIGN.star;SIGN.grain=c=>SN.spr('p/grain'+c,8,8,4,4,x=>{x.beginPath();x.ellipse(0,0,2.3,1.7,.4,0,TAU);x.fillStyle=c;x.fill();x.strokeStyle='#A8763A';x.lineWidth=.7;x.stroke()});
 const MAX=300,parts=[],spare=[];
 /* o: n, col, s size, spread (units round the point), delay, v speed */
@@ -33,7 +34,7 @@ function draw(x){if(wave)drawWave(x);for(let i=0;i<parts.length;i++){const p=par
     if(k==='star'||k==='glint')put(x,SIGN.star(p.col),p.X,p.Y,p.s*Math.max(.05,sin(Math.min(1,u*1.05)*Math.PI))*.95,1);
     else if(k==='puff')put(x,SIGN.puff(p.col),p.X,p.Y,p.s*(.45+.75*SN.ease.out(u)),u<.3?1:(1-u)/.7);
     else if(k==='bubble')put(x,SIGN.bubble(),p.X+sin(p.r+p.t*7)*1.6,p.Y,p.s*(.4+.5*Math.min(1,u*4))*(u>.92?1.35:1),u>.92?.5:1);
-    else put(x,SIGN[k](p.col),p.X+(k==='feather'||k==='heart'||k==='leaf'?sin(p.r+p.t*5)*3:0),p.Y,p.s*(k==='heart'?.55+.35*Math.min(1,u*5):.75),u>.65?(1-u)/.35:1)}}
+    else put(x,SIGN[k](p.col),p.X+(k==='feather'||k==='heart'||k==='leaf'||k==='note'?sin(p.r+p.t*5)*3:0),p.Y,p.s*(k==='heart'?.55+.35*Math.min(1,u*5):.75),u>.65?(1-u)/.35:1)}}
 
 /* ================= words =================
    Rubik 900 italic with a hard gloss line, own dark edge, a little askew. o: col, big, pts (small points), say (a speech bubble),
@@ -75,9 +76,12 @@ function win(X,Y){word(SN.t('fx.clean'),X,Y-84,{big:2,col:'#4FD46E',keep:1});if(
   const V=SN.cam;for(let i=0;i<7;i++)add('conf',V.x+(i/6-.5)*V.vw/V.k*.9,V.y-V.play/V.k*.30,{n:9,delay:.12+R()*.5,over:.3,s:1.15});add('ring',X,Y,{s:46,col:'#FFFFFF'});add('star',X,Y-40,{n:12,spread:22,s:1.2})}
 
 /* ================= what the work and the coffee throw about ================= */
-let beat=0,heel=0;const WORK={mop:['drop','bubble'],scrub:['bubble','bubble'],wipe:['bubble','glint'],dust:['puff','glint'],fluff:['feather','puff'],water:['leaf','glint'],tidy:['glint','puff'],vac:['grain','puff']};
+let beat=0,heel=0,song=0;const TUNE=['#FF5C86','#FFB81E','#3FA7F2','#9A6BE0'],WORK={mop:['drop','bubble'],scrub:['bubble','bubble'],wipe:['bubble','glint'],dust:['puff','glint'],fluff:['feather','puff'],water:['leaf','glint'],tidy:['glint','puff'],vac:['grain','puff']};
 function work(dt){const S=SN.render&&SN.render.S;if(!S||!S.n||S.phase!=='play'||SN.calm)return;const n=S.n,j=n.job,a=n.a||0;
   if(j&&WORK[j.group]){beat-=dt;if(beat<=0){beat=.13+R()*.08;const l=.62,X=(n.x+cos(a)*l-n.y-sin(a)*l)*24,Y=(n.x+cos(a)*l+n.y+sin(a)*l)*12,m=/^(mop|vac)$/.test(j.group)?2:30,k=WORK[j.group][R()<.65?0:1];add(k,X,Y-m,{n:k==='grain'?3:1,spread:7,s:k==='puff'?.6:k==='bubble'?.75:k==='grain'?1:.8,col:k==='grain'?'#F6D58E':null})}}
+  /* steam over the ironing board; the high note that comes out of the cloud */
+  if(j&&j.kind==='iron'){beat-=dt;if(beat<=0){beat=.16;const p=SN.render.at(S,j.ref);add('puff',p[0],p[1]+4,{n:1,spread:10,s:.7,v:12,col:'#FFFFFF'})}}
+  for(const p of S.ppl)if(p.dust&&p.dust.song){song-=dt;if(song<=0){song=.24;add('note',(p.x-p.y)*24,(p.x+p.y)*12-54,{spread:20,s:1.25,col:TUNE[R()*4|0]})}}
   if(n.boost>0&&(n.anim==='walk'||n.anim==='carry')){heel-=dt;if(heel<=0){heel=.085;const X=(n.x-n.y)*24,Y=(n.x+n.y)*12;add(R()<.45?'bolt':'puff',X-(cos(a)-sin(a))*9,Y-4,{n:1,spread:5,s:.62,col:'#FFFFFF'})}}}
 
 SN.fx={add,word,win,
@@ -103,12 +107,17 @@ on('penalty',d=>{const p=d.why==='smoke'?at(d,{type:'f',id:'stove'}):d.why==='la
 on('catch',d=>{const p=at(d,{type:'who',id:d.who});add('puff',p[0],p[1]+30,{n:9,spread:12});add('star',p[0],p[1]+10,{n:6});word(SN.t('fx.catch'),p[0],p[1]-18,{big:1,col:'#FFB81E'});word(SN.t('fx.sorry'),p[0],p[1]-2,{say:1,delay:.75,sec:1.4})});
 on('settle',d=>{const p=at(d,{type:'who',id:d.who});add('puff',p[0],p[1]+34,{n:14,spread:16,s:1.35});word(SN.t('fx.mess'),p[0],p[1]-6,{col:'#FF7A5A'})});
 on('fight',d=>{const a=d.at||(d.S.fight?[d.S.fight.x,d.S.fight.y]:null),p=Array.isArray(a)?SN.P(a[0],a[1],40):a&&a.x!=null?SN.P(a.x,a.y,40):head(d);if(d.state==='peace'){add('heart',p[0],p[1],{n:8,spread:18});word(SN.t('fx.peace'),p[0],p[1]-26,{big:1,col:'#FF7FB0'})}else if(d.state==='lost'){add('puff',p[0],p[1]+14,{n:12,spread:18});word(SN.t('fx.mess'),p[0],p[1]-20,{col:'#FF7A5A'})}});
-on('leak',d=>{if(d.state!=='fixed')return;const b=d.S.bucket,roof=d.src==='roof',p=roof?SN.P(b.x,b.y,34):at(d,{type:'f',id:d.src});word(SN.t(roof?'fx.bucket':'fx.fixed'),p[0],p[1]-10,{col:'#4FC9F0'})});
+on('leak',d=>{if(d.state!=='fixed')return;const b=d.S.bucket,roof=d.src==='roof',foam=d.src==='washer',p=roof?SN.P(b.x,b.y,34):at(d,{type:'f',id:d.src});word(SN.t(roof?'fx.bucket':foam?'fx.foam':'fx.fixed'),p[0],p[1]-10,{big:foam,col:'#4FC9F0'});if(foam)add('bubble',p[0],p[1]+12,{n:14,spread:22,over:.5,s:1.1})});
 /* who waits. ok: a word where it happens; late: what comes of it lies there already */
-const CALM={dog:['fx.walk','#FFB81E','star'],photo:['fx.photo','#4FC9F0','puff'],tantrum:['fx.calm','#FF7FB0','heart'],seek:['fx.found','#4FD46E','conf'],bell:['fx.thanks','#FFB81E','star']};
+const CALM={dog:['fx.walk','#FFB81E','star'],photo:['fx.photo','#4FC9F0','puff'],tantrum:['fx.calm','#FF7FB0','heart'],seek:['fx.found','#4FD46E','conf'],bell:['fx.thanks','#FFB81E','star'],phone:['fx.phone','#FFB81E','note']};
 on('call',d=>{const p=at(d,d.ref);if(d.state==='on'){add('ring',p[0],p[1]+6,{s:34,col:'#C9A8FF'});return}
   if(d.state==='late'){if(d.kind==='photo'){const f=SN.house.byId[d.ref.id],q=SN.P(f.x+f.w/2,f.y+f.d/2,(f.h+f.z)/2);add('flash',q[0],q[1]);word(SN.t('fx.flash'),q[0],q[1]-26,{big:1,col:'#FFFFFF'})}else word(SN.t('fx.mess'),p[0],p[1]-6,{col:'#FF7A5A'});return}
   const c=CALM[d.kind];add(c[2],p[0],p[1]+12,{n:9,spread:18,over:.15});word(SN.t(c[0]),p[0],p[1]-46,{big:d.kind!=='bell',col:c[1]})});
+/* somebody waits for a dress: at last she has it */
+on('wish',d=>{const p=at(d,d.ref);if(d.state==='on')add('ring',p[0],p[1]+6,{s:34,col:'#C9A8FF'});else if(d.state==='ready'){const q=head(d);add('glint',q[0],q[1]+30,{n:7,spread:16,over:.4})}else if(d.state==='ok'){add('heart',p[0],p[1]+16,{n:8,spread:18,over:.3});add('glint',p[0],p[1]+30,{n:8,spread:18,over:.6,s:1.2});word(SN.t('fx.dress'),p[0],p[1]-20,{big:1,col:'#FF7FB0'})}});
+/* the parrot: feathers wherever he goes */
+on('run',d=>{const p=at(d,d.ref);if(d.state==='home'){const q=head(d);add('feather',q[0],q[1]+20,{n:10,spread:20});add('star',q[0],q[1]+10,{n:6,spread:14});word(SN.t('fx.'+d.kind),q[0],q[1]-8,{big:1,col:'#FFB81E'})}else add('feather',p[0],p[1],{n:d.state==='out'?9:5,spread:12})});
+on('song',d=>{const p=at(d,{type:'who',id:d.who});if(d.state==='lost')for(const id of SN.house.song){const q=at(d,{type:'f',id});add('puff',q[0],q[1]+20,{n:7,spread:14})}else if(d.state==='stop'){add('note',p[0],p[1]+20,{n:6,spread:22});word(SN.t('fx.song'),p[0],p[1]-22,{big:1,col:'#9A6BE0',delay:.4})}});
 on('start',d=>{if(d.kind==='bell'){const p=head(d,84);word(SN.t('fx.bell'),p[0],p[1],{say:1})}});
 on('pet',d=>{if(d.state==='shake'){const p=at(d,{type:'who',id:d.who});add('drop',p[0],p[1]+14,{n:14,spread:14,over:.7,v:70})}});
 on('help',d=>{const q=at(d,{type:'who',id:d.who});add('star',q[0],q[1]+24,{n:5,s:.8});word(SN.t('fx.help'),q[0],q[1]+2,{say:1})});
@@ -116,7 +125,7 @@ on('coffee',d=>{if(d.state==='drink'){const p=head(d);add('bolt',p[0],p[1]+30,{n
 on('meal',d=>{const f=id=>at(d,{type:'f',id});if(d.state==='ready'){const p=f('stove');word(SN.t('fx.ready'),p[0],p[1]-6,{col:'#FFB81E'})}else if(d.state==='smoke'){const p=f('stove');add('puff',p[0],p[1],{n:14,spread:12,over:.5,col:'#8C86A0'})}else if(d.state==='serve'&&d.cake){const p=f('table');add('conf',p[0],p[1]-10,{n:16,spread:30});word(SN.t('fx.cake'),p[0],p[1]-34,{big:1,col:'#FF7FB0'})}else if(d.state==='cake'){const p=f('fridge');add('glint',p[0],p[1]+10,{n:6,spread:14,over:.4})}else if(d.state==='serve'&&d.crisp){const p=f('table');word(SN.t('fx.crisp'),p[0],p[1]-14,{col:'#FF9A3C',delay:.3})}else if(d.state==='eat'){const p=f('table');add('heart',p[0],p[1]-14,{n:6,spread:34});word(SN.t('fx.yum'),p[0],p[1]-34,{big:1,col:'#FF7FB0'})}});
 on('machine',d=>{if(d.state==='ready'){const p=at(d,{type:'f',id:d.id});add('glint',p[0],p[1]+8,{n:4,spread:16,over:.3});word(SN.t('fx.ready'),p[0],p[1]-6,{col:'#4FC9F0'})}});
 on('lastcloth',d=>{const p=head(d);word(SN.t('fx.fold'),p[0],p[1],{col:'#FF9A3C',keep:1,sec:1.9})});
-on('need',d=>{if(d.state==='ok'){const p=at(d,{type:'who',id:'button'});add('heart',p[0],p[1]+4,{n:7,spread:12,over:.3})}});
+on('need',d=>{if(d.state==='ok'){const p=at(d,{type:'who',id:d.who});add('heart',p[0],p[1]+4,{n:7,spread:12,over:.3})}});
 const HELD={clothes:'.wash',wet:'.wash',dry:'.wash',food:'.meal',dish:'.meal',dishes:'.meal',bottle:'.bottle'};   // what fills her hands, so what comes first
 on('refuse',d=>{const k='say.'+d.why+(d.why==='hands'&&HELD[d.k]||'');if(SN.has(k)){const p=head(d,84);word(SN.t(k),p[0],p[1],{say:1})}});
 on('over',d=>{if(d.won){const p=SN.P(d.S.n.x,d.S.n.y);win(p[0],p[1])}});
