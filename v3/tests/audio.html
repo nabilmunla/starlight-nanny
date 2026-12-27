@@ -1,0 +1,70 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Sound test</title><meta name="viewport" content="width=device-width"><link rel="icon" href="data:,">
+<style>body{font:15px/1.5 system-ui;margin:16px;background:#fbf4ea;color:#43304a}button{margin:3px;padding:8px 11px;border:1px solid #cdb6a6;border-radius:9px;background:#fff;font:inherit}h2{font-size:17px;margin:14px 0 4px}</style>
+<p>For ears: tap anything. For machines: <code>python3 v3/tests/audio.py</code>.</p>
+<h2>Music</h2><div id="m"></div><h2>Effects and jingles</h2><div id="f"></div><pre id="s"></pre>
+<script src="../js/core.js"></script><script src="../js/text.js"></script>
+<script src="../js/data/house.js"></script><script src="../js/data/levels.js"></script><script src="../js/data/tune.js"></script>
+<script src="../js/sim/nav.js"></script><script src="../js/sim/engine.js"></script><script src="../js/sim/chains.js"></script><script src="../js/sim/family.js"></script>
+<script src="../js/audio/synth.js"></script><script src="../js/audio/score.js"></script><script src="../js/audio/sfx.js"></script>
+<script>
+const A=SN.audio,K=A._,$=id=>document.getElementById(id);
+const put=(at,t,fn)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{A.unlock();fn()};$(at).append(b)};
+SN.score.names.concat('none').forEach(n=>put('m',n,()=>A.track(n,{again:1})));put('m','busy',()=>A.mood({busy:1}));put('m','calm',()=>A.mood({busy:0}));
+A.names().forEach(k=>put('f',k,()=>A.fx(k)));
+setInterval(()=>$('s').textContent=JSON.stringify(A.stats()),500);
+
+/* ---------- for tests/audio.py ---------- */
+const b64=buf=>{const n=buf.length,a=new Int16Array(n*2),l=buf.getChannelData(0),r=buf.getChannelData(1);let pk=0,bad=0;
+  for(let i=0;i<n;i++){const x=l[i],y=r[i];if(!(isFinite(x)&&isFinite(y)))bad++;pk=Math.max(pk,Math.abs(x),Math.abs(y));a[2*i]=x*32767;a[2*i+1]=y*32767}
+  const u=new Uint8Array(a.buffer);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return{pcm:btoa(s),peak:pk,bad}};
+const off=s=>new OfflineAudioContext(2,Math.round(s*44100),44100);
+async function renderTrack(name,sec,busy){const c=off(sec),E=K.attach(c),P=new SN.score.Player(E,{log:1});P.mood.busy=busy;P.start(name,.05,0,{seed:'test'});P.pump(sec);
+  const dropped=E.dropped,peakV=E.peak,o=b64(await c.startRendering());return Object.assign(o,{log:P.log,voices:peakV,dropped})}
+/* the written notes alone, without sound */
+function written(name,busy,sec){const g=()=>({gain:{setValueAtTime(){},linearRampToValueAtTime(){},value:1}}),E={ctx:{currentTime:0},voices:[],deck:()=>({g:g(),f:g(),strips:{},mix:{}}),drop(){},note:()=>null};
+  const P=new SN.score.Player(E,{log:1});P.mood.busy=busy;P.start(name,0,0,{seed:'t'});P.pump(sec);return P.log}
+const NAMES=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'],nn=m=>NAMES[m%12]+(Math.floor(m/12)-1);
+/* the score as text: per piece, per section, per bar: chords, tune, companions */
+function sheet(name){const d=SN.score.T[name],len=n=>n===1?'':':'+n;
+  const line=(bar,total)=>{let b=0,out=[];for(const n of bar){if(n.b>b)out.push('-'+len(n.b-b));out.push(nn(n.m)+len(n.d));b=n.b+n.d}if(b<total)out.push('-'+len(total-b));return out.join(' ')};
+  return{bpm:d.bpm,form:d.form,parts:Object.fromEntries(Object.entries(d.parts).map(([id,p])=>[id,p.ch.map((ch,i)=>{const r={ch:ch.map(c=>c.c.name).join(' ')};for(const l of['mel','cnt','two','alt','ans','ans2'])if(p[l])r[l]=line(p[l][i],d.beats);return r})]))}}
+async function renderFx(name){const c=off(5),E=K.attach(c),d={g:E.fxIn,f:E.farFx,strips:{},mix:{}},X=K.X[name],J=SN.score.J[name];
+  if(J)K.jingle(E,d,J,.05);else if(X.loop)E.shot(K.painted(X,name,0),{t:.02,v:X.g,loop:true});else K.perform(E,d,name,{chord:[0,4,7]},.05);
+  return b64(await c.startRendering())}
+const paintTime=()=>{for(const k in SN.synth.I)for(const z of SN.synth.I[k].zones)z.d=null;return SN.synth.paintAll()};
+const seamOf=name=>{const d=K.painted(K.X[name],name,0),n=d.length;let m=0;for(let i=1;i<n;i++)m=Math.max(m,Math.abs(d[i]-d[i-1]));return Math.abs(d[0]-d[n-1])/m};
+/* every event makes its sound once. heard: names of the sounds begun */
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function events(){
+  const got=[];K.hear(got);A.track('none');
+  const S=SN.sim.begin('l3',{seed:1});S.t=1;const out=[];
+  const one=async(label,ev,data,want,ms)=>{await wait(60);got.length=0;SN.emit(ev,Object.assign({S},data));await wait(ms||130);out.push([label,got.slice().sort().join('+'),want.slice().sort().join('+')])};
+  const f=id=>({type:'f',id});
+  await one('queue','queue',{ref:f('sofa'),n:1},['queue']);await one('unqueue','unqueue',{ref:f('sofa')},['unqueue']);await one('clear','clear',{},['unqueue']);
+  await one('refuse','refuse',{why:'full',ref:f('sofa')},['refuse']);
+  const WANT={rubbish:'paper',puddle:'mop',clothes:'fabric',toy:'pick',wash:'fabric',wet:'fabric',dry:'fabric',dryout:'fabric',washswap:'fabric',dryswap:'fabric',fold:'fabric',food:'cup',cook:'plate',dish:'plate',serve:'plate',clear:'plate',load:'plate',warm:'pour',bottle:'cup',feed:'pick',nappy:'fabric',cuddle:'blanket',fix:'water',bin:'',coffee:'',catch:'',peace:''};
+  for(const k of Object.keys(SN.jobs))if(k!=='mess')await one('start '+k,'start',{ref:f('sofa'),kind:k},WANT[k]?[WANT[k]]:WANT[k]===''?[]:['unlisted job']);
+  for(const[id,w]of[['sofa','fabric'],['bed1','blanket'],['bed3','blanket'],['tv','duster'],['piano','duster'],['tub','water'],['kplant','pour']])await one('start mess '+id,'start',{ref:f(id),kind:'mess'},[w]);
+  await one('drop bag','drop',{k:'bag'},['drop']);await one('drop nappy','drop',{k:'nappy'},['drop']);await one('drop clothes','drop',{k:'clothes'},[]);
+  await one('lastcloth','lastcloth',{},['chimeup']);await one('chain','chain',{n:3},['chain']);await one('all gone','all',{group:'mop'},['allgone']);
+  await one('penalty','penalty',{sec:5},['penalty']);await one('settle','settle',{who:'mark',ref:f('sofa')},['mess']);await one('catch','catch',{who:'mark',ref:f('sofa')},['caught']);
+  await one('fight peace','fight',{state:'peace'},['peace']);await one('fight lost','fight',{state:'lost'},['mess']);
+  await one('baby calls, bottle','need',{kind:'bottle',state:'on'},['cryhungry']);await one('baby cries, nappy','need',{kind:'nappy',state:'cry'},['cry']);await one('baby happy','need',{kind:'cuddle',state:'ok'},['babylaugh']);await one('baby late (penalty sounds)','need',{kind:'cuddle',state:'late'},[]);
+  await one('washer bell','machine',{id:'washer',state:'ready'},['washerbell']);await one('dryer bell','machine',{id:'dryer',state:'ready'},['dryerbell']);await one('warmer bell','machine',{id:'warmer',state:'ready'},['bottle']);await one('dishwasher','machine',{id:'dishw',state:'run'},['dishwasher'],350);
+  await one('stove bell','meal',{state:'ready'},['stoveready']);await one('smoke','meal',{state:'smoke'},['burn']);await one('family eats','meal',{state:'eat'},['cup']);await one('dishes','meal',{state:'dishes'},['plate']);
+  await one('coffee full','coffee',{state:'full'},['cup']);await one('coffee drunk','coffee',{state:'drink'},['coffee','slurp']);
+  await one('leak on','leak',{state:'on'},['drip']);await one('drip','leak',{state:'drip'},['drip']);
+  S.order=.5;await one('gauge below','left',{n:9},[]);S.order=.8;await one('gauge reaches order','left',{n:4},['shimmer'],350);await one('gauge again','left',{n:3},[]);
+  await one('win','over',{won:true},['win'],300);await one('time out','over',{won:false},['over'],300);
+  /* what lasts: the state says it, the game has to move */
+  let tick=0,run=()=>{tick=setInterval(()=>S.t+=.05,50)},halt=()=>clearInterval(tick);
+  const lasts=async(label,set,unset,want)=>{await wait(500);got.length=0;set();run();await wait(1400);const on=A.stats().loops.join('+');halt();await wait(600);const paused=A.stats().loops.join('+');unset();out.push([label,got.filter(k=>k!=='step_deck'&&k!=='step_wood').join('+'),want]);out.push([label+': running',on,want]);out.push([label+': game stands still',paused,''])};
+  await lasts('washer',()=>S.f.washer.state='run',()=>S.f.washer.state=null,'washer');
+  await lasts('dryer',()=>S.f.dryer.state='run',()=>S.f.dryer.state=null,'dryer');
+  await lasts('pan',()=>S.f.stove.state='cook',()=>S.f.stove.state=null,'sizzle');
+  await lasts('dust cloud',()=>S.ppl[0].dust={t:0,sec:3},()=>S.ppl[0].dust=null,'dust');
+  await lasts('quarrel',()=>S.fight={t:0},()=>S.fight=null,'quarrel');
+  /* steps: tiles in the living room, wood in the bedroom */
+  for(const[label,x,y,w]of[['steps on tiles',20,5,'step_wood'],['steps on wood',20,16,'step_deck']]){Object.assign(S.n,{x,y,mv:0,ph:0});run();await wait(200);got.length=0;S.n.mv=1;await wait(100);S.n.ph=7;await wait(150);S.n.ph=8;await wait(150);S.n.mv=0;halt();out.push([label,got.join('+'),w])}
+  K.hear(null);return out}
+</script></html>

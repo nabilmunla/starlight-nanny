@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Звёздная няня</title>
+<meta name="description" content="Звёздная няня / Starlight Nanny: one big untidy villa, one quick nanny. In Russian and English.">
+<meta name="theme-color" content="#0E7F99">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-title" content="Звёздная няня">
+<link rel="icon" href="icon-180.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<script src="js/boot.js?v=301"></script>
+<link rel="stylesheet" href="css/style.css?v=301">
+</head>
+<body>
+<div id="stage">
+<canvas id="g" role="img"></canvas>
+<div id="hud" hidden></div>
+<div id="screen" hidden></div>
+<div id="load"><p id="name" class="name">Звёздная няня<small lang="en">Starlight Nanny</small></p><p id="wait"></p></div>
+<div id="safe"></div>
+</div>
+<!-- js/boot.js stands above: it sees to it that all of these arrive. data-sim files also run in Node (tests/load.js). -->
+<script src="js/core.js?v=301" data-sim></script>
+<script src="js/save.js?v=301" data-sim></script>
+<script src="js/text.js?v=301" data-sim></script>
+<script src="js/data/house.js?v=301" data-sim></script>
+<script src="js/data/levels.js?v=301" data-sim></script>
+<script src="js/data/tune.js?v=301" data-sim></script>
+<script src="js/sim/nav.js?v=301" data-sim></script>
+<script src="js/sim/engine.js?v=301" data-sim></script>
+<script src="js/sim/chains.js?v=301" data-sim></script>
+<script src="js/sim/family.js?v=301" data-sim></script>
+<script src="js/art/iso.js?v=301"></script>
+<script src="js/art/shell.js?v=301"></script>
+<script src="js/art/furn-a.js?v=301"></script>
+<script src="js/art/furn-b.js?v=301"></script>
+<script src="js/art/people.js?v=301"></script>
+<script src="js/art/items.js?v=301"></script>
+<script src="js/fx.js?v=301"></script>
+<script src="js/render.js?v=301"></script>
+<script src="js/audio/synth.js?v=301"></script>
+<script src="js/audio/score.js?v=301"></script>
+<script src="js/audio/sfx.js?v=301"></script>
+<script src="js/ui/hud.js?v=301"></script>
+<script src="js/ui/screens.js?v=301"></script>
+<script src="js/main.js?v=301"></script>
+</body>
+</html>

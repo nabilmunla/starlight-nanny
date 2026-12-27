@@ -1,0 +1,158 @@
+/* Bar, gauge, menu pill, clear button, hint plate and the eleven hints. DESIGN 9 and 10.
+   DOM over the canvas. Reads the state, never changes it (the clear button calls the rules). Nothing here lies over the whole canvas with
+   opacity or a transition (ARCHITECTURE 8); the small things that pulse or hop are plates of their own. */
+(function(SN){'use strict';
+const $=id=>document.getElementById(id),el=(tag,cls,text,to)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;if(to)to.append(e);return e};
+const hud=$('hud'),TAU=Math.PI*2,A=Math.PI;
+let made=null,shown={},on=false,needle=0,flashT=0;
+const mmss=s=>{s=Math.max(0,Math.floor(s+1e-6));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const short=()=>innerWidth>innerHeight&&innerHeight<500;
+
+/* ================= the gauge =================
+   Drawn on 92 x 86 units: a chrome half round with twelve segments, the nanny's face in the middle, a needle over both.
+   The words are DOM text under it, so that they stay sharp and never run into the face. */
+const GW=92,GH=74,CX=46,CY=47;
+const dial=document.createElement('canvas');let faces={};
+const grad=(x,a,b,c,d,...s)=>{const g=x.createLinearGradient(a,b,c,d);s.forEach(q=>g.addColorStop(q[0],q[1]));return g};
+const half=(x,r)=>{x.beginPath();x.arc(CX,CY,r,A,TAU);x.closePath()};
+function paintDial(x){
+  /* shadow, chrome rim, dark face */
+  x.fillStyle='rgba(6,40,54,.35)';half(x,45.6);x.save();x.translate(0,2);x.fill();x.restore();
+  x.fillStyle=grad(x,0,1,0,CY,[0,'#FFFFFF'],[.45,'#B9D3DA'],[.55,'#EEF8FA'],[1,'#86A7B1']);half(x,45.6);x.fill();
+  x.strokeStyle='#27505C';x.lineWidth=1;x.stroke();
+  x.fillStyle=grad(x,0,4,0,CY,[0,'#0C4252'],[1,'#146D82']);half(x,42);x.fill();
+  for(let i=0;i<12;i++){const a=A+A*i/12+.018,b=A+A*(i+1)/12-.018,c=i<6?SN.iso.mix('#FF5A44','#FFD23A',i/5):SN.iso.mix('#FFE13A','#34D6A0',(i-6)/5);
+    x.beginPath();x.arc(CX,CY,40.5,a,b);x.arc(CX,CY,28.5,b,a,true);x.closePath();x.fillStyle=c;x.fill();
+    x.beginPath();x.arc(CX,CY,40,a+.02,b-.02);x.arc(CX,CY,36,b-.02,a+.02,true);x.closePath();x.fillStyle='rgba(255,255,255,.45)';x.fill()}
+  /* base plate of the rim */
+  x.fillStyle=grad(x,0,CY-2,0,CY+3,[0,'#F4FCFD'],[1,'#7FA2AD']);x.beginPath();x.roundRect(.6,CY-1.5,GW-1.2,4.5,2);x.fill()}
+function portrait(face){let c=faces[face];if(!c){c=faces[face]=el('canvas');c.width=c.height=168;try{SN.people.portrait(c,'dasha',face)}catch(e){SN.fail(e,'portrait')}}return c}
+function gauge(o){const c=made.g,w=c.clientWidth||GW,d=Math.min(devicePixelRatio||1,3),W=Math.round(w*d),H=Math.round(w*GH/GW*d);
+  if(c.width!==W||c.height!==H){c.width=W;c.height=H;dial.width=W;dial.height=H;const y=dial.getContext('2d');y.scale(W/GW,H/GH);paintDial(y)}
+  const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,H);x.drawImage(dial,0,0);x.setTransform(W/GW,0,0,H/GH,0,0);
+  const face=o<.33?'worried':o<.75?'smile':'beaming';
+  /* the face in its chrome ring */
+  x.beginPath();x.arc(CX,CY+2.5,24,0,TAU);x.fillStyle=grad(x,0,CY-22,0,CY+27,[0,'#FFFFFF'],[1,'#8FB1BB']);x.fill();x.strokeStyle='#27505C';x.lineWidth=1;x.stroke();
+  x.save();x.beginPath();x.arc(CX,CY+2.5,21,0,TAU);x.fillStyle=grad(x,0,CY-18,0,CY+24,[0,'#E9FBFF'],[1,'#8FD9E8']);x.fill();x.clip();x.drawImage(portrait(face),CX-22,CY-20,44,44);x.restore();
+  x.beginPath();x.arc(CX,CY+2.5,21,A*1.12,A*1.88);x.arc(CX,CY+13,24,A*1.7,A*1.3,true);x.closePath();x.fillStyle='rgba(255,255,255,.32)';x.fill();
+  /* the needle: from the rim of the face to the outer chrome */
+  const a=A+A*SN.clamp(o,.035,.965),co=Math.cos(a),si=Math.sin(a),p=(r,s)=>[CX+co*r-si*s,CY+si*r+co*s];
+  x.beginPath();x.moveTo(...p(22,4.6));x.lineTo(...p(45,.9));x.lineTo(...p(45,-.9));x.lineTo(...p(22,-4.6));x.closePath();
+  x.lineJoin='round';x.strokeStyle='#FFFFFF';x.lineWidth=3;x.stroke();x.fillStyle='#2B1630';x.fill();
+  x.beginPath();x.moveTo(...p(36,2.2));x.lineTo(...p(45,.9));x.lineTo(...p(45,-.9));x.lineTo(...p(36,-2.2));x.closePath();x.fillStyle='#FF3D2E';x.fill()}
+
+/* ================= the bar ================= */
+function make(){made={lang:SN.lang};shown={};hud.textContent='';
+  const menu=el('button','menu',null,hud);menu.type='button';const pill=el('span',null,null,menu);el('i',null,null,pill);pill.append(SN.t('ui.menu'));
+  menu.addEventListener('click',()=>{SN.audio.unlock();SN.audio.fx('tap');SN.flow.pause()});
+  const clear=made.clear=el('button','clear',null,hud);clear.type='button';clear.setAttribute('aria-label',SN.t('ui.clear'));clear.title=SN.t('ui.clear');clear.hidden=true;
+  const c=el('canvas',null,null,el('span',null,null,clear));c.width=c.height=84;SN.items.icon(c.getContext('2d'),'broom',42,42,60);
+  clear.addEventListener('click',()=>{SN.audio.unlock();if(SN.flow.S)SN.sim.clear(SN.flow.S)});
+  /* the plate of the hints and the pointer to a hinted thing that is off the screen */
+  made.hint=el('p','hint',null,hud);made.hint.hidden=true;made.hint.setAttribute('role','status');
+  const point=made.point=el('button','point',null,hud);point.type='button';point.hidden=true;point.setAttribute('aria-hidden','true');point.tabIndex=-1;made.pointArrow=el('i',null,null,point);
+  point.addEventListener('click',()=>{if(made.to)SN.render.center(made.to[0],made.to[1],true)});
+  const bar=made.bar=el('div','bar',null,hud),caps=el('div','caps',null,bar);
+  for(const[k,cls]of[['time','mint'],['perfect','gold'],['score','violet'],['mess','coral']]){const d=el('div','cap '+cls,null,caps);el('small',null,SN.t('hud.'+k),d);made[k]=el('b',null,'0',d);made[k+'Cap']=d}
+  const g=el('div','gauge',null,bar);made.g=el('canvas',null,null,g);made.g.setAttribute('aria-hidden','true');const w=el('div','ends',null,g);el('i',null,SN.t('hud.chaos'),w);el('i',null,SN.t('hud.order'),w)}
+const put=(k,v)=>{if(shown[k]!==v){shown[k]=v;made[k].textContent=v;return true}return false};
+/* starts an animation again from its beginning */
+const kick=(e,cls)=>{e.classList.remove(cls);void e.offsetWidth;e.classList.add(cls)};
+
+/* ================= hints (DESIGN 9) =================
+   One plate, one arrow. Never stops the game; gone when done or after 8 s of play; each once per save. */
+const SOON={h4:1,h7:1,h10:1};          // about things that will not wait
+let cur=null,later=[],age=0;
+const R=()=>SN.render,live=S=>!!S&&SN.flow&&S===SN.flow.S&&SN.flow.mode==='play';
+const same=(a,b)=>!!a&&!!b&&a.type===b.type&&a.id===b.id;
+const thing=id=>({type:'f',id}),who=id=>({type:'who',id});
+/* is what the hint points at still there? */
+function there(S,h){const r=h.ref;if(!r)return true;if(r.type==='item')return S.items.some(i=>i.id===r.id);
+  if(r.type==='who'){if(r.id==='button')return!!S.baby.need;if(h.id==='h10')return!!S.fight;return S.ppl.some(p=>p.who===r.id&&p.dust)}return true}
+function offer(id,ref,delay){const d=SN.save.d;if(d.seen[id]||cur&&cur.id===id||later.some(h=>h.id===id))return;
+  const h={id,ref:ref||null,wait:delay||0};
+  if(!cur&&!h.wait)return show(h);
+  if(cur&&SOON[id]&&!SOON[cur.id]){if(age<3&&cur.id!=='h2')later.unshift(Object.assign(cur,{again:1,wait:0}));hide();return show(h)}
+  later.push(h)}
+function show(h){const S=SN.flow.S;if(!there(S,h))return;cur=h;age=0;SN.save.d.seen[h.id]=1;SN.save.write();R().mark=h.ref;
+  const key=h.id==='h1'&&SN.save.d.glow==='blue'?'h1.blue':h.id;SN.emit('hint',{S,id:h.id,key,ref:h.ref})}
+function hide(){cur=null;age=0;if(SN.render)SN.render.mark=null;if(made){made.hint.hidden=true;made.point.hidden=true}}
+function reset(){later=[];hide()}
+function step(S,dt){if(!cur){const i=later.findIndex(h=>(h.wait-=dt)<=0);if(i>=0){const[h]=later.splice(i,1);if(!SN.save.d.seen[h.id]||h.again)show(h)}return}
+  age+=dt;if(age>8||!there(S,cur))return hide();place(S)}
+
+/* the box of the hinted thing in css px: left, top, right, bottom, and the point the arrow stands on */
+function target(S,ref){const V=SN.cam,p=R().at(S,ref);if(!p)return null;const cx=X=>(X-V.x)*V.k+V.ox,cy=Y=>(Y-V.y)*V.k+V.oy;
+  const ax=cx(p[0]),ay=cy(p[1]),o=ref.type==='f'&&SN.house.byId[ref.id];
+  if(o)return{l:cx((o.x-o.y-o.d)*24),r:cx((o.x+o.w-o.y)*24),t:ay-52,b:cy((o.x+o.w+o.y+o.d)*12),ax,ay};
+  const h=ref.type==='item'?26:80*V.k;return{l:ax-26,r:ax+26,t:ay-52,b:ay+h,ax,ay}}
+const over=(a,b)=>Math.max(0,Math.min(a.r,b.r)-Math.max(a.l,b.l))*Math.max(0,Math.min(a.b,b.b)-Math.max(a.t,b.t));
+/* where the plate may stand: under the top edge, or above the bar */
+function plates(){const e=made.hint,w=e.offsetWidth,h=e.offsetHeight,l=e.offsetLeft,top=parseFloat(getComputedStyle(e).getPropertyValue('--up'))||8,V=SN.cam;
+  const t=V.top+top,low=V.play-h-(short()?36:40);return{w,h,top:{l,r:l+w,t,b:t+h},low:{l,r:l+w,t:low,b:low+h}}}
+function place(S){const e=made.hint;if(e.hidden||!cur)return;const V=SN.cam,t=cur.ref&&target(S,cur.ref);
+  if(!t){made.point.hidden=true;return}
+  const key=V.vw+'/'+V.play+'/'+e.textContent.length;if(made.pk!==key){made.pk=key;made.pl=plates()}
+  const P=made.pl,now=e.classList.contains('under')?'low':'top',other=now==='low'?'top':'low';
+  const a=over(P[now],t);if(a>0&&over(P[other],t)<a)e.classList.toggle('under',other==='low');
+  /* off the screen: a pointer at the edge, a tap glides there */
+  const l=V.left,r=V.vw-V.right,off=t.ax<l-6||t.ax>r+6||t.ay<0||t.ay>V.play+10,pt=made.point;
+  if(!off){pt.hidden=true;return}
+  const low=e.classList.contains('under'),m=34,y0=V.top+(low?m+24:P.top.b+m),y1=V.play-(low?P.h+m+44:m+40),cx=(l+r)/2,cy=(y0+y1)/2,dx=t.ax-cx,dy=t.ay-cy;
+  const k=Math.min(dx?((r-l)/2-m)/Math.abs(dx):1e9,dy?Math.max(10,(y1-y0)/2)/Math.abs(dy):1e9),X=cx+dx*k,Y=cy+dy*k;
+  made.to=SN.G(t.ax/V.k-V.ox/V.k+V.x,(t.ay-V.oy)/V.k+V.y+20);
+  pt.hidden=false;pt.style.transform=`translate(${Math.round(X-21)}px,${Math.round(Y-21)}px)`;made.pointArrow.style.transform=`rotate(${Math.atan2(t.ay-Y,t.ax-X).toFixed(2)}rad)`}
+
+/* the nearest thing of those given, to the nanny */
+function nearest(S,list){let best=null,bd=1e9;for(const[ref,x,y]of list){const d=Math.hypot(x-S.n.x,y-S.n.y);if(d<bd){bd=d;best=ref}}return best}
+const clothes=S=>S.items.filter(i=>i.k==='clothes').map(i=>[{type:'item',id:i.id},i.x,i.y]);
+/* a shirt that can be seen, else the nearest */
+function shirt(S){const l=clothes(S),seen=l.filter(([r])=>{const t=target(S,r);return t&&t.ax>SN.cam.left+30&&t.ax<SN.cam.vw-SN.cam.right-30&&t.ay>110&&t.ay<SN.cam.play-30});return nearest(S,seen.length?seen:l)}
+function group(S,ref){if(!ref)return null;if(ref.type==='item'){const i=S.items.find(i=>i.id===ref.id);return i?SN.tune.floor[i.k].group:null}
+  const o=ref.type==='f'&&SN.house.byId[ref.id];return o&&o.mess?o.mess.group:null}
+function third(S,g){const l=[];for(const i of S.items)if(SN.tune.floor[i.k].group===g)l.push([{type:'item',id:i.id},i.x,i.y]);
+  for(const o of SN.house.f)if(o.mess&&o.mess.group===g&&S.f[o.id].dirty)l.push([thing(o.id),o.x+o.w/2,o.y+o.d/2]);
+  return nearest(S,l.filter(([r,x,y])=>!S.q.some(q=>same(q,r))&&!(S.n.job&&same(S.n.job.ref,r))&&Math.hypot(x-S.n.x,y-S.n.y)<10))}
+
+const when=(name,fn)=>SN.on(name,d=>{if(on&&d&&live(d.S))fn(d,d.S)});
+when('queue',(d,S)=>{const r=d.ref;if(cur){const done=cur.id==='h1'||same(cur.ref,r)||cur.id==='h2'&&S.q.length+(S.n.job?1:0)>=2||
+      cur.id==='h5'&&r.type==='item'&&clothes(S).some(c=>c[0].id===r.id)||cur.id==='h7'&&(r.id==='button'||r.id==='warmer')||cur.id==='h3'&&group(S,r)===cur.g;
+    if(done)hide()}
+  offer('h2',null,.7)});
+when('done',(d,S)=>{if(d.group&&d.n===2){const r=third(S,d.group);if(r){offer('h3',r);if(cur&&cur.id==='h3')cur.g=d.group}}});
+when('dust',d=>offer('h4',who(d.who)));
+when('catch',d=>{if(cur&&cur.id==='h4'&&cur.ref.id===d.who)hide()});
+when('need',(d,S)=>{if(d.state==='on')offer('h7',who('button'));else if(d.state==='ok'&&cur&&cur.id==='h7')hide()});
+when('coffee',(d,S)=>{if(d.state==='full'&&S.id==='l2')offer('h8',thing('coffee'))});
+when('lastcloth',()=>offer('h6',thing('washer')));
+when('fight',(d,S)=>{if(d.state==='on')offer('h10',who(S.fight&&S.fight.who&&[].concat(S.fight.who)[0]||'theo'));else if(cur&&cur.id==='h10')hide()});
+when('leak',d=>{if(d.state==='on'||d.state==='drip')offer('h11',thing('basin'));else if(d.state==='fixed'&&cur&&cur.id==='h11')hide()});
+/* also when somebody else asks for the plate (the event of ARCHITECTURE 4) */
+SN.on('hint',d=>{if(!made||!d.id||!live(d.S))return;if(!cur){if(SN.save.d.seen[d.id])return;SN.save.d.seen[d.id]=1;cur={id:d.id,ref:d.ref||null,wait:0};age=0;SN.render.mark=cur.ref}else if(cur.id!==d.id)return;
+  made.hint.textContent=SN.t(d.key||d.id);made.hint.classList.remove('under');made.hint.hidden=false;made.pk=null;kick(made.hint,'in')});
+
+/* ================= the bonus and the penalty on the clock ================= */
+const flash=cls=>{if(!made)return;const e=made.timeCap;e.classList.remove('good','bad');void e.offsetWidth;e.classList.add(cls);flashT=.8};
+when('bonus',()=>flash('good'));when('penalty',()=>flash('bad'));
+
+SN.hud={
+  show(v){on=v;if(v&&(!made||made.lang!==SN.lang))make();hud.hidden=!v;if(v){shown={};if(cur){made.hint.hidden=false;made.pk=null}}},
+  /* a fresh level: forget the old hints, give the one of the start */
+  start(S){reset();needle=S.order;if(made){made.timeCap.classList.remove('good','bad','late')}
+    if(S.t!==0)return;const l=S.id;
+    if(l==='l1')offer('h1',thing('sofa'));else if(l==='l2'){const r=shirt(S);if(r)offer('h5',r)}else if(l==='l3')offer('h9',thing('fridge'))},
+  update(S,dt){if(!on||!made)return;put('time',mmss(S.clock));put('perfect',mmss(S.perfect));put('score',String(S.score));
+    const was=shown.mess;/* fewer: a hop; more: a shake */if(put('mess',String(S.left))&&was!==undefined&&dt){made.messCap.classList.remove('hop','more');kick(made.messCap,S.left<+was?'hop':'more')}
+    const c=S.q.length<2;if(made.clear.hidden!==c)made.clear.hidden=c;
+    if(flashT>0&&(flashT-=dt)<=0)made.timeCap.classList.remove('good','bad');
+    /* the last 20 s before the limit: the clock pulses and ticks */
+    const rest=S.limit-S.clock,late=!S.easy&&S.phase==='play'&&rest<=SN.tune.warn&&rest>0;
+    if(made.timeCap.classList.contains('late')!==late)made.timeCap.classList.toggle('late',late);
+    if(late){const n=Math.ceil(rest);if(shown.tick!==n){shown.tick=n;if(dt)SN.audio.fx('tick',{v:.4})}}
+    needle+=(S.order-needle)*(dt?1-Math.exp(-dt/.4):1);const r=Math.round(needle*200),key=r+'/'+made.g.clientWidth;if(shown.g!==key){shown.g=key;gauge(r/200)}
+    if(dt&&S.phase==='play')step(S,dt);else if(cur)place(S)},
+  hint(text){if(!made)return;if(!text)return reset();made.hint.textContent=text;made.hint.hidden=false;made.pk=null},
+  /* css px of the bar with the safe area below it; the play area ends there */
+  height(){return(short()?46:58)+(parseFloat(getComputedStyle($('safe')).paddingBottom)||0)},
+  get current(){return cur&&cur.id},get on(){return on}};
+})(globalThis.SN=globalThis.SN||{});

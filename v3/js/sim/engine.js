@@ -1,0 +1,189 @@
+/* The rules: state, step, taps and queue, the nanny with her hands, combos, points, the end. DESIGN 7, ARCHITECTURE 4.
+   chains.js adds the stations (bins, machines, stove, crib ...), family.js the people. Nothing here knows of pixels, sounds or the page.
+   A job is decided when she arrives: kindOf() names the job, or '!why' if it cannot be done now, or '~' if it is worth a moment of waiting. */
+(function(SN){'use strict';
+const T=SN.tune,H=SN.house,N=SN.nav,clamp=SN.clamp,TAU=Math.PI*2,fl=Math.floor,hyp=Math.hypot;
+
+/* ================= the table of all work =================
+   sec, group: value or fn(S,ref). hands: needs empty hands. with: carries on with this in her hands. any: goes with full hands. done -> points */
+SN.jobs={};
+SN.job=(kind,def)=>{SN.jobs[kind]=Object.assign({kind,sec:1,anim:'work',tool:null,group:null,hands:0,with:null,any:0,can:()=>true,done(){}},def)};
+/* a piece of furniture with a use of its own: wants(S): does a tap make sense now or in a plan? act(S): the job, '!why' or '~' */
+const stations={},station=(id,def)=>{stations[id]=def};
+const val=(v,S,r)=>typeof v==='function'?v(S,r):v;
+
+/* ================= refs ================= */
+const same=(a,b)=>!!a&&!!b&&a.type===b.type&&a.id===b.id;
+const item=(S,id)=>{for(const i of S.items)if(i.id===id)return i;return null},person=(S,id)=>{for(const p of S.ppl)if(p.who===id)return p;return null};
+const dustAt=(S,id)=>{for(const p of S.ppl)if(p.dust&&p.dust.for.type==='f'&&p.dust.for.id===id)return p;return null};
+const has=(S,ref)=>S.q.some(r=>same(r,ref)),inq=(S,id)=>S.q.some(r=>r.type==='f'&&r.id===id),lies=(S,k)=>{for(const i of S.items)if(i.k===k)return true;return false};
+/* the cloud over a sofa and its maker are one thing, so are the crib and the baby, and the two of a quarrel */
+function norm(S,r){if(r.type==='f'){const p=dustAt(S,r.id);if(p)return{type:'who',id:p.who};if(r.id==='crib')return{type:'who',id:'button'}}
+  if(r.type==='who'&&S.fight){const p=person(S,r.id);if(p&&p.fight)return{type:'who',id:S.fight.who}}
+  return{type:r.type,id:r.id}}
+/* does a tap on this mean anything now, or later in the queue? */
+function wants(S,r){if(r.type==='item')return!!item(S,r.id);
+  if(r.type==='who'){if(r.id==='button')return!!S.baby.need;const p=person(S,r.id);return!!p&&!!(p.dust||p.fight)}
+  const f=S.f[r.id],s=stations[r.id];return!!f&&(f.dirty===1||!!s&&!!s.wants(S)||!!dustAt(S,r.id))}
+/* what she would do there if she stood there now */
+function kindOf(S,r){if(r.type==='item'){const i=item(S,r.id);return i?i.k:'!nothing'}
+  if(r.type==='who'){if(r.id==='button')return stations.button.act(S);const p=person(S,r.id);return p&&p.dust?'catch':p&&p.fight?'peace':'!nothing'}
+  if(dustAt(S,r.id))return'catch';const s=stations[r.id];if(s&&s.wants(S))return s.act(S);return S.f[r.id]&&S.f[r.id].dirty?'mess':'!nothing'}
+/* cells to stand on, how far away she may stop, and the point she looks at */
+function cells(S,r){if(r.type==='item'){const i=item(S,r.id);return i?[[fl(i.x),fl(i.y)]]:[]}
+  if(r.type==='who'&&r.id!=='button'){const p=person(S,r.id);if(!p)return[];if(p.fight&&S.fight)return[[fl(p.x),fl(p.y)]];if(!N.free(p.x,p.y)||p.seat)return p.on?H.byId[p.on].use:p.dust&&p.dust.for.type==='f'?H.byId[p.dust.for.id].use:[];return[[fl(p.x),fl(p.y)]]}
+  return H.byId[r.type==='who'?'crib':r.id].use}
+const early=(S,r)=>r.type==='item'?T.reach:r.type==='who'&&r.id!=='button'?T.near:0;
+function middle(S,r){if(r.type==='item'){const i=item(S,r.id);return i?[i.x,i.y]:null}if(r.type==='who'&&r.id!=='button'){const p=person(S,r.id);return p?p.fight&&S.fight?[S.fight.x,S.fight.y]:[p.x,p.y]:null}
+  const o=H.byId[r.type==='who'?'crib':r.id];return o?[o.x+o.w/2,o.y+o.d/2]:null}
+/* furniture is looked at where it is nearest, not in its middle */
+function eyes(S,p,r){if(r.type==='item'||r.type==='who'&&r.id!=='button')return middle(S,r);const o=H.byId[r.type==='who'?'crib':r.id];return[clamp(p.x,o.x+.4,o.x+o.w-.4),clamp(p.y,o.y+.4,o.y+o.d-.4)]}
+
+/* ================= a level begins ================= */
+function begin(lv,o){o=o||{};if(typeof lv==='string')lv=SN.levels[lv];
+  const S={id:lv.id,lv,t:0,clock:0,limit:lv.limit,perfect:lv.perfect,easy:o.easy?1:0,up:Object.assign({shoes:0,mop:0,wash:0,coffee:0},o.up),rnd:SN.rng(lv.id+'/'+(o.seed==null?1:o.seed)),phase:'play',
+    n:{who:'dasha',x:lv.start[0]+.5,y:lv.start[1]+.5,a:Math.PI/4,ta:Math.PI/4,path:[],mv:0,ph:0,anim:'idle',job:null,hold:null,boost:0,idle:0,to:null,at:null},
+    q:[],f:{},items:[],ppl:[],baby:{need:null,mood:'sleep'},leak:0,fight:null,
+    chain:{group:null,n:0},score:0,made:0,left:0,left0:0,order:0,stats:{caught:0,chains:0,all:0,jobs:0,peace:0,settled:0,late:0,refused:0,walk:0,work:0,idle:0},
+    all:{},nudge:null,nid:0,slip:null};
+  for(const p of H.f)S.f[p.id]={id:p.id,dirty:lv.dirty.includes(p.id)?1:0,by:null,state:null,t:0,sec:0,next:0,ask:null};
+  for(const k in lv.floor)for(const c of lv.floor[k])add(S,k,c[0],c[1]);
+  SN.family.begin(S);SN.chains.begin(S);
+  S.left=S.left0=count(S);S.order=order(S);SN.emit('begin',{S});SN.emit('left',{S,n:S.left});return S}
+const add=(S,k,cx,cy)=>{const i={id:k[0]+(++S.nid),k,x:cx+.5,y:cy+.5,v:S.nid%4,born:S.t};S.items.push(i);return i};
+
+/* ================= the counter: DESIGN 7.3 ================= */
+const MESSY=H.f.filter(o=>o.mess).map(o=>o.id);
+function count(S){let n=S.items.length+(S.baby.need?1:0)+(S.leak?1:0);for(const id of MESSY)n+=S.f[id].dirty;for(const f of SN.chains.open)n+=f(S);return n}
+const order=S=>1-clamp(S.left/Math.max(8,S.left0),0,1);
+function recount(S){const n=count(S);if(n!==S.left){S.left=n;S.order=order(S);SN.emit('left',{S,n})}if(!n&&S.phase==='play')over(S,true)}
+function over(S,won){if(S.phase!=='play')return;S.phase=won?'won':'lost';S.q.length=0;const n=S.n;n.path=[];n.mv=0;n.job=n.to=n.at=null;n.anim=won?'cheer':'idle';n.a=n.ta=Math.PI/4;S.nudge=null;
+  SN.family.over(S,won);SN.emit('over',{S,won,result:result(S)})}
+const bonus=(S,sec)=>{S.clock=Math.max(0,S.clock-sec);SN.emit('bonus',{S,sec})},penalty=(S,sec,why)=>{S.clock+=sec;SN.emit('penalty',{S,sec,why})};
+
+/* ================= the finger ================= */
+const no=why=>({ok:false,why});
+/* what cannot wait goes to the front, in the order it was tapped: people first, then a crying baby */
+const rank=(S,r)=>r.type==='who'&&r.id!=='button'?2:S.baby.need&&S.baby.mood==='cry'&&(r.id==='button'||r.id==='warmer'&&S.baby.need.kind==='bottle')?1:0;
+function enqueue(S,ref){ref.u=rank(S,ref);let at=S.q.length;if(ref.u){at=0;while(at<S.q.length&&S.q[at].u>=ref.u)at++}S.q.splice(at,0,ref);SN.emit('queue',{S,ref,n:at+1});return at}
+/* a trip to the bin she thought of herself: a new wish comes first, unless she is nearly there */
+function forget(S){const i=S.q.findIndex(r=>r.auto);if(i<0)return;const n=S.n;if(i===0&&n.at&&hyp(n.at[0]+.5-n.x,n.at[1]+.5-n.y)<1.5)return;S.q.splice(i,1)}
+function tap(S,raw){if(S.phase!=='play'||!raw)return no('nothing');
+  if(S.slip&&same(S.slip.raw,raw)&&S.t-S.slip.t<T.slip)return no('nothing');
+  const ref=norm(S,raw),n=S.n,i=S.q.findIndex(r=>same(r,ref)),slip=()=>{S.slip={raw:{type:raw.type,id:raw.id},t:S.t}};
+  if(i>=0){slip();if(S.q[i].auto){S.q[i].auto=0;return{ok:true,at:i}}S.q.splice(i,1);SN.emit('unqueue',{S,ref});return{ok:true,off:true}}
+  if(!wants(S,ref))return no('nothing');
+  /* what she is busy with needs no second tap, except the basin with a leak and a mess */
+  if(n.job&&same(n.job.ref,ref)&&!(ref.id==='basin'&&n.job.kind==='fix'&&S.f.basin.dirty)&&!stationAgain(S,ref))return no('nothing');
+  forget(S);if(S.q.length>=T.queue){SN.emit('refuse',{S,why:'full',ref});return no('full')}
+  slip();
+  /* a hungry baby without a bottle means the warmer first; if one is on its way already, both */
+  const b=S.baby.need,first=ref.id==='button'&&b.kind==='bottle'&&!held(S,'bottle')&&!(n.job&&(n.job.kind==='bottle'||n.job.kind==='warm'))&&!inq(S,'warmer')?{type:'f',id:'warmer'}:ref;
+  /* with nothing else to do she says no at once, instead of walking there first */
+  if(!S.q.length&&!n.job){const why=refusal(S,kindOf(S,first),first);if(why){refuse(S,why,ref);return no(why)}}
+  if(first!==ref){const at=enqueue(S,first);if(S.f.warmer.state&&S.q.length<T.queue)enqueue(S,ref);return{ok:true,at}}
+  return{ok:true,at:enqueue(S,ref)}}
+/* while she fills a machine it may be tapped for the next visit */
+const stationAgain=(S,ref)=>{const k=S.n.job.kind;return ref.type==='f'&&(k==='warm'||k==='wash'||k==='dry'||k==='cook')&&S.n.job.t>.3};
+function clear(S){if(!S.q.length)return;S.q.length=0;S.n.idle=0;S.chain.group=null;S.chain.n=0;SN.emit('clear',{S})}
+/* things change while they wait in the queue: a cloud becomes a mess, a quarrel two toys. The wish stays */
+function swap(S,ref,...by){const i=S.q.findIndex(r=>same(r,ref));if(i<0)return;S.q.splice(i,1,...by.filter(r=>!has(S,r)).map(r=>({type:r.type,id:r.id,u:0})))}
+
+function useful(S){const l=[];for(const i of S.items)l.push({type:'item',id:i.id});for(const id in S.f)if(id!=='crib'&&wants(S,{type:'f',id}))l.push({type:'f',id});
+  for(const p of S.ppl)if(p.dust||p.fight)l.push({type:'who',id:p.who});if(S.baby.need)l.push({type:'who',id:'button'});return l}
+
+/* ================= hands ================= */
+const light=h=>!h||h.k==='bag'||h.k==='nappy',held=(S,k)=>!!S.n.hold&&S.n.hold.k===k;
+const allowed=(S,d)=>d.any||light(S.n.hold)||d.with===S.n.hold.k;
+/* why she cannot do this now, or null. k: what kindOf() says */
+function refusal(S,k,ref){if(k==='~')return null;const d=SN.jobs[k];if(!d)return k.slice(1);if(!allowed(S,d))return'hands';const c=d.can(S,ref);return c===true?null:c||'nothing'}
+/* bag or nappy have to go first */
+const binFirst=(S,d)=>{const h=S.n.hold;return!!h&&light(h)&&(d.hands||d.kind==='rubbish'&&(h.k==='nappy'||h.n>=T.bag))};
+const BINS=H.f.filter(o=>o.kind==='bin'),BINUSE=BINS.flatMap(o=>o.use);
+function toBin(S){const c=N.near([S.n.x,S.n.y],BINUSE);if(!c)return;const o=BINS.find(o=>o.use.includes(c)),i=S.q.findIndex(r=>r.type==='f'&&r.id===o.id);if(i>=0)S.q.splice(i,1);S.q.unshift({type:'f',id:o.id,u:9,auto:1})}
+function take(S,k,more){const h=S.n.hold;if(more&&h&&h.k===k)h.n++;else S.n.hold={k,n:1};SN.emit('pick',{S,k,n:S.n.hold.n})}
+function drop(S){const h=S.n.hold;if(!h)return;S.n.hold=null;SN.emit('drop',{S,k:h.k,n:h.n})}
+
+/* ================= walking and turning, for everybody ================= */
+const turn=(p,dt,to,v)=>{let d=to-p.a;d=Math.atan2(Math.sin(d),Math.cos(d));p.a+=d*Math.min(1,dt*v)};
+/* true: arrived */
+function walk(p,sp,dt){let left=sp*dt;p.mv=p.path.length?1:0;const k=TAU/T.stride[p.who];
+  while(left>1e-9&&p.path.length){const c=p.path[0],dx=c[0]+.5-p.x,dy=c[1]+.5-p.y,d=hyp(dx,dy);if(d>1e-6){p.ta=Math.atan2(dy,dx);turn(p,dt,p.ta,14)}
+    if(d<=left){p.x=c[0]+.5;p.y=c[1]+.5;p.path.shift();left-=d;p.ph+=d*k}else{p.x+=dx/d*left;p.y+=dy/d*left;p.ph+=left*k;left=0}}
+  if(!p.path.length)p.mv=0;return!p.path.length}
+const look=(p,m)=>{if(m&&hyp(m[0]-p.x,m[1]-p.y)>.12)p.ta=Math.atan2(m[1]-p.y,m[0]-p.x)};
+
+/* ================= the nanny ================= */
+const halt=n=>{n.path=[];n.mv=0;n.to=n.at=null};
+function refuse(S,why,ref){S.stats.refused++;SN.emit('refuse',{S,why:SN.has('say.'+why)?why:'nothing',ref,k:S.n.hold?S.n.hold.k:null})}
+function nanny(S,dt){const n=S.n;
+  if(n.boost>0&&(n.boost-=dt)<=0){n.boost=0;SN.emit('coffee',{S,state:'end'})}
+  if(n.job){const j=n.job;S.stats.work+=dt;turn(n,dt,n.ta,12);j.t+=dt*(n.boost?T.coffee.work:1);n.ph+=dt*9;if(j.t>=j.sec)finish(S,j);return}
+  const ref=S.q[0];
+  if(!ref){if(n.to||n.path.length)halt(n);idle(S,n,dt);return}
+  n.idle=0;S.nudge=null;
+  if(!wants(S,ref)){S.q.shift();halt(n);if(!ref.auto)SN.emit('unqueue',{S,ref});return}
+  if(!same(n.to,ref)){const d=SN.jobs[kindOf(S,ref)];if(d&&binFirst(S,d)){toBin(S);return}
+    const c=N.near([n.x,n.y],cells(S,ref)),p=c&&N.path([n.x,n.y],c);if(!p){S.q.shift();halt(n);refuse(S,'nothing',ref);return}
+    n.to=ref;n.at=c;n.path=p.length||early(S,ref)?p:[c]}
+  const e=early(S,ref);
+  if(e&&n.path.length){const m=middle(S,ref);if(hyp(m[0]-n.x,m[1]-n.y)<=e&&N.clear(n.x,n.y,m[0],m[1]))n.path=[]}
+  if(n.path.length){n.anim=n.hold?'carry':'walk';S.stats.walk+=dt;if(!walk(n,T.speed*(S.up.shoes?T.up.shoes:1)*(n.boost?T.coffee.walk:1),dt))return}
+  arrive(S,n,ref,dt)}
+function arrive(S,n,ref,dt){const k=kindOf(S,ref);n.mv=0;look(n,eyes(S,n,ref));
+  if(k==='~'){turn(n,dt,n.ta,12);n.anim='idle';S.stats.idle+=dt;return}
+  const d=SN.jobs[k],why=refusal(S,k,ref);
+  if(!why&&binFirst(S,d)){halt(n);toBin(S);return}
+  S.q.shift();halt(n);if(why){n.anim='idle';refuse(S,why,ref);return}
+  const group=val(d.group,S,ref),sec=val(d.sec,S,ref)*(S.up.mop&&/^(mop|wipe|scrub)$/.test(group)?T.up.mop:1);
+  n.job={kind:k,ref:{type:ref.type,id:ref.id},sec,t:0,anim:val(d.anim,S,ref),tool:val(d.tool,S,ref),group};n.anim=n.job.anim;SN.emit('start',{S,ref:n.job.ref,sec,group,kind:k})}
+function finish(S,j){const d=SN.jobs[j.kind],n=S.n,ref=j.ref,g=j.group;n.job=null;n.anim='idle';let pts=d.done(S,ref)||0,all=0;S.stats.jobs++;
+  if(g){const c=S.chain;if(c.group===g)c.n++;else{c.group=g;c.n=1}pts+=Math.min(T.chain.max,(c.n-1)*T.chain.step);
+    if(T.chain.at.includes(c.n)){S.stats.chains++;SN.emit('chain',{S,n:c.n,ref});bonus(S,T.chain.bonus)}
+    if(c.n>=T.chain.from&&!S.all[g]&&!any(S,g)){S.all[g]=1;S.stats.all++;all=T.chain.allPts;SN.emit('all',{S,group:g,ref,pts:all});bonus(S,T.chain.all)}}
+  S.score+=pts+all;SN.emit('done',{S,ref,group:g,pts,n:g?S.chain.n:0,kind:j.kind});recount(S)}
+/* is there anything of this group left? */
+function any(S,g){for(const i of S.items)if(T.floor[i.k].group===g)return true;for(const id of MESSY)if(S.f[id].dirty&&H.byId[id].mess.group===g)return true;return false}
+function idle(S,n,dt){n.mv=0;n.idle+=dt;S.stats.idle+=dt;
+  if(n.hold&&light(n.hold)&&n.idle>T.tidy){toBin(S);return}
+  /* she looks up at the player, then left and right; after a while she waves */
+  const w=n.idle%T.wave,l=n.idle>T.wave&&w<1.6;if(l&&n.anim!=='wave')S.nudge=hint(S);if(!l&&n.idle>T.wave)S.nudge=null;
+  n.anim=l?'wave':'idle';if(n.idle>1)n.ta=Math.PI/4+(l||w<2?0:w<3.6?-.7:w<5.2?.7:0);turn(n,dt,n.ta,5)}
+
+/* ================= a sensible next tap: for the bot and for the idle wave ================= */
+function hint(S){const n=S.n,sp=T.speed*(S.up.shoes?T.up.shoes:1)*(n.boost?T.coffee.walk:1),from=N.field([n.x,n.y]);let best=null,bs=1e9;
+  for(const r of useful(S)){const t=norm(S,r);if(has(S,t)||n.job&&same(n.job.ref,t))continue;let k=kindOf(S,t),to=t;
+    if(k==='!bottle'){to={type:'f',id:'warmer'};if(has(S,to))continue;k=kindOf(S,to)}
+    const d=SN.jobs[k];if(!d||!allowed(S,d)||k==='bin')continue;
+    let way=1e9;for(const c of cells(S,to))way=Math.min(way,from(c[0],c[1]));if(way>1e8)continue;way/=sp;
+    let v=way+val(d.sec,S,to);const g=val(d.group,S,to);
+    if(k==='catch'){const u=person(S,t.id).dust;if(way>(u.sec-u.t)*1.6)continue;v-=60}
+    else if(k==='peace')v-=50;
+    else if(t.id==='button'||k==='warm'||k==='bottle')v-=S.baby.mood==='cry'?40:12;
+    else if(d.with)v-=30;
+    else if(/^(wet|dryout|dish|clear|food)$/.test(k))v-=8;
+    else if(k==='coffee')v+=S.left>8?-3:20;
+    else if(k==='fix')v-=6;
+    if(g&&g===S.chain.group&&any(S,g))v-=S.chain.n%4===2?3:1.5;
+    if(v<bs){bs=v;best=t}}
+  return best?{type:best.type,id:best.id}:null}
+
+/* ================= plain cleaning ================= */
+const rid=(S,ref)=>{const i=S.items.findIndex(i=>i.id===ref.id);if(i>=0)S.items.splice(i,1)};
+SN.job('rubbish',{sec:T.floor.rubbish.sec,group:'rubbish',anim:'reach',done(S,r){rid(S,r);take(S,'bag',1);return T.floor.rubbish.pts}});
+SN.job('puddle',{sec:T.floor.puddle.sec,group:'mop',anim:'mop',tool:'mop',done(S,r){rid(S,r);return T.floor.puddle.pts}});
+SN.job('toy',{sec:T.floor.toy.sec,group:'tidy',anim:'reach',done(S,r){rid(S,r);return T.floor.toy.pts}});
+SN.job('clothes',{sec:T.floor.clothes.sec,group:'clothes',anim:'reach',hands:1,with:'clothes',done(S,r){rid(S,r);take(S,'clothes',1);if(!lies(S,'clothes'))SN.emit('lastcloth',{S});return T.floor.clothes.pts}});
+const M=r=>H.byId[r.id].mess,TOOL={fluff:null,wipe:'cloth',dust:'duster',scrub:'brush',water:'can'};
+SN.job('mess',{sec:(S,r)=>M(r).sec,group:(S,r)=>M(r).group,tool:(S,r)=>TOOL[M(r).group],anim:(S,r)=>M(r).group==='water'?'reach':'work',done(S,r){const f=S.f[r.id];f.dirty=0;f.by=null;return M(r).pts}});
+
+/* ================= one step ================= */
+function step(S,dt){if(S.phase!=='play'||!(dt>0))return;S.t+=dt;S.clock+=dt;
+  nanny(S,dt);if(S.phase!=='play')return;SN.family.step(S,dt);SN.chains.step(S,dt);recount(S);
+  if(S.phase==='play'&&!S.easy&&S.clock>S.limit)over(S,false)}
+function result(S){const won=S.phase==='won',star=won&&S.clock<=S.perfect?1:0,b=won?Math.max(0,fl(S.limit-S.clock))*T.timePts+(star?T.starPts:0):0,score=S.score+b;
+  return{won,clock:S.clock,perfect:S.perfect,star,score,bonus:b,coins:won?Math.round(T.coins.base+score/T.coins.per+(star?T.coins.star:0)):0,stats:S.stats}}
+
+SN.sim={begin,step,tap,clear,useful,hint,result,
+  _:{same,item,person,add,recount,count,walk,turn,look,middle,kindOf,wants,cells,bonus,penalty,station,stations,take,drop,held,light,lies,inq,has,swap,refuse,allowed}};
+})(globalThis.SN=globalThis.SN||{});

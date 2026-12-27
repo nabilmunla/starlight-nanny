@@ -1,0 +1,226 @@
+/* All of the interface (DESIGN 10): glossy, bright, crisp. #stage, #g, #hud, #screen, #safe and #load are used by main.js: their places stay.
+   Fonts travel with the game (SIL Open Font License, see fonts/LICENSE-*.txt). */
+@font-face{font-family:Rubik;font-style:normal;font-weight:300 900;font-display:swap;src:url(../fonts/rubik-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Rubik;font-style:normal;font-weight:300 900;font-display:swap;src:url(../fonts/rubik-cyrillic-wght-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Rubik;font-style:italic;font-weight:300 900;font-display:swap;src:url(../fonts/rubik-latin-wght-italic.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Rubik;font-style:italic;font-weight:300 900;font-display:swap;src:url(../fonts/rubik-cyrillic-wght-italic.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Caveat;font-style:normal;font-weight:400 700;font-display:swap;src:url(../fonts/caveat-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Caveat;font-style:normal;font-weight:400 700;font-display:swap;src:url(../fonts/caveat-cyrillic-wght-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+:root{color-scheme:light;--ink:#3B2A33;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--bar:58px}
+@media (orientation:landscape) and (max-height:499px){:root{--bar:46px}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{position:fixed;inset:0;margin:0;overflow:hidden;overscroll-behavior:none;background:#38B4D4;touch-action:manipulation}
+body{color:var(--ink);font:500 16px/1.35 Rubik,"Trebuchet MS",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#stage{position:absolute;left:0;right:0;top:0;height:100vh;height:100dvh;overflow:hidden}
+/* main.js gives #g its size in px: it may be taller than the stage, never stretched */
+#g{position:absolute;left:0;top:0;display:block;touch-action:none}
+#safe{position:absolute;visibility:hidden;pointer-events:none;width:0;height:0;padding:var(--st) var(--sr) var(--sb) var(--sl)}
+button{font:inherit;color:inherit;border:0;margin:0;padding:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid #7A2FD0;outline-offset:4px}
+h1,h2,p{margin:0}
+#load{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:linear-gradient(#5AD3E0,#2BC0D2 30%,#0E7F99);color:#fff;text-align:center;padding:16px;font-weight:700}
+.name{margin:0;font:italic 900 38px/1.1 Rubik,"Trebuchet MS",sans-serif;text-shadow:0 3px 0 #0B4A63,0 6px 14px rgba(0,0,0,.3)}.name small{display:block;font:700 17px/1.6 Rubik,"Trebuchet MS",sans-serif}
+
+/* ================= in play ================= */
+#hud{position:absolute;inset:0;pointer-events:none}#hud button{pointer-events:auto}
+/* a free pill 36 px high, 8 px from the edges; the place for the thumb is 48 px high. render.js knows its size: TABX, TABY */
+.menu{position:absolute;left:calc(8px + var(--sl));top:calc(2px + var(--st));padding:6px 0}
+.menu span{display:flex;align-items:center;justify-content:center;gap:7px;width:88px;height:36px;border-radius:18px;color:#fff;font-weight:800;font-size:15px;text-shadow:0 1px 2px #06384A,0 0 2px #06384A;background:linear-gradient(#7FE0EA,#2BC0D2 45%,#1598B2 52%,#0E7F99);box-shadow:0 0 0 2px #fff,0 3px 8px rgba(6,40,54,.45)}
+.menu i{width:10px;height:13px;border:solid #fff;border-width:0 3.5px;filter:drop-shadow(0 1px 1px #06384A)}
+.clear{position:absolute;left:calc(8px + var(--sl));bottom:calc(var(--bar) + var(--sb) + 8px);width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.clear span{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(#7FE0EA,#2BC0D2 45%,#0E7F99 60%,#0C6C83);box-shadow:0 0 0 2.5px #fff,0 4px 8px rgba(6,40,54,.45)}
+.clear canvas{width:28px;height:28px;display:block}
+
+.bar{position:absolute;left:0;right:0;bottom:0;height:calc(var(--bar) + var(--sb));padding:6px calc(98px + var(--sr)) 0 calc(6px + var(--sl));border-radius:16px 16px 0 0;background:linear-gradient(#35C9DA,#2BC0D2 25%,#1797B1 60%,#0E7F99);box-shadow:inset 0 2px 0 rgba(255,255,255,.75),inset 0 -3px 0 rgba(6,50,66,.45),0 -3px 10px rgba(6,40,54,.25);pointer-events:auto}
+.bar::before{content:"";position:absolute;left:10px;right:10px;top:4px;height:calc(var(--bar) * .26);border-radius:12px;background:linear-gradient(rgba(255,255,255,.4),rgba(255,255,255,.05))}
+.caps{position:relative;display:flex;justify-content:center;gap:4px;height:calc(var(--bar) - 12px)}
+.cap{position:relative;flex:1 1 0;max-width:168px;min-width:0;border-radius:11px;color:#fff;text-align:center;display:flex;flex-direction:column;justify-content:center;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6),inset 0 -4px 0 rgba(0,0,0,.16),0 2px 0 rgba(6,50,66,.55)}
+.cap::before{content:"";position:absolute;left:3px;right:3px;top:2px;height:36%;border-radius:8px 8px 6px 6px;background:rgba(255,255,255,.2)}
+.cap small,.cap b{position:relative;white-space:nowrap;text-shadow:1px 0 0 rgba(45,20,40,.7),-1px 0 0 rgba(45,20,40,.7),0 1px 0 rgba(45,20,40,.85),0 -1px 0 rgba(45,20,40,.55),0 2px 2px rgba(0,0,0,.35)}
+.cap small{font:700 9px/1.15 Rubik,"Trebuchet MS",sans-serif;text-transform:uppercase;letter-spacing:-.2px}
+.cap b{font:900 18px/1.1 Rubik,"Trebuchet MS",sans-serif;font-variant-numeric:tabular-nums;display:block}
+.mint{background:linear-gradient(#45BF96,#2E9E7A 55%,#218261)}.gold{background:linear-gradient(#E4B332,#B9880F 55%,#96690A)}.violet{background:linear-gradient(#8A70DE,#6A4FC0 55%,#513A9E)}.coral{background:linear-gradient(#F0745A,#D9553A 55%,#B63E27)}
+.cap.good{background:linear-gradient(#7BF08F,#27B84A 55%,#168A34);animation:pop .4s ease-out}
+.cap.bad{background:linear-gradient(#FF9C86,#F0452E 55%,#B92414);animation:pop .4s ease-out}
+.cap.late{background:linear-gradient(#FF9C86,#E9503A 55%,#B92414);animation:beat 1s ease-in-out infinite}
+.cap.hop b{animation:hop .45s ease-out}.cap.more{animation:more .5s ease-out}
+@keyframes pop{35%{transform:scale(1.12)}}
+@keyframes beat{50%{transform:scale(1.07);box-shadow:inset 0 0 0 2.5px #fff,0 0 12px 3px #FF7A5A}}
+@keyframes more{20%{transform:translateX(-4px);filter:brightness(1.25)}45%{transform:translateX(4px)}70%{transform:translateX(-2px)}}
+@keyframes hop{35%{transform:translateY(-6px) scale(1.25)}70%{transform:translateY(1px)}}
+.gauge{position:absolute;right:calc(3px + var(--sr));bottom:var(--sb);width:92px}
+.gauge canvas{width:92px;height:74px;display:block}
+.ends{display:flex;justify-content:space-between;height:12px;padding:0 1px}
+.ends i{font:800 9px/11px Rubik,"Trebuchet MS",sans-serif;font-style:normal;color:#fff;white-space:nowrap;text-shadow:0 1px 1px #043443,0 0 2px #043443,0 0 3px #043443}
+@media (orientation:landscape) and (max-height:499px){.gauge{width:76px}.gauge canvas{width:76px;height:61px}.ends{height:11px}}
+@media (max-width:389px){.cap small{font-size:8px;letter-spacing:-.3px}.ends i{font-size:8.5px}}
+
+.hint{position:absolute;--up:8px;left:calc(108px + var(--sl));right:calc(10px + var(--sr));top:calc(var(--up) + var(--st));max-width:430px;margin:0 auto;padding:8px 12px;border-radius:14px;background:#fff;border:3px solid #FFC21E;box-shadow:0 4px 12px rgba(6,40,54,.35);font:700 15px/1.25 Rubik,"Trebuchet MS",sans-serif;text-align:center;text-wrap:balance;color:var(--ink)}
+.hint.under{top:auto;left:calc(66px + var(--sl));bottom:calc(var(--bar) + var(--sb) + 38px)}
+@media (orientation:landscape) and (max-height:499px){.hint{font-size:14px}.hint.under{bottom:calc(var(--bar) + var(--sb) + 32px);right:calc(84px + var(--sr))}}
+.hint.in{animation:drop .35s cubic-bezier(.2,1.5,.5,1)}
+@keyframes drop{from{transform:scale(.7);opacity:0}}
+.point{position:absolute;left:0;top:0;width:42px;height:42px;border-radius:50%;background:linear-gradient(#FFF3A0,#FFC21E 55%,#F59F12);box-shadow:inset 0 0 0 3px #fff,0 0 0 2px #9A5B0A,0 4px 10px rgba(6,40,54,.45)}
+.point i{position:absolute;inset:0;display:block}
+.point::after{content:"";position:absolute;inset:-4px}
+.point i::before{content:"";position:absolute;left:11px;top:10px;width:23px;height:22px;background:#4A2A04;clip-path:polygon(0 32%,48% 32%,48% 0,100% 50%,48% 100%,48% 68%,0 68%)}
+
+/* ================= cards ================= */
+#screen{position:absolute;inset:0;display:flex;overflow:auto;touch-action:pan-y;padding:calc(10px + var(--st)) calc(14px + var(--sr)) calc(14px + var(--sb)) calc(14px + var(--sl));background:rgba(9,58,82,.42)}
+.card{position:relative;flex:none;width:100%;max-width:360px;margin:auto;border-radius:24px;overflow:hidden;background:#fff;text-align:center;display:flex;flex-direction:column;box-shadow:0 0 0 3px #fff,0 0 0 5px #1798B2,0 14px 34px rgba(5,40,56,.5);animation:rise .32s cubic-bezier(.2,1.3,.5,1)}
+@keyframes rise{from{transform:translateY(18px) scale(.94)}}
+.head{position:relative;padding:11px 14px 10px;background:linear-gradient(#6FE0EC,#2BC0D2 42%,#1793AD 55%,#0E7F99);box-shadow:inset 0 -3px 0 rgba(6,50,66,.35)}
+.head::before{content:"";position:absolute;left:14px;right:14px;top:4px;height:30%;border-radius:12px;background:rgba(255,255,255,.3)}
+.head h2{position:relative;font:italic 900 25px/1.12 Rubik,"Trebuchet MS",sans-serif;color:#fff;text-shadow:0 2px 0 #084E63,0 0 3px #084E63,0 3px 6px rgba(0,0,0,.3)}
+.art{display:block;width:100%;flex:none}
+.art.scene{height:220px;height:clamp(112px,29svh,240px);background:#38B4D4}
+.body{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 16px 2px}
+.foot{display:flex;flex-direction:column;gap:10px;padding:10px 18px 18px}
+.pair{display:flex;gap:10px}.pair>.btn{flex:1 1 0;min-width:0}
+.words{font-size:18px;font-weight:600;line-height:1.35}
+.small{font-size:14px;color:#5E4A55}
+.goal{padding:5px 14px;border-radius:14px;background:#FFF0B8;color:#5A3A04;font-weight:800;font-size:15px;line-height:1.25;text-wrap:balance}
+.pill{padding:2px 14px;border-radius:20px;background:#E3F5F8;color:#0A5A6E;font-weight:800;font-size:13px;text-transform:uppercase}
+
+.btn{position:relative;min-height:48px;padding:6px 14px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:800;font-size:16px;line-height:1.2;color:#0A4F63;background:linear-gradient(#FFFFFF,#E4F7FB 48%,#C6ECF3 52%,#B7E6EF);box-shadow:inset 0 0 0 2px #fff,0 0 0 1.5px #3C9DB3,0 4px 0 1px #2A7C90}
+.btn.big{min-height:54px;font-size:21px;font-weight:900;color:#4A2A04;text-shadow:0 1px 0 rgba(255,255,255,.65);background:linear-gradient(#FFF8C4,#FFE066 46%,#FFC627 54%,#F9A81B);box-shadow:inset 0 0 0 2px rgba(255,255,255,.8),0 0 0 1.5px #A8660A,0 5px 0 1px #9A5B0A,0 8px 12px rgba(80,40,0,.25)}
+.btn:active{transform:translateY(3px)}
+.btn[disabled]{cursor:default;transform:none;color:#4F6067;text-shadow:none;background:#E6ECEE;box-shadow:inset 0 0 0 2px #fff,0 0 0 1.5px #A9B8BD}
+
+/* ---------- title ---------- */
+#screen.s-title{background:linear-gradient(rgba(9,58,82,.38),rgba(9,58,82,0) 30%,rgba(9,58,82,0) 62%,rgba(9,58,82,.45))}
+.card.c-title{max-width:none;height:100%;margin:0;border-radius:0;overflow:visible;background:none;box-shadow:none;animation:none;justify-content:space-between;align-items:center;gap:8px}
+.top{width:100%;max-width:520px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.logo{width:100%;margin:0;line-height:0;animation:float 3.6s ease-in-out infinite}
+.art.name{height:210px;height:clamp(120px,min(29svh,46vw),232px)}
+@keyframes float{50%{transform:translateY(-6px)}}
+.ribbon{padding:5px 22px;border-radius:30px;background:linear-gradient(#fff,#E4F7FB);color:#0A5A6E;font:800 17px/1.3 Rubik,"Trebuchet MS",sans-serif;box-shadow:0 0 0 2px #1798B2,0 4px 10px rgba(5,40,56,.35)}
+.low{width:100%;max-width:350px;display:flex;flex-direction:column;align-items:center;gap:6px;padding-bottom:4px}
+/* one big thing on this page; the rest is small and quiet. The pill is 36 px high, the place for the thumb 48 */
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:0 2px}
+.link{min-height:48px;min-width:48px;padding:0 13px;border:6px solid transparent;border-radius:24px;background:rgba(255,255,255,.86) padding-box;color:#0A5A6E;font-size:14px;font-weight:700}
+/* the button itself stands still (a thing to press must not move); its words and a ring round it pulse */
+.btn.big.play{width:100%;max-width:300px;min-height:78px;margin-bottom:12px;border-radius:40px;font-size:35px}
+.play span{display:inline-block;animation:throb 1.9s ease-in-out infinite}
+.play::after{content:"";position:absolute;inset:-3px;border-radius:44px;border:3px solid #FFF3A0;pointer-events:none;opacity:0;animation:wave 1.9s ease-out infinite}
+@keyframes throb{50%{transform:scale(1.1)}}
+@keyframes wave{0%{transform:scale(1);opacity:.95}100%{transform:scale(1.13,1.35);opacity:0}}
+
+@media (max-width:389px){.link{padding:0 9px;font-size:13px}}
+
+/* ---------- story ---------- */
+.skip{position:absolute;z-index:1;right:calc(8px + var(--sr));top:calc(8px + var(--st));min-height:48px;padding:0 16px;border-radius:24px;background:rgba(255,255,255,.95);color:#0A5A6E;font-weight:800;font-size:14px;box-shadow:0 2px 6px rgba(5,40,56,.35)}
+.c-story .words{padding:14px 18px 2px}
+.dots{display:flex;justify-content:center;gap:7px}.dots i{width:9px;height:9px;border-radius:50%;background:#C9DDE3}.dots i.on{background:#0E7F99}
+
+/* ---------- result, time out ---------- */
+.stage{position:relative;flex:none;height:160px;height:clamp(108px,23svh,180px);overflow:hidden;background:radial-gradient(circle at 68% 50%,#FFF9D0,#9AE3EE 45%,#2BB4CC)}
+.rays{position:absolute;left:68%;top:50%;width:640px;height:640px;margin:-320px 0 0 -320px;border-radius:50%;background:repeating-conic-gradient(rgba(255,255,255,.42) 0 9deg,rgba(255,255,255,0) 9deg 22.5deg);animation:spin 30s linear infinite}
+.c-result:not(.won) .rays{opacity:.45;animation:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.stage .art{position:absolute}.art.hero{left:4%;bottom:0;width:40%;height:100%}.art.star{right:9%;top:2%;width:44%;height:96%}
+.art.star.fly{animation:fly .95s .3s cubic-bezier(.25,1.35,.45,1) backwards}
+@keyframes fly{from{transform:translate(-220px,110px) scale(.1) rotate(-320deg);opacity:0}30%{opacity:1}}
+.verdict{font:italic 900 21px/1.2 Rubik,"Trebuchet MS",sans-serif;color:#0A5A6E}
+.won .verdict{color:#8A4E00}
+.times{display:flex;justify-content:center;gap:10px}
+.time{min-width:104px;padding:3px 12px 4px;border-radius:12px;color:#fff;display:flex;flex-direction:column;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6),0 2px 0 rgba(0,0,0,.2);text-shadow:0 1px 1px rgba(45,20,40,.85),0 0 2px rgba(45,20,40,.7)}
+.time small{font:800 10px/1.3 Rubik,sans-serif;text-transform:uppercase}.time b{font:900 20px/1.1 Rubik,sans-serif;font-variant-numeric:tabular-nums}
+.score{display:flex;align-items:baseline;justify-content:center;gap:10px}.score small{font-size:14px;font-weight:800;color:#5E4A55;text-transform:uppercase}
+.score b{font:900 36px/1.05 Rubik,"Trebuchet MS",sans-serif;color:#5338A8;font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.chip{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:3px 12px;border-radius:20px;background:#EAF4F6;font-weight:800;font-size:14px;color:#24444E}
+.chip.money{background:#FFF0B8;color:#5A3A04}
+.art.coin{width:20px;height:20px}
+
+/* ---------- shop ---------- */
+.goods{display:grid;gap:7px;width:100%}
+.item{display:grid;grid-template-columns:46px minmax(0,1fr) auto;align-items:center;gap:9px;padding:6px 9px 8px 7px;border-radius:16px;text-align:left;background:#EFF8FA;box-shadow:inset 0 0 0 1.5px #CBE7EE}
+.item.have{background:#E6F6EA;box-shadow:inset 0 0 0 1.5px #B9E2C5}
+.art.good{width:46px;height:46px}
+.item .what{display:flex;flex-direction:column;line-height:1.2}.item .what b{font-size:15px}.item .what span{font-size:12.5px;color:#5E4A55}.item .what em{font-style:normal;font-weight:800;font-size:12px;color:#99331C}
+.btn.price{min-width:80px;padding:4px 8px;font-size:15px}.item.have .price{font-size:13px}
+
+/* ---------- levels ---------- */
+.c-levels .body{gap:12px;padding-top:14px}
+.btn.lvl{width:100%;min-height:66px;display:grid;grid-template-columns:40px minmax(0,1fr) 34px;gap:10px;padding:7px 10px;text-align:left}
+.lvl .no{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:900 20px/1 Rubik,sans-serif;color:#fff;background:linear-gradient(#35B9CE,#0A6E86);box-shadow:0 0 0 2px #fff}
+.lvl .what{display:flex;flex-direction:column;line-height:1.2}.lvl small{font-size:11px;font-weight:800;text-transform:uppercase}.lvl b{font-size:16px}.lvl em{font-style:normal;font-weight:600;font-size:12px}
+.lvl[disabled] .no{background:#8A9AA0}
+.art.mini{width:34px;height:34px;grid-column:3}
+.btn.again{width:100%}
+
+/* ---------- settings, pause ---------- */
+.old{align-self:center;min-height:48px;padding:0 16px;display:flex;align-items:center;margin-bottom:-12px;color:#0A5A6E;font-weight:700;font-size:14px}
+.c-settings .body{gap:12px;padding-top:14px}
+.btn.set{width:100%;min-height:52px;justify-content:space-between;text-align:left;gap:10px;padding:7px 9px 7px 14px}
+.set .what{display:flex;flex-direction:column;min-width:0}.set small{font-weight:500;font-size:12px;line-height:1.25;color:#35545E}
+.sw{flex:none;min-width:76px;padding:6px 10px;border-radius:20px;text-align:center;font-style:normal;font-weight:800;font-size:14px;color:#fff;background:#5C6E75;box-shadow:inset 0 2px 3px rgba(0,0,0,.25)}
+.sw.on{background:#1C7A4C}.sw.red{background:#C4121B}.sw.blue{background:#1450D8}
+.art.face{height:134px;height:clamp(96px,20svh,156px);background:radial-gradient(circle,#fff,#BDEAF2)}
+
+/* ---------- the last card: a warm evening ---------- */
+#screen.s-ded{background:linear-gradient(rgba(70,30,70,.62),rgba(90,35,45,.72))}
+.card.c-ded{background:#FBEFD8;box-shadow:0 0 0 3px #FBEFD8,0 0 0 5px #B9713F,0 14px 40px rgba(30,8,30,.6)}
+.c-ded h2{font:900 21px/1.2 Rubik,"Trebuchet MS",sans-serif;color:#6A2A52}
+.hand{font:600 30px/1.15 Caveat,cursive;color:#4A1F3D;overflow-wrap:anywhere;max-width:100%}
+.line{width:100%;height:52px;padding:0 12px;border:2px solid #C98A5A;border-radius:14px;background:#FFFBF1;text-align:center;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;font-size:27px}
+.line::placeholder{color:#8A7466;opacity:.75}.line:focus{outline:3px solid #E9702F;outline-offset:1px}.write form{width:100%}
+.thanks{font-weight:700;color:#7A3B28}
+.c-ded .body{padding-top:14px;gap:8px}
+.foot.wait{visibility:hidden}
+
+/* ================= a phone on its side: two or three columns, nothing scrolls ================= */
+@media (orientation:landscape) and (max-height:499px){
+  #screen{padding-top:calc(8px + var(--st));padding-bottom:calc(10px + var(--sb))}
+  .card{max-width:700px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr auto}
+  .head{grid-column:1/-1;padding:7px 14px 6px}.head h2{font-size:22px}
+  .art.scene,.art.face{grid-column:1;grid-row:2/4;height:0;min-height:100%}
+  .c-story,.c-ded{grid-template-rows:1fr auto;min-height:250px}
+  .c-story .art.scene,.c-ded .art.scene{grid-row:1/3}
+  .c-story .words,.c-ded .body{grid-column:2;grid-row:1;align-self:center;justify-content:center}
+  .c-story .words{padding:14px 18px 4px}
+  .c-story{max-width:min(700px,calc(100vw - 260px))}
+  .c-story .foot,.c-ded .foot{grid-column:2;grid-row:2}
+  .body{grid-column:2;grid-row:2;align-self:center;padding-top:8px}
+  .foot{grid-column:2;grid-row:3;padding:9px 16px 14px;gap:10px}
+  .btn.big{min-height:50px;font-size:19px}
+  .c-result{grid-template-columns:28% minmax(0,1fr) 30%;grid-template-rows:auto auto}
+  .c-result .stage{grid-column:1;grid-row:2;height:auto;min-height:236px}
+  .c-result .art.star{left:6%;right:auto;top:1%;width:88%;height:48%}.c-result .art.hero{left:8%;width:84%;height:52%}.c-result .rays{left:50%;top:26%}
+  .c-result .body{grid-column:2;grid-row:2;padding:8px 6px}
+  .c-result .foot{grid-column:3;grid-row:2;justify-content:center;padding:10px 14px 12px 6px;gap:14px}
+  .c-result .pair{flex-direction:column;gap:14px}.c-result .pair>.btn{flex:none}
+  .c-shop,.c-settings,.c-levels{display:flex}
+  .c-shop .body,.c-settings .body,.c-levels .body{align-self:stretch}
+  .c-shop .foot,.c-settings .foot,.c-levels .foot{width:100%;max-width:300px;margin:0 auto}
+  .goods{grid-template-columns:1fr 1fr}
+  .c-shop .head{padding:4px 14px}.c-shop .head h2{font-size:19px}.c-shop .body{padding-top:5px;gap:5px}
+  .c-shop .item{padding:4px 8px 5px 6px;gap:8px;grid-template-columns:40px minmax(0,1fr) auto}.c-shop .art.good{width:40px;height:40px}.c-shop .item .what span{font-size:12px}
+  .c-shop .foot{padding:6px 16px 11px}.c-shop .btn.big{min-height:48px}
+  .c-settings .body{display:grid;grid-template-columns:1fr 1fr;padding-top:12px}
+  .c-levels .body{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .c-levels .btn.lvl{grid-template-columns:1fr;justify-items:center;text-align:center;align-content:start;gap:3px;min-height:128px;padding:6px 8px}
+  .c-levels .lvl .what{align-items:center}.c-levels .art.mini{grid-column:1}
+  .c-levels .btn.again{grid-column:1/-1}
+  .c-levels .head{padding:4px 14px}.c-levels .head h2{font-size:19px}.c-levels .body{padding-top:9px;gap:9px}
+  .c-levels .btn.lvl{min-height:104px;gap:2px}.c-levels .lvl .no{width:32px;height:32px;font-size:17px}.c-levels .art.mini{width:24px;height:24px}
+  .c-levels .foot{padding:6px 16px 11px}.c-levels .btn.big{min-height:48px}
+  .card.c-title{display:flex}
+  .art.name{height:clamp(96px,40svh,180px)}
+  .c-title .low{gap:4px}
+  .c-title .btn.big.play{width:270px;min-height:60px;margin-bottom:4px;font-size:29px}
+}
+/* a small upright phone: the result card draws itself together */
+@media (orientation:portrait) and (max-height:600px){
+  .c-result .head{padding:8px 14px 7px}.c-result .stage{height:96px}
+  .c-result .body{gap:4px;padding-top:6px}.c-result .score b{font-size:30px}.c-result .time b{font-size:18px}
+  .c-result .foot{gap:10px;padding-top:6px;padding-bottom:14px}.c-result .btn.big{min-height:50px}.c-result .chip{font-size:13px;padding:2px 9px}
+}
+/* a big screen: the cards grow a little */
+@media (min-width:900px) and (min-height:700px){
+  .card{max-width:440px}.art.scene{height:clamp(220px,32svh,300px)}.stage{height:220px}
+  .low{max-width:380px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
