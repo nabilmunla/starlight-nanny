@@ -2,18 +2,18 @@
    Everything takes cells or points: [10,3] and [10.5,3.5] mean the same cell, but a path that starts at a point is really clear from there.
    A path is a list of cells without the start; one walks from middle to middle in straight lines. */
 (function(SN){'use strict';
-const H=SN.house,W=H.W,D=H.D,N=W*D,open=new Uint8Array(N),room=new Array(N).fill(null),VX=new Uint8Array((W+1)*(D+1)),VY=new Uint8Array((W+1)*(D+1)),at=(x,y)=>y*W+x,fl=Math.floor;
-for(const r of H.rooms)for(let y=r.y0;y<=r.y1;y++)for(let x=r.x0;x<=r.x1;x++){room[at(x,y)]=r.id;open[at(x,y)]=1}
-for(const o of H.f)for(let y=o.y;y<o.y+o.d;y++)for(let x=o.x;x<o.x+o.w;x++)open[at(x,y)]=0;
-/* VX: a kerb on the line gx=x beside row y; VY: on the line gy=y beside column x */
-for(const[a,l,p,q]of H.low.concat(H.front))for(let i=p;i<q;i++)if(a==='x')VX[i*(W+1)+l]=1;else VY[l*(W+1)+i]=1;
-const free=(x,y)=>{x=fl(x);y=fl(y);return x>=0&&y>=0&&x<W&&y<D&&open[at(x,y)]===1};
+const W=28,D=21,N=W*D,open=new Uint8Array(N),room=new Array(N),VX=new Uint8Array((W+1)*(D+1)),VY=new Uint8Array((W+1)*(D+1)),M=new Uint8Array(N),at=(x,y)=>y*W+x,fl=Math.floor;
+const DX=[1,-1,0,0,1,1,-1,-1],DY=[0,0,1,-1,1,-1,1,-1];
+/* open: free cells; VX: a kerb on the line gx=x beside row y; VY: on the line gy=y beside column x; M: all moves from a cell, 8 bits */
+SN.build(H=>{open.fill(0);room.fill(null);VX.fill(0);VY.fill(0);M.fill(0);
+  for(const r of H.rooms)for(let y=r.y0;y<=r.y1;y++)for(let x=r.x0;x<=r.x1;x++){room[at(x,y)]=r.id;open[at(x,y)]=1}
+  for(const o of H.f)if(!o.open)for(let y=o.y;y<o.y+o.d;y++)for(let x=o.x;x<o.x+o.w;x++)open[at(x,y)]=0;
+  for(const[a,l,p,q]of H.low.concat(H.front))for(let i=p;i<q;i++)if(a==='x')VX[i*(W+1)+l]=1;else VY[l*(W+1)+i]=1;
+  for(let y=0;y<D;y++)for(let x=0;x<W;x++)if(open[at(x,y)])for(let i=0;i<8;i++)if(move(x,y,DX[i],DY[i]))M[at(x,y)]|=1<<i});
+function free(x,y){x=fl(x);y=fl(y);return x>=0&&y>=0&&x<W&&y<D&&open[at(x,y)]===1}
 /* one straight step from a free cell; move: also a diagonal one, only if all four cells round the corner are open */
-const step=(x,y,dx,dy)=>free(x+dx,y+dy)&&!(dx===1&&VX[y*(W+1)+x+1])&&!(dx===-1&&VX[y*(W+1)+x])&&!(dy===1&&VY[(y+1)*(W+1)+x])&&!(dy===-1&&VY[y*(W+1)+x]);
-const move=(x,y,dx,dy)=>dx&&dy?step(x,y,dx,0)&&step(x+dx,y,0,dy)&&step(x,y,0,dy)&&step(x,y+dy,dx,0):step(x,y,dx,dy);
-/* all moves, worked out once: 8 bits a cell */
-const DX=[1,-1,0,0,1,1,-1,-1],DY=[0,0,1,-1,1,-1,1,-1],M=new Uint8Array(N);
-for(let y=0;y<D;y++)for(let x=0;x<W;x++)if(open[at(x,y)])for(let i=0;i<8;i++)if(move(x,y,DX[i],DY[i]))M[at(x,y)]|=1<<i;
+function step(x,y,dx,dy){return free(x+dx,y+dy)&&!(dx===1&&VX[y*(W+1)+x+1])&&!(dx===-1&&VX[y*(W+1)+x])&&!(dy===1&&VY[(y+1)*(W+1)+x])&&!(dy===-1&&VY[y*(W+1)+x])}
+function move(x,y,dx,dy){return dx&&dy?step(x,y,dx,0)&&step(x+dx,y,0,dy)&&step(x,y,0,dy)&&step(x,y+dy,dx,0):step(x,y,dx,dy)}
 const go=(x,y,dx,dy)=>{if(!dx&&!dy)return true;for(let i=0;i<8;i++)if(DX[i]===dx&&DY[i]===dy)return(M[at(x,y)]>>i&1)===1;return false};
 
 /* ---------- the search: a heap, nothing is thrown away ---------- */

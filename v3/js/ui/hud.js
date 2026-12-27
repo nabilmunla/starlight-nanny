@@ -1,4 +1,4 @@
-/* Bar, gauge, menu pill, clear button, hint plate and the eleven hints. DESIGN 9 and 10.
+/* Bar, gauge, menu pill, clear button, hint plate and the hints. DESIGN 9 and 10.
    DOM over the canvas. Reads the state, never changes it (the clear button calls the rules). Nothing here lies over the whole canvas with
    opacity or a transition (ARCHITECTURE 8); the small things that pulse or hop are plates of their own. */
 (function(SN){'use strict';
@@ -61,16 +61,17 @@ const kick=(e,cls)=>{e.classList.remove(cls);void e.offsetWidth;e.classList.add(
 
 /* ================= hints (DESIGN 9) =================
    One plate, one arrow. Never stops the game; gone when done or after 8 s of play; each once per save. */
-const SOON={h4:1,h7:1,h10:1};          // about things that will not wait
+const SOON={h4:1,h7:1,h10:1,'h-dog':1,'h-photo':1,'h-tantrum':1,'h-bell':1};          // about things that will not wait
 let cur=null,later=[],age=0;
 const R=()=>SN.render,live=S=>!!S&&SN.flow&&S===SN.flow.S&&SN.flow.mode==='play';
 const same=(a,b)=>!!a&&!!b&&a.type===b.type&&a.id===b.id;
 const thing=id=>({type:'f',id}),who=id=>({type:'who',id});
 /* is what the hint points at still there? */
-function there(S,h){const r=h.ref;if(!r)return true;if(r.type==='item')return S.items.some(i=>i.id===r.id);
-  if(r.type==='who'){if(r.id==='button')return!!S.baby.need;if(h.id==='h10')return!!S.fight;return S.ppl.some(p=>p.who===r.id&&p.dust)}return true}
-function offer(id,ref,delay){const d=SN.save.d;if(d.seen[id]||cur&&cur.id===id||later.some(h=>h.id===id))return;
-  const h={id,ref:ref||null,wait:delay||0};
+function there(S,h){const r=h.ref;if(h.call)return S.calls.some(c=>c.id===h.call);if(!r)return true;if(r.type==='item')return S.items.some(i=>i.id===r.id);
+  if(r.type==='who'){if(r.id==='button')return!!S.baby.need;if(h.id==='h10')return!!S.fight;return h.id!=='h4'||S.ppl.some(p=>p.who===r.id&&p.dust)}return true}
+/* call: the id of the call it is about: the hint goes when that is over */
+function offer(id,ref,delay,call){const d=SN.save.d;if(d.seen[id]||cur&&cur.id===id||later.some(h=>h.id===id))return;
+  const h={id,ref:ref||null,wait:delay||0,call};
   if(!cur&&!h.wait)return show(h);
   if(cur&&SOON[id]&&!SOON[cur.id]){if(age<3&&cur.id!=='h2')later.unshift(Object.assign(cur,{again:1,wait:0}));hide();return show(h)}
   later.push(h)}
@@ -98,25 +99,27 @@ function place(S){const e=made.hint;if(e.hidden||!cur)return;const V=SN.cam,t=cu
   /* off the screen: a pointer at the edge, a tap glides there */
   const l=V.left,r=V.vw-V.right,off=t.ax<l-6||t.ax>r+6||t.ay<0||t.ay>V.play+10,pt=made.point;
   if(!off){pt.hidden=true;return}
-  const low=e.classList.contains('under'),m=34,y0=V.top+(low?m+24:P.top.b+m),y1=V.play-(low?P.h+m+44:m+40),cx=(l+r)/2,cy=(y0+y1)/2,dx=t.ax-cx,dy=t.ay-cy;
+  const low=e.classList.contains('under'),m=cur.call||/roof|h11/.test(cur.id)?78:34,y0=V.top+(low?m+24:P.top.b+m),y1=V.play-(low?P.h+m+44:m+40),cx=(l+r)/2,cy=(y0+y1)/2,dx=t.ax-cx,dy=t.ay-cy;
   const k=Math.min(dx?((r-l)/2-m)/Math.abs(dx):1e9,dy?Math.max(10,(y1-y0)/2)/Math.abs(dy):1e9),X=cx+dx*k,Y=cy+dy*k;
   made.to=SN.G(t.ax/V.k-V.ox/V.k+V.x,(t.ay-V.oy)/V.k+V.y+20);
   pt.hidden=false;pt.style.transform=`translate(${Math.round(X-21)}px,${Math.round(Y-21)}px)`;made.pointArrow.style.transform=`rotate(${Math.atan2(t.ay-Y,t.ax-X).toFixed(2)}rad)`}
 
 /* the nearest thing of those given, to the nanny */
 function nearest(S,list){let best=null,bd=1e9;for(const[ref,x,y]of list){const d=Math.hypot(x-S.n.x,y-S.n.y);if(d<bd){bd=d;best=ref}}return best}
-const clothes=S=>S.items.filter(i=>i.k==='clothes').map(i=>[{type:'item',id:i.id},i.x,i.y]);
-/* a shirt that can be seen, else the nearest */
-function shirt(S){const l=clothes(S),seen=l.filter(([r])=>{const t=target(S,r);return t&&t.ax>SN.cam.left+30&&t.ax<SN.cam.vw-SN.cam.right-30&&t.ay>110&&t.ay<SN.cam.play-30});return nearest(S,seen.length?seen:l)}
+const lying=(S,k)=>S.items.filter(i=>i.k===k).map(i=>[{type:'item',id:i.id},i.x,i.y]);
+/* a thing of this kind that can be seen, else the nearest */
+function one(S,k){const l=lying(S,k),seen=l.filter(([r])=>{const t=target(S,r);return t&&t.ax>SN.cam.left+30&&t.ax<SN.cam.vw-SN.cam.right-30&&t.ay>110&&t.ay<SN.cam.play-30});return nearest(S,seen.length?seen:l)}
 function group(S,ref){if(!ref)return null;if(ref.type==='item'){const i=S.items.find(i=>i.id===ref.id);return i?SN.tune.floor[i.k].group:null}
   const o=ref.type==='f'&&SN.house.byId[ref.id];return o&&o.mess?o.mess.group:null}
 function third(S,g){const l=[];for(const i of S.items)if(SN.tune.floor[i.k].group===g)l.push([{type:'item',id:i.id},i.x,i.y]);
   for(const o of SN.house.f)if(o.mess&&o.mess.group===g&&S.f[o.id].dirty)l.push([thing(o.id),o.x+o.w/2,o.y+o.d/2]);
   return nearest(S,l.filter(([r,x,y])=>!S.q.some(q=>same(q,r))&&!(S.n.job&&same(S.n.job.ref,r))&&Math.hypot(x-S.n.x,y-S.n.y)<10))}
 
+/* hints about any thing of a kind on the floor */
+const FLOOR={h5:'clothes','h-sand':'sand'};
 const when=(name,fn)=>SN.on(name,d=>{if(on&&d&&live(d.S))fn(d,d.S)});
 when('queue',(d,S)=>{const r=d.ref;if(cur){const done=cur.id==='h1'||same(cur.ref,r)||cur.id==='h2'&&S.q.length+(S.n.job?1:0)>=2||
-      cur.id==='h5'&&r.type==='item'&&clothes(S).some(c=>c[0].id===r.id)||cur.id==='h7'&&(r.id==='button'||r.id==='warmer')||cur.id==='h3'&&group(S,r)===cur.g;
+      r.type==='item'&&FLOOR[cur.id]&&lying(S,FLOOR[cur.id]).some(c=>c[0].id===r.id)||cur.id==='h7'&&(r.id==='button'||r.id==='warmer')||cur.id==='h3'&&group(S,r)===cur.g;
     if(done)hide()}
   offer('h2',null,.7)});
 when('done',(d,S)=>{if(d.group&&d.n===2){const r=third(S,d.group);if(r){offer('h3',r);if(cur&&cur.id==='h3')cur.g=d.group}}});
@@ -126,7 +129,13 @@ when('need',(d,S)=>{if(d.state==='on')offer('h7',who('button'));else if(d.state=
 when('coffee',(d,S)=>{if(d.state==='full'&&S.id==='l2')offer('h8',thing('coffee'))});
 when('lastcloth',()=>offer('h6',thing('washer')));
 when('fight',(d,S)=>{if(d.state==='on')offer('h10',who(S.fight&&S.fight.who&&[].concat(S.fight.who)[0]||'theo'));else if(cur&&cur.id==='h10')hide()});
-when('leak',d=>{if(d.state==='on'||d.state==='drip')offer('h11',thing('basin'));else if(d.state==='fixed'&&cur&&cur.id==='h11')hide()});
+when('leak',d=>{const id=d.src==='basin'?'h11':'h-'+d.src;if(d.state==='on')offer(id,d.ref);else if(d.state==='fixed'&&cur&&cur.id===id)hide()});
+/* from level 4 on: the first time a new kind of thing begins, its words h-<kind>, if there are any */
+when('call',d=>{if(d.state==='on'&&SN.has('h-'+d.kind))offer('h-'+d.kind,d.ref,0,d.id)});
+when('meal',d=>{if(d.state==='cake')offer('h-cake',thing('fridge'))});
+when('help',()=>offer('h-help',null));
+/* she has changed: her portrait is painted again */
+SN.on('setting',d=>{if(d.k==='wear'||d.k==='game'){faces={};shown.g=null}});
 /* also when somebody else asks for the plate (the event of ARCHITECTURE 4) */
 SN.on('hint',d=>{if(!made||!d.id||!live(d.S))return;if(!cur){if(SN.save.d.seen[d.id])return;SN.save.d.seen[d.id]=1;cur={id:d.id,ref:d.ref||null,wait:0};age=0;SN.render.mark=cur.ref}else if(cur.id!==d.id)return;
   made.hint.textContent=SN.t(d.key||d.id);made.hint.classList.remove('under');made.hint.hidden=false;made.pk=null;kick(made.hint,'in')});
@@ -140,7 +149,8 @@ SN.hud={
   /* a fresh level: forget the old hints, give the one of the start */
   start(S){reset();needle=S.order;if(made){made.timeCap.classList.remove('good','bad','late')}
     if(S.t!==0)return;const l=S.id;
-    if(l==='l1')offer('h1',thing('sofa'));else if(l==='l2'){const r=shirt(S);if(r)offer('h5',r)}else if(l==='l3')offer('h9',thing('fridge'))},
+    if(l==='l1')offer('h1',thing('sofa'));else if(l==='l3')offer('h9',thing('fridge'));
+    for(const id in FLOOR){const r=(id!=='h5'||l==='l2')&&one(S,FLOOR[id]);if(r)offer(id,r)}},
   update(S,dt){if(!on||!made)return;put('time',mmss(S.clock));put('perfect',mmss(S.perfect));put('score',String(S.score));
     const was=shown.mess;/* fewer: a hop; more: a shake */if(put('mess',String(S.left))&&was!==undefined&&dt){made.messCap.classList.remove('hop','more');kick(made.messCap,S.left<+was?'hop':'more')}
     const c=S.q.length<2;if(made.clear.hidden!==c)made.clear.hidden=c;

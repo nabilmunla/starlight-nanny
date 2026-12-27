@@ -179,5 +179,6 @@ class Player{
   /* the chord that sounds at time t, as pitch classes */
   chordAt(t){const c=this.cur;if(!c)return null;let r=null;for(const[a,ch,spb]of c.talk)if(a<=t+.01){for(const x of ch)if(a+x.b*spb<=t+.01)r=x.c}return r?r.pcs:null}
 }
-SN.score={T,J,Player,midi,names:['title','sunny','tender']};
+/* piece(name,def): the piece of a further house (houses/<id>/music.js). def as above, and loud: what makes it as loud as the others (tests/audio.py) */
+SN.score={T,J,Player,midi,piece(name,def){MIX[name]=def.loud||1;SN.score.names.push(name);return piece(name,def)},names:['title','sunny','tender']};
 })(globalThis.SN=globalThis.SN||{});

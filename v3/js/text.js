@@ -62,6 +62,66 @@ SN.text({
 /* not in DESIGN 11: the first hint when the glow is set to blue */
 'h1.blue':['Синий контур — значит беспорядок. Нажмите на диван!','A blue outline means a mess. Tap the sofa!'],
 /* two more refusals of the rules (why = cook, warm) */
-'say.cook':['Ещё готовится','It is still cooking'], 'say.warm':['Бутылочка ещё греется','The bottle is still warming']
+'say.cook':['Ещё готовится','It is still cooking'], 'say.warm':['Бутылочка ещё греется','The bottle is still warming'],
+/* on the title, for somebody who comes back */
+'news.1':['Новое: 7 уровней, наряды, карта домов','New: 7 levels, outfits, a map of the houses'], 'news.star':['Новых звёзд: {n}. Время стало добрее','New stars: {n}. The times are kinder now'],
+/* the code: a tap instead of typing, and what happens to the game that is here */
+'ui.paste':['Вставить','Paste'], 'move.now':['Сейчас здесь: пройдено {n}, звёзд {m}. Эта игра уступит место, но её можно будет вернуть','Here now: {n} levels, {m} stars. This game will make room, but you can bring it back']
+});
+
+/* DESIGN 11.2: levels 4 to 10, the houses, the shop, the code */
+SN.text({
+'ui.map':['Карта домов','The houses'], 'ui.house':['Дом {n}','House {n}'], 'ui.soon':['скоро','coming soon'], 'ui.stars':['{n} из {m}','{n} of {m}'], 'ui.look':['Наряд','Outfit'], 'ui.wear':['Надеть','Wear'], 'ui.worn':['Надето','Wearing'],
+'ui.step':['Ступень {n}','Step {n}'], 'ui.gift':['Подарок на память','A parting gift'], 'ui.pack':['Собрать чемодан','Pack the suitcase'], 'ui.go':['Едем!','Off we go!'], 'ui.goto':['Сюда','Go here'],
+'ui.move':['Перенести игру','Move your game'], 'ui.move.have':['У меня есть код','I have a code'], 'ui.copy':['Скопировать','Copy'], 'ui.copied':['Скопировано','Copied'], 'ui.bring':['Перенести сюда','Bring it here'], 'ui.undo':['Вернуть прежнюю','Undo'],
+'move.1':['Этот код — вся ваша игра. Отправьте его себе и вставьте на новом телефоне.','This code is your whole game. Send it to yourself and paste it on the new phone.'],
+'move.2':['Есть код с другого телефона? Вставьте его сюда.','Do you have a code from another phone? Paste it here.'],
+'move.there':['В этой игре: пройдено {n}, звёзд {m}','In this game: {n} levels, {m} stars'], 'move.done':['Готово! Игра переехала','Done! Your game has moved in'],
+'move.bad':['Код не подошёл. Проверьте, весь ли он','That code does not work. Is all of it there?'], 'move.empty':['Сначала вставьте код','Paste the code first'], 'move.old':['Это код от прежней игры','This code belongs to the earlier game'], 'move.new':['Код новее игры. Обновите страницу','A newer code than the game. Reload the page'], 'move.same':['Эта игра уже здесь','This game is here already'],
+
+'h2.villa':['Вилла «Мимоза»','Villa Mimosa'], 'h2.penthouse':['Пентхаус «Седьмое небо»','Cloud Nine Penthouse'], 'h2.chalet':['Шале «Снегирь»','Bullfinch Lodge'], 'h2.court':['Гранатовый двор','Pomegranate Court'],
+'place.villa':['у тёплого моря','by a warm sea'], 'place.penthouse':['сороковой этаж','fortieth floor'], 'place.chalet':['высоко в горах','high in the mountains'], 'place.court':['за высокой стеной','behind a high wall'],
+
+'l4.title':['Песок повсюду','Sand everywhere'], 'l4.sub':['Пылесос Даша достанет сама','Dasha will fetch the vacuum herself'],
+'s4':['Семья ходила на пляж. Судя по ковру, пляж пошёл их провожать.','The family went to the beach. Judging by the rug, the beach walked them home.'],
+'l5.title':['Знакомьтесь: Бублик','Meet Bagel'], 'l5.sub':['Просится гулять? Откройте ему дверь','If he asks to go out, open the door'],
+'s5':['Тёма просил ещё одну рыбку. Марк просил тишины. В итоге у них собака.','Theo asked for one more fish. Mark asked for some quiet. So now they have a dog.'],
+'l6.title':['Прятки','Hide and seek'], 'l6.sub':['Где хихикает мебель, там кто-то сидит','If the furniture giggles, someone is in it'],
+'s6':['Дети играют в прятки третий час. Кто ищет, договориться забыли.','The children have been playing hide and seek for three hours. They forgot to decide who seeks.'],
+'l7.title':['Улыбочку!','Say cheese!'], 'l7.sub':['Фотограф у окна? Закройте жалюзи!','A photographer at the window? Blinds down!'],
+'s7':['Лина ведёт утреннее шоу «Всегда порядок». В кустах уже ждёт фотограф.','Lina hosts a morning show called “Always Tidy”. A photographer is waiting in the bushes.'],
+'l8.title':['Тёма помогает','Theo helps out'], 'l8.sub':['Он убирает сам. Медленно, но гордо','He tidies by himself. Slowly, but proudly'],
+'s8':['Тёме за помощь обещали велосипед. Соня считает, что это нечестно. Громко считает.','Theo was promised a bicycle for helping. Sonya thinks this is unfair. She thinks it loudly.'],
+'l9.title':['Дождливый день','A rainy day'], 'l9.sub':['Бублик погулял. Теперь гуляет по дому','Bagel has had his walk. Now he walks indoors'],
+'s9':['Дождь идёт второй день. Крыша решила, что ей тоже можно.','It has been raining for two days. The roof has decided to join in.'],
+'l10.title':['Кнопке один год!','Button turns one!'], 'l10.sub':['Ужин, торт и звонки в дверь','Dinner, cake and a ringing doorbell'],
+'s10':['Кнопке сегодня год. Торт на двадцать человек, свечка одна, именинница спит.','Button is one today. A cake for twenty, a single candle, and the birthday girl is asleep.'],
+'c1.1':['Дом сияет. Торта нет. Свечку задула Соня. Три раза.','The house shines. The cake is gone. Sonya blew out the candle. Three times.'],
+'c1.2':['Даша собирает чемодан. В нём один зелёный носок. Второго нигде нет.','Dasha packs her suitcase. There is one green sock in it. The other one is nowhere.'],
+'soon.1':['Продолжение следует','To be continued'], 'soon.2':['В новом доме уже ждут Дашу. И на всякий случай прячут вазы.','They are waiting for Dasha at the next house. And hiding the vases, just in case.'],
+
+'h-sand':['Песок убирают пылесосом. Несколько куч подряд — это цепочка','Sand goes into the vacuum. Several spots in a row make a chain'],
+'h-dog':['Бублик ждёт у двери! Выпустите его, пока не поздно','Bagel is waiting at the door! Let him out before it is too late'],
+'h-seek':['Кто-то хихикает. Нажмите и найдите!','Somebody is giggling. Tap and find them!'],
+'h-photo':['Фотограф! Закройте окно, пока он не снял этот беспорядок','A photographer! Close the window before he snaps this mess'],
+'h-tantrum':['Соня обиделась. Обнимите её, пока не полетели игрушки','Sonya is upset. Give her a hug before the toys start flying'],
+'h-roof':['С потолка капает! Подставьте ведро','The ceiling is dripping! Put a bucket under it'],
+'h-bell':['Звонят в дверь! Откройте, пока курьер не ушёл','The doorbell! Open up before the courier leaves'],
+'h-cake':['После ужина торт: он ждёт в холодильнике','Cake after dinner: it is waiting in the fridge'],
+'h-help':['Тёма убирает сам. Ему можно не мешать','Theo is tidying by himself. Just let him'],
+
+'fx.photo':['Никаких фото!','No photos!'], 'fx.flash':['Щёлк!','Click!'], 'fx.found':['Вот ты где!','There you are!'], 'fx.calm':['Ну-ну, всё хорошо','There, there'], 'fx.walk':['Гулять!','Walkies!'], 'fx.bell':['Открываю!','Coming!'], 'fx.cake':['Торт!','Cake!'], 'fx.help':['Я сам!','I did it!'], 'fx.thanks':['Спасибо!','Thank you!'], 'fx.bucket':['Кап в ведро!','Got it!'],
+
+'shop.shoes.2':['Ещё быстрее: 30%','Even faster: 30%'], 'shop.shoes.3':['Как ветер: 40%','Like the wind: 40%'], 'shop.mop.2':['Мыть и вытирать на 40% быстрее','Mopping and wiping 40% faster'], 'shop.mop.3':['Мыть и вытирать вдвое быстрее','Mopping and wiping twice as fast'],
+'shop.wash.2':['Машинам хватает трёх секунд','The machines need three seconds'], 'shop.coffee.2':['Бодрости хватает на 30 секунд','The boost lasts 30 seconds'],
+'shop.vac':['Тихий пылесос','Quiet vacuum'], 'shop.vac.line':['Пылесосить на 30% быстрее','Vacuuming 30% faster'], 'shop.vac.2':['Пылесосить на 45% быстрее','Vacuuming 45% faster'],
+'shop.hands':['Ловкие перчатки','Nimble gloves'], 'shop.hands.line':['Кровати, пыль, цветы: на 20% быстрее','Beds, dust and plants 20% faster'], 'shop.hands.2':['Кровати, пыль, цветы: на 30% быстрее','Beds, dust and plants 30% faster'], 'shop.hands.3':['Кровати, пыль, цветы: на 40% быстрее','Beds, dust and plants 40% faster'],
+'shop.cook':['Волшебная плита','Magic stove'], 'shop.cook.line':['Ужин готов за 6 секунд','Dinner is ready in 6 seconds'], 'shop.warm':['Быстрый чайник','Quick kettle'], 'shop.warm.line':['Бутылочки и чай греются мигом','Bottles and tea warm up at once'], 'shop.bag':['Мешок побольше','Bigger bag'], 'shop.bag.line':['Входит 16 вещей, а не 8','Holds 16 things, not 8'],
+
+'wear.white':['Белый фартук','White apron'], 'wear.mimosa':['Фартук с мимозами','Mimosa apron'], 'wear.stars':['Звёздный фартук','Starry apron'], 'wear.knit':['Вязаный фартук','Knitted apron'], 'wear.garnet':['Гранатовый фартук','Pomegranate apron'],
+'band.yellow':['Жёлтый ободок','Yellow band'], 'band.sky':['Небесный ободок','Sky band'], 'band.dots':['Ободок в горошек','Polka-dot band'], 'band.leaf':['Изумрудный ободок','Emerald band'], 'band.pearl':['Жемчужный ободок','Pearl band'], 'band.gold':['Золотой ободок','Golden band'],
+'wear.need':['Подарок за дом {n}','A gift from house {n}'], 'band.need':['Нужно звёзд: {n}','Stars needed: {n}'], 'wear.new':['Новый ободок!','A new hairband!'],
+
+'name.bagel':['Бублик','Bagel'], 'name.photo':['Фотограф','The photographer'], 'name.courier':['Курьер','The courier']
 });
 })(globalThis.SN=globalThis.SN||{});

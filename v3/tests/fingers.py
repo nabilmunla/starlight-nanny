@@ -11,9 +11,9 @@ def ok(c, text):
     if not c: bad.append(text)
 
 TAPS = r'''()=>{let seed=11;const R=()=>{seed=seed*16807%2147483647;return seed/2147483647},G=()=>Math.sqrt(-2*Math.log(R()+1e-9))*Math.cos(6.2832*R()),V=SN.cam,out={n:0,ok:0,bad:[]};
-  const norm=(S,r)=>{if(!r)return'nothing';if(r.type==='f'){for(const p of S.ppl)if(p.dust&&p.dust.for.type==='f'&&p.dust.for.id===r.id)return'who '+p.who;if(r.id==='crib')return'who button'}if(r.type==='who'&&S.fight&&/theo|sonya/.test(r.id))return'who '+S.fight.who;return r.type+' '+r.id};
-  for(let n=0;n<400&&out.n<60;n++){const l=['l1','l2','l3'][n%3];SN.test.still(l,{t:2+R()*60,seed:n+1,cam:[4+R()*20,3+R()*13]});const S=SN.render.S;if(S.phase!=='play')continue;const u=SN.sim.useful(S);
-    for(let i=0;i<3&&out.n<60;i++){const r=u[R()*u.length|0],p=SN.render.at(S,r),o=SN.house.byId[r.id],m=r.type==='f'?o.h/2+4:r.type==='item'?9:r.id==='button'?18:SN.people.H[r.id]/2+6,x=(p[0]-V.x)*V.k+V.ox,y=(p[1]+m-V.y)*V.k+V.oy;if(o&&o.kind==='bin'||x<12||x>V.vw-12||y<12||y>V.play-12||x<104&&y<60||x>V.vw-100&&y>V.play-34||SN.render.arrow(x,y))continue;
+  const norm=(S,r)=>{if(!r)return'nothing';if(r.type==='f'){for(const p of S.ppl)if(p.dust&&p.dust.for.type==='f'&&p.dust.for.id===r.id)return'who '+p.who;for(const b of S.babies)if(b.crib===r.id)return'who '+b.id}if(r.type==='who'&&S.fight&&S.fight.pair.includes(r.id))return'who '+S.fight.who;return r.type+' '+r.id};
+  for(let n=0;n<400&&out.n<100;n++){const l=SN.levels.order[n%SN.levels.order.length];SN.test.still(l,{t:2+R()*60,seed:n+1,cam:[4+R()*20,3+R()*13]});const S=SN.render.S;if(S.phase!=='play')continue;const u=SN.sim.useful(S);
+    for(let i=0;i<3&&out.n<100;i++){const r=u[R()*u.length|0],p=SN.render.at(S,r),o=SN.house.byId[r.id],m=r.type==='f'?o.kind==='door'?36:(o.h-(o.z||0))/2+4:r.type==='item'?9:r.id==='button'?18:SN.people.H[r.id]/2+6,x=(p[0]-V.x)*V.k+V.ox,y=(p[1]+m-V.y)*V.k+V.oy;if(o&&o.kind==='bin'||x<12||x>V.vw-12||y<12||y>V.play-12||x<104&&y<60||x>V.vw-100&&y>V.play-34||SN.render.arrow(x,y))continue;
       const want=norm(S,r);if(want[0]!=='w'&&S.ppl.concat(S.fight||[]).some(q=>(q.dust||q===S.fight)&&Math.hypot(((q.x-q.y)*24-V.x)*V.k+V.ox-x,((q.x+q.y)*12-24-V.y)*V.k+V.oy-y)<34))continue;
       const g=norm(S,SN.render.pick(S,x+G()*5,y+G()*5));out.n++;if(g===want)out.ok++;else out.bad.push(l+': '+want+' gives '+g)}}
   return out}'''
@@ -71,6 +71,12 @@ def main():
             for j in range(8): touch('touchMove', (300 - j * 12, 300)); pg.wait_for_timeout(12)
             touch('touchEnd'); a = cam(); pg.wait_for_timeout(120); c = cam(); pg.wait_for_timeout(2500); d = cam(); pg.wait_for_timeout(200); e = cam()
             ok(c[0] > a[0] and d == e, f'the house glides on ({a[0]:.0f} -> {d[0]:.0f}) and stops')
+            # she works far away, for 4 s nobody has touched anything, the camera sets out: a finger that lands now was aimed before
+            r = js('''async()=>{const S=SN.flow.S,V=SN.cam,R=SN.render,cv=document.getElementById('g');SN.sim.clear(S);R.free();R.center(20,5);Object.assign(S.n,{x:3.5,y:15.5});S.q=[{type:'f',id:'basin'}];
+              const p=R.at(S,{type:'f',id:'sofa'}),X=(p[0]-V.x)*V.k+V.ox,Y=(p[1]+20-V.y)*V.k+V.oy,x0=V.x;SN.test.last=null;let n=0;
+              await new Promise(ok=>{const go=()=>{if(Math.abs(V.x-x0)*V.k>14||n++>900){for(const t of['pointerdown','pointerup'])cv.dispatchEvent(new PointerEvent(t,{pointerId:5,pointerType:'touch',isPrimary:true,clientX:X,clientY:Y}));ok()}else requestAnimationFrame(go)};go()});
+              S.q=[];return[SN.test.last&&SN.test.last.id,Math.round((V.x-x0)*V.k)]}''')
+            ok(r[0] == 'sofa' and abs(r[1]) > 14, f'the camera sets out ({r[1]} px) while a finger comes down: {r[0]}')
             # pinch
             js('()=>{N.pick=0}'); k = cam()[2]; touch('touchStart', (150, 300), (240, 300))
             for j in range(10): touch('touchMove', (150 - j * 8, 300), (240 + j * 8, 300))
@@ -97,10 +103,10 @@ def main():
             pg = shots.open_page(b, '390x664', 3, errs=errs); js = pg.evaluate; js("()=>{SN.test.level('l1',{seed:1});SN.render.low=2}"); fine = js('SN.spr.q'); pg.wait_for_timeout(200)
             pg.set_viewport_size({'width': 390, 'height': 604}); pg.wait_for_timeout(900); m = [js('SN.flow.mode'), js('SN.cam.vh'), js('SN.spr.q') == fine]
             js("SN.flow.start('l2')"); pg.wait_for_timeout(2500); ok(m == ['play', 604, True] and js('SN.spr.q') == 2 and js('!SN.render.busy'), f'a slow phone, another height in play: {m}; density {fine:.2f}, at the next level {js("SN.spr.q"):.2f}'); pg.close()
-            # the thumb: 60 things on the smallest phone, aimed at their middle with 5 px of tremble; what lies under a sign or in a cloud is not aimed at
+            # the thumb: 100 things of all levels on the smallest phone, aimed at their middle with 5 px of tremble; what lies under a sign or in a cloud is not aimed at
             pg = shots.open_page(b, '375x553', 2, errs=errs); r = pg.evaluate(TAPS)
             for m in r['bad']: print('      ', m)
-            ok(r['n'] == 60 and r['ok'] >= 58, f'{r["ok"]} of {r["n"]} taps at 375x553 did what was meant'); pg.close()
+            ok(r['n'] == 100 and r['ok'] >= 97, f'{r["ok"]} of {r["n"]} taps at 375x553 did what was meant'); pg.close()
             # where the camera of the house can go
             for size in ('390x664', '375x553', '844x340', '932x360'):
                 pg = shots.open_page(b, size, 1, errs=errs); r = pg.evaluate(REACH); pg.close(); w = min(r['ends'])
@@ -113,6 +119,10 @@ def main():
             js("SN.render.center(12,9)"); a = cam(); touch('touchStart', (4, 300))
             for j in range(1, 9): touch('touchMove', (4 + j * 14, 300))
             touch('touchEnd'); ok(cam()[0] < a[0] - 60 and js('N.pick') == 1, f'a drag from x 4 moves the house ({a[0]:.0f} -> {cam()[0]:.0f})')
+            # nor one that slides away from a button of the game: Chrome goes back unless the first move is cancelled
+            js("()=>{N.move=[];addEventListener('touchmove',e=>N.move.push(e.defaultPrevented))}"); touch('touchStart', (40, 26))
+            for j in range(1, 5): touch('touchMove', (40 + j * 50, 26))
+            touch('touchEnd'); ok(js("N.move.length>0&&N.move.every(v=>v)") and js('SN.flow.mode') == 'play', f'a drag that begins on the menu: cancelled {js("N.move")}, mode {js("SN.flow.mode")}')
             # a finger whose end the system swallowed: the next one drags, it does not pinch
             js("()=>{SN.render.free();SN.render.center(12,9);const e=t=>document.getElementById('g').dispatchEvent(new PointerEvent(t,{pointerId:77,pointerType:'touch',isPrimary:true,clientX:50,clientY:200}));e('pointerdown')}"); a = cam(); touch('touchStart', (200, 300))
             for j in range(1, 9): touch('touchMove', (200 + j * 10, 300))
@@ -131,7 +141,7 @@ def main():
             cdp.send('Emulation.setSafeAreaInsetsOverride', {'insets': {'left': 59, 'leftMax': 59, 'right': 59, 'rightMax': 59, 'bottom': 21, 'bottomMax': 21}}); pg.wait_for_timeout(500)
             r = js('''()=>{const V=SN.cam,I=SN.items,out={n:0,bad:[],icons:{},ins:[V.left,V.right,V.vh-V.play]};let on=false;for(const k of['badge','arrow']){const f=I[k];I[k]=(x,X,Y,...a)=>{if(on){const h=k==='badge'?20:16,name=k==='badge'?a[0]:a[1];out.n++;if(k==='arrow')out.icons[name]=1;
                 if(X<59+h||X>V.vw-59-h||X<59+98+h&&Y<44+h)out.bad.push(k+' '+name+' '+Math.round(X)+','+Math.round(Y))}return f(x,X,Y,...a)}}
-              for(let i=0;i<60;i++){on=false;SN.test.still(['l2','l3'][i%2],{t:15+i*3,seed:i+1,think:1.5});on=true;for(const c of[[2,18],[26,3],[14,9],[6,4]]){SN.render.center(...c);SN.test.view(...c)}}return out}''')
+              for(let i=0;i<60;i++){on=false;SN.test.still(['l3','l7','l9','l10'][i%4],{t:15+i*3,seed:i+1,think:1.5});on=true;for(const c of[[2,18],[26,3],[14,9],[6,4]]){SN.render.center(...c);SN.test.view(...c)}}return out}''')
             ok(r['ins'] == [59, 59, 67] and r['n'] > 300 and not r['bad'], f'on its side: {r["n"]} signs and arrows, {len(r["bad"])} behind the camera or the menu {r["bad"][:4]}')
             ok('coffee' not in r['icons'] and 'broom' not in r['icons'], f'arrows at the edge show {" ".join(sorted(r["icons"]))}'); pg.close()
             # the star beside the name, held: the line of the dedication; own words win, none: those of the earlier game
@@ -151,16 +161,17 @@ def main():
             # through the cards with real clicks
             for lang, size in (('ru', '390x664'), ('en', '844x340')):
                 pg = shots.open_page(b, size, 2, lang, errs=errs); js = pg.evaluate; seen = []
-                js('''()=>{window.boost=()=>{const S=SN.flow.S;if(SN.flow.mode==='play'){const r=SN.sim.hint(S);if(r&&S.q.length<3)SN.sim.tap(S,r);for(let i=0;i<30&&S.phase==='play';i++){SN.sim.step(S,.05);if(!S.q.length&&!S.n.job){const h=SN.sim.hint(S);if(h)SN.sim.tap(S,h)}}}}}''')
-                for i in range(900):
+                js('''()=>{window.boost=()=>{const S=SN.flow.S;if(SN.flow.mode==='play'){const r=SN.sim.hint(S);if(r&&S.q.length<3)SN.sim.tap(S,r);for(let i=0;i<300&&S.phase==='play';i++){SN.sim.step(S,.05);if(!S.q.length&&!S.n.job){const h=SN.sim.hint(S);if(h)SN.sim.tap(S,h)}}}}}''')
+                for i in range(2400):
                     o = js('SN.screens.open')
                     if o and (not seen or seen[-1] != o): seen.append(o)
-                    if o == 'title' and 'ded' in seen: break
+                    if o == 'title' and 'soon' in seen: break
                     if o: pg.locator('#screen button.big').first.click()
                     else: js('boost()')
                     pg.wait_for_timeout(30)
-                ok(seen == ['title', 'story', 'level', 'result', 'shop', 'story', 'level', 'result', 'shop', 'story', 'level', 'result', 'story', 'ded', 'title'], f'{lang} {size}: ' + ' > '.join(seen))
-                ok(js("JSON.stringify(Object.keys(SN.save.d.lv))") == '["l1","l2","l3"]' and js("Object.keys(localStorage).join()") == 'starlight-nanny-3', 'three levels are saved, under one key')
+                n = js('SN.levels.order.length'); want = ['title'] + ['story', 'level', 'result', 'shop'] * (n - 1) + ['story', 'level', 'result', 'story', 'gift', 'soon', 'map', 'title']
+                ok(seen == want, f'{lang} {size}: through {n} levels to the present' + ('' if seen == want else ': ' + ' > '.join(seen)))
+                ok(js("Object.keys(SN.save.d.lv).length") == n and js("Object.keys(localStorage).sort().join()") == 'starlight-nanny-3,starlight-nanny-3b', 'all levels are saved, under one key and its copy')
                 errs.extend('game: ' + e for e in js('SN.test.errors')); pg.close()
         finally: b.close()
     if errs: bad.append('errors'); print('\n'.join(dict.fromkeys(errs)))

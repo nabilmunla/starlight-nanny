@@ -136,7 +136,7 @@ def main():
 
         if 'play' in want:
             # every level in play, fast, to the win wave and the result card
-            for level, speed in (('l1', 1), ('l3', 6)):
+            for level, speed in (('l1', 1), ('l9', 6), ('l10', 6)):
                 c, pg, scr = page('play ' + level)
                 pg.evaluate("l=>{SN.test.level(l,{seed:2})}", level); pg.wait_for_timeout(900); begin(pg, scr); pg.evaluate(AUTO, speed)
                 try: pg.wait_for_function("SN.screens.open==='result'", timeout=90000)
@@ -165,7 +165,8 @@ def main():
             tap(pg, BIG, 900); pg.wait_for_selector('.btn.price'); tap(pg, BIG, 1200); tap(pg, BIG, 1200); cards(pg, 'level'); tap(pg, BIG, 1500)
             pg.evaluate("()=>{SN.flow.S.clock=SN.flow.S.limit}"); cards(pg, 'over'); pg.wait_for_timeout(900); tap(pg, BIG, 1200); tap(pg, BIG, 1200)
             tap(pg, '.menu'); tap(pg, '#screen .foot .pair button:nth-child(2)', 1500); cards(pg, 'title'); tap(pg, '#screen .link[lang=en]', 1500); tap(pg, '#screen .link[lang=ru]', 1500)
-            pg.evaluate("SN.flow.end()"); cards(pg, 'story'); tap(pg, BIG); tap(pg, BIG, 1500); cards(pg, 'ded'); pg.wait_for_timeout(2300); tap(pg, BIG, 1500)
+            pg.evaluate("SN.flow.end()"); cards(pg, 'story'); tap(pg, BIG); tap(pg, BIG, 1500); cards(pg, 'ded'); pg.wait_for_timeout(2300); tap(pg, BIG, 1500); cards(pg, 'map')
+            pg.evaluate("SN.flow.closing('villa')"); cards(pg, 'story'); tap(pg, BIG); tap(pg, BIG, 1200); cards(pg, 'gift'); tap(pg, BIG, 1200); cards(pg, 'soon'); tap(pg, BIG, 1500); cards(pg, 'map'); tap(pg, BIG, 1500); cards(pg, 'title')
             report('cards', pg, scr); c.close()
 
         if 'turn' in want:

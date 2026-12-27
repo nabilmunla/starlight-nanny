@@ -26,13 +26,14 @@ const face={top:(X,Y,Z,w,d,h)=>[P(X,Y,Z+h),P(X+w,Y,Z+h),P(X+w,Y+d,Z+h),P(X,Y+d,Z
   L:(X,Y,Z,w,d,h)=>[P(X,Y+d,Z+h),P(X+w,Y+d,Z+h),P(X+w,Y+d,Z),P(X,Y+d,Z)],
   R:(X,Y,Z,w,d,h)=>[P(X+w,Y+d,Z+h),P(X+w,Y,Z+h),P(X+w,Y,Z),P(X+w,Y+d,Z)],
   sil:(X,Y,Z,w,d,h)=>[P(X,Y,Z+h),P(X+w,Y,Z+h),P(X+w,Y,Z),P(X+w,Y+d,Z),P(X,Y+d,Z),P(X,Y+d,Z+h)]};
-/* o: c colour, r rounding, top/left/right other colours, line colour of the edge (0: none), lw its width */
-function box(x,X,Y,Z,w,d,h,o={}){const c=o.c||'#cccccc',r=o.r||0,T=o.top||lt(c,.30),L=o.left||c,R=o.right||dk(c,.20);
+/* o: c colour, r rounding, top/left/right other colours, line colour of the edge (0: none), lw its width.
+   SN.iso.flip=-1 while a piece is painted mirrored: the light still comes from the upper left, so the two sides change their shades */
+function box(x,X,Y,Z,w,d,h,o={}){const m=SN.iso.flip<0,c=o.c||'#cccccc',r=o.r||0,T=o.top||lt(c,.30),lit=o.left||c,dim=o.right||dk(c,.20),L=m?dim:lit,R=m?lit:dim,gl=m?.05:.10,gr=m?.10:.05;
   const sil=face.sil(X,Y,Z,w,d,h),t=face.top(X,Y,Z,w,d,h),l=face.L(X,Y,Z,w,d,h),q=face.R(X,Y,Z,w,d,h);
   x.save();poly(x,sil,r);x.fillStyle=L;x.fill();x.save();x.clip();
-  poly(x,l);x.fillStyle=grad(x,l[0],l[3],[0,lt(L,.10)],[1,dk(L,.07)]);x.fill();
-  poly(x,q);x.fillStyle=grad(x,q[0],q[3],[0,lt(R,.05)],[1,dk(R,.10)]);x.fill();
-  poly(x,t,[r,r,r*.6,r]);x.fillStyle=grad(x,t[3],t[1],[0,lt(T,.12)],[1,T]);x.fill();
+  poly(x,l);x.fillStyle=grad(x,l[0],l[3],[0,lt(L,gl)],[1,dk(L,.17-gl)]);x.fill();
+  poly(x,q);x.fillStyle=grad(x,q[0],q[3],[0,lt(R,gr)],[1,dk(R,.15-gr)]);x.fill();
+  poly(x,t,[r,r,r*.6,r]);x.fillStyle=grad(x,t[m?1:3],t[m?3:1],[0,lt(T,.12)],[1,T]);x.fill();
   if(r>2){/* soft edge: the top rolls over */x.lineWidth=r*.9;x.lineJoin='round';x.strokeStyle=al(lt(c,.5),.35);x.beginPath();x.moveTo(...t[3]);x.lineTo(...t[2]);x.lineTo(...t[1]);x.stroke()}
   x.lineWidth=1;x.strokeStyle=al('#ffffff',.65);x.beginPath();x.moveTo(t[3][0],t[3][1]+.5);x.lineTo(t[2][0],t[2][1]+.5);x.lineTo(t[1][0],t[1][1]+.5);x.stroke();
   x.strokeStyle=al(dk(c,.5),.25);x.lineWidth=.7;x.beginPath();x.moveTo(...l[1]);x.lineTo(...l[2]);x.stroke();
@@ -45,7 +46,7 @@ function onT(x,X,Y,Z,fn){x.save();x.transform(HW,HH,-HW,HH,...P(X,Y,Z));fn(x);x.
 /* contact shadow. Only for the floor picture: in a sprite it would glow, and get darker each time the sprite is drawn again */
 function floorShadow(x,X,Y,w,d,a=.28,g=.12){x.save();for(let i=3;i>0;i--){poly(x,[P(X-g*i*.4,Y-g*i*.4),P(X+w+g*i*1.5,Y-g*i*.2),P(X+w+g*i*1.5,Y+d+g*i*.8),P(X-g*i*.4,Y+d+g*i*.8)],8);x.fillStyle=`rgba(60,35,50,${a/3})`;x.fill()}x.restore()}
 
-SN.iso={INK,mix,lt,dk,al,grad,poly,rr,el,path,face,box,onL,onR,onT,floorShadow};
+SN.iso={INK,mix,lt,dk,al,grad,poly,rr,el,path,face,box,onL,onR,onT,floorShadow,flip:1};
 
 /* ================= sprites =================
    SN.spr(key,w,h,ax,ay,paint): paint(x) draws round 0,0, which lies ax,ay from the upper left corner. A sprite is a handle that stays
@@ -88,19 +89,31 @@ SN.glow=(s,col='#F0141E',thin)=>{const base='g/'+s.key+(thin?'/t':'/w'),there=ba
 SN.glow.colours=new Set();
 SN.glow.rest=()=>{for(const c of tmp)if(c)c.width=c.height=1};
 
-/* ================= furniture: the registry. The drawings are in furn-a.js and furn-b.js =================
-   SN.furn[kind]=(x,o,v): origin = the back corner of the piece on the floor; o = entry of the house; v={dirty,state,look}.
+/* ================= furniture: the registry. The drawings are in furn-a.js, furn-b.js and houses/<id>/furn.js =================
+   SN.furn[kind]=(x,o,v): origin = the back corner of the piece on the floor; o = entry of the house; v={dirty,state,look}. Colours come
+   from o.skin, each with a default. SN.furn.skins(house,{id:{...}}): what the pieces of a house look like; keys in ARCHITECTURE 5.
+   SN.furn.side[kind]='S'|'E': the side a drawing was made for. A piece that faces the other way is painted mirrored: it is given to the
+   drawing as turned(o), with w and d exchanged. Kinds without a side are round, or look at o.face themselves.
    SN.furn.states[kind]=['run',...]: states of S.f[id].state that have a picture of their own. Every other state shows the clean one.
-   SN.furn.air[kind]=[left,top,right,bottom]: units by which the drawing leaves its box (default 6,10,6,6). SN.test.edges() finds the
-   ones that do not fit. One more on every side is for the outline; the air for the glow comes with the glow.
-   SN.furn.live[kind]=(x,o,S,clock): small movement on top, same origin, at most 6 paths.
-   SN.furn.inside[kind]=(x,o,S,clock), SN.furn.front[kind]=(x,o,v): who lies in it, and what of the piece stands in front of him. */
-const F=SN.furn={states:{},air:{},live:{},inside:{},front:{},
+   SN.furn.air[kind]=[left,top,right,bottom]: units by which the drawing leaves its box (default 6,10,6,6), airOf(o) as it stands in the
+   house. SN.test.edges() finds the ones that do not fit. One more on every side is for the outline; the air for the glow comes with it.
+   SN.furn.live[kind]=(x,o,S,clock): small movement on top, same origin, at most 6 paths. SN.furn.inside[kind]=(x,o,S,clock),
+   SN.furn.front[kind]=(x,o,v): who lies in it, and what of the piece stands in front of him. Both are called through move() and lie(). */
+const known=new Map(),turns=new Map(),skins={};
+const wear=()=>{const l=SN.house&&skins[SN.house.id];if(l)for(const o of SN.house.f)if(l[o.id])o.skin=Object.assign({},l[o.id],o.skin)};
+const F=SN.furn={states:{},air:{},side:{},live:{},inside:{},front:{},
+  skins(house,l){skins[house]=l;wear()},
+  turned(o){if(!F.side[o.kind]||F.side[o.kind]===o.face)return o;let t=turns.get(o);if(!t)turns.set(o,t=Object.assign({},o,{w:o.d,d:o.w,face:F.side[o.kind]}));return t},
+  airOf(o){const a=F.air[o.kind]||[6,10,6,6];return F.turned(o)===o?a:[a[2],a[1],a[0],a[3]]},
+  move:(x,o,S,clock)=>mirror(x,o,t=>F.live[o.kind](x,t,S,clock)),
+  lie:(x,o,S,clock)=>mirror(x,o,t=>F.inside[o.kind](x,t,S,clock)),
   variants:o=>(o.mess?['clean','dirty']:['clean']).concat(F.states[o.kind]||[]),
   /* which picture this state shows */
   variant:(o,f)=>f?f.dirty?'dirty':f.state&&F.states[o.kind]&&F.states[o.kind].includes(f.state)?f.state:'clean':'clean',
   sprite(o,variant='clean'){let m=known.get(o);if(!m)known.set(o,m={});const s=m[variant];if(s&&s.c&&bank.get(s.key)===s){s.used=++tick;return s}
-    const a=F.air[o.kind]||[6,10,6,6],l=o.d*24+a[0]+1,t=o.h+a[1]+1,w=l+o.w*24+a[2]+1,h=t+(o.w+o.d)*12+a[3]+1,part=/^front/.test(variant),v={dirty:variant==='dirty',state:variant==='clean'||variant==='dirty'||part?null:variant,look:SN.hash(o.id)%4};
-    const n=m[variant]=SN.spr('f/'+o.id+'/'+variant,w,h,l,t,x=>{const f=part?F.front[o.kind]:F[o.kind];if(f)f(x,o,v);else box(x,0,0,0,o.w,o.d,o.h,{c:'#D8A0C0'})});n.tight=true;return n}};
-const known=new Map();
+    const a=F.airOf(o),l=o.d*24+a[0]+1,t=o.h+a[1]+1,w=l+o.w*24+a[2]+1,h=t+(o.w+o.d)*12+a[3]+1,part=/^front/.test(variant),v={dirty:variant==='dirty',state:variant==='clean'||variant==='dirty'||part?null:variant,look:SN.hash(o.id)%4};
+    const n=m[variant]=SN.spr('f/'+o.id+'/'+variant,w,h,l,t,x=>mirror(x,o,t=>{const f=part?F.front[o.kind]:F[o.kind];if(f)f(x,t,v);else box(x,0,0,0,t.w,t.d,t.h,{c:'#D8A0C0'})}));n.tight=true;return n}};
+const mirror=(x,o,fn)=>{const t=F.turned(o);if(t===o)return fn(o);x.save();x.scale(-1,1);SN.iso.flip=-1;try{fn(t)}finally{SN.iso.flip=1;x.restore()}};
+/* another house: nothing painted for the old one stays */
+SN.build(()=>{SN.spr.free();known.clear();turns.clear();wear()});
 })(globalThis.SN=globalThis.SN||{});

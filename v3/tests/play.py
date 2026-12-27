@@ -2,34 +2,46 @@
 """The whole game as a player meets it: real taps and drags on a real page, at page coordinates.
 
   flock /tmp/sn3.lock python3 v3/tests/play.py [part ...]          no part: all of them
-  ru390 en844 ru1280   title -> opening -> level 1 -> result -> shop -> level 2 -> level 3 -> end -> dedication -> title
+  first                390x664: title -> opening -> level 1 -> result -> shop -> level 2 -> level 3 -> level 4 -> level 5, from nothing
+  later                390x664: level 6 -> ... -> level 10 -> closing cards -> present -> to be continued -> houses
+  en844 ru1280         three levels each on a phone lying down and on a computer
+  save                 a save of the first release: everything is there, "Play" leads to level 4, the dedication lies with the houses
   life                 page hidden, phone turned (also with a finger down), pause, restart, home, time out -> no rush, reload
   frantic              60 s of taps, drags, two fingers, turning and hiding at random
 
 Every tap goes to a point found through SN.render.at and SN.render.pick; a thing out of view is dragged into view with a real drag.
 What the test hurries is only the clock of the rules: between two taps the rules are stepped by hand (at most 3 s), so that
-a level takes half a minute. Any error on the page fails the part."""
-import math, os, random, sys, time; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+a level takes half a minute. Every tap that meant something else is told: what was wanted, what was hit, the camera, and a picture
+in /tmp/sn3/miss. Any error on the page fails the part."""
+import json, math, os, random, sys, time; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import shots
 from playwright.sync_api import sync_playwright
 
-PARTS = {'ru390': ('390x664', 'ru', 2, True), 'en844': ('844x340', 'en', 2, True), 'ru1280': ('1280x800', 'ru', 1, False)}
+# part: size, language, density, fingers, its runs of levels, from nothing
+PARTS = {'first': ('390x664', 'ru', 2, True, [(1, 5)]), 'later': ('390x664', 'ru', 2, True, [(6, 10)]),
+         'en844': ('844x340', 'en', 2, True, [(5, 5), (7, 7), (9, 9)]), 'ru1280': ('1280x800', 'ru', 1, False, [(6, 6), (8, 8), (10, 10)])}
 DED = 'Для <b>Тебя</b> & только'
+# written by the page of the first release itself: three levels won and paid for, two things bought, the dedication seen, every setting changed
+FIRST = '{"v":1,"lang":null,"music":0,"fx":1,"easy":1,"glow":"blue","ded":"For a test & <b>nobody</b>","coins":350,"up":{"shoes":1,"mop":1,"wash":0,"coffee":0},"lv":{"l1":{"t":73.33339999999752,"star":1,"n":1},"l2":{"t":151.95480000000208,"star":1,"n":1},"l3":{"t":198.95000000001684,"star":1,"n":1}},"seen":{"open":1,"h1":1,"h3":1,"h4":1,"mid2":1,"h5":1,"h6":1,"h8":1,"h7":1,"mid3":1,"h9":1,"h11":1,"h10":1,"end":1}}'
+MISS = '/tmp/sn3/miss'
 bad = []
 
 HELP = r'''()=>{const G=window.G={},cv=document.getElementById('g');
   const dust=(S,id)=>{for(const p of S.ppl)if(p.dust&&p.dust.for.type==='f'&&p.dust.for.id===id)return p.who;return null};
-  const norm=(S,r)=>{if(!r)return'';if(r.type==='f'){const w=dust(S,r.id);if(w)return'who '+w;if(r.id==='crib')return'who button'}
+  const norm=(S,r)=>{if(!r)return'';if(r.type==='f'){const w=dust(S,r.id);if(w)return'who '+w;const b=S.babies.find(b=>b.crib===r.id);if(b)return'who '+b.id}
     if(r.type==='who'&&S.fight){const p=S.ppl.find(p=>p.who===r.id);if(p&&p.fight)return'who '+S.fight.who}return r.type+' '+r.id};
   G.same=(a,b)=>norm(SN.flow.S,a)===norm(SN.flow.S,b);
   /* a browser gives a finger that comes down close beside a button to that button */
   const button=(x,y)=>[[0,-12],[0,12],[-12,0],[12,0],[-12,-12],[12,-12],[-12,12],[12,12]].some(d=>{const e=document.elementFromPoint(x+d[0],y+d[1]);return!!e&&!!e.closest('button')});
-  /* a point of the page where a finger hits this thing, or where the thing is, if there is none */
+  /* a point of the page where a finger hits this thing, also if it trembles; if there is none, one on the very edge; else where the thing is */
   G.spot=ref=>{const S=SN.flow.S,V=SN.cam,R=SN.render,p=R.at(S,ref),b=cv.getBoundingClientRect(),want=norm(S,ref);if(!p)return null;
-    const X=(p[0]-V.x)*V.k+V.ox,Y=(p[1]-V.y)*V.k+V.oy,o=ref.type==='f'&&SN.house.byId[ref.id],mid=o?o.h/2+6:ref.type==='item'?9:26;
-    for(const dy of[mid,mid+14,mid-14,8,0,mid+30,46,-12,66,88])for(const dx of[0,-14,14,-30,30,-50,50]){const x=X+dx*V.k,y=Y+dy*V.k;
-      if(x<3||y<3||x>V.vw-3||y>V.play-3||document.elementFromPoint(x+b.left,y+b.top)!==cv||button(x+b.left,y+b.top)||R.arrow(x,y))continue;const r=R.pick(S,x,y);if(r&&norm(S,r)===want)return{x:x+b.left,y:y+b.top}}
+    const X=(p[0]-V.x)*V.k+V.ox,Y=(p[1]-V.y)*V.k+V.oy,o=ref.type==='f'&&SN.house.byId[ref.id],mid=o?o.kind==='door'?44:(o.h-(o.z||0))/2+6:ref.type==='item'?9:26;
+    for(const sure of[1,0])for(const dy of[mid,mid+14,mid-14,8,0,mid+30,46,-12,66,88])for(const dx of[0,-14,14,-30,30,-50,50]){const x=X+dx*V.k,y=Y+dy*V.k;
+      if(x<3||y<3||x>V.vw-3||y>V.play-3||document.elementFromPoint(x+b.left,y+b.top)!==cv||button(x+b.left,y+b.top)||R.arrow(x,y))continue;const r=R.pick(S,x,y);if(r&&norm(S,r)===want&&(!sure||[[4,0],[-4,0],[0,4],[0,-4]].every(d=>{const r=R.pick(S,x+d[0],y+d[1]);return r&&norm(S,r)===want})))return{x:x+b.left,y:y+b.top,cam:[V.x,V.y,V.k],at:p,t:S.t,now:performance.now()}}
     return{off:[X,Y],vw:V.vw,play:V.play}};
+  /* what lay under the finger instead */
+  G.told=(ref,q)=>{const S=SN.flow.S,V=SN.cam,e=document.elementFromPoint(q.x,q.y),t=SN.test.tap;return{wanted:ref.type+' '+ref.id,hit:SN.test.last?SN.test.last.type+' '+SN.test.last.id:t&&t.arrow?'an arrow to '+t.arrow:t?'nothing':'the canvas felt no tap',now_there:e===cv?'canvas':(e&&(e.id||e.className))||'?',
+    camera:[Math.round((V.x-q.cam[0])*V.k),Math.round((V.y-q.cam[1])*V.k),V.k-q.cam[2]],thing:(p=>p&&[Math.round((p[0]-q.at[0])*V.k),Math.round((p[1]-q.at[1])*V.k)])(SN.render.at(S,ref)),ms:Math.round(performance.now()-q.now),rules:+(S.t-q.t).toFixed(2),mode:SN.flow.mode,level:S.id,t:+S.t.toFixed(1),still:S.phase}};
   G.next=()=>{const S=SN.flow.S;if(!S||SN.flow.mode!=='play'||S.q.filter(r=>!r.auto).length>=3)return null;return SN.sim.hint(S)};
   /* the clock of the rules goes on until she has less than two things to do */
   G.on=max=>{const S=SN.flow.S;for(let t=0;t<max&&S&&S.phase==='play'&&SN.flow.mode==='play';t+=.05){SN.sim.step(S,.05);SN.fx.step(.05);if(t>.4&&S.q.filter(r=>!r.auto).length+(S.n.job?1:0)<2&&G.next())break}};
@@ -37,7 +49,7 @@ HELP = r'''()=>{const G=window.G={},cv=document.getElementById('g');
   /* buttons of the card: all inside the window (a long card may scroll) and big enough for a thumb */
   G.card=()=>{for(const a of document.getAnimations())if(a.effect.getComputedTiming().iterations===1)a.finish();const out=[];for(const e of document.querySelectorAll('#screen button,#screen a')){const r=e.getBoundingClientRect();if(!r.width)continue;
     if(r.height<47.5||r.width<47.5)out.push('small '+Math.round(r.width)+'x'+Math.round(r.height)+' "'+e.textContent+'"');if(r.left<-1||r.right>innerWidth+1)out.push('outside "'+e.textContent+'"');
-    if(e.scrollWidth>e.clientWidth+2&&!e.classList.contains('play'))out.push('cut off "'+e.textContent+'"')}return out}}'''
+    if(e.scrollWidth>e.clientWidth+2&&!e.matches('.play,.num'))out.push('cut off "'+e.textContent+'"')}return out}}'''
 
 class Run:
     def __init__(s, b, url, name, size, lang, dpr, touch, errs, init=None):
@@ -107,17 +119,23 @@ class Run:
             # a drag begins on the house, not on a button of the hint that lies there
             a = (vw / 2 - dx / 2, play * .52 - dy / 2); a = (a[0] + s.js('p=>[0,60,-60,120,-120].find(d=>document.elementFromPoint(p[0]+d,p[1])===document.getElementById("g"))||0', a), a[1]); s.drags += 1; s.drag(a, (a[0] + dx, a[1] + dy)); s.sleep(40)
         if 'x' not in q: s.lost += 1; return False
-        s.js('()=>{SN.test.last=null}'); s.tap(q['x'], q['y']); s.taps += 1
+        s.js('()=>{SN.test.last=SN.test.tap=null}'); s.tap(q['x'], q['y']); s.taps += 1
         got = s.js('r=>!!SN.test.last&&G.same(SN.test.last,r)', ref)
-        if not got: s.miss += 1
+        if not got: s.miss += 1; s.told(ref, q)
         return got
+
+    def told(s, ref, q):
+        """a tap that meant something else: why? The picture has the finger in it"""
+        os.makedirs(MISS, exist_ok=True); f = f'{MISS}/{s.name}-{s.miss}.png'; r = s.js('([r,q])=>G.told(r,q)', [ref, q])
+        s.js("q=>{const e=document.createElement('i');e.id='finger';e.style.cssText=`position:fixed;z-index:99;pointer-events:none;left:${q.x-12}px;top:${q.y-12}px;width:24px;height:24px;border:3px solid #f0f;border-radius:50%`;document.body.append(e)}", q)
+        s.pg.screenshot(path=f); s.js("document.getElementById('finger').remove()"); print('      miss', json.dumps(r, ensure_ascii=False), f, flush=True)
 
     def play(s, level, extra=None):
         """plays the level that runs, with real taps, to its result"""
         if not s.wait("SN.flow.mode==='play'"): return
         s.ok(s.js('SN.flow.S.id') == level, f'{level} expected, {s.js("SN.flow.S.id")} runs')
         s.sleep(500); s.ok(s.js('G.colours()') > 60, f'{level}: the house is not drawn')
-        for i in range(700):
+        for i in range(1200):
             st = s.js("()=>[SN.flow.mode,SN.flow.S.phase]")
             if st[0] != 'play': break
             ref = s.js('G.next()')
@@ -137,6 +155,7 @@ class Run:
     def story(s, n):
         for i in range(n):
             if not s.card('story'): return
+            s.ok(s.js("document.querySelector('#screen .words').textContent[0]!=='<'"), 'a story card has no words')
             s.button('#screen .foot button.big', 'next in the story')
 
     def done(s):
@@ -145,13 +164,11 @@ class Run:
         s.ctx.close()
 
 
-def whole(r):
-    """title to dedication with fingers only"""
-    s = r
-    v2 = s.js('d=>{const v=JSON.stringify({v:2,ded:d});localStorage.setItem("starlight-nanny-2",v);return v}', DED); s.pg.reload(); s.ready()
-    s.card('title'); s.ok(s.js('document.documentElement.lang') == s.lang, 'wrong language')
-    s.button('#screen .btn.play', 'play'); s.story(3); s.card('level')
-    s.ok(s.js('SN.flow.S.id') == 'l1', 'the game does not begin with level 1'); s.button('#screen .foot button.big', 'start')
+STORY = {1: 3}   # cards before a level; all others have one
+
+def whole(s, runs):
+    """from the title through the levels, with fingers only. After the last level of the house: closing cards, present, the houses"""
+    v2 = s.js('d=>{const v=JSON.stringify({v:2,ded:d});localStorage.setItem("starlight-nanny-2",v);return v}', DED)
     def extras(s):
         """the broom and the pause, once, by hand"""
         for _ in range(3):
@@ -161,29 +178,57 @@ def whole(r):
             s.button('.clear', 'broom'); s.ok(s.js('SN.flow.S.q.filter(r=>!r.auto).length') == 0, 'the broom does not clear the list')
         s.button('.menu', 'menu'); s.card('pause'); t = s.js('SN.flow.S.t'); s.sleep(700); s.ok(s.js('SN.flow.S.t') == t, 'time runs in the pause')
         s.button('#screen .foot button.big', 'resume'); s.sleep(400); s.ok(s.mode == 'play' and s.js('SN.flow.S.t') > t, 'resume does not resume')
-    s.play('l1', extras)
-    for level, nxt, cards in (('l1', 'l2', 1), ('l2', 'l3', 1)):
-        if not s.card('result'): return
-        s.ok(s.js('l=>!!SN.save.d.lv[l]', level), f'{level} is not saved')
-        s.button('#screen .foot button.big', 'next'); s.card('shop')
-        money = s.js('SN.save.d.coins')
-        if s.js("!!document.querySelector('#screen .btn.price:not([disabled])')"):
-            s.button('#screen .btn.price:not([disabled])', 'buy'); s.sleep(300)
-            s.ok(s.js('SN.save.d.coins') < money, 'buying costs nothing'); print(f'      {s.name} shop: {money} coins, now {s.js("SN.save.d.coins")}, has {s.js("Object.keys(SN.save.d.up).filter(k=>SN.save.d.up[k])")}')
-        else: s.ok(level != 'l1', f'nothing to buy after level 1 with {money} coins')
-        s.button('#screen .foot button.big', 'leave the shop'); s.story(cards); s.card('level')
-        s.ok(s.js('SN.flow.S.id') == nxt, f'after {level} comes {s.js("SN.flow.S.id")}'); s.button('#screen .foot button.big', 'start'); s.play(nxt)
-    if not s.card('result'): return
-    s.button('#screen .foot button.big', 'next'); s.story(2)
-    if s.card('ded'):
-        s.ok(s.js("(document.querySelector('.c-ded .hand')||{}).textContent") == DED, 'the dedication does not show the words as they are')
-        s.ok(s.js("!document.querySelector('.c-ded b b,.c-ded .hand *')"), 'the words became HTML')
-        s.sleep(2100); s.button('#screen .foot button.big', 'after the dedication')
-        s.card('title'); s.ok(s.js('localStorage.getItem("starlight-nanny-2")') == v2, "version 2's save was changed")
-        s.ok(s.js('Object.keys(SN.save.d.lv).join()') == 'l1,l2,l3', 'three levels are not saved')
+    for a, z in runs:
+        if a > 1: s.js("a=>{const d=SN.save.d;d.coins=600;d.lv={};for(let i=1;i<a;i++)d.lv['l'+i]={t:900,star:0,n:1};SN.save.write()}", a)
+        s.pg.reload(); s.ready(); s.card('title'); s.ok(s.js('document.documentElement.lang') == s.lang, 'wrong language'); s.button('#screen .btn.play', 'play')
+        for n in range(a, z + 1):
+            level = f'l{n}'; s.story(STORY.get(n, 1)); s.card('level'); s.ok(s.js('SN.flow.S.id') == level, f'{level} should come, {s.js("SN.flow.S.id")} is there')
+            s.button('#screen .foot button.big', 'start'); s.play(level, extras if n == a else None)
+            if not s.card('result'): return
+            s.ok(s.js('l=>!!SN.save.d.lv[l]', level), f'{level} is not saved')
+            if n == 10: break
+            s.button('#screen .foot button.big', 'next'); s.card('shop'); money = s.js('SN.save.d.coins')
+            if s.js("!!document.querySelector('#screen .btn.price:not([disabled])')"):
+                s.button('#screen .btn.price:not([disabled])', 'buy'); s.sleep(300)
+                s.ok(s.js('SN.save.d.coins') < money, 'buying costs nothing'); print(f'      {s.name} shop: {money} coins, now {s.js("SN.save.d.coins")}, has {s.js("Object.entries(SN.save.d.up).filter(e=>e[1]).join(` `)")}')
+            else: s.ok(n > 1, f'nothing to buy after level 1 with {money} coins')
+            if n < z: s.button('#screen .foot button.big', 'leave the shop')
+        if z == 10:
+            coins = s.js('SN.save.d.coins'); s.button('#screen .foot button.big', 'next'); s.story(2)
+            if s.card('gift'): s.ok(s.js('SN.save.d.coins') == coins + 200, 'the present has no coins in it'); s.button('#screen .foot button.big', 'wear it'); s.ok(s.js("SN.save.d.wear.apron==='mimosa'&&SN.people.outfit.apron==='mimosa'"), 'the apron is not worn')
+            if s.card('soon'): s.button('#screen .foot button.big', 'the houses'); s.card('map')
+            s.ok(not s.js("!!document.querySelector('.btn.again')"), 'the houses tell of a dedication nobody has seen')
+            s.pg.reload(); s.ready(); s.card('title'); s.button('#screen .btn.play'); s.card('map'); s.ok(s.js('SN.save.d.coins') == coins + 200, 'the present came twice, or not at all')
+    s.ok(s.js('localStorage.getItem("starlight-nanny-2")') == v2, "version 2's save was changed")
     print(f'      {s.name}: {s.taps} taps on things, {s.miss} meant something else, {s.drags} drags, {s.lost} times a thing could not be brought under the finger')
-    s.ok(s.miss <= max(3, s.taps * .06), f'{s.miss} of {s.taps} taps hit the wrong thing')
+    s.ok(s.miss <= max(3, s.taps * .03), f'{s.miss} of {s.taps} taps hit the wrong thing')
     s.ok(s.lost <= 2, f'{s.lost} times a thing could not be reached by dragging')
+
+
+def save(s):
+    """whoever comes back after the first release finds everything, and new levels"""
+    s.js('t=>{localStorage.clear();localStorage.setItem("starlight-nanny-3",t)}', FIRST); s.pg.reload(); s.ready(); was = json.loads(FIRST)
+    def there(when, more=()):
+        d = s.js('SN.save.d'); disk = json.loads(s.js('localStorage.getItem("starlight-nanny-3")'))
+        for o, where in ((d, 'game'), (disk, 'store')):
+            for k, v in was.items():
+                got = {q: o[k].get(q) for q in v} if isinstance(v, dict) else o[k]
+                s.ok(got == v or k in more, f'{when}, in the {where}: {k} was {v}, is {got}')
+    s.card('title'); there('after opening')
+    s.ok(s.js('SN.audio.stats().track') == 'title' and s.js('SN.render.red') == '#1450FF', 'the settings do not work')
+    s.button('#screen .btn.play', 'play'); s.story(1); s.card('level'); s.ok(s.js('SN.flow.S.id') == 'l4', f'Play leads to {s.js("SN.flow.S.id")}'); there('before level 4')
+    s.button('#screen .foot button.big'); s.wait("SN.flow.mode==='play'"); s.ok(s.js('SN.flow.S.easy===1&&SN.flow.S.up.shoes===1&&SN.flow.S.up.mop===1'), 'level 4 begins without what she had')
+    s.finish('l4'); s.card('result'); there('after level 4', ('coins',)); s.ok(s.js('SN.save.d.coins') > 350 and s.js('!!SN.save.d.lv.l4'), 'level 4 is not paid')
+    # the dedication she has seen lies with the houses, with the old end
+    s.pg.reload(); s.ready(); s.card('title'); s.button('#screen .links button:nth-child(1)', 'houses'); s.card('map')
+    s.ok(s.js("[...document.querySelectorAll('.num')].map(e=>e.disabled?0:1).join('')") == '1111100000', 'which levels are open')
+    s.button('#screen .btn.again', 'the dedication'); s.story(2)
+    if s.card('ded'):
+        s.ok(s.js("(document.querySelector('.c-ded .hand')||{}).textContent") == was['ded'], 'the dedication does not show the words as they are')
+        s.ok(s.js("!document.querySelector('.c-ded b b,.c-ded .hand *')"), 'the words became HTML'); s.sleep(2100); s.button('#screen .foot button.big', 'after the dedication'); s.card('map')
+    s.button('#screen .foot button.big', 'back'); s.card('title'); there('at the end', ('coins',))
+    # she won the last level and left before its cards: the present waits behind "Play"
+    s.js("()=>{for(let i=1;i<11;i++)SN.save.d.lv['l'+i]={t:900,star:0,n:1};SN.save.write()}"); s.pg.reload(); s.ready(); s.card('title'); s.button('#screen .btn.play'); s.story(2); s.card('gift'); s.ok(s.js("SN.save.d.seen['gift-villa']") == 1, 'no present')
 
 
 HIDE = "h=>{Object.defineProperty(document,'hidden',{value:h,configurable:true});document.dispatchEvent(new Event('visibilitychange'))}"
@@ -237,14 +282,14 @@ def life(s):
     s.sleep(600); s.pg.reload(); s.ready(); s.card('title'); s.ok(s.js('!!SN.save.d.lv.l1'), 'a reload in play loses the progress')
     s.button('#screen .btn.play'); s.card('level'); s.ok(s.js('SN.flow.S.id') == 'l2', 'Play after that')
     # the list of levels and the language
-    s.pg.reload(); s.ready(); s.card('title'); s.button('#screen .links button:nth-child(1)', 'levels'); s.card('levels')
-    s.ok(s.js("[...document.querySelectorAll('.btn.lvl')].map(e=>e.disabled?0:1).join('')") == '110', 'which levels are open'); s.button('#screen .foot button.big')
+    s.pg.reload(); s.ready(); s.card('title'); s.button('#screen .links button:nth-child(1)', 'houses'); s.card('map')
+    s.ok(s.js("[...document.querySelectorAll('.num')].map(e=>e.disabled?0:1).join('')") == '1100000000', 'which levels are open'); s.button('#screen .foot button.big')
 
 
 def frantic(s, seconds=60):
     """a small child and a cat at once"""
     R = random.Random(7)
-    s.js("()=>{for(const k of['open','mid2','mid3'])SN.save.d.seen[k]=1;SN.test.level('l3',{seed:5})}")
+    s.js("()=>{for(const k of['open','mid2','mid3','s4','s5','s6','s7','s8','s9','s10'])SN.save.d.seen[k]=1;SN.test.level('l10',{seed:5})}")
     end = time.time() + seconds; n = {'tap': 0, 'drag': 0, 'two': 0, 'other': 0}; back = time.time() + 8; queued = 0
     while time.time() < end:
         w, h = s.pg.viewport_size['width'], s.pg.viewport_size['height']
@@ -266,7 +311,7 @@ def frantic(s, seconds=60):
             queued = max(queued, s.js('SN.flow.S?SN.flow.S.q.length:0'))
         except Exception as e: s.ok(False, f'the page does not answer: {e}'); break
         if time.time() > back:   # back into the thick of it
-            back = time.time() + 8; s.js("R=>{SN.screens.hide();SN.test.level(['l1','l2','l3'][R],{seed:R+2})}", R.randrange(3))
+            back = time.time() + 8; s.js("R=>{SN.screens.hide();SN.test.level('l'+R,{seed:R+2})}", R.randrange(1, 11))
     s.pg.set_viewport_size({'width': 390, 'height': 664}); s.sleep(900)
     print(f'      frantic: {n}, longest list {queued}, mode {s.mode}, card {s.screen}')
     s.ok(s.mode in ('play', 'pause', 'title', 'card'), f'mode {s.mode}')
@@ -276,13 +321,14 @@ def frantic(s, seconds=60):
 
 
 def main():
-    want = sys.argv[1:] or list(PARTS) + ['life', 'frantic']
+    want = sys.argv[1:] or list(PARTS) + ['save', 'life', 'frantic']
     with sync_playwright() as p:
         url = shots.serve()
         for part in want:
             errs = []; t = time.time(); b = shots.launch(p); before = len(bad)
             try:
-                if part in PARTS: r = Run(b, url, part, *PARTS[part], errs); whole(r)
+                if part in PARTS: r = Run(b, url, part, *PARTS[part][:4], errs); whole(r, PARTS[part][4])
+                elif part == 'save': r = Run(b, url, part, '390x664', 'en', 2, True, errs); save(r)
                 elif part == 'life': r = Run(b, url, part, '390x664', 'ru', 2, True, errs); life(r)
                 elif part == 'frantic':
                     r = Run(b, url, part, '390x664', 'ru', 2, True, errs, init="addEventListener('click',e=>{if(e.target.closest&&e.target.closest('a'))e.preventDefault()},true)"); frantic(r)

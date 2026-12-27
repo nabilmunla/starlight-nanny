@@ -2,7 +2,7 @@
    Reads the state, never changes it. Three coordinate systems: cells (gx,gy), units of the house (X,Y), css px of the canvas.
    Inside a frame x stands on the transform of the house except for signs and words, which are drawn in css px. */
 (function(SN){'use strict';
-const H=SN.house,P=SN.P,clamp=SN.clamp,TAU=Math.PI*2;
+let H=null;const P=SN.P,clamp=SN.clamp,TAU=Math.PI*2;
 const W0=-640,W1=820,T0=-230,T1=700,WW=W1-W0,WH=T1-T0;
 /* x,y the centre of the play area in units; k css px per unit; base: k without the player's zoom z; css px=(X-x)*k+ox.
    vw, vh, play (without the bar), ch (height of the canvas), top, left, right (safe area), dpr come from main.js, everything else is worked out here.
@@ -22,8 +22,9 @@ function fit(){V.base=Math.max(clamp(Math.sqrt(V.vw*V.play)/660,.84,1.2),low());
 const want=()=>Math.min(V.base*V.dpr,R.coarse?2:2.6);
 
 /* ================= the camera ================= */
-let vx=0,vy=0,glide=null,follow=false,fx=0,fy=0;
-const free=()=>{vx=vy=fx=fy=0;glide=null;follow=false};
+let vx=0,vy=0,glide=null,follow=false,fx=0,fy=0;const lead={x:0,y:0,t:9};
+/* the player takes over. If the camera had only just set out after the nanny, the finger was aimed at the picture before that: how far off it is, css px */
+const free=()=>{const s=follow&&lead.t<.3?[(lead.x-V.x)*V.k,(lead.y-V.y)*V.k]:null;vx=vy=fx=fy=0;glide=null;follow=false;return s};
 /* cells into the middle; glide: in half a second */
 function center(gx,gy,soft){const X=(gx-gy)*24,Y=(gx+gy)*12;free();if(soft&&!SN.calm)glide={x:V.x,y:V.y,X,Y,t:0};else{V.x=X;V.y=Y;set()}}
 const pan=(dx,dy)=>{V.x-=dx/V.k;V.y-=dy/V.k;set()},fling=(a,b)=>{vx=a;vy=b};
@@ -36,18 +37,19 @@ function camera(S,dt,rest){
   if(vx||vy){pan(vx*dt,vy*dt);const f=Math.pow(.92,dt/.016);vx*=f;vy*=f;if(Math.hypot(vx,vy)<12)vx=vy=0;return}
   if(!S||S.phase!=='play'||rest<4){follow=false;fx=fy=0;return}
   const n=S.n,X=(n.x-n.y)*24,Y=(n.x+n.y)*12-35,r=n.job?n.job.ref:S.q[0];
-  if(!follow&&r&&!inside(X,Y,.7)&&at(S,r,A)&&!inside(A[0],A[1],1))follow=true;
-  if(follow){const w=4,dx=X-V.x,dy=Y-V.y;fx+=(w*w*dx-2*w*fx)*dt;fy+=(w*w*dy-2*w*fy)*dt;const s=Math.hypot(fx,fy);if(s>520){fx*=520/s;fy*=520/s}const x=V.x,y=V.y;V.x+=fx*dt;V.y+=fy*dt;set();if(Math.hypot(dx,dy)<30||Math.hypot(V.x-x,V.y-y)<.01){follow=false;fx=fy=0}}}
+  if(!follow&&r&&!inside(X,Y,.7)&&at(S,r,A)&&!inside(A[0],A[1],1)){follow=true;lead.x=V.x;lead.y=V.y;lead.t=0}
+  if(follow){lead.t+=dt;const w=4,dx=X-V.x,dy=Y-V.y;fx+=(w*w*dx-2*w*fx)*dt;fy+=(w*w*dy-2*w*fy)*dt;const s=Math.hypot(fx,fy);if(s>520){fx*=520/s;fy*=520/s}const x=V.x,y=V.y;V.x+=fx*dt;V.y+=fy*dt;set();if(Math.hypot(dx,dy)<30||Math.hypot(V.x-x,V.y-y)<.01){follow=false;fx=fy=0}}}
 
 /* ================= the fixed order ================= */
 /* furniture and kerb runs are boxes. A stands behind B if it ends before B begins on one of the axes */
-const E=.13,boxes=H.f.map(o=>({o,x:o.x,y:o.y,w:o.w,d:o.d,h:o.h}));
-for(const[a,l,p,q]of H.low.concat(H.front))boxes.push(a==='x'?{wall:1,x:l-.12,y:p,w:.24,d:q-p,h:11}:{wall:1,x:p,y:l-.12,w:q-p,d:.24,h:11});
-for(const b of boxes){const a=b.o&&SN.furn.air[b.o.kind]||[6,10,6,6],m=b.wall?1:0;b.X=(b.x-b.y)*24;b.Y=(b.x+b.y)*12;b.l=(b.x-b.y-b.d)*24-(m||a[0]);b.t=b.Y-b.h-(m||a[1]);b.r=(b.x+b.w-b.y)*24+(m||a[2]);b.b=(b.x+b.w+b.y+b.d)*12+(m||a[3]);b.g=null}
-const order=(()=>{const before=(a,b)=>a.x+a.w<=b.x+E||a.y+a.d<=b.y+E,hit=(a,b)=>a.l-12<b.r&&b.l-12<a.r&&a.t-12<b.b&&b.t-12<a.b,seen=new Set(),out=[];
-  const visit=b=>{if(seen.has(b))return;seen.add(b);for(const c of boxes)if(c!==b&&hit(b,c)&&before(c,b)&&!before(b,c))visit(c);out.push(b)};
-  boxes.slice().sort((a,b)=>a.x+a.y-b.x-b.y).forEach(visit);return out})();
-const boxOf={};for(const b of boxes)if(b.o)boxOf[b.o.id]=b;
+const E=.13,boxOf={};let boxes=[],order=[];
+function arrange(){boxes=H.f.map(o=>({o,x:o.x,y:o.y,w:o.w,d:o.d,h:o.h,z:o.z||0}));
+  for(const[a,l,p,q]of H.low.concat(H.front))boxes.push(a==='x'?{wall:1,x:l-.12,y:p,w:.24,d:q-p,h:11,z:0}:{wall:1,x:p,y:l-.12,w:q-p,d:.24,h:11,z:0});
+  for(const b of boxes){const a=b.o?SN.furn.airOf(b.o):null,m=b.wall?1:0;b.X=(b.x-b.y)*24;b.Y=(b.x+b.y)*12;b.l=(b.x-b.y-b.d)*24-(m||a[0]);b.t=b.Y-b.h-(m||a[1]);b.r=(b.x+b.w-b.y)*24+(m||a[2]);b.b=(b.x+b.w+b.y+b.d)*12+(m||a[3]);b.g=null}
+  const before=(a,b)=>a.x+a.w<=b.x+E||a.y+a.d<=b.y+E,hit=(a,b)=>a.l-12<b.r&&b.l-12<a.r&&a.t-12<b.b&&b.t-12<a.b,seen=new Set();order=[];
+  const visit=b=>{if(seen.has(b))return;seen.add(b);for(const c of boxes)if(c!==b&&hit(b,c)&&before(c,b)&&!before(b,c))visit(c);order.push(b)};
+  boxes.slice().sort((a,b)=>a.x+a.y-b.x-b.y).forEach(visit);
+  for(const k in boxOf)delete boxOf[k];for(const b of boxes)if(b.o)boxOf[b.o.id]=b}
 /* is somebody on x,y behind the box? */
 const covers=(b,x,y)=>(x<=b.x||y<=b.y)&&!(x>=b.x+b.w||y>=b.y+b.d);
 
@@ -56,10 +58,14 @@ const A=[0,0],B2=[0,0];
 /* the top middle of a thing, in units: where its sign, its number and its words go. Into out, or a new pair; null: it is gone */
 function at(S,ref,out=[0,0],mid){let x,y,z;
   if(ref.type==='item'){let i=null;for(const q of S.items)if(q.id===ref.id)i=q;if(!i)return null;x=i.x;y=i.y;z=mid?0:9}
-  else if(ref.type==='who'&&ref.id!=='button'){const p=ref.id==='dasha'?S.n:one(S,ref.id);if(!p)return null;x=p.x;y=p.y;const h=SN.people.H[ref.id],s=p.seat?p.seat.z-22:0;z=mid?h*.5+s:h+6+s}
-  else{const o=H.byId[ref.type==='who'?'crib':ref.id];if(!o)return null;x=o.x+o.w/2;y=o.y+o.d/2;z=ref.type==='who'?mid?22:40:mid?o.h/2:o.h+4}
+  else if(ref.type==='who'&&!cribs[ref.id]){const p=ref.id==='dasha'?S.n:one(S,ref.id);if(!p)return null;x=p.x;y=p.y;const h=tall(ref.id)*(p.anim==='tantrum'?.62:1),s=p.seat?p.seat.z-22:0;z=mid?h*.5+s:h+6+s}
+  else{const o=H.byId[ref.type==='who'?cribs[ref.id]:ref.id];if(!o)return null;x=o.x+o.w/2;y=o.y+o.d/2;z=ref.type==='who'?mid?22:40:mid?(o.h+(o.z||0))/2:(o.kind==='door'?DOOR:o.h)+4}
   out[0]=(x-y)*24;out[1]=(x+y)*12-z;return out}
-const one=(S,who)=>{for(const p of S.ppl)if(p.who===who)return p;return null};
+/* cribs: baby -> its crib. tall: people and dogs. The mat of the front door is flat: its sign floats where a handle would be */
+const cribs={},tall=who=>SN.people.H[who]||SN.pets.H[who],DOOR=44;
+/* a picture on a card has no dog and no visitor */
+const NONE=[];
+const one=(S,who)=>{for(const p of S.ppl)if(p.who===who)return p;for(const p of S.pets||NONE)if(p.who===who)return p;return S.visitor&&S.visitor.who===who?S.visitor:null};
 const cssX=X=>(X-V.x)*V.k+V.ox,cssY=Y=>(Y-V.y)*V.k+V.oy;
 const queued=(S,type,id)=>{for(const r of S.q)if(r.type===type&&r.id===id)return true;const j=S.n.job;return!!j&&j.ref.type===type&&j.ref.id===id};
 
@@ -67,6 +73,8 @@ const queued=(S,type,id)=>{for(const r of S.q)if(r.type===type&&r.id===id)return
 const world={c:null,q:1,want:0},mini={c:null,q:0};
 const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c},done=c=>{if(c)c.width=c.height=1};
 let run=0,busy=0;
+/* another house: the old pictures go before new ones are painted */
+SN.build(h=>{H=h;for(const k in cribs)delete cribs[k];for(const b of h.babies)cribs[b.id]=b.crib;arrange();for(const w of[world,mini]){done(w.c);w.c=null}done(world.next);world.next=null;world.want=0;run++});
 /* the world picture, all sprites and red glows, in slices. What is there already in the right density stays */
 function prepare(tell){const me=busy=++run,q=want(),jobs=[],old=world.want!==q||!world.c;
   if(old){world.want=q;const wq=Math.min(q,2.57,Math.sqrt(9e6/(WW*WH)));let x;SN.spr.free('');SN.spr.q=q;
@@ -74,7 +82,7 @@ function prepare(tell){const me=busy=++run,q=want(),jobs=[],old=world.want!==q||
     for(const f of SN.shell.steps)jobs.push(()=>{x.save();f(x);x.restore()});
     /* a small copy stays for the moment in which a new one is painted */
     jobs.push(()=>{world.c=world.next;world.q=wq;world.next=null;if(!mini.c){mini.c=canvas(WW/2,WH/2);mini.q=.5}const m=mini.c.getContext('2d',{alpha:false});m.imageSmoothingQuality='high';m.drawImage(world.c,0,0,WW/2,WH/2)})}
-  for(const o of H.f)for(const v of SN.furn.variants(o)){jobs.push(()=>SN.furn.sprite(o,v));if(v==='dirty')jobs.push(()=>SN.glow(SN.furn.sprite(o,v),R.red))}
+  for(const o of H.f)if(!o.open)for(const v of SN.furn.variants(o)){jobs.push(()=>SN.furn.sprite(o,v));if(v==='dirty')jobs.push(()=>SN.glow(SN.furn.sprite(o,v),R.red))}
   for(const o of H.f)if(SN.furn.front[o.kind])jobs.push(()=>SN.furn.sprite(o,'front'));
   if(SN.items.prepare)jobs.push(...SN.items.prepare());
   return new Promise(ok=>{let i=0;const go=()=>{if(me!==run)return ok(false);const t=performance.now();
@@ -85,13 +93,19 @@ function prepare(tell){const me=busy=++run,q=want(),jobs=[],old=world.want!==q||
 let X=null,C=0,VL=0,VT=0,VR=0,VB=0,pulse=1;
 const GOLD='#FFF3B8',NEXT='#FFD21E';
 const units=()=>X.setTransform(V.K,0,0,V.K,V.OX,V.OY);
+const live=(S,b)=>{X.save();X.translate(b.X,b.Y);SN.furn.move(X,b.o,S,C);X.restore()};
 function drawBox(S,b,bare){if(b.wall){SN.shell.kerb(X,b);return}
-  const o=b.o,f=S&&S.f[o.id],s=SN.furn.sprite(o,SN.furn.variant(o,f));
+  const o=b.o,f=S&&S.f[o.id],k=o.kind;if(o.open){if(S&&SN.furn.live[k])live(S,b);return}
+  const s=SN.furn.sprite(o,SN.furn.variant(o,f));
   const v=popN&&!SN.calm?pops[o.id]:null,u=v?(C-v.t)/POP:1;if(v&&(u>=1||u<0))calm(o,v);else if(v)return snap(o,s,b,v,u,bare);
-  if(!bare&&f){const col=queued(S,'f',o.id)?GOLD:f.dirty?R.red:f.next?NEXT:null;if(col)SN.blit(X,SN.glow(s,col),b.X,b.Y,pulse)}
-  SN.blit(X,s,b.X,b.Y);const k=o.kind;
-  if(SN.furn.inside[k]&&S){X.save();X.translate(b.X,b.Y);SN.furn.inside[k](X,o,S,C);X.restore();SN.blit(X,SN.furn.sprite(o,'front'),b.X,b.Y)}
-  if(SN.furn.live[k]&&!R.low&&S){X.save();X.translate(b.X,b.Y);SN.furn.live[k](X,o,S,C);X.restore()}}
+  const j=f&&f.giggle&&!SN.calm?giggle(b):0;
+  if(!bare&&f){const col=queued(S,'f',o.id)?GOLD:f.dirty?R.red:f.next?NEXT:null;if(col)SN.blit(X,SN.glow(s,col),b.X+j,b.Y,pulse)}
+  SN.blit(X,s,b.X+j,b.Y);
+  if(SN.furn.inside[k]&&S){X.save();X.translate(b.X,b.Y);SN.furn.lie(X,o,S,C);X.restore();SN.blit(X,SN.furn.sprite(o,'front'),b.X,b.Y)}
+  if(SN.furn.live[k]&&!R.low&&S)live(S,b);
+  if(f&&f.giggle){X.save();X.translate(b.X+j,b.Y);SN.furn.giggle(X,o,C);X.restore()}}
+/* somebody hides in it: every now and then it shakes with laughter, in time with SN.furn.giggle. How far, in units */
+function giggle(b){const u=(C*.55+b.x*.37)%1/.36;return u<1?Math.sin(u*Math.PI*9)*1.9*(1-u):0}
 /* a piece that has just become clean snaps into place: a squash, a stretch, and its light goes out; one that has just been messed up shakes.
    Both only in the picture, over in a moment */
 const pops={},born={};let popN=0;
@@ -101,11 +115,12 @@ function snap(o,s,b,v,u,bare){const e=(1-u)*(1-u),f=Math.sin(u*Math.PI*3.2+(v.k?
   SN.put(X,s,X0,Y0,S0);if(v.k&&!bare&&u<.7){S0.a=(1-u/.7)*.85;SN.put(X,SN.glow(o.mess?SN.furn.sprite(o,'dirty'):s,GOLD),X0,Y0,S0)}}
 /* over; the golden light of this piece is not needed again soon */
 function calm(o,v){delete pops[o.id];popN--;if(v.k&&o.mess)SN.spr.free('g/'+SN.furn.sprite(o,'dirty').key+'/w'+GOLD)}
-const po={a:0,anim:'idle',ph:0,p:0,hold:null,tool:null,z:0,face:null,clock:0},line=[];
+/* all who walk about: the nanny, the family, the dog, whoever is at the door */
+const po={a:0,anim:'idle',ph:0,p:0,hold:null,tool:null,z:0,face:null,clock:0,spray:null},line=[];
 function drawPerson(S,p){const x=p.x,y=p.y,px=(x-y)*24,py=(x+y)*12,z=p.seat?p.seat.z:0;if(px<VL-40||px>VR+40||py<VT-20||py-z-100>VB)return;
-  const nanny=p===S.n,j=nanny&&p.job;po.a=p.a;po.anim=p.anim;po.ph=p.ph;po.p=j?Math.min(1,j.t/j.sec):0;po.hold=p.hold||null;po.tool=j?j.tool:null;po.z=z;po.clock=C+(nanny?0:p.who.charCodeAt(0)*.37);
-  po.face=nanny?S.order<.33&&S.lv?'worried':'smile':p.dust?'cheeky':p.anim==='sorry'?'sad':'smile';
-  SN.people.draw(X,nanny?'dasha':p.who,px,py,po);
+  const nanny=p===S.n,j=nanny&&p.job;po.a=p.a;po.anim=p.anim;po.ph=p.ph;po.p=j?Math.min(1,j.t/j.sec):0;po.hold=p.hold||null;po.tool=j?j.tool:null;po.z=z;po.clock=C+(nanny?0:p.who.charCodeAt(0)*.37);po.spray=S.lv.mood==='rain'?'#9FE0F8':null;
+  const dog=SN.pets[p.who];po.face=nanny?S.order<.33?'worried':'smile':p.dust?'cheeky':p.anim==='sorry'||p.anim==='tantrum'?'sad':'smile';
+  if(dog)dog(X,px,py,po);else SN.people.draw(X,nanny?'dasha':p.who,px,py,po);
   /* what stands in front of him is drawn once more inside his rectangle, on whole device px and without its glow */
   const l=px-28,t=py-z-88,r=px+28,b=py+16;let clip=false;
   for(const q of order){if(q.l>r||q.r<l||q.t>b||q.b<t||!covers(q,x,y))continue;
@@ -119,21 +134,32 @@ function frame(x,S,clock){X=x;C=clock;V.on=true;R.S=S;const cw=Math.round(V.vw*V
   x.setTransform(1,0,0,1,0,0);const dx=Math.round(W0*V.K+V.OX),dy=Math.round(T0*V.K+V.OY);
   if(!w.c){x.fillStyle='#38B4D4';x.fillRect(0,0,cw,ch)}else{const s=w.q/V.K,one=Math.abs(s-1)<.002,m=one?1:s;x.drawImage(w.c,-dx*m,-dy*m,Math.min(cw*m,w.c.width+dx*m),Math.min(ch*m,w.c.height+dy*m),0,0,Math.min(cw,w.c.width/m+dx),Math.min(ch,w.c.height/m+dy))}
   if(w.c&&dy+w.c.height*V.K/w.q<ch-1){x.fillStyle='#7FBF4E';x.fillRect(0,dy+w.c.height*V.K/w.q|0,cw,ch)}   // never: a picture without a hole all the same
-  units();
+  units();if(S&&SN.shell.live&&!R.low)SN.shell.live(x,S,clock);
   if(S){/* 2 the floor */
-    for(const i of S.items){const a=(i.x-i.y)*24,b=(i.x+i.y)*12;if(a>VL-30&&a<VR+30&&b>VT-30&&b<VB+30)SN.items.mess(x,i,queued(S,'item',i.id))}
+    for(const i of S.items){const a=(i.x-i.y)*24,b=(i.x+i.y)*12;if(a>VL-30&&a<VR+30&&b>VT-30&&b<VB+30)SN.items.mess(x,i,queued(S,'item',i.id),clock)}
+    if(S.bucket)SN.items.bucket(x,(S.bucket.x-S.bucket.y)*24,(S.bucket.x+S.bucket.y)*12,clock);
     const n=S.n,a=(n.x-n.y)*24,b=(n.x+n.y)*12,g=SN.calm?0:Math.sin(clock*3)*.8;x.beginPath();x.ellipse(a,b,15+g,7+g*.5,0,0,TAU);x.fillStyle='rgba(255,255,255,.22)';x.fill();x.strokeStyle='rgba(25,167,190,.85)';x.lineWidth=5.4;x.stroke();x.strokeStyle='rgba(255,255,255,.95)';x.lineWidth=2.6;x.stroke()}
   /* 3 furniture and kerbs */
   for(const b of order)if(b.r>VL-14&&b.l<VR+14&&b.b>VT-14&&b.t<VB+14)drawBox(S,b);
   if(S){/* 4 people, back to front */
-    let n=0;line[n++]=S.n;for(const p of S.ppl)line[n++]=p;line.length=n;for(let i=1;i<n;i++){const p=line[i],v=p.x+p.y;let j=i-1;while(j>=0&&line[j].x+line[j].y>v){line[j+1]=line[j];j--}line[j+1]=p}
+    let n=0;line[n++]=S.n;for(const p of S.ppl)if(!p.hid)line[n++]=p;for(const p of S.pets||NONE)if(!p.out)line[n++]=p;if(S.visitor)line[n++]=S.visitor;line.length=n;for(let i=1;i<n;i++){const p=line[i],v=p.x+p.y;let j=i-1;while(j>=0&&line[j].x+line[j].y>v){line[j+1]=line[j];j--}line[j+1]=p}
     for(let i=0;i<n;i++)drawPerson(S,line[i]);
     /* 5 clouds and sparks */
-    for(const p of S.ppl)if(p.dust)SN.items.dust(x,(p.x-p.y)*24,(p.x+p.y)*12-SN.people.H[p.who]*.45,p.dust.t/p.dust.sec,clock);
+    for(const p of S.ppl)if(p.dust)SN.items.dust(x,(p.x-p.y)*24,(p.x+p.y)*12-tall(p.who)*.45,p.dust.t/p.dust.sec,clock);
     if(S.fight)SN.items.dust(x,(S.fight.x-S.fight.y)*24,(S.fight.x+S.fight.y)*12-24,S.fight.t/S.fight.sec,clock)}
-  SN.fx.draw(x);
+  SN.fx.draw(x);if(S)light(x,S,cw,ch);
   /* 6 signs */
   x.setTransform(V.dpr,0,0,V.dpr,0,0);if(S&&!R.bare)signs(x,S,clock);SN.fx.words(x);x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;V.on=false}
+
+/* ================= light and weather: DESIGN 7.21 =================
+   one colour over the whole picture, under the signs */
+const LIGHT={rain:'#C9D6E6'};
+function light(x,S,cw,ch){const c=LIGHT[S.lv.mood];if(!c)return;x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='multiply';x.fillStyle=c;x.fillRect(0,0,cw,ch);x.globalCompositeOperation='source-over';units();if(S.lv.mood==='rain'&&!R.low&&!SN.calm)rain(x)}
+/* strokes that fall round the house, and small rings where they land; never over the rooms: the house is a six-cornered shape, back walls included */
+const indoors=(X,Y)=>X>-508&&X<676&&Y>Math.abs(X)/2-112&&Y<(X<168?X/2+508:676-X/2);
+const LUCK=Float32Array.from({length:997},(_,i)=>{const v=Math.sin(i*12.9898+4.1)*43758.5453;return v-Math.floor(v)});
+function rain(x){x.beginPath();for(let i=0;i<900;i++){const h=LUCK[i],Y=T0+(h*WH+C*(365+130*h))%WH,a=W0+LUCK[(i*7+3)%997]*WW-(Y-T0)*.12;if(a<VL||a>VR||Y<VT||Y>VB||indoors(a,Y))continue;x.moveTo(a+2.2,Y-18);x.lineTo(a,Y)}x.strokeStyle='rgba(244,250,255,.72)';x.lineWidth=1.2;x.stroke();
+  x.beginPath();for(let i=0;i<260;i++){const t=C*1.6+LUCK[i],n=Math.floor(t),u=t-n;if(u>.5)continue;const a=W0+LUCK[(i*3+n*7)%997]*WW,Y=T0+LUCK[(i*5+n*11+400)%997]*WH;if(a<VL||a>VR||Y<VT||Y>VB||indoors(a,Y))continue;const r=1.5+u*9;x.moveTo(a+r,Y);x.ellipse(a,Y,r,r*.5,0,0,TAU)}x.strokeStyle='rgba(240,248,255,.5)';x.lineWidth=.9;x.stroke()}
 
 /* ================= signs, in css px ================= */
 const badges=[],JUST=34;let nb=0;                   // JUST: css px outside of the picture that count as inside: no arrow, half of the thing is seen
@@ -143,16 +169,17 @@ const TABX=100,TABY=46;
 /* a sign of a thing that is in the picture, or as good as in it, is in the picture too: not under the menu pill, not behind the camera of the phone */
 const near=(X,Y,m)=>X>-m&&X<V.vw+m&&Y>-m&&Y<V.play+m,upper=(X,h)=>V.top+h+(X-V.left<TABX+24?TABY:2);
 function badge(type,id,p,icon,ring,col){const b=badges[nb]||(badges[nb]={ref:{type:'',id:''},X:0,Y:0,icon:'',o:{ring:-1,col:'',hop:-1}});nb++;b.ref.type=type;b.ref.id=id;let X=cssX(p[0]),Y=cssY(p[1])-22;if(near(X,Y+22,JUST)){X=clamp(X,V.left+24,V.vw-V.right-24);Y=clamp(Y,upper(X,26),V.play-26)}b.X=X;b.Y=Y;b.o.hop=-1;b.icon=icon;b.o.ring=ring;b.o.col=col}
-const RF={type:'f',id:''},RW={type:'who',id:''};
+const RF={type:'f',id:''},RW={type:'who',id:''},RI={type:'item',id:''};
+/* ask: a violet sign with this icon, ring: how much of the patience is gone, -1 without. render.js knows no kinds of calls */
 function gather(S){nb=0;
-  if(S.baby.need){RW.id='button';badge('who','button',at(S,RW,A),NEED[S.baby.need.kind]||'heart',S.baby.need.t/S.baby.need.sec,VIOLET)}
-  for(const p of S.ppl)if(p.dust){RW.id=p.who;badge('who',p.who,at(S,RW,A),'dust',p.dust.t/p.dust.sec,GREY)}
-  if(S.fight){A[0]=(S.fight.x-S.fight.y)*24;A[1]=(S.fight.x+S.fight.y)*12-56;badge('who',S.fight.who||'theo',A,'quarrel',S.fight.t/S.fight.sec,VIOLET)}
-  for(const o of H.f){const f=S.f[o.id];if(!f)continue;const s=f.state;if(!s&&!f.ask)continue;RF.id=o.id;
-    if(f.ask)badge('f',o.id,at(S,RF,A),f.ask,-1,VIOLET);else if(s==='ready'||s==='full'||s==='dishes')badge('f',o.id,at(S,RF,A),READY[o.id]||'clock',-1,TURQ);else if((s==='run'||s==='cook'||s==='warm')&&f.sec)badge('f',o.id,at(S,RF,A),'clock',f.t/f.sec,TURQ)}
-  if(S.leak){RF.id='basin';badge('f','basin',at(S,RF,A),'drop',-1,VIOLET)}}
+  for(const b of S.babies)if(b.need){RW.id=b.id;badge('who',b.id,at(S,RW,A),NEED[b.need.kind]||'heart',b.need.t/b.need.sec,VIOLET)}
+  for(const p of S.ppl){RW.id=p.who;if(p.dust)badge('who',p.who,at(S,RW,A),'dust',p.dust.t/p.dust.sec,GREY);else if(p.ask)badge('who',p.who,at(S,RW,A),p.ask,p.ring,VIOLET)}
+  if(S.fight){A[0]=(S.fight.x-S.fight.y)*24;A[1]=(S.fight.x+S.fight.y)*12-56;badge('who',S.fight.who,A,'quarrel',S.fight.t/S.fight.sec,VIOLET)}
+  for(const i of S.items)if(i.ask){RI.id=i.id;badge('item',i.id,at(S,RI,A),i.ask,-1,VIOLET)}
+  for(const o of H.f){const f=S.f[o.id],s=f.state;if(!s&&!f.ask)continue;RF.id=o.id;
+    if(f.ask)badge('f',o.id,at(S,RF,A),f.ask,f.ring,VIOLET);else if(s==='ready'||s==='full'||s==='dishes')badge('f',o.id,at(S,RF,A),READY[o.id]||'clock',-1,TURQ);else if((s==='run'||s==='cook'||s==='warm')&&f.sec)badge('f',o.id,at(S,RF,A),'clock',f.t/f.sec,TURQ)}}
 /* the badge that stands over a thing already, or null: one sign, not two */
-const signOf=(type,id)=>{if(type==='f'&&id==='crib'){type='who';id='button'}for(let i=0;i<nb;i++){const b=badges[i];if(b.ref.type===type&&b.ref.id===id)return b}return null};
+const signOf=(type,id)=>{if(type==='f')for(const b in cribs)if(cribs[b]===id){type='who';id=b}for(let i=0;i<nb;i++){const b=badges[i];if(b.ref.type===type&&b.ref.id===id)return b}return null};
 const seenAt=(X,Y,m)=>X>-m&&X<V.vw+m&&Y>-m&&Y<V.play+m;
 function signs(x,S,clock){
   if(S.phase==='play'){gather(S);
@@ -184,34 +211,37 @@ function put(X,Y,icon,col,n,gx,gy){if(na>3)return;const a=arrow[na],m=21,t=m+V.t
   a.ang=Math.atan2(Y-a.Y,X-a.X);a.icon=icon;a.col=col;a.n=n;a.s=icon==='nanny'?.88:c0(col);a.gx=gx;a.gy=gy;na++}
 function arrows(S){na=0;for(const q of side){q.c=9;q.n=0}const n=S.n;
   let X=cssX((n.x-n.y)*24),Y=cssY((n.x+n.y)*12-35);if(off(X,Y)>=0)put(X,Y,'nanny',TURQ,0,n.x,n.y);
-  if(S.baby.need)far(13.5,19,22,0,NEED[S.baby.need.kind]||'heart');for(const p of S.ppl)if(p.dust)far(p.x,p.y,30,1,'dust');if(S.fight)far(S.fight.x,S.fight.y,24,0,'quarrel');
-  for(const i of S.items)far(i.x,i.y,0,2,'mess');
-  for(const o of H.f){const f=S.f[o.id];if(f.dirty)far(o.x+o.w/2,o.y+o.d/2,o.h/2,2,'mess');else if(f.next||f.state==='ready'||f.ask)far(o.x+o.w/2,o.y+o.d/2,o.h/2,1.5,f.ask||READY[o.id]||'broom')}
-  if(S.leak)far(.5,13,20,1.5,'drop');
+  for(const b of S.babies)if(b.need){const o=H.byId[b.crib];far(o.x+o.w/2,o.y+o.d/2,22,0,NEED[b.need.kind]||'heart')}
+  for(const p of S.ppl)if(p.dust)far(p.x,p.y,30,1,'dust');else if(p.ask)far(p.x,p.y,30,0,p.ask);if(S.fight)far(S.fight.x,S.fight.y,24,0,'quarrel');
+  for(const i of S.items)if(i.ask)far(i.x,i.y,9,0,i.ask);else far(i.x,i.y,0,2,'mess');
+  for(const o of H.f){const f=S.f[o.id];if(f.dirty)far(o.x+o.w/2,o.y+o.d/2,o.h/2,2,'mess');if(f.ask&&(f.ring>=0||S.leaks[o.id]||f.giggle))far(o.x+o.w/2,o.y+o.d/2,o.h/2,0,f.ask);else if(f.ask||!f.dirty&&(f.next||f.state==='ready'))far(o.x+o.w/2,o.y+o.d/2,o.h/2,1.5,f.ask||READY[o.id]||'broom')}
   for(let c=0;c<=2;c+=.5)for(const q of side)if(q.c===c)put(q.X,q.Y,q.icon,c===0?VIOLET:c===1?GREY:c===2?'#E02A32':'#D99A00',c===2?q.n:0,q.gx,q.gy)}
 /* the cell an arrow under the finger leads to */
 const arrowAt=(X,Y)=>{for(let i=0;i<na;i++)if(Math.hypot(arrow[i].X-X,arrow[i].Y-Y)<21)return[arrow[i].gx,arrow[i].gy];return null};
 
 /* ================= what was meant: DESIGN 3.3 ================= */
-const hex=b=>SN.iso.face.sil(b.x,b.y,0,b.w,b.d,b.h).map(p=>[cssX(p[0]),cssY(p[1])]);
-/* distance to a convex outline, 0 inside */
-function gap(pts,X,Y){let d=1e9,s=0;for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length],ex=b[0]-a[0],ey=b[1]-a[1],px=X-a[0],py=Y-a[1],u=clamp((px*ex+py*ey)/(ex*ex+ey*ey),0,1);d=Math.min(d,Math.hypot(px-u*ex,py-u*ey));if(ex*py-ey*px>0)s++}return s===0||s===pts.length?0:d}
+const hex=b=>SN.iso.face.sil(b.x,b.y,b.z,b.w,b.d,b.h-b.z).map(p=>[cssX(p[0]),cssY(p[1])]);
+const inCrib=id=>{for(const b in cribs)if(cribs[b]===id)return b;return null};
+/* distance to a convex outline, 0 inside. A window is flat: two of its corners fall together */
+function gap(pts,X,Y){let d=1e9,s=0,n=0;for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length],ex=b[0]-a[0],ey=b[1]-a[1],px=X-a[0],py=Y-a[1],l=ex*ex+ey*ey;if(l<1e-6)continue;n++;const u=clamp((px*ex+py*ey)/l,0,1);d=Math.min(d,Math.hypot(px-u*ex,py-u*ey));if(ex*py-ey*px>0)s++}return s===0||s===n?0:d}
 /* signs, people in the dust and floor messes compete by distance: a badge counts 10 px nearer than it is, a person 8. A piece of furniture right
-   under the finger beats a floor mess that is more than 13 px away */
-function pick(S,X,Y){const all=SN.sim.useful(S).concat(S.q),has=(t,i)=>all.some(r=>r.type===t&&r.id===i),give=r=>({type:r.type,id:r.id});let best=null,bd=1e9;
+   under the finger beats a floor mess that is more than 13 px away, and a badge of which only the air is touched */
+function pick(S,X,Y){const all=SN.sim.useful(S).concat(S.q),has=(t,i)=>all.some(r=>r.type===t&&r.id===i),give=r=>({type:r.type,id:r.id});let best=null,bd=1e9,air=null;
   const near=(r,d,max,less)=>{if(d<=max&&d-less<bd){bd=d-less;best=r}},dist=(r,mid)=>{const p=at(S,r,B2,mid);return p?Math.hypot(cssX(p[0])-X,cssY(p[1])-Y):1e9};
-  gather(S);for(let i=0;i<nb;i++){const b=badges[i];if(has(b.ref.type,b.ref.id))near(b.ref,Math.hypot(b.X-X,b.Y-Y),24,10)}
+  gather(S);for(let i=0;i<nb;i++){const b=badges[i];if(has(b.ref.type,b.ref.id)){const d=Math.hypot(b.X-X,b.Y-Y),was=best;near(b.ref,d,24,10);if(best!==was)air=d>17?best:null}}
   for(const r of all)if(r.type==='who')near(r,dist(r,1),26,8);else if(r.type==='item')near(r,dist(r,1),24,0);
-  if(best&&(best.type!=='item'||bd<=13))return give(best);
+  /* whoever waits at the door means the door: the dog, the visitor */
+  for(const c of S.calls)if(c.ref.id==='door'){const who=c.kind==='dog'?S.pets[0].who:S.visitor&&S.visitor.who;if(who)near(c.ref,dist({type:'who',id:who},1),26,8)}
+  if(best&&best!==air&&(best.type!=='item'||bd<=13))return give(best);
   /* under the finger, the front one first; else the nearest outline within 8 px */
-  let f=null,fd=8.01;for(let i=order.length-1;i>=0;i--){const b=order[i];if(!b.o)continue;const r=b.o.id==='crib'&&has('who','button')?{type:'who',id:'button'}:has('f',b.o.id)?{type:'f',id:b.o.id}:null;if(!r)continue;const d=gap(hex(b),X,Y);if(d<fd){fd=d;f=r}if(!d)break}
+  let f=null,fd=8.01;for(let i=order.length-1;i>=0;i--){const b=order[i];if(!b.o)continue;const w=inCrib(b.o.id),r=w&&has('who',w)?{type:'who',id:w}:has('f',b.o.id)?{type:'f',id:b.o.id}:null;if(!r)continue;const d=gap(hex(b),X,Y);if(d<fd){fd=d;f=r}if(!d)break}
   if(f&&(!best||fd===0))return f;if(best)return give(best);
-  for(const r of all){const b=r.type==='f'?boxOf[r.id]:r.id==='button'?boxOf.crib:null;near(r,b?Math.min(gap(hex(b),X,Y),dist(r,1)):dist(r,1),28,0)}
+  for(const r of all){const b=r.type==='item'?null:boxOf[r.type==='f'?r.id:cribs[r.id]];near(r,b?Math.min(gap(hex(b),X,Y),dist(r,1)):dist(r,1),28,0)}
   return best?give(best):null}
 
 const R=SN.render={fit,settle:set,center,pan,fling,zoom,free,camera,prepare,frame,pick,arrow:arrowAt,
   /* top middle of a thing in units, for words and sparks: [X,Y] or null */
-  at:(S,ref)=>at(S,ref),inside,order,covers,
+  at:(S,ref)=>at(S,ref),inside,covers,get order(){return order},
   /* the ref over which the yellow arrow bounces (hints) */
   mark:null,
   /* the state drawn last; bare: no signs; low: 1 no live details, 2 the next level gets coarser pictures (slow phone);

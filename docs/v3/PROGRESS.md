@@ -1,15 +1,16 @@
 # Version 3: progress
 
-A new game beside the earlier one: the same nanny, but a villa seen from above at an angle, small people, dirty furniture that glows, a clock, a counter, chains. One house, three levels. The earlier game at `../` is untouched.
+A new game beside the earlier one: the same nanny, but a house seen from above at an angle, small people, dirty furniture that glows, a clock, a counter, chains. Four houses are planned, forty levels; the first house and its ten levels are finished. The earlier game at `../` is untouched.
 
 | What | Result |
 |---|---|
-| Rules | `rules` 79 cases; `bot` 20 runs a level and 200 runs of random tapping: no hang, nothing lost, counter always right |
-| Pictures | 54 pieces of furniture, clean and dirty, dirty to be seen without the glow |
-| Interface | Russian and English; 390x664, 375x553, 844x340, 768x1024, 1280x800 |
-| Sound | 58 KB; 87 of 87 events make their sound once; loudness within .6 dB |
-| Times | perfect 1:30, 4:00, 5:15; limit 4:00, 8:00, 11:00 (longer since a real player asked for it) |
-| Speed (test machine, no graphics chip) | script 3.3 to 3.6 ms a frame, 13 to 14 ms with drawing, pictures 73 MB, ready after 1.1 s |
+| Levels | 1 to 10 in Villa Mimosa. New since the first release: sand, a dog, hide and seek, a photographer, a child in tears, a child that helps, rain, a leaking roof, a doorbell, a second course |
+| Around them | page of the houses, story before each level, closing cards, present, shop with steps, outfit, the game as a code for another phone |
+| Earlier players | a save written by the first release opens with everything it had and goes on with level 4; `play.py save` |
+| Rules | levels 1 to 3 as in the first release, seed for seed; `rules`, `bot` |
+| Real taps | all ten levels won by taps and drags at 390x664, three more each at 844x340 and 1280x800; 1 of 777 taps meant something else (her arrow came gliding under the finger) |
+| Sound | 129 of 129 events make exactly their sound |
+| Speed (test machine, no graphics chip) | script 3 to 4 ms a frame, 7 to 14 ms with drawing, pictures 72 MB, page ready 1.04 to 1.09 times as late as with three levels |
 
 ## Bugs worth remembering: where it showed, where it started
 
@@ -18,3 +19,6 @@ A new game beside the earlier one: the same nanny, but a villa seen from above a
 - A phone that saves power lost fire, steam and fish. Started: 30 pictures a second were taken for slowness.
 - A finger from the edge of the screen would have led "back" out of the game. Started: only `touchmove` was cancelled, Safari asks at `touchstart`.
 - The camera could look at more lawn than house. Started: its limits were a rectangle, the house is a diamond.
+- Now and then a whole row of taps "hit the wrong thing" (27 of 163, then never again). Started: the sign of a thing caught fingers up to 24 px from its middle, 7 px beyond its rim, also when they lay on another useful piece right beside it. Whoever tapped the dishwasher got the coffee pot, every time from the same place. What lies under the finger now beats the air round a sign; `play.py` tells of each miss what was hit instead.
+- A tap could miss when the camera had just set out after the nanny on its own. The finger was aimed at the picture of a moment ago, and that is where it counts now.
+- Chrome left the game when a drag began on the broom. Started: only drags on the house were cancelled, not those on the buttons over it.

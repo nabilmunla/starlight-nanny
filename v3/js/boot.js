@@ -13,6 +13,6 @@ function say(){const s=$('div','position:fixed;inset:0;z-index:99;display:flex;f
   $('p','margin:0;max-width:320px','Игра загрузилась не вся: слабая связь.',s).lang='ru';$('p','margin:0;max-width:320px','Part of the game did not arrive: the connection is weak.',s).lang='en';
   const b=$('button','min-height:58px;padding:8px 26px;border:0;border-radius:16px;background:#F2B632;color:#3B2A33;font:900 20px/1.1 Rubik,"Trebuchet MS",sans-serif','Ещё раз / Try again',s);b.type='button';b.addEventListener('click',()=>location.reload())}
 addEventListener('error',e=>{const t=e.target;if(t&&(t.tagName==='SCRIPT'||t.tagName==='LINK'&&/style\.css/.test(t.href)))lost()},true);
-/* all there, but one of them broken off in the middle: then the title has not opened */
-addEventListener('load',()=>{if(document.getElementById('name'))lost();else mark(false)});
+/* all there, but one of them broken off in the middle: then the title has not opened. What is fetched later is watched by need.js */
+addEventListener('load',()=>{if(document.getElementById('name'))lost();else{done=true;mark(false)}});
 })(globalThis.SN=globalThis.SN||{});

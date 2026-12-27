@@ -3,8 +3,8 @@
 <p>For ears: tap anything. For machines: <code>python3 v3/tests/audio.py</code>.</p>
 <h2>Music</h2><div id="m"></div><h2>Effects and jingles</h2><div id="f"></div><pre id="s"></pre>
 <script src="../js/core.js"></script><script src="../js/text.js"></script>
-<script src="../js/data/house.js"></script><script src="../js/data/levels.js"></script><script src="../js/data/tune.js"></script>
-<script src="../js/sim/nav.js"></script><script src="../js/sim/engine.js"></script><script src="../js/sim/chains.js"></script><script src="../js/sim/family.js"></script>
+<script src="../js/data/house.js"></script><script src="../js/data/levels.js"></script><script src="../js/houses/villa/data.js"></script><script src="../js/houses/villa/levels.js"></script><script src="../js/data/tune.js"></script>
+<script src="../js/sim/nav.js"></script><script src="../js/sim/engine.js"></script><script src="../js/sim/chains.js"></script><script src="../js/sim/family.js"></script><script src="../js/sim/calls.js"></script>
 <script src="../js/audio/synth.js"></script><script src="../js/audio/score.js"></script><script src="../js/audio/sfx.js"></script>
 <script>
 const A=SN.audio,K=A._,$=id=>document.getElementById(id);
@@ -42,7 +42,7 @@ async function events(){
   const f=id=>({type:'f',id});
   await one('queue','queue',{ref:f('sofa'),n:1},['queue']);await one('unqueue','unqueue',{ref:f('sofa')},['unqueue']);await one('clear','clear',{},['unqueue']);
   await one('refuse','refuse',{why:'full',ref:f('sofa')},['refuse']);
-  const WANT={rubbish:'paper',puddle:'mop',clothes:'fabric',toy:'pick',wash:'fabric',wet:'fabric',dry:'fabric',dryout:'fabric',washswap:'fabric',dryswap:'fabric',fold:'fabric',food:'cup',cook:'plate',dish:'plate',serve:'plate',clear:'plate',load:'plate',warm:'pour',bottle:'cup',feed:'pick',nappy:'fabric',cuddle:'blanket',fix:'water',bin:'',coffee:'',catch:'',peace:''};
+  const WANT={rubbish:'paper',puddle:'mop',clothes:'fabric',toy:'pick',wash:'fabric',wet:'fabric',dry:'fabric',dryout:'fabric',washswap:'fabric',dryswap:'fabric',fold:'fabric',food:'cup',cook:'plate',dish:'plate',serve:'plate',clear:'plate',load:'plate',warm:'pour',bottle:'cup',feed:'pick',nappy:'fabric',cuddle:'blanket',fix:'water',bin:'',coffee:'',catch:'',peace:'',sand:'',dog:'',bell:'',paws:'mop',drip:'drop',photo:'blind',tantrum:'blanket',seek:'fabric',cake:'cup',slice:'plate'};
   for(const k of Object.keys(SN.jobs))if(k!=='mess')await one('start '+k,'start',{ref:f('sofa'),kind:k},WANT[k]?[WANT[k]]:WANT[k]===''?[]:['unlisted job']);
   for(const[id,w]of[['sofa','fabric'],['bed1','blanket'],['bed3','blanket'],['tv','duster'],['piano','duster'],['tub','water'],['kplant','pour']])await one('start mess '+id,'start',{ref:f(id),kind:'mess'},[w]);
   await one('drop bag','drop',{k:'bag'},['drop']);await one('drop nappy','drop',{k:'nappy'},['drop']);await one('drop clothes','drop',{k:'clothes'},[]);
@@ -53,7 +53,9 @@ async function events(){
   await one('washer bell','machine',{id:'washer',state:'ready'},['washerbell']);await one('dryer bell','machine',{id:'dryer',state:'ready'},['dryerbell']);await one('warmer bell','machine',{id:'warmer',state:'ready'},['bottle']);await one('dishwasher','machine',{id:'dishw',state:'run'},['dishwasher'],350);
   await one('stove bell','meal',{state:'ready'},['stoveready']);await one('smoke','meal',{state:'smoke'},['burn']);await one('family eats','meal',{state:'eat'},['cup']);await one('dishes','meal',{state:'dishes'},['plate']);
   await one('coffee full','coffee',{state:'full'},['cup']);await one('coffee drunk','coffee',{state:'drink'},['coffee','slurp']);
-  await one('leak on','leak',{state:'on'},['drip']);await one('drip','leak',{state:'drip'},['drip']);
+  await one('leak on','leak',{state:'on',src:'basin'},['drip']);await one('drip','leak',{state:'drip',src:'basin'},['drip']);await one('tap mended','leak',{state:'fixed',src:'basin'},[]);await one('bucket under the roof','leak',{state:'fixed',src:'roof'},['plink']);
+  for(const[k,a,b,c]of[['dog','bark','latch','mess'],['bell','doorbell','parcel','mess'],['photo','fabric','','shutter'],['tantrum','sob','hug','mess'],['seek','giggle','found']])for(const[s,w]of[['on',a],['ok',b],['late',c]])if(w!=null)await one('call '+k+' '+s,'call',{kind:k,state:s,ref:f('door')},w?[w]:[]);
+  await one('dog comes in','pet',{state:'in'},['latch']);await one('dog shakes','pet',{state:'shake'},['shake'],200);await one('dog goes out','pet',{state:'out'},[]);await one('Theo helps','help',{ref:f('sofa')},['pick']);await one('sand is up','done',{group:'vac',ref:f('sofa')},['grains']);await one('mop is done','done',{group:'mop',ref:f('sofa')},[]);await one('cake waits','meal',{state:'cake'},['cake'],700);
   S.order=.5;await one('gauge below','left',{n:9},[]);S.order=.8;await one('gauge reaches order','left',{n:4},['shimmer'],350);await one('gauge again','left',{n:3},[]);
   await one('win','over',{won:true},['win'],300);await one('time out','over',{won:false},['over'],300);
   /* what lasts: the state says it, the game has to move */
@@ -64,6 +66,11 @@ async function events(){
   await lasts('pan',()=>S.f.stove.state='cook',()=>S.f.stove.state=null,'sizzle');
   await lasts('dust cloud',()=>S.ppl[0].dust={t:0,sec:3},()=>S.ppl[0].dust=null,'dust');
   await lasts('quarrel',()=>S.fight={t:0},()=>S.fight=null,'quarrel');
+  await lasts('vacuum',()=>S.n.job={group:'vac'},()=>S.n.job=null,'vacuum');
+  await lasts('rain',()=>S.lv=Object.assign({},S.lv,{mood:'rain'}),()=>S.lv=Object.assign({},S.lv,{mood:null}),'rain');
+  /* who waits calls again; drops go on falling into the bucket; the dog trots */
+  for(const[label,on,off,want]of[['a child goes on crying',()=>S.calls.push({id:'x1',kind:'tantrum',ref:{type:'who',id:'sonya'}}),()=>S.calls.pop(),'sob'],['drops into the bucket',()=>S.bucket={x:1,y:1},()=>S.bucket=null,'plink'],
+      ['the dog trots',()=>S.pets.push({mv:1,ph:7}),()=>S.pets.pop(),'paws']]){await wait(300);got.length=0;on();run();await wait(200);S.t+=4;await wait(250);halt();off();out.push([label,[...new Set(got)].join('+'),want])}
   /* steps: tiles in the living room, wood in the bedroom */
   for(const[label,x,y,w]of[['steps on tiles',20,5,'step_wood'],['steps on wood',20,16,'step_deck']]){Object.assign(S.n,{x,y,mv:0,ph:0});run();await wait(200);got.length=0;S.n.mv=1;await wait(100);S.n.ph=7;await wait(150);S.n.ph=8;await wait(150);S.n.mv=0;halt();out.push([label,got.join('+'),w])}
   K.hear(null);return out}

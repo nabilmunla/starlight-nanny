@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Speed and memory (ARCHITECTURE 8): level 3 with 8 people in the house, 390x664 at 3 px to the px.
+"""Speed and memory (ARCHITECTURE 8), 390x664 at 3 px to the px: level 3, the fullest level of the house, and the one in the rain.
 
-  flock /tmp/sn3.lock python3 v3/tests/perf.py
+  flock /tmp/sn3.lock python3 v3/tests/perf.py [l3 l9 l10]
 
   script   a step of the rules, the effects, the bar and the drawing calls of one frame      at most 5 ms
   drawn    the same with the picture really finished (no graphics card here)                 at most 34 ms
@@ -17,8 +17,8 @@ from playwright.sync_api import sync_playwright
 ARGS = shots.ARGS + ['--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1']
 LIMIT = {'script': 5.0, 'drawn': 34.0, 'prepare': 1500, 'world': 36, 'sprites': 45, 'all': 90}
 
-JS = r'''async()=>{
-  SN.test.still('l3',{t:45,seed:3});
+JS = r'''async level=>{
+  SN.test.still(level,{t:45,seed:3});
   const S=SN.flow.S,V=SN.cam,g=document.getElementById('g'),x=g.getContext('2d'),small=document.createElement('canvas');small.width=small.height=4;const y=small.getContext('2d',{willReadFrequently:true});
   /* the picture is finished only when somebody reads from it */
   const flush=()=>{y.drawImage(g,0,0,4,4);y.getImageData(0,0,1,1)};
@@ -38,7 +38,7 @@ JS = r'''async()=>{
   return{script,drawn,script90:worst,prepare,world:pictures,sprites,canvas,all:pictures+sprites+canvas,people,ref,frames,size:g.width+'x'+g.height,left:S.left,errors:SN.errors.slice()}}'''
 
 # the game as it runs by itself: how many frames a second while it is played
-LIVE = r'''async()=>{SN.test.level('l3',{seed:4});const S=SN.flow.S;for(let t=0;t<40;t+=.05){SN.sim.step(S,.05);if(!S.q.length&&!S.n.job){const h=SN.sim.hint(S);if(h)SN.sim.tap(S,h)}}
+LIVE = r'''async()=>{SN.test.level('l10',{seed:4});const S=SN.flow.S;for(let t=0;t<40;t+=.05){SN.sim.step(S,.05);if(!S.q.length&&!S.n.job){const h=SN.sim.hint(S);if(h)SN.sim.tap(S,h)}}
   let n=0,last=performance.now(),long=0;const t0=last;await new Promise(ok=>{const go=now=>{n++;if(now-last>50)long++;last=now;if(!S.q.length){const h=SN.sim.hint(S);if(h)SN.sim.tap(S,h)}if(now-t0<6000)requestAnimationFrame(go);else ok()};requestAnimationFrame(go)});
   return{fps:n/(performance.now()-t0)*1000,long}}'''
 
@@ -53,18 +53,20 @@ def main():
         b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=ARGS)
         try:
             t = b.new_context(viewport={'width': 390, 'height': 664}, device_scale_factor=3, has_touch=True)
-            pg = shots.open_page(t, '390x664', 3, url=shots.serve(), errs=errs) if False else t.new_page()
-            pg.on('pageerror', lambda e: errs.append('page: ' + str(e)))
-            pg.goto(shots.serve()); pg.wait_for_function('window.SN&&SN.test&&SN.test.ready', timeout=20000)
-            load = pg.evaluate('async()=>{SN.test.calmly=true;await SN.test.ready;return performance.now()}')
-            r = pg.evaluate(JS); live = pg.evaluate(LIVE); errs += r['errors'] + pg.evaluate('SN.test.errors'); pg.close()
-            pg = t.new_page(); pg.add_init_script('(' + SAVER + ')()'); pg.goto(shots.serve()); pg.wait_for_function('window.SN&&SN.test&&SN.test.ready', timeout=20000); pg.evaluate('SN.test.ready'); pace = pg.evaluate(PACE); errs += pace['errors']
+            rows = []; url = shots.serve()
+            for level in sys.argv[1:] or ('l3', 'l9', 'l10'):   # each on a page of its own: the measuring leaves another density behind
+                pg = t.new_page(); pg.on('pageerror', lambda e: errs.append('page: ' + str(e)))
+                pg.goto(url); pg.wait_for_function('window.SN&&SN.test&&SN.test.ready', timeout=20000)
+                load = pg.evaluate('async()=>{SN.test.calmly=true;await SN.test.ready;return performance.now()}')
+                rows.append((level, pg.evaluate(JS, level))); live = pg.evaluate(LIVE); errs += pg.evaluate('SN.test.errors'); pg.close()
+            pg = t.new_page(); pg.add_init_script('(' + SAVER + ')()'); pg.goto(url); pg.wait_for_function('window.SN&&SN.test&&SN.test.ready', timeout=20000); pg.evaluate('SN.test.ready'); pace = pg.evaluate(PACE); errs += pace['errors']
         finally: b.close()
-    print(f"perf l3, {r['people']} people, canvas {r['size']}: script {r['script']:.1f} ms (nine of ten under {r['script90']:.1f}), drawn {r['drawn']:.1f} ms, "
-          f"prepare {r['prepare']:.0f} ms (page ready {load:.0f} ms after it was asked for)")
+    over = []
+    for l, r in rows:
+        print(f"perf {l}, {r['people']} people, canvas {r['size']}: script {r['script']:.1f} ms (nine of ten under {r['script90']:.1f}), drawn {r['drawn']:.1f} ms, prepare {r['prepare']:.0f} ms")
+        over += [f'{l}: {k} {r[k]:.1f} over {v}' for k, v in LIMIT.items() if r[k] > v]
     print(f"      world {r['world']:.1f} MB, sprites and glows {r['sprites']:.1f} MB, canvas {r['canvas']:.1f} MB, together {r['all']:.1f} MB; "
-          f"a copy of one canvas takes {r['ref']:.1f} ms here; running by itself {live['fps']:.0f} frames a second, {live['long']} over 50 ms in 6 s")
-    over = [f'{k} {r[k]:.1f} over {v}' for k, v in LIMIT.items() if r[k] > v]
+          f"a copy of one canvas takes {r['ref']:.1f} ms here; level 10 by itself {live['fps']:.0f} frames a second, {live['long']} over 50 ms in 6 s; page ready {load:.0f} ms after it was asked for")
     print(f"      at 30 pictures a second details {'gone' if pace['saver'] else 'kept'}, at 25 {'gone' if pace['slow'] else 'kept'}")
     if pace['saver'] or not pace['slow']: over.append(f'the pace of the pictures is misjudged: {pace}')
     if errs or over: sys.exit('perf: FAILED\n  ' + '\n  '.join(over + list(dict.fromkeys(errs))))

@@ -8,12 +8,13 @@ web(){ [ -e "$1" ] || { echo "-- $1: not there yet"; return 0; }; echo "== $*"; 
 run node load.js
 run node house.js
 run node text.js
+run node code.js
 run node rules.js
 run node bot.js
 [ "$1" = quick ] && { echo "ALL OK (quick)"; exit 0; }
 web fingers.py
 # the long ones in parts, so that the one browser of this machine is free in between
-for part in ru390 en844 ru1280 life frantic; do web play.py $part; done
+for part in first later en844 ru1280 save life frantic; do web play.py $part; done
 web flicker.py self play
 web flicker.py cards
 web flicker.py turn bar

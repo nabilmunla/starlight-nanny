@@ -6,12 +6,11 @@ const fs=require('fs'),path=require('path'),vm=require('vm'),load=require('./loa
 const bad=[],ok=(c,t)=>{if(!c)bad.push(t)},read=f=>fs.readFileSync(path.join(load.ROOT,f),'utf8');
 const dict=SN.dict,keys=Object.keys(dict);
 
-/* DESIGN 11, as it is */
-const design=fs.readFileSync(path.join(load.ROOT,'..','docs','v3','DESIGN.md'),'utf8');
-const block=design.slice(design.indexOf('## 11. Words')).match(/```js\n([\s\S]*?)```/)[1];
-let want=null;vm.runInNewContext(block,{SN:{text:o=>{want=o}}});
+/* DESIGN 11, as it is: the block of the first three levels, and 11.2. The words of the later houses come with their houses */
+const design=fs.readFileSync(path.join(load.ROOT,'..','docs','v3','DESIGN.md'),'utf8'),want={};
+for(const head of['## 11. Words','### 11.2 '])vm.runInNewContext(design.slice(design.indexOf(head)).match(/```js\n([\s\S]*?)```/)[1],{SN:{text:o=>Object.assign(want,o)}});
 for(const k in want){ok(k in dict,'missing: '+k);if(k in dict)for(const i of[0,1])ok(dict[k][i]===want[k][i],`${k} differs from DESIGN 11: ${dict[k][i]}`)}
-const EXTRA=['h1.blue','say.cook','say.warm','ui.done','ded.note'];
+const EXTRA=['h1.blue','say.cook','say.warm','ui.done','ded.note','news.1','news.star','ui.paste','move.now'];
 for(const why of'hands hands.wash hands.meal hands.bottle clothes run bottle food coffee cook warm'.split(' '))ok('say.'+why in dict,'no words for the refusal '+why);
 for(const k of keys)ok(k in want||EXTRA.includes(k),'not in DESIGN 11 and not listed here: '+k);
 
@@ -22,20 +21,28 @@ for(const k of keys){const v=dict[k];
   ok(Array.isArray(v)&&v.length===2&&v.every(s=>typeof s==='string'&&s.trim()===s&&s.length),'not a pair of words: '+k);
   const[ru,en]=v,bare=s=>s.replace(/\{\w+\}/g,'');
   if(!OTHER[k]){ok(!/[A-Za-z]/.test(bare(ru)),`Latin letters in Russian: ${k}: ${ru}`);ok(!/[\u0400-\u04FF]/.test(en),`Cyrillic in English: ${k}: ${en}`)}
-  ok(blanks(ru)===blanks(en),'different blanks: '+k);ok(!/  | -- |\.\.\./.test(ru+en),'typing slip: '+k)}
+  ok(blanks(ru)===blanks(en),'different blanks: '+k);for(const s of v)ok(!/[<>]/.test(s),'signs of HTML: '+k);
+  ok(!/  | -- |\.\.\./.test(ru+en),'typing slip: '+k)}
 
 /* lengths: the longest that fits its place */
 const LIMIT=[[/^hud\.(chaos|order)$/,7],[/^hud\./,11],[/^ui\.(play|next|again|skip|menu|resume|levels|shop|settings|back|home|sounds|music|easy|old)$/,18],
-  [/^ui\.restart$/,24],[/^fx\./,28],[/^say\./,40],[/^h\d/,90],[/^(open|mid\d|end)\./,120],[/^l\d\.title$/,22],[/^l\d\.sub$/,44],
+  [/^ui\.(restart|move|move\.have|copy|copied|bring|undo|paste|pack|gift)$/,24],[/^fx\./,28],[/^say\./,40],[/^h\d+$/,90],[/^h-/,66],[/^h2\./,24],[/^place\./,22],[/^(open\.|mid\d|end\.|s\d+$|c\d|soon)/,120],[/^l\d+\.title$/,22],[/^l\d+\.sub$/,44],
+  [/^news\./,44],[/^move\./,100],[/^(wear|band)\./,24],[/^shop\.\w+\.\d$/,40],
   [/^res\./,32],[/^over\./,60],[/^shop\.\w+$/,20],[/^shop\.\w+\.line$/,36],[/^ded\.note$/,44],[/^ded\./,30]];
 for(const k of keys)for(const[re,n]of LIMIT)if(re.test(k)){for(const s of dict[k])ok(s.length<=n,`too long (${s.length} of ${n}): ${k}: ${s}`);break}
 
 /* every key the interface names */
-for(const f of['js/ui/hud.js','js/ui/screens.js','js/main.js']){const s=read(f);
-  for(const m of s.matchAll(/(?:\bT|SN\.t)\('([\w.]+)'(\+)?/g))if(!m[2]&&!m[1].endsWith('.'))ok(m[1] in dict,`${f} asks for a missing key ${m[1]}`)}
-for(let i=1;i<=11;i++){ok('h'+i in dict,'no hint h'+i);ok(read('js/ui/hud.js').includes(`offer('h${i}'`),'hint h'+i+' has no trigger')}
-for(const id of SN.levels.order)for(const k of['.title','.sub'])ok(id+k in dict,'missing '+id+k);
-for(const k of Object.keys(SN.tune.shop))ok('shop.'+k in dict&&'shop.'+k+'.line' in dict,'shop words for '+k);
+for(const f of['js/ui/hud.js','js/ui/screens.js','js/ui/map.js','js/main.js']){const s=read(f);
+  for(const m of s.matchAll(/(?:\bT|SN\.t)\('([\w.-]+)'(\+)?/g))if(!m[2]&&!m[1].endsWith('.'))ok(m[1] in dict,`${f} asks for a missing key ${m[1]}`)}
+/* every hint has something that shows it: named in hud.js, or its kind is a call or a leak of the rules */
+{const hud=read('js/ui/hud.js');for(let i=1;i<=11;i++)ok('h'+i in dict,'no hint h'+i);
+  for(const k of keys)if(/^h(\d+|-.+)$/.test(k)&&k!=='h1.blue')ok(new RegExp(`'${k}'|\\b${k}:`).test(hud)||k.slice(2)in SN.tune.calls||k.slice(2)in SN.tune.leaks,'hint '+k+' has no trigger')}
+for(const id of SN.levels.order)for(const k of[id+'.title',id+'.sub',id==='l1'?'open.1':id==='l2'?'mid2.1':id==='l3'?'mid3.1':'s'+id.slice(1)])ok(k in dict,'missing '+k);
+for(const h of SN.houses.list){for(const k of['h2.','place.'])ok(k+h.id in dict,'missing '+k+h.id);if(h.out)for(const k of['.1','.2'])ok('c'+h.n+k in dict,'missing c'+h.n+k)}
+/* the shop: a line for every step the houses that are out can sell; the outfit */
+const far=Math.max(...SN.houses.list.filter(h=>h.out).map(h=>h.to));
+for(const[k,l]of Object.entries(SN.tune.shop))l.forEach(([,from],i)=>{if(from<=far)for(const q of i?['.'+(i+1)]:['','.line'])ok('shop.'+k+q in dict,'missing shop.'+k+q)});
+for(const w of['apron','band'])for(const[k]of SN.tune.wear[w])ok((w==='band'?'band.':'wear.')+k in dict,'no name for the '+w+' '+k);
 for(const c of['red','blue'])ok('ui.glow.'+c in dict,'glow word '+c);
 
 /* the dedication: somebody else's words. Present, absent, broken, with html in it; the earlier save stays byte for byte */
@@ -53,7 +60,7 @@ for(const[name,v,ded]of[['a line','Для проверки','Для провер
   const b=store({[KEY]:'{"ded":"Прежние слова"}','starlight-nanny-3':JSON.stringify({v:1,ded:v})});SN.save.load(b);ok(SN.save.d.ded===ded,`own line, ${name}: ${JSON.stringify(SN.save.d.ded)}`);
   ok(SN.save.write()&&JSON.parse(b.o['starlight-nanny-3']).ded===ded,'own line, '+name+': not written as it was read');ok(b.o[KEY]==='{"ded":"Прежние слова"}'&&SN.save.gift(b).ded==='Прежние слова','own line: the earlier save was touched')}
 /* and the page shows them as text: no way into HTML anywhere in the interface */
-for(const f of['js/ui/hud.js','js/ui/screens.js','js/main.js'])ok(!/innerHTML|outerHTML|insertAdjacentHTML|document\.write/.test(read(f)),f+' builds HTML from strings');
+for(const f of['js/ui/hud.js','js/ui/screens.js','js/ui/map.js','js/main.js'])ok(!/innerHTML|outerHTML|insertAdjacentHTML|document\.write/.test(read(f)),f+' builds HTML from strings');
 
 if(bad.length){console.error('text: FAILED\n  '+bad.join('\n  '));process.exit(1)}
-console.log(`text: ok, ${keys.length} texts in two languages, 11 hints, dedication safe`);
+console.log(`text: ok, ${keys.length} texts in two languages, dedication safe`);
