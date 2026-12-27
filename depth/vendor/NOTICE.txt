@@ -1,0 +1,10 @@
+Files in this folder were not written for this game. They are unchanged.
+
+TensorFlow.js 4.22.0, Copyright Google LLC, Apache License 2.0 (LICENSE-Apache-2.0.txt)
+  tf-core.min.js                 npm @tensorflow/tfjs-core
+  tf-converter.min.js            npm @tensorflow/tfjs-converter
+  tf-backend-wasm.min.js, tfjs-backend-wasm-simd.wasm    npm @tensorflow/tfjs-backend-wasm
+
+MediaPipe face detection (short range) and face mesh, Copyright The MediaPipe Authors, Apache License 2.0
+  facemesh-detection-short.json .bin, facemesh.json .bin
+  as converted for TensorFlow.js in npm @vladmandic/human-models 3.0.4, MIT License (LICENSE-MIT-model-conversion.txt)
