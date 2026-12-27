@@ -340,7 +340,7 @@ Everything after level 3 is one tap, like everything before it. Five engines car
 | kind | outline | group | sec | points | rule |
 |---|---|---|---|---|---|
 | `sand` | magenta `#D62FA0` | `vac` | 1.6 | 40 | the vacuum comes out by itself. Its look belongs to the house: sand and shells; feathers and popcorn; wood shavings and needles; petals and dust |
-| `snow` | cyan, thin | `mop` | .8 | 30 | after 25 s it has melted into a puddle (1.5 s, 40): being quick pays |
+| `snow` | cyan, thin | `mop` | .8 | 30 | after 25 s it has melted into a puddle (1.5 s, 40): being quick pays. From half of that time on it lies in its own water, so that one sees it coming |
 | `paws` | cyan, thin | `mop` | .9 | 30 | three paw prints |
 | `foam` | cyan | `mop` | 1.2 | 40 | |
 | `case` | orange | - | .6 | 0 | a suitcase, hands full, one at a time; into the wardrobe 1.2 s, 60 points. Like the bag: when idle, and before any other work, she takes it there herself |
@@ -398,7 +398,7 @@ They walk from place to place of the house's strolling list, never within 3 cell
 - At most eight people besides her are in the house.
 
 ### 7.21 Light and weather
-One coloured layer over the house, under all signs, so that outlines and badges stay as bright as ever: `rain` cool grey `#C9D6E6`, thin strokes outside the house, drops on the windows; `eve` warm `#FFE0C2`, lamps glow; `storm` blue `#C4D2EE`, snow across the windows; `night` blue `#A9B4E6`, moonlight in the windows' shape on the floor, lamps on; `lamps` rose gold `#FFD3B0`, strings of lanterns; dark (fuse): `#7F88BE`, and the red outlines shine twice as well. Never darker than that: everything must be seen.
+One coloured layer over the house, under all signs, so that outlines and badges stay as bright as ever: `rain` cool grey `#C9D6E6`, thin strokes outside the house, drops on the windows; `eve` warm `#FFE0C2`, lamps glow; `storm` blue `#C4D2EE`, snow across the windows; `night` blue `#A9B4E6`, moonlight in the windows' shape on the floor, lamps on; `lamps` rose gold `#FFD3B0`, strings of lanterns; dark (fuse): `#7F88BE`. Never darker than that: everything must be seen. In the chalet light is painted, not only a tint: the snow outside stays blue while the rooms are warm on New Year's Eve; fire and lamps throw pools; and what has to be found shines by itself, each outline in its own colour, Dasha brightest of all. The storm takes the mountains away and drives snow past every pane; at night there are a moon and stars; on New Year's Eve now and then a rocket goes up over the valley. The fuse lets the light blink once, then it is dark.
 
 ---
 
@@ -480,14 +480,14 @@ From level 11 on the times are more generous: the calm player gets the star in a
 | 20 | gala: everything of the house | victor stella margo critic* pal* | 3 rubbish, 3 puddle, 3 clothes, 2 toy, 3 sand; 10 pieces | dinner and cake · dress 35 · bottle 80 · photo 105 · song 150 · bird 170 · photo 200 · cuddle 220 | 6:00 / 12:00 |
 | 21 | snow that melts | vera micky ricky vicky | 6 rubbish, 5 toy, 10 snow; 13 pieces | - | 3:45 / 7:30 |
 | 22 | fire needs logs | zakhar zoya micky vicky | 6 rubbish, 2 puddle, 2 toy, 9 sand; 12 pieces | log 18 · log 80 · log 140 | 4:30 / 9:00 |
-| 23 | dog shakes off snow; bowl | vera kostya vicky | 6 rubbish, 3 puddle, 6 clothes, 4 snow; 11 pieces | dog 18 · bowl 55 · dog 95 · bowl 140 | 5:15 / 10:30 |
+| 23 | dog shakes off snow; bowl | vera kostya vicky | 6 rubbish, 3 puddle, 6 clothes, 4 snow; 11 pieces | dog 25 · bowl 80 · dog 140 · bowl 195 | 5:15 / 10:30 |
 | 24 ~ | tea for somebody | vera zakhar zoya | 3 rubbish, 2 puddle, 5 toy; 6 pieces | tea 14 · tea 70 · log 100 · tea 125 | 3:30 / 7:00 |
-| 25 | three quarrels in a circle | kostya micky ricky vicky | 5 rubbish, 7 clothes, 7 toy; 11 pieces | quarrel 30 · seek 55 · seek 55 · seek 55 · quarrel 85 · quarrel 140 | 4:30 / 9:00 |
-| 26 | power cut | vera kostya zakhar zoya ricky | 6 rubbish, 3 puddle, 6 sand, 5 snow; 14 pieces | dinner · fuse 35 · log 75 · fuse 140 · log 165 | 5:15 / 10:30 |
+| 25 | three quarrels in a circle | kostya micky ricky vicky | 5 rubbish, 7 clothes, 7 toy; 11 pieces | quarrel 30 · seek 55 · seek 55 · seek 55 · quarrel 85 · quarrel 140 | 4:45 / 9:30 |
+| 26 | power cut | vera kostya zakhar zoya ricky | 6 rubbish, 3 puddle, 6 sand, 5 snow; 14 pieces | dinner · fuse 35 · log 75 · fuse 140 · log 165 | 5:30 / 11:00 |
 | 27 ~ | trimming the tree; Vicky helps | vera zoya micky vicky | 5 rubbish, 3 toy, 8 sand; 7 pieces | trim 12 · trim 45 · trim 80 · trim 115 | 3:15 / 6:30 |
-| 28 | sleepwalker | zakhar | 5 rubbish, 4 puddle, 5 clothes, 6 toy; 10 pieces | log 60 | 4:15 / 8:30 |
-| 29 | doorbell, snow and quarrel together | vera kostya zoya micky ricky mark* lina* | 5 rubbish, 4 clothes, 2 toy, 6 snow; 10 pieces | dinner · bell 20 · bell 75 · bowl 100 · dog 130 · quarrel 150 · tea 170 | 6:00 / 12:00 |
-| 30 | New Year: seven at home | vera kostya zakhar zoya micky ricky vicky | 6 rubbish, 3 puddle, 3 toy, 5 sand, 4 snow; 15 pieces | dinner and cake · trim 25 · photo 60 · log 95 · quarrel 125 · photo 150 · trim 180 | 6:00 / 12:00 |
+| 28 | sleepwalker | zakhar | 5 rubbish, 4 puddle, 5 clothes, 6 toy; 10 pieces | log 60 | 4:30 / 9:00 |
+| 29 | doorbell, snow and quarrel together | vera kostya zoya micky ricky mark* lina* | 5 rubbish, 4 clothes, 2 toy, 6 snow; 10 pieces | dinner · bell 20 · bell 75 · dog 130 · quarrel 150 · tea 170 | 6:00 / 12:00 |
+| 30 | New Year: seven at home | vera kostya zakhar zoya micky ricky vicky | 6 rubbish, 3 puddle, 3 toy, 5 sand, 4 snow; 15 pieces | dinner and cake · trim 25 · photo 60 · log 95 · quarrel 125 · photo 150 · trim 180 | 6:15 / 12:30 |
 | 31 | toddler | jasmine rafi zuzu | 8 rubbish, 5 toy, 6 sand; 12 pieces | tantrum 25 · tantrum 90 | 3:45 / 7:30 |
 | 32 | peacock | amir jasmine leila | 6 rubbish, 3 puddle, 7 clothes, 3 sand; 12 pieces | peacock 15 · peacock 78 · peacock 140 | 4:15 / 8:30 |
 | 33 | fountain runs over | amir rafi zuzu rosa | 4 rubbish, 5 puddle, 5 clothes, 3 toy; 9 pieces | leak fount 20 · tantrum 75 · leak fount 115 | 4:00 / 8:00 |
@@ -713,11 +713,13 @@ SN.text({
 's30':['До полуночи совсем немного. У снеговика во дворе почему-то фотоаппарат.','It is almost midnight. For some reason the snowman in the yard has a camera.'],
 'c3.1':['Полночь. Все загадали желание. Дедушка загадал вслух: «Выспаться».','Midnight. Everyone has made a wish. Grandpa made his out loud: “A good night’s sleep.”'],
 'c3.2':['Бабушка связала пару к зелёному носку. Красную. «Зато тёплая», — говорит бабушка.','Granny has knitted a partner for the green sock. A red one. “But warm,” says Granny.'],
-'h-snow':['Снег! Через полминуты он растает, а лужу мыть дольше','Snow! In half a minute it melts, and a puddle takes longer to mop'], 'h-log':['Огонь гаснет! Полено у двери, очаг посередине','The fire is dying! A log by the door, the hearth in the middle'],
+'h-snow':['Снег! Через полминуты он растает, а лужу вытирать дольше','Snow! In half a minute it melts, and a puddle takes longer to mop'], 'h-log':['Огонь гаснет! Полено у двери, очаг посередине','The fire is dying! A log by the door, the hearth in the middle'],
 'h-shake':['Сугроб просится домой. Сейчас он отряхнётся','Snowdrift wants to come in. He is about to shake himself'], 'h-bowl':['Сугроб голодный: мешок с кормом, миска','Snowdrift is hungry: the sack, then the bowl'],
-'h-tea':['Чай: чайник, потом тот, кто ждёт','Tea: the kettle, then whoever is waiting'], 'h-fuse':['Свет погас, и машины встали. Щиток у входной двери','The lights are out and the machines have stopped. The fuse box is by the door'],
+'h-tea':['Чай: чайник, потом тот, кто ждёт','Tea: the kettle, then whoever is waiting'], 'h-fuse':['Свет погас, и техника встала. Щиток у входной двери','Lights out, machines stopped! The fuse box is by the door'],
 'h-trim':['Возьмите игрушку из коробки и повесьте на ёлку','Take a bauble from the box and hang it on the tree'], 'h-sleep':['Дедушка ходит во сне. Нажмите, и Даша уложит его','Grandpa is sleepwalking. Tap him and Dasha will take him to bed'],
-'fx.log':['Тепло!','Cosy!'], 'fx.tea':['Какой чай!','Lovely tea!'], 'fx.bowl':['Хрум!','Crunch!'], 'fx.light':['Да будет свет!','Let there be light!'], 'fx.dark':['Ой, темно!','Oh, it’s dark!'], 'fx.trim':['Красота!','Beautiful!'], 'fx.sleep':['Баю-бай','Back to bed'],
+'fx.log':['Тепло!','Cosy!'], 'fx.tea':['Какой чай!','Lovely tea!'], 'fx.bowl':['Хрум!','Crunch!'], 'fx.light':['Есть свет!','Lights on!'], 'fx.dark':['Ой, темно!','Oh, it’s dark!'], 'fx.trim':['Красота!','Beautiful!'], 'fx.sleep':['Баю-бай','Back to bed'], 'fx.home':['Дома!','Home again!'], 'fx.help.vicky':['Я сама!','I did it!'],
+'say.dark':['Без света не включить','It won’t start in the dark'], 'say.log':['Сначала полено из дровника','A log from the woodpile first'], 'say.kibble':['Сначала корм из мешка','The food from the sack first'],
+'say.kettle':['Чайник ещё греется','The kettle is still warming up'], 'say.tea':['Сначала чай из чайника','Tea from the kettle first'], 'say.bauble':['Сначала игрушка из коробки','A bauble from the box first'],
 'shop.robot':['Робот «Жук»','Beetle the robot'], 'shop.robot.line':['Сам убирает одну вещь в полминуты','Clears one thing every half minute'],
 'name.vera':['Вера','Vera'], 'name.kostya':['Костя','Connor'], 'name.zakhar':['Захар','Zach'], 'name.zoya':['Зоя','Zoe'], 'name.micky':['Миша','Micky'], 'name.ricky':['Гриша','Ricky'], 'name.vicky':['Ариша','Vicky'], 'name.snowdrift':['Сугроб','Snowdrift']
 });

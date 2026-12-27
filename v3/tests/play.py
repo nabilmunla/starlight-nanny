@@ -4,11 +4,13 @@
   flock /tmp/sn3.lock python3 v3/tests/play.py [part ...]          no part: all of them
   first                390x664: title -> opening -> level 1 -> result -> shop -> level 2 -> level 3 -> level 4 -> level 5, from nothing
   later                390x664: level 6 -> ... -> level 10 -> closing cards -> present -> invitation -> the way to the penthouse -> its opening
-  pent pent2           390x664: level 11 (from a save that ends with level 10) -> ... -> 15; 16 -> ... -> 20 -> closing cards -> present -> to be continued
-  en844 ru1280         levels of both houses on a phone lying down and on a computer
-  small                two of the penthouse at 375x553
+  pent pent2           390x664: level 11 (from a save that ends with level 10) -> ... -> 15; 16 -> ... -> 20 -> closing cards -> present -> the way to the chalet
+  chal chal2           390x664: level 21 (from a save that ends with level 20) -> ... -> 25; 26 -> ... -> 30 -> closing cards -> present -> to be continued
+  en844 ru1280         levels of all houses on a phone lying down and on a computer
+  small                two of the penthouse and two of the chalet at 375x553
   save                 a save of the first release: everything is there, "Play" leads to level 4, the dedication lies with the houses
   moved                a save of the first ten levels: everything is there, a new house is open; from house to house and back; a line that breaks
+  moved2               a save of the first twenty levels: the same into the chalet
   life                 page hidden, phone turned (also with a finger down), pause, restart, home, time out -> no rush, reload
   frantic              60 s of taps, drags, two fingers, turning and hiding at random
 
@@ -23,13 +25,16 @@ from playwright.sync_api import sync_playwright
 # part: size, language, density, fingers, its runs of levels, from nothing
 PARTS = {'first': ('390x664', 'ru', 2, True, [(1, 5)]), 'later': ('390x664', 'ru', 2, True, [(6, 10)]),
          'pent': ('390x664', 'ru', 2, True, [(11, 15)]), 'pent2': ('390x664', 'ru', 2, True, [(16, 20)]),
-         'en844': ('844x340', 'en', 2, True, [(5, 5), (7, 7), (9, 9), (12, 12), (17, 17)]), 'ru1280': ('1280x800', 'ru', 1, False, [(6, 6), (8, 8), (10, 10), (13, 13), (20, 20)]),
-         'small': ('375x553', 'ru', 2, True, [(14, 14), (18, 18)])}
+         'chal': ('390x664', 'ru', 2, True, [(21, 25)]), 'chal2': ('390x664', 'ru', 2, True, [(26, 30)]),
+         'en844': ('844x340', 'en', 2, True, [(5, 5), (7, 7), (9, 9), (12, 12), (17, 17), (23, 23), (28, 28)]), 'ru1280': ('1280x800', 'ru', 1, False, [(6, 6), (8, 8), (10, 10), (13, 13), (20, 20), (26, 26), (30, 30)]),
+         'small': ('375x553', 'ru', 2, True, [(14, 14), (18, 18), (24, 24), (29, 29)])}
 DED = 'Для <b>Тебя</b> & только'
 # written by the page of the first release itself: three levels won and paid for, two things bought, the dedication seen, every setting changed
 FIRST = '{"v":1,"lang":null,"music":0,"fx":1,"easy":1,"glow":"blue","ded":"For a test & <b>nobody</b>","coins":350,"up":{"shoes":1,"mop":1,"wash":0,"coffee":0},"lv":{"l1":{"t":73.33339999999752,"star":1,"n":1},"l2":{"t":151.95480000000208,"star":1,"n":1},"l3":{"t":198.95000000001684,"star":1,"n":1}},"seen":{"open":1,"h1":1,"h3":1,"h4":1,"mid2":1,"h5":1,"h6":1,"h8":1,"h7":1,"mid3":1,"h9":1,"h11":1,"h10":1,"end":1}}'
 # written by the page that had ten levels, played from the first to the last card of its house
 TENTH = '{"v":1,"lang":null,"music":1,"fx":1,"easy":0,"glow":"red","ded":"","coins":659,"up":{"shoes":2,"mop":1,"wash":1,"coffee":1,"vac":1,"hands":1,"cook":1,"warm":1,"bag":1,"cookies":0,"robot":0},"lv":{"l1":{"t":55.266699999998856,"star":1,"n":1},"l2":{"t":133.9271999999963,"star":1,"n":1},"l3":{"t":164.39200000000818,"star":1,"n":1},"l4":{"t":83.95399999999566,"star":1,"n":1},"l5":{"t":123.19169999999325,"star":1,"n":1},"l6":{"t":117.72879999999152,"star":1,"n":1},"l7":{"t":121.39539999999108,"star":1,"n":1},"l8":{"t":101.08979999999578,"star":1,"n":1},"l9":{"t":126.54999999999296,"star":1,"n":1},"l10":{"t":164.99070000000555,"star":1,"n":1}},"seen":{"open":1,"h1":1,"h3":1,"h4":1,"mid2":1,"h5":1,"h6":1,"h8":1,"h7":1,"mid3":1,"h9":1,"h11":1,"h10":1,"s4":1,"h-sand":1,"s5":1,"h-dog":1,"s6":1,"h-seek":1,"s7":1,"h-photo":1,"s8":1,"h-tantrum":1,"s9":1,"h-roof":1,"s10":1,"h-bell":1,"h-cake":1,"gift-villa":1,"w-mimosa":1},"last":"l10","wear":{"apron":"mimosa","band":"yellow"}}'
+# written by the page that had twenty levels
+TWENTIETH = '{"v":1,"lang":null,"music":1,"fx":1,"easy":0,"glow":"red","ded":"","coins":677,"up":{"shoes":2,"mop":2,"wash":2,"coffee":2,"vac":2,"hands":2,"cook":1,"warm":1,"bag":1,"cookies":1,"robot":0},"lv":{"l1":{"t":55.2,"star":1,"n":1},"l2":{"t":133.9,"star":1,"n":1},"l3":{"t":164.3,"star":1,"n":1},"l4":{"t":83.9,"star":1,"n":1},"l5":{"t":123.1,"star":1,"n":1},"l6":{"t":117.7,"star":1,"n":1},"l7":{"t":121.3,"star":1,"n":1},"l8":{"t":101.0,"star":1,"n":1},"l9":{"t":126.5,"star":1,"n":1},"l10":{"t":164.9,"star":1,"n":1},"l11":{"t":96.5,"star":1,"n":1},"l12":{"t":97.9,"star":1,"n":1},"l13":{"t":135.0,"star":1,"n":1},"l14":{"t":80.9,"star":1,"n":1},"l15":{"t":138.0,"star":1,"n":1},"l16":{"t":69.1,"star":1,"n":1},"l17":{"t":129.9,"star":1,"n":1},"l18":{"t":118.5,"star":1,"n":1},"l19":{"t":75.2,"star":1,"n":1},"l20":{"t":133.7,"star":1,"n":1}},"seen":{"open":1,"h1":1,"h3":1,"h4":1,"mid2":1,"h5":1,"h6":1,"h8":1,"h7":1,"mid3":1,"h9":1,"h11":1,"h10":1,"s4":1,"h-sand":1,"s5":1,"h-dog":1,"s6":1,"h-seek":1,"s7":1,"h-photo":1,"s8":1,"h-tantrum":1,"s9":1,"h-roof":1,"s10":1,"h-bell":1,"h-cake":1,"gift-villa":1,"w-mimosa":1,"o2":1,"h2":1,"h-twins":1,"s12":1,"h-bird":1,"s13":1,"h-dress":1,"s14":1,"h-phone":1,"s15":1,"h-song":1,"s16":1,"s17":1,"s18":1,"h-foam":1,"s19":1,"s20":1,"gift-penthouse":1,"w-stars":1},"last":"l20","wear":{"apron":"stars","band":"yellow"}}'
 MISS = '/tmp/sn3/miss'
 bad = []
 
@@ -183,8 +188,11 @@ class Run:
         s.ctx.close()
 
 
-STORY = {1: 3, 11: 3}   # cards before a level; all others have one
-APRON = {10: 'mimosa', 20: 'stars'}   # the last levels of the houses that are out, and their presents
+STORY = {1: 3, 11: 3, 21: 3}   # cards before a level; all others have one
+APRON = {10: 'mimosa', 20: 'stars', 30: 'knit'}   # the last levels of the houses that are out, and their presents
+
+WAY = {10: ('penthouse', 'l11'), 20: ('chalet', 'l21')}   # where the present is followed by an invitation
+HOUSE = lambda n: ('villa', 'penthouse', 'chalet', 'court')[(n - 1) // 10]
 
 def whole(s, runs):
     """from the title through the levels, with fingers only. After the last level of the house: closing cards, present, the houses"""
@@ -199,10 +207,10 @@ def whole(s, runs):
         s.button('.menu', 'menu'); s.card('pause'); t = s.js('SN.flow.S.t'); s.sleep(700); s.ok(s.js('SN.flow.S.t') == t, 'time runs in the pause')
         s.button('#screen .foot button.big', 'resume'); s.sleep(400); s.ok(s.mode == 'play' and s.js('SN.flow.S.t') > t, 'resume does not resume')
     for a, z in runs:
-        if a > 1: s.js("a=>{const d=SN.save.d;d.coins=600;d.lv={};for(let i=1;i<a;i++)d.lv['l'+i]={t:900,star:0,n:1};d.seen={open:1};if(a>10)d.seen['gift-villa']=1;if(a>11)d.seen.o2=1;d.last='l'+(a-1);SN.save.write()}", a)
-        s.pg.reload(); s.ready(); s.card('title'); s.ok(s.js('document.documentElement.lang') == s.lang, 'wrong language'); s.ok(s.js('SN.house.id') == ('villa' if a < 12 else 'penthouse'), f'she wakes up in {s.js("SN.house.id")}'); s.button('#screen .btn.play', 'play')
+        if a > 1: s.js("a=>{const d=SN.save.d;d.coins=600;d.lv={};for(let i=1;i<a;i++)d.lv['l'+i]={t:900,star:0,n:1};d.seen={open:1};if(a>10)d.seen['gift-villa']=1;if(a>11)d.seen.o2=1;if(a>20)d.seen['gift-penthouse']=1;if(a>21)d.seen.o3=1;d.last='l'+(a-1);SN.save.write()}", a)
+        s.pg.reload(); s.ready(); s.card('title'); s.ok(s.js('document.documentElement.lang') == s.lang, 'wrong language'); s.ok(s.js('SN.house.id') == HOUSE(max(1, a - 1)), f'she wakes up in {s.js("SN.house.id")}'); s.button('#screen .btn.play', 'play')
         for n in range(a, z + 1):
-            if n == 11: s.way('penthouse')
+            if n in (11, 21): s.way(HOUSE(n))
             level = f'l{n}'; s.story(STORY.get(n, 1)); s.card('level'); s.ok(s.js('SN.flow.S.id') == level, f'{level} should come, {s.js("SN.flow.S.id")} is there')
             s.button('#screen .foot button.big', 'start'); s.play(level, extras if n == a else None)
             if not s.card('result'): return
@@ -219,10 +227,12 @@ def whole(s, runs):
             coins = s.js('SN.save.d.coins'); s.button('#screen .pair button:last-child', 'shop'); s.card('shop'); s.ok('<' not in s.js("document.querySelector('#screen').textContent") and not s.js('SN.test.errors.length'), 'the shop sells something without a name or a picture')
             s.button('#screen .foot button.big', 'next'); s.story(2)
             if s.card('gift'): s.ok(s.js('SN.save.d.coins') == coins + 200, 'the present has no coins in it'); s.button('#screen .foot button.big', 'wear it'); s.ok(s.js("SN.save.d.wear.apron+SN.people.outfit.apron") == APRON[z] * 2, 'the apron is not worn')
-            if z == 10: s.way('penthouse'); s.story(3); s.card('level'); s.ok(s.js('SN.flow.S.id') == 'l11', 'the new house does not begin with level 11'); s.pg.reload(); s.ready(); s.card('title'); s.ok(s.js('SN.house.id') == 'penthouse', 'the title is not in the new house'); s.button('#screen .links button:nth-child(1)', 'houses'); s.card('map')
+            if z in WAY:
+                house, first = WAY[z]; s.way(house); s.story(3); s.card('level'); s.ok(s.js('SN.flow.S.id') == first, f'the new house does not begin with {first}')
+                s.pg.reload(); s.ready(); s.card('title'); s.ok(s.js('SN.house.id') == house, 'the title is not in the new house'); s.button('#screen .links button:nth-child(1)', 'houses'); s.card('map')
             elif s.card('soon'): s.button('#screen .foot button.big', 'the houses'); s.card('map')
             s.ok(not s.js("!!document.querySelector('.btn.again')"), 'the houses tell of a dedication nobody has seen')
-            s.pg.reload(); s.ready(); s.card('title'); s.button('#screen .btn.play'); s.card('level' if z == 10 else 'map'); s.ok(s.js('SN.save.d.coins') == coins + 200, 'the present came twice, or not at all')
+            s.pg.reload(); s.ready(); s.card('title'); s.button('#screen .btn.play'); s.card('level' if z in WAY else 'map'); s.ok(s.js('SN.save.d.coins') == coins + 200, 'the present came twice, or not at all')
     s.ok(s.js('localStorage.getItem("starlight-nanny-2")') == v2, "version 2's save was changed")
     print(f'      {s.name}: {s.taps} taps on things, {s.miss} meant something else, {s.drags} drags, {s.lost} times a thing could not be brought under the finger')
     s.ok(s.miss <= max(3, s.taps * .03), f'{s.miss} of {s.taps} taps hit the wrong thing')
@@ -245,7 +255,7 @@ def save(s):
     s.finish('l4'); s.card('result'); there('after level 4', ('coins',)); s.ok(s.js('SN.save.d.coins') > 350 and s.js('!!SN.save.d.lv.l4'), 'level 4 is not paid')
     # the dedication she has seen lies with the houses, with the old end
     s.pg.reload(); s.ready(); s.card('title'); s.button('#screen .links button:nth-child(1)', 'houses'); s.card('map')
-    s.ok(s.js("[...document.querySelectorAll('.num')].map(e=>e.disabled?0:1).join('')") == '11111' + '0' * 15, 'which levels are open')
+    s.ok(s.js("[...document.querySelectorAll('.num')].map(e=>e.disabled?0:1).join('')") == '11111' + '0' * 25, 'which levels are open')
     s.button('#screen .btn.again', 'the dedication'); s.story(2)
     if s.card('ded'):
         s.ok(s.js("(document.querySelector('.c-ded .hand')||{}).textContent") == was['ded'], 'the dedication does not show the words as they are')
@@ -276,7 +286,7 @@ def moved(s):
     # back to the villa, and to the penthouse once more: by itself, without a button; the memory stays that of one house
     mb = []
     for level, house in (('l3', 'villa'), ('l11', 'penthouse'), ('l10', 'villa'), ('l12', 'penthouse')):
-        s.js('SN.flow.map()'); s.card('map'); s.ok(s.js("[...document.querySelectorAll('.num')].map(e=>e.disabled?0:1).join('')") == '1' * 12 + '0' * 8, 'which levels are open')
+        s.js('SN.flow.map()'); s.card('map'); s.ok(s.js("[...document.querySelectorAll('.num')].map(e=>e.disabled?0:1).join('')") == '1' * 12 + '0' * 18, 'which levels are open')
         s.button(f'.num[aria-label^="Level {level[1:]}:"]', level); s.way(house, False); mb.append(s.js('SN.render.bytes()/1048576'))
         if level == 'l12': s.story(1)
         s.card('level'); s.ok(s.js('SN.flow.S.id') == level, f'{level} should come')
@@ -285,13 +295,35 @@ def moved(s):
     s.pg.reload(); s.ready(); s.card('title'); s.ok(s.js('SN.house.id') == 'penthouse', 'she does not wake up where she was'); s.pg.route('**/houses/penthouse/shell.js*', block); s.pg.reload(); s.ready(); s.card('title')
     s.ok(s.js('SN.house.id') == 'villa' and s.js('G.colours()') > 60, 'without a line there is no title'); s.ok(s.js("!document.getElementById('lost')"), 'an error lies over a title that works'); s.errs[:] = [e for e in s.errs if 'ERR_FAILED' not in e]; s.pg.unroute('**/houses/penthouse/shell.js*')
     # the closing cards of a house wait for her, and she is in the other one: they come with that house, and with its pictures
-    for won, last, house, then in ((20, 'l3', 'penthouse', 'soon'), (11, 'l11', 'villa', None)):
-        d = json.loads(TENTH); d['last'] = last; d['seen']['o2'] = 1; d['lv'].update({f'l{i}': {'t': 300, 'star': 0, 'n': 1} for i in range(11, won + 1)})
+    for won, last, house, then in ((20, 'l3', 'penthouse', 'invite'), (11, 'l11', 'villa', ('penthouse', 'l12')), (30, 'l3', 'chalet', 'soon'), (21, 'l21', 'penthouse', ('chalet', 'l22'))):
+        d = json.loads(TENTH); d['last'] = last; d['lv'].update({f'l{i}': {'t': 300, 'star': 0, 'n': 1} for i in range(11, won + 1)})
+        d['seen'].update({'o2': 1, **({'o3': 1} if won > 20 else {}), **({'gift-penthouse': 1} if won > 21 else {})})
         if won == 11: d['seen'].pop('gift-villa')
         s.js('t=>{localStorage.clear();localStorage.setItem("starlight-nanny-3",t)}', json.dumps(d)); s.pg.reload(); s.ready(); s.card('title'); s.button('#screen .btn.play', 'play'); s.story(2)
         s.ok(s.js('SN.house.id') == house, f'the end of a house is told in the other one ({won} levels won)'); s.card('gift'); s.button('#screen .foot button.big', 'wear it')
-        if then: s.card(then)
-        else: s.way('penthouse', False); s.story(1); s.card('level'); s.ok(s.js('SN.flow.S.id') == 'l12', 'after the present she is sent back')
+        if isinstance(then, str): s.card(then)
+        else: s.way(then[0], False); s.story(1); s.card('level'); s.ok(s.js('SN.flow.S.id') == then[1], f'after the present she is sent back, not on to {then[1]}')
+
+
+def moved2(s):
+    """whoever finished the penthouse when the chalet was not there yet"""
+    s.js('t=>{localStorage.clear();localStorage.setItem("starlight-nanny-3",t)}', TWENTIETH); s.pg.reload(); s.ready(); was = json.loads(TWENTIETH)
+    def there(when, more=()):
+        d = json.loads(s.js('localStorage.getItem("starlight-nanny-3")')) if when != 'after opening' else s.js('SN.save.d')
+        for k, v in was.items():
+            got = {q: d[k].get(q) for q in v} if isinstance(v, dict) else d[k]
+            s.ok(got == v or k in more or k == 'lang', f'{when}: {k} was {v}, is {got}')
+    s.card('title'); there('after opening'); s.ok('Bullfinch' in s.js("(document.querySelector('.news')||{}).textContent||''"), 'the title does not tell of the new house'); s.ok(s.js('SN.house.id') == 'penthouse', 'not where she was')
+    s.button('#screen .btn.play', 'play'); s.way('chalet'); s.story(3); s.card('level'); there('on the way to level 21', ('last',))
+    s.button('#screen .foot button.big'); s.wait("SN.flow.mode==='play'"); s.ok(s.js('SN.flow.S.id==="l21"&&SN.flow.S.up.shoes===2'), 'level 21 begins without what she had'); s.finish('l21'); s.card('result'); there('after level 21', ('last', 'coins'))
+    # Beetle is for sale now, and once he is hers he comes along into every house
+    s.js("()=>{SN.save.d.coins=5000;SN.save.write()}"); s.button('#screen .foot button.big', 'next'); s.card('shop'); s.button('#screen .btn.price[aria-label^="Beetle"]', 'Beetle'); s.sleep(300); s.ok(s.js('SN.save.d.up.robot') == 1, 'Beetle is not bought')
+    mb = []
+    for level, house in (('l3', 'villa'), ('l21', 'chalet'), ('l12', 'penthouse'), ('l22', 'chalet'), ('l3', 'villa')):
+        s.js('SN.flow.map()'); s.card('map'); s.button(f'.num[aria-label^="Level {level[1:]}:"]', level); s.way(house, False); mb.append(s.js('SN.render.bytes()/1048576'))
+        if level == 'l22': s.story(1)
+        s.card('level'); s.ok(s.js('SN.flow.S.id') == level, f'{level} should come'); s.ok(s.js('!!SN.flow.S.robot'), f'Beetle is not in the {house}')
+    s.ok(max(mb[3] - mb[1], mb[4] - mb[0]) < 3, f'the memory grows with every move: {mb}')
 
 
 HIDE = "h=>{Object.defineProperty(document,'hidden',{value:h,configurable:true});document.dispatchEvent(new Event('visibilitychange'))}"
@@ -346,13 +378,13 @@ def life(s):
     s.button('#screen .btn.play'); s.card('level'); s.ok(s.js('SN.flow.S.id') == 'l2', 'Play after that')
     # the list of levels and the language
     s.pg.reload(); s.ready(); s.card('title'); s.button('#screen .links button:nth-child(1)', 'houses'); s.card('map')
-    s.ok(s.js("[...document.querySelectorAll('.num')].map(e=>e.disabled?0:1).join('')") == '11' + '0' * 18, 'which levels are open'); s.button('#screen .foot button.big')
+    s.ok(s.js("[...document.querySelectorAll('.num')].map(e=>e.disabled?0:1).join('')") == '11' + '0' * 28, 'which levels are open'); s.button('#screen .foot button.big')
 
 
 def frantic(s, seconds=60):
     """a small child and a cat at once"""
     R = random.Random(7)
-    s.js("()=>{for(const k of['open','mid2','mid3','s4','s5','s6','s7','s8','s9','s10','o2'])SN.save.d.seen[k]=1;SN.test.level('l10',{seed:5})}")
+    s.js("()=>{for(const k of['open','mid2','mid3','s4','s5','s6','s7','s8','s9','s10','o2','o3'])SN.save.d.seen[k]=1;SN.test.level('l10',{seed:5})}")
     end = time.time() + seconds; n = {'tap': 0, 'drag': 0, 'two': 0, 'other': 0}; back = time.time() + 8; queued = 0
     while time.time() < end:
         w, h = s.pg.viewport_size['width'], s.pg.viewport_size['height']
@@ -374,17 +406,18 @@ def frantic(s, seconds=60):
             queued = max(queued, s.js('SN.flow.S?SN.flow.S.q.length:0'))
         except Exception as e: s.ok(False, f'the page does not answer: {e}'); break
         if time.time() > back:   # back into the thick of it
-            back = time.time() + 8; s.js("R=>{SN.screens.hide();return SN.test.level('l'+R,{seed:R+2})&&1}", R.randrange(1, 21))
+            back = time.time() + 8; s.js("R=>{SN.screens.hide();return SN.test.level('l'+R,{seed:R+2})&&1}", R.randrange(1, 31))
     s.pg.set_viewport_size({'width': 390, 'height': 664}); s.sleep(900)
     print(f'      frantic: {n}, longest list {queued}, mode {s.mode}, card {s.screen}')
     s.ok(s.mode in ('play', 'pause', 'title', 'card'), f'mode {s.mode}')
-    s.js("()=>{SN.screens.hide();SN.test.level('l2',{seed:2})}"); s.sleep(500)
+    s.ok(s.js("()=>Promise.race([Promise.all([SN.test.house('penthouse'),SN.test.house('villa')]).then(()=>true),new Promise(ok=>setTimeout(ok,30000,false))])"), 'two moves at once never end')
+    s.js("async()=>{SN.screens.hide();await SN.test.level('l2',{seed:2})}"); s.sleep(500)   # perhaps out of another house: that takes a moment
     ref = s.js('G.next()'); s.ok(ref and s.hit(ref), 'after all that a tap does nothing')
     s.ok(s.js('(S=>Number.isFinite(S.n.x+S.n.y+S.clock+S.score))(SN.flow.S)') and s.js('G.colours()') > 60, 'something is broken')
 
 
 def main():
-    want = sys.argv[1:] or list(PARTS) + ['save', 'moved', 'life', 'frantic']
+    want = sys.argv[1:] or list(PARTS) + ['save', 'moved', 'moved2', 'life', 'frantic']
     with sync_playwright() as p:
         url = shots.serve()
         for part in want:
@@ -393,6 +426,7 @@ def main():
                 if part in PARTS: r = Run(b, url, part, *PARTS[part][:4], errs); whole(r, PARTS[part][4])
                 elif part == 'save': r = Run(b, url, part, '390x664', 'en', 2, True, errs); save(r)
                 elif part == 'moved': r = Run(b, url, part, '390x664', 'en', 2, True, errs); moved(r)
+                elif part == 'moved2': r = Run(b, url, part, '390x664', 'en', 2, True, errs); moved2(r)
                 elif part == 'life': r = Run(b, url, part, '390x664', 'ru', 2, True, errs); life(r)
                 elif part == 'frantic':
                     r = Run(b, url, part, '390x664', 'ru', 2, True, errs, init="addEventListener('click',e=>{if(e.target.closest&&e.target.closest('a'))e.preventDefault()},true)"); frantic(r)

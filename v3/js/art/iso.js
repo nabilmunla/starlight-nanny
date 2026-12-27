@@ -95,13 +95,14 @@ SN.glow.rest=()=>{for(const c of tmp)if(c)c.width=c.height=1};
    SN.furn.side[kind]='S'|'E': the side a drawing was made for. A piece that faces the other way is painted mirrored: it is given to the
    drawing as turned(o), with w and d exchanged. Kinds without a side are round, or look at o.face themselves.
    SN.furn.states[kind]=['run',...]: states of S.f[id].state that have a picture of their own. Every other state shows the clean one.
+   SN.furn.late[kind]=1: its states are for one or two levels only and are painted when they are first seen, not in advance.
    SN.furn.air[kind]=[left,top,right,bottom]: units by which the drawing leaves its box (default 6,10,6,6), airOf(o) as it stands in the
    house. SN.test.edges() finds the ones that do not fit. One more on every side is for the outline; the air for the glow comes with it.
    SN.furn.live[kind]=(x,o,S,clock): small movement on top, same origin, at most 6 paths. SN.furn.inside[kind]=(x,o,S,clock),
    SN.furn.front[kind]=(x,o,v): who lies in it, and what of the piece stands in front of him. Both are called through move() and lie(). */
 const known=new Map(),turns=new Map(),skins={};
 const wear=()=>{const l=SN.house&&skins[SN.house.id];if(l)for(const o of SN.house.f)if(l[o.id])o.skin=Object.assign({},l[o.id],o.skin)};
-const F=SN.furn={states:{},air:{},side:{},live:{},inside:{},front:{},
+const F=SN.furn={states:{},late:{},air:{},side:{},live:{},inside:{},front:{},
   skins(house,l){skins[house]=l;wear()},
   turned(o){if(!F.side[o.kind]||F.side[o.kind]===o.face)return o;let t=turns.get(o);if(!t)turns.set(o,t=Object.assign({},o,{w:o.d,d:o.w,face:F.side[o.kind]}));return t},
   airOf(o){const a=F.air[o.kind]||[6,10,6,6];return F.turned(o)===o?a:[a[2],a[1],a[0],a[3]]},

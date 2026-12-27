@@ -114,8 +114,11 @@ function approach(id){const h=SN.houses.of(id),go=()=>approach(id);if(h!==SN.hou
 async function travel(id,then){mode='card';SN.hud.show(false);awake(false);let off=false;const card=B.travel(id,{go:fresh(id)?then:null,back(){off=true;flow.title()},again:()=>travel(id,then)});
   const here=await SN.need(id,u=>card.tell(u*.4));if(off)return;if(!here)return card.lost();
   card.packed();await move(id,u=>card.tell(.4+u*.6));fade=SN.calm?0:performance.now();draw();card.ready();if(!fresh(id))then()}
-/* the pictures of a house whose files are there. Ends with the house behind the card */
-async function move(id,tell){mode='card';keep();hold=moving=true;fade=0;S=null;SN.fx.clear();SN.at(id);while(!await R.prepare(tell)||R.fit());hold=moving=false;begin(SN.house.title.level,{seed:1});R.bare=true;R.center(...SN.house.title.at)}
+/* the pictures of a house whose files are there. Ends with the house behind the card. One move after the other: two at once would each stop the painting
+   of the other and begin again, for ever */
+let going=Promise.resolve();
+const move=(id,tell)=>going=going.then(()=>paint(id,tell));
+async function paint(id,tell){mode='card';keep();hold=moving=true;fade=0;S=null;SN.fx.clear();SN.at(id);while(!await R.prepare(tell)||R.fit());hold=moving=false;begin(SN.house.title.level,{seed:1});R.bare=true;R.center(...SN.house.title.at)}
 /* behind the title the family strolls about. Only the pictures move: the rules are not stepped, nothing is heard */
 function amble(dt){for(const p of[S.n,...S.ppl]){
     if(p.path.length){let left=(p.walk||1.7)*dt;p.anim='walk';p.mv=1;
@@ -170,7 +173,7 @@ function bot(S,o,t){let w=0;const seen={};while(S.phase==='play'&&S.t<t){SN.sim.
 /* another house, also one that is not out: its pictures are fetched, the old ones go */
 async function house(id){if(SN.house.id===id)return true;const ok=await SN.need(id);if(ok)await move(id);return ok}
 /* now, or once the house of the level is there */
-const inside=(id,fn)=>{const h=SN.levels[id].house;return h===SN.house.id?fn():house(h).then(ok=>ok&&fn())};
+const inside=(id,fn)=>{const h=SN.levels[id].house;return moving?going.then(()=>inside(id,fn)):h===SN.house.id?fn():house(h).then(ok=>ok&&fn())};
 SN.test={errors:SN.errors,ready:null,last:null,tap:null,calmly:false,house,
   level:(id,o)=>inside(id,()=>{mode='card';level=id;begin(id,o);flow.play();return S}),
   still:(id,o={})=>inside(id,()=>{if(o.lang){SN.lang=o.lang;page()}mode='still';fade=0;rings.length=0;B.hide();V.z=o.z||1;R.fit();begin(id,Object.assign({seed:1,easy:0,up:{}},o));R.bare=false;if(o.hud!==0){SN.hud.show(true)}else SN.hud.show(false);bot(S,Object.assign({fx:1},o),o.t==null?20:o.t);if(o.cam)R.center(...o.cam);SN.hud.update(S,0);draw(true);return{t:S.t,left:S.left,phase:S.phase,items:S.items.length}}),
@@ -188,7 +191,7 @@ function sheet(name,s=1){const c=document.createElement('canvas'),lay=(w,h,col='
   if(name==='people'){const P=SN.people,who=Object.keys(P.LOOK),dogs=Object.keys(SN.pets.H),y=lay(430+P.POSES.length*50,who.length*110+70+dogs.length*60);who.forEach((w,r)=>{for(let i=0;i<8;i++)P.draw(y,w,40+i*46,100+r*110,{a:i*Math.PI/4,anim:'walk',ph:i*.8,clock:1});P.POSES.forEach((p,i)=>P.draw(y,w,420+i*50,100+r*110,{a:i%2?Math.PI/2:0,anim:p,ph:1,p:.5,clock:1,z:/sit|eat/.test(p)?19:0,hold:p==='carry'?{k:'clothes',n:3}:null}))});
     const b=who.length*110;['sleep','sit','call','cry','happy'].forEach((m,i)=>P.draw(y,'button',40+i*46,b+50,{anim:m,clock:1}));dogs.forEach((d,r)=>{for(let i=0;i<8;i++)SN.pets[d](y,40+i*46,b+100+r*60,{a:i*Math.PI/4,anim:'walk',ph:i*.8,clock:1});['stand','run','sit','up','lie','sleep','shake'].forEach((p,i)=>SN.pets[d](y,430+i*56,b+100+r*60,{a:Math.PI/4,anim:p,ph:1,clock:1}))})}
   else if(name==='furn'||name==='dirty'){const l=SN.house.f.filter(o=>o.open?false:name==='furn'?SN.house.f.find(q=>q.kind===o.kind&&(q.kind!=='kidbed'||q===o))===o:o.mess),y=lay(1180,Math.ceil(l.length/6)*150+30);l.forEach((o,i)=>{const p=SN.furn.sprite(o,name==='dirty'?'dirty':'clean'),X=20+i%6*195+o.d*24+10,Y=(i/6|0)*150+80;if(name==='dirty')SN.put(y,SN.glow(p,R.red),X,Y);SN.put(y,p,X,Y);if(name==='furn')for(const[j,v]of SN.furn.variants(o).slice(2).entries())SN.put(y,SN.furn.sprite(o,v),X+70+j*60,Y);y.fillStyle='#3B2A33';y.font='9px Rubik,sans-serif';y.fillText(o.id,X-20,Y+68)})}
-  else if(name==='items'){const l=Object.keys(SN.tune.floor),y=lay(320,30+l.length*42);l.forEach((k,r)=>{for(let v=0;v<5;v++){y.save();y.translate(v<4?35+v*50:265,30+r*42);SN.items.mess(y,{k,v:v%4,x:0,y:0},v===4);y.restore()}})}
+  else if(name==='items'){const l=Object.keys(SN.tune.floor).filter(k=>k in SN.items.COL),y=lay(320,30+l.length*42);l.forEach((k,r)=>{for(let v=0;v<5;v++){y.save();y.translate(v<4?35+v*50:265,30+r*42);SN.items.mess(y,{k,v:v%4,x:0,y:0},v===4);y.restore()}})}
   else if(name==='icons'){const l=SN.items.ICONS,y=lay(l.length*42+20,170);l.forEach((n,i)=>{SN.items.badge(y,35+i*42,30,n,{ring:i/l.length,col:'#7A4FD0'});y.fillStyle='#19A7BE';y.fillRect(20+i*42,70,30,30);SN.items.icon(y,n,35+i*42,85,24)});for(let i=0;i<8;i++){SN.items.arrow(y,40+i*60,135,i*Math.PI/4,'mess','#E02A32',i);SN.items.tick(y,560+i*28,135,i+1)}}
   return c}
 /* sprites whose drawing comes too near the edge of their canvas: widen SN.furn.air. The air for the glow comes with the glow */

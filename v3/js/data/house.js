@@ -3,7 +3,7 @@
 (function(SN){'use strict';
 const HS=SN.houses={
   /* the only place that says which houses are out */
-  list:[{id:'villa',n:1,from:1,to:10,out:1},{id:'penthouse',n:2,from:11,to:20,out:1},{id:'chalet',n:3,from:21,to:30,out:0},{id:'court',n:4,from:31,to:40,out:0}],
+  list:[{id:'villa',n:1,from:1,to:10,out:1},{id:'penthouse',n:2,from:11,to:20,out:1},{id:'chalet',n:3,from:21,to:30,out:1},{id:'court',n:4,from:31,to:40,out:0}],
   byId:{},add,
   of(level){const n=+level.slice(1),h=HS.list.find(h=>n>=h.from&&n<=h.to);return h?h.id:null}};
 

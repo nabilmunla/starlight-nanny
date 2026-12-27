@@ -2,7 +2,7 @@
 """Speed and memory (ARCHITECTURE 8), 390x664 at 3 px to the px: level 3, the fullest level of each house, and the one in the rain.
 And the way from house to house.
 
-  flock /tmp/sn3.lock python3 v3/tests/perf.py [l3 l9 l10 l20]
+  flock /tmp/sn3.lock python3 v3/tests/perf.py [l3 l9 l10 l20 l26 l30]
 
   script   a step of the rules, the effects, the bar and the drawing calls of one frame      at most 5 ms
   drawn    the same with the picture really finished (no graphics card here)                 at most 34 ms
@@ -10,7 +10,7 @@ And the way from house to house.
   move     from a house to the other one: files, freeing, painting, until the button leads on           at most 2.5 s;
            after there and back twice the pictures take no more than after the first time
   30       a phone that saves power draws 30 pictures a second and keeps all details; at 25 it is slow and loses them
-  memory   world picture and the small copy 36 MB, sprites and glows 45 MB, with the canvas of the page 90 MB
+  memory   world picture and the small copy 36 MB, sprites, glows and the pictures of resting people 45 MB, with the canvas of the page 90 MB
 The machine is shared: each time is the best of several short rounds. Beside it stands what a fixed piece of drawing takes at
 that moment; the limits are not stretched by it."""
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -35,7 +35,7 @@ JS = r'''async level=>{
     a.sort((p,q)=>p-q);b.sort((p,q)=>p-q);script=Math.min(script,a[10]);drawn=Math.min(drawn,b[10]);worst=Math.max(worst,a[18]);
     const t=performance.now();z.drawImage(g,0,0);z.fillStyle='rgba(9,58,82,.4)';z.fillRect(0,0,w.width,w.height);y.drawImage(w,0,0,4,4);y.getImageData(0,0,1,1);ref=Math.min(ref,performance.now()-t);
     await new Promise(r=>setTimeout(r,120))}
-  const people=S.ppl.length+2,sprites=SN.spr.bytes()/1048576,pictures=SN.render.bytes()/1048576-sprites,canvas=g.width*g.height*4/1048576;
+  const people=S.ppl.length+2,sprites=(SN.spr.bytes()+SN.render.resting())/1048576,pictures=SN.render.bytes()/1048576-sprites,canvas=g.width*g.height*4/1048576;
   /* from nothing: a hair finer than now, so that everything counts as new */
   let prepare=1e9;const dpr=V.dpr;for(let r=0;r<3;r++){V.dpr=dpr*(1.001+r*.001);const t=performance.now();await SN.render.prepare();prepare=Math.min(prepare,performance.now()-t)}V.dpr=dpr;
   return{script,drawn,script90:worst,prepare,world:pictures,sprites,canvas,all:pictures+sprites+canvas,people,ref,frames,size:g.width+'x'+g.height,left:S.left,errors:SN.errors.slice()}}'''
@@ -46,7 +46,7 @@ LIVE = r'''async level=>{await SN.test.level(level,{seed:4});const S=SN.flow.S;f
   return{fps:n/(performance.now()-t0)*1000,long}}'''
 
 # there and back twice, as the travel card does it
-MOVE = r'''async()=>{const mb=()=>SN.render.bytes()/1048576,start=mb(),ms=[],size=[];for(const id of['penthouse','villa','penthouse','villa']){await new Promise(ok=>setTimeout(ok,300));const t=performance.now();if(!await SN.test.house(id))throw Error(id+' does not come');ms.push(performance.now()-t);size.push(mb())}return{ms,size,start}}'''
+MOVE = r'''async()=>{const mb=()=>SN.render.bytes()/1048576,start=mb(),ms=[],size=[];for(const id of['penthouse','chalet','villa','penthouse','chalet','villa']){await new Promise(ok=>setTimeout(ok,300));const t=performance.now();if(!await SN.test.house(id))throw Error(id+' does not come');ms.push(performance.now()-t);size.push(mb())}return{ms,size,start}}'''
 
 # the clock of the pictures by hand: ms between two of them
 SAVER = "()=>{let t=0,l=[];window.gap=33.4;window.requestAnimationFrame=f=>{if(l.push(f)===1)setTimeout(()=>{const go=l;l=[];t+=window.gap;for(const f of go)f(t)},0)}}"
@@ -60,7 +60,7 @@ def main():
         try:
             t = b.new_context(viewport={'width': 390, 'height': 664}, device_scale_factor=3, has_touch=True)
             rows = []; url = shots.serve()
-            for level in sys.argv[1:] or ('l3', 'l9', 'l10', 'l20'):   # each on a page of its own: the measuring leaves another density behind
+            for level in sys.argv[1:] or ('l3', 'l9', 'l10', 'l20', 'l26', 'l30'):   # each on a page of its own: the measuring leaves another density behind
                 pg = t.new_page(); pg.on('pageerror', lambda e: errs.append('page: ' + str(e)))
                 pg.goto(url); pg.wait_for_function('window.SN&&SN.test&&SN.test.ready', timeout=20000)
                 load = pg.evaluate('async()=>{SN.test.calmly=true;await SN.test.ready;return performance.now()}')
@@ -77,7 +77,7 @@ def main():
     print(f"      at 30 pictures a second details {'gone' if pace['saver'] else 'kept'}, at 25 {'gone' if pace['slow'] else 'kept'}")
     print(f"      from house to house {', '.join('%.0f' % m for m in move['ms'])} ms; pictures at the start {move['start']:.0f} MB, then {', '.join('%.0f' % m for m in move['size'])} MB")
     if max(move['ms']) > 2500: over.append(f"a change of house takes {max(move['ms']):.0f} ms")
-    if move['size'][2] > move['size'][0] + 3 or move['size'][3] > move['size'][1] + 3: over.append(f"the memory grows with every change of house: {move['size']}")
+    if any(b > a + 3 for a, b in zip(move['size'], move['size'][3:])): over.append(f"the memory grows with every change of house: {move['size']}")
     if pace['saver'] or not pace['slow']: over.append(f'the pace of the pictures is misjudged: {pace}')
     if errs or over: sys.exit('perf: FAILED\n  ' + '\n  '.join(over + list(dict.fromkeys(errs))))
     print('perf: ok')

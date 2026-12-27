@@ -14,7 +14,7 @@ run node bot.js
 [ "$1" = quick ] && { echo "ALL OK (quick)"; exit 0; }
 web fingers.py
 # the long ones in parts, so that the one browser of this machine is free in between
-for part in first later pent pent2 en844 ru1280 small save moved life frantic; do web play.py $part; done
+for part in first later pent pent2 chal chal2 en844 ru1280 small save moved moved2 life frantic; do web play.py $part; done
 web flicker.py self play
 web flicker.py cards house
 web flicker.py turn bar

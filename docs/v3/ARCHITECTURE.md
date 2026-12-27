@@ -40,15 +40,15 @@ Every file: `(function(SN){'use strict'; ... })(globalThis.SN=globalThis.SN||{})
 | `js/sim/calls.js` | S | the timetable: calls, wishes, runners, leaks, pets, the visitor, helper, the shop's robot, melting snow, plants that wilt in the heat (DESIGN 7.14 to 7.20) |
 | `js/art/iso.js` | | projection, brushes, sprite cache, glow, registry of the furniture (`SN.furn`) |
 | `js/art/kit.js` | | brushes `SN.kit`; building blocks for a world picture: floors by kind, rug, wall, window, picture, door, kerb, palm, tree, fence, sun, shadows; `SN.shell` |
-| `js/houses/<id>/shell.js` | | the world picture of the house as a list of steps, its kerb. The villa's stands in `index.html`, the others come through `need.js` |
-| `js/houses/<id>/furn.js` | | its skins, its new furniture. As above; the villa needs none |
+| `js/houses/<id>/shell.js` | | the world picture of the house as a list of steps, its kerb, its weather and its hours of the day (`light`, section 5). The villa's stands in `index.html`, the others come through `need.js` |
+| `js/houses/<id>/furn.js` | | its skins, its new furniture, its own things on the floor and signs (`SN.items.add`). As above; the villa needs none |
 | `js/houses/<id>/cast.js` | | its people and animals. As above |
 | `js/houses/<id>/scenes.js` | | the pictures of its stories: `SN.scenes[house]={'o2.1'(x,w,h){},...}`, and `over`, `ded` in place of the villa's. As above |
 | `js/houses/<id>/music.js` | | its piece. As above |
 | `js/art/furn-a.js` | | kitchen, bath, laundry, nursery, small things |
 | `js/art/furn-b.js` | | living room, bedroom, plants, piano, aquarium, bins |
 | `js/art/people.js` | | skeleton, poses, looks of the villa, the photographer, the courier, baby, tools in hand, `SN.people.add` |
-| `js/art/pets.js` | | the dogs; `SN.pets` |
+| `js/art/pets.js` | | the dogs, the robot of the shop (he comes along into every house); `SN.pets` |
 | `js/art/items.js` | | floor messes, badges, icons, dust, arrows, tool icons, portraits |
 | `js/fx.js` | | particles, words, win wave |
 | `js/render.js` | | camera, order, frame, `pick`, edge arrows |
@@ -76,7 +76,7 @@ SN.P(gx,gy,z=0) -> [X,Y]      // units.   SN.G(X,Y) -> [gx,gy] on the floor.   S
 
 ### 3.1 The registry
 ```js
-SN.houses.list=[{id:'villa',n:1,from:1,to:10,out:1},{id:'penthouse',n:2,from:11,to:20,out:0},{id:'chalet',n:3,from:21,to:30,out:0},{id:'court',n:4,from:31,to:40,out:0}]
+SN.houses.list=[{id:'villa',n:1,from:1,to:10,out:1},{id:'penthouse',n:2,from:11,to:20,out:1},{id:'chalet',n:3,from:21,to:30,out:1},{id:'court',n:4,from:31,to:40,out:0}]
                                                  // the only place that says which houses are released
 SN.houses.add(def)                               // data.js: rows (id,kind,x,y,w,d,h,face,...use,{more}), rooms, low, front, stroll, views, mess, seats, table, family, guests, babies, pets, drips, song, dock, music, title. The first house added is the present one at once
                                                  // pets: {who:{home: cell | id of its piece, walk,run,stride, in: it wants in, not out}}; dock: cell of the shop's robot (else stroll[0])
@@ -183,13 +183,15 @@ SN.spr(key,w,h,ax,ay,paint(x)) -> sprite    SN.spr.q  .free(prefix)  .bytes()   
 SN.put(x,s,X,Y,{a,sx,sy})                // under any transform
 SN.blit(x,s,X,Y,alpha)                   // inside a frame: units of the house, laid on whole device px, no translate of your own. Replaces putIn
 SN.glow(sprite,colour,thin) -> sprite    // the sprite needs 14 units of air round the drawing (thin: 7); a tight one (s.tight, all furniture) has 1 and the glow brings the rest
-SN.shell.add(id,{steps:[fn(x),...],kerb:fn(x,k)|colours,live:fn(x,S,clock)|null})      // houses/<id>/shell.js
+SN.shell.add(id,{steps:[fn(x),...],kerb:fn(x,k)|colours,live:fn(x,S,clock)|null,light:null|{tone,shine,paint,rim,bloom}})      // houses/<id>/shell.js
+                                         // light: tone(S,d) -> colour of the rooms or null (broad day); shine(S,d) 0..1: how much what matters stands out; paint(L,S,clock,d,spot), rim(L,S,d): the snow outside, which the outlines do not light, bloom(x,S,clock,d,spot). d 0..1: the fuse is out
 SN.shell.steps -> [fn(x),...]            // of the present house: the world picture in pieces under 30 ms each, units of the house: garden, floors, rugs, back walls, shadows
 SN.shell.world(x)  .shadows(x)
 SN.shell.kerb(x,k)                       // one kerb run k={x,y,w,d,h}, painted live in every frame: at most 4 flat paths, points kept on k.g
 SN.furn[kind]=function(x,o,v){}          // origin = the piece's back cell corner; o = house entry; v={dirty,state,look 0..3}. Colours: const k=o.skin||{}, c=k.c||'#F3E6C6'
 SN.furn.side[kind]='S'|'E'               // the side the drawing was made for (3.1)
 SN.furn.states[kind]=['run',...]         // states of f[id].state with a picture of their own (v.state); all others show the clean one
+SN.furn.late[kind]=1                     // its states belong to one or two levels: painted when first seen, not in prepare()
 SN.furn.air[kind]=[left,top,right,bottom]   // units the drawing leaves its box w x d x h; default 6,10,6,6. `shots.py edges` lists what is cut off
 SN.furn.live[kind]=(x,o,S,clock)         // optional small movement on top, same origin: fire, screen, bubbles, drum, steam; at most 6 paths, no SN.blit
 SN.furn.inside[kind]=(x,o,S,clock)  SN.furn.front[kind]=(x,o,v)    // crib: the baby, then the rails in front of her
@@ -202,6 +204,7 @@ SN.people.outfit={apron,band}            // what Dasha wears
 SN.pets[kind]=(x,X,Y,{a,anim,ph,clock,z})  SN.pets.H[kind]
 SN.items.mess(x,item,queued)  .prepare() -> [fn]  .dust(x,X,Y,u,clock)                                   // units
 SN.items.badge(x,X,Y,icon,{ring 0..1 gone|-1,col,hop:clock|-1 gold and hopping: the next step}) .icon(x,name,X,Y,size) .tick(x,X,Y,n,size) .arrow(x,X,Y,angle,icon,col,n,size) .next(x,X,Y,clock) .ICONS   // css px
+SN.items.add(house,{pic:{name:[4 x fn]},col:{name:colour},icon:{name:fn},look(item)->name|null})     // what a house brings along; brushes: SN.items.kit. Of the pictures only those of the present house are painted
 SN.fx.add(kind,X,Y,opt) .word(text,X,Y,{col,big}) .win(X,Y) .step(dt) .draw(x) .words(x) .clear()     // positions in units; draw stands on units, words on css px
                                          // fx.js listens to the events itself; SN.render.at(S,ref) tells where
 ```
@@ -210,8 +213,8 @@ SN.fx.add(kind,X,Y,opt) .word(text,X,Y,{col,big}) .win(X,Y) .step(dt) .draw(x) .
 1. world picture: one `drawImage` with a source rectangle;
 2. floor messes (glow and picture are one sprite), then white ring of the nanny;
 3. furniture and kerbs that touch the view, in the fixed order; glow under its piece (red, yellow or white-gold); doors and windows (`open`) stand in the same order and are only `live` drawings;
-4. people, pets and runners from back to front (`gx+gy`); what flies is drawn last. After each one: everything in front of him is drawn again inside his rectangle (56 x 104 units: 28 to each side of the feet, 88 up, 16 down, plus the height of the seat; **snapped to whole device pixels**; a clip, so that live details and the baby come again too). What a tool or a pose shows outside of it is never covered, sprites only, no glow. Somebody on a seat is drawn like everybody else, only the piece he sits on is left out of what covers him;
-5. dust clouds, tool sparks, `fx`; then the light of the level (DESIGN 7.21): one `multiply` over the canvas, over it at most 14 soft lamps (one sprite), rain or snow as one path;
+4. people, pets and runners from back to front (`gx+gy`); what flies is drawn last. After each one: everything in front of him is drawn again inside his rectangle (56 x 104 units: 28 to each side of the feet, 88 up, 16 down, plus the height of the seat; **snapped to whole device pixels**; a clip, so that live details and the baby come again too). What a tool or a pose shows outside of it is never covered, sprites only, no glow. Somebody on a seat is drawn like everybody else, only the piece he sits on is left out of what covers him. Whoever only stands, sits, eats or lies (`REST`) is painted twenty times a second into a small picture of his own (88 x 120 units, given back with each `begin`), and that is laid down in the frames between: a person costs about 1 ms, his picture a tenth; whoever walks, works, carries something, and always Dasha, is painted in every frame;
+5. dust clouds, tool sparks, `fx`; then the light of the level (DESIGN 7.21): one `multiply` over the canvas, over it at most 14 soft lamps (one sprite), rain or snow as one path. **A house with hours of its own** (`shell.light`; the chalet: storm, night, New Year's Eve, the fuse) gets a second way, `hours()` in `render.js`: all the light there is is painted into a small picture, a fifth of the canvas each way: colour of the hour outside and inside, panes, fire, lamps; then what has to be found throws its own light into it (every red, yellow and white-gold outline its own colour, things on the floor, people, most of all Dasha). It is laid over the whole with one `multiply`. So it may be dark and nothing is lost;
 6. badges, progress ring, ticks, edge arrows, words: in css px, so they do not change with the zoom.
 
 One sign per thing: a next step (or a hint) that has a badge makes the badge hop in gold, only without one the yellow arrow comes; a queue number sits on the corner of the badge. A badge of a thing in view (or up to 34 px outside) stays in view and out from under the menu pill (`TABX TABY` in `render.js` = its size in `style.css`). Edge arrows are small (nanny .88, needs .84, messes .72) and only for what is more than 34 px outside. A piece that was cleaned snaps into place in .42 s (`render.js` listens to `done` and `settle`; only the picture, the rules know nothing of it).
@@ -274,8 +277,8 @@ Lists in the code are part of its format: what is new later is written by its na
 6. No transition, opacity or `will-change` on anything that covers the whole canvas during play. Pictures melt into each other inside the canvas. Card follows card in one frame.
 7. `globalAlpha` is clamped to 0..1 before use (a negative value means "no change" and flashes).
 8. A sideways drag must never go "back": `touch-action:none` on the canvas and `overscroll-behavior:none` on the page are not enough for Safari, only a cancelled `touchstart` is. `main.js` cancels it on the canvas, and within 24 px of the left and right edge everywhere but on `button`, `a` and `input`. Pointer events and the waking of the sound (`touchend`) go on as before.
-9. **One house at a time:** budgets 2 hold for every house; `perf.py` measures the fullest level of each. Changing the house: old pictures freed before new ones are painted, at most 2.5 s on the test machine, behind the travel card. Files of a house that are fetched later: at most 180 KB together. What `index.html` loads may grow to at most 330 KB compressed with all four houses out, and the first page stays within 1.1 times its present time.
-10. The light layer is one rectangle and at most 14 sprites; if rule 3 finds the phone slow, lamps, rain and snow go with the live details, the tint stays.
+9. **One house at a time:** budgets 2 hold for every house; `perf.py` measures the fullest level of each. Changing the house: old pictures freed before new ones are painted, at most 2.5 s on the test machine, behind the travel card. Files of a house that are fetched later: at most 220 KB together (the chalet is the largest: 216, packed 84). What `index.html` loads may grow to at most 330 KB packed; with three houses it is 283: what belongs to one house goes into that house's own files. The first page stays within 1.1 times its present time.
+10. The light layer is one rectangle (or one small picture laid over the whole) and at most 14 sprites over it; if rule 3 finds the phone slow, lamps, rain and snow go with the live details, a paler tint stays. When the fuse goes the light blinks once, no more (no flashing).
 11. At most 8 people, 1 pet and 1 runner in a level.
 12. Sound starts inside the first tap; the wake-up code of version 2 stays as it is.
 

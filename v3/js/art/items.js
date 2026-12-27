@@ -64,7 +64,11 @@ const PIC={
   drip:[0,1,2,3].map(()=>x=>{shape(x,'M-14 0Q-15 -5 -8 -5.6Q-3 -8 3 -6.4Q10 -7.6 13 -3Q17 1 11.4 4Q5 7.4 -2 5.6Q-11 7 -14 0z',two(x,-8,-7,8,7,'#B4F3FF','#3DBAEC'),'#0E74A8',1.25);oval(x,0,-.6,7.6,3.2,null,'rgba(255,255,255,.85)',1.1);oval(x,0,-.6,3.6,1.5,null,'rgba(255,255,255,.95)',1.1)})};
 PIC.feathers=feathers;PIC.popcorn=popcorn;COL.feathers=COL.popcorn=COL.sand;
 /* of which kind of dirt a heap for the vacuum is: that belongs to the house and to its light */
-const look=i=>i.k!=='sand'||SN.house.id!=='penthouse'?i.k:i.by!=='bird'&&SN.render.S&&SN.render.S.lv.mood==='eve'?'popcorn':'feathers';
+const look=i=>OWN[SN.house.id]?OWN[SN.house.id].look(i)||i.k:i.k!=='sand'||SN.house.id!=='penthouse'?i.k:i.by!=='bird'&&SN.render.S&&SN.render.S.lv.mood==='eve'?'popcorn':'feathers';
+/* What a house brings along (its furn.js): pic {name:[four looks]}, col {name: colour of its light}, icon {name: drawing}, look(item) -> the name of its
+   picture, if that is not its kind. Brushes for it: SN.items.kit */
+const OWN={},BASE=['rubbish','puddle','clothes','toy'];
+const add=(house,o)=>{OWN[house]=Object.assign({look:()=>null},o);Object.assign(PIC,o.pic);Object.assign(COL,o.col);Object.assign(ICON,o.icon)};
 /* glow and picture are one sprite */
 const pic=(k,v,on)=>SN.spr('m/'+k+v+(on?'q':k==='toy'?SN.render.red:''),56,46,28,26,x=>{const b=SN.spr('mp/'+k+v,56,46,28,26,y=>PIC[k][v](y)),g=SN.glow(b,on?'#FFF3B8':k==='toy'?SN.render.red:COL[k],true);SN.put(x,g,0,0);SN.put(x,b,0,0);SN.spr.free('mp/'+k+v);SN.spr.free('g/mp/'+k+v)});
 
@@ -154,13 +158,13 @@ const O4={a:1,sx:1,sy:1},blitP=(x,s,X,Y,k,out)=>{if(k<.03)return;O4.a=1-(out||0)
 const drops=(x,X,Y,t)=>{const u=(t*1.15)%1;if(u<.55){const q=u/.55,Z=Y-96*(1-q*q);x.beginPath();x.moveTo(X,Z-7);x.quadraticCurveTo(X+3.4,Z-1.6,X,Z);x.quadraticCurveTo(X-3.4,Z-1.6,X,Z-7);x.strokeStyle='#0E74A8';x.lineWidth=1.3;x.stroke();x.fillStyle='#7FE0FB';x.fill()}
   else{const q=(u-.55)/.45;x.beginPath();x.ellipse(X,Y,2+q*8,.9+q*3.4,0,0,TAU);x.strokeStyle=`rgba(255,255,255,${(1-q).toFixed(2)})`;x.lineWidth=1.5;x.stroke();for(let i=0;i<4;i++){const s=(i-1.5)*3.4;oval(x,X+s*(.4+q),Y-sin(q*Math.PI)*(9-Math.abs(s)*.6),1.1*(1-q*.6),1.4*(1-q*.6),'#7FE0FB','#0E74A8',.7)}}};
 const TK={sx:1,sy:1};
-SN.items={COL,ICONS:Object.keys(ICON),icon,
+SN.items={COL,get ICONS(){return Object.keys(ICON)},icon,add,kit:{shape,oval,two,shade,I,O,DK},
   /* item={k,x,y,v}, x and y in cells (the middle of the cell is .5,.5); queued: the glow turns white-gold */
   mess(x,i,queued,clock){const X=(i.x-i.y)*24,Y=(i.x+i.y)*12;SN.blit(x,pic(look(i),i.v&3,queued),X,Y);if(i.k==='drip')drops(x,X,Y-.6,clock||0)},
   /* where the ceiling leaked: the bucket that ends it. X,Y the middle of its bottom */
   bucket(x,X,Y,clock){oval(x,X+1,Y+.6,9,4,'rgba(60,35,50,.24)');SN.people.bucket(x,X,Y);drops(x,X,Y-11,clock)},
   /* all pictures that may be needed, for render.prepare */
-  prepare:()=>Object.keys(PIC).filter(k=>SN.house.id==='penthouse'?k!=='sand':k!=='feathers'&&k!=='popcorn'&&k!=='foam').flatMap(k=>[0,1,2,3].map(v=>()=>pic(k,v))).concat([0,1,2].map(i=>()=>{puff(i);puff(i,true)}),[()=>{for(let i=0;i<5;i++)fly(i);starS();boltS()}]),
+  prepare:()=>BASE.concat(OWN[SN.house.id]?Object.keys(OWN[SN.house.id].pic):SN.house.id==='penthouse'?['feathers','popcorn','foam']:['sand','paws','drip']).flatMap(k=>[0,1,2,3].map(v=>()=>pic(k,v))).concat([0,1,2].map(i=>()=>{puff(i);puff(i,true)}),[()=>{for(let i=0;i<5;i++)fly(i);starS();boltS()}]),
   /* X,Y the middle of the disc, 30 px wide, tail downwards. ring: 0..1 how much of the time has gone; -1 none.
      hop: the clock, if this is the next step: then it hops in a gold frame, and no arrow is needed beside it */
   badge(x,X,Y,name,o){const col=o.col||'#7A4FD0',gold=o.hop>=0,s=SN.spr('b/'+col+(gold?'g':''),48,56,24,22,y=>{

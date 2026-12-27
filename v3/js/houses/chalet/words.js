@@ -1,0 +1,38 @@
+/* Chalet "Bullfinch Lodge": its words. DESIGN 11.4 letter for letter (tests/text.js). */
+(function(SN){'use strict';
+SN.text({
+'o3.1':['Шале «Снегирь». Воздух здесь чистый. Всё остальное пока нет.','Bullfinch Lodge. The air is clean. The rest of it, not yet.'],
+'o3.2':['Три поколения, тройняшки и пёс Сугроб. Телевизора нет: есть дедушка.','Three generations, triplets and a dog called Snowdrift. No television: there is Grandpa.'],
+'o3.3':['«Я только до праздников», — говорит Даша. Бабушка уже вяжет ей свитер.','“Only until the holidays,” says Dasha. Granny is already knitting her a sweater.'],
+'l21.title':['Снег в доме','Indoor snow'], 'l21.sub':['Уберите снег, пока он не стал лужей','Sweep up the snow before it melts'],
+'l22.title':['Поближе к огню','Close to the fire'], 'l22.sub':['Дрова у двери, очаг посередине','Logs by the door, the hearth in the middle'],
+'s22':['Дедушка Захар вырезает снегиря. Пока готовы сорок стружек и один клюв.','Grandpa Zach is carving a bullfinch. So far: forty shavings and one beak.'],
+'l23.title':['Сугроб вернулся','Snowdrift is back'], 'l23.sub':['Впустить, вытереть, накормить','Let him in, mop up, feed him'],
+'s23':['Сугроб весит как диван, ест как два дивана и спит на диване.','Snowdrift weighs as much as a sofa, eats as much as two, and sleeps on one.'],
+'l24.title':['Чай для бабушки','Tea for Granny'], 'l24.sub':['Чайник, чашка, кресло','Kettle, cup, armchair'],
+'s24':['Бабушка Зоя довязывает шарф. Начала она его в прошлом веке. Шарф многое видел.','Granny Zoe is finishing a scarf. She began it last century. The scarf has seen things.'],
+'l25.title':['Война подушек','Pillow war'], 'l25.sub':['Тройняшки ссорятся по кругу','The triplets quarrel in a circle'],
+'s25':['Миша обидел Гришу, Гриша — Аришу, Ариша — Мишу. Удобно: мириться можно тоже по кругу.','Micky upset Ricky, Ricky upset Vicky, Vicky upset Micky. Handy: they can make up in a circle, too.'],
+'l26.title':['Метель','The blizzard'], 'l26.sub':['Погас свет? Щиток у входной двери','Lights out? The fuse box is by the door'],
+'s26':['За окном метель, провода гудят. Папа Костя говорит, что всё под контролем. В темноте.','A blizzard outside, the wires are humming. Connor says it is all under control. In the dark.'],
+'l27.title':['Наряжаем ёлку','Trimming the tree'], 'l27.sub':['Коробка, ёлка. И так четыре раза','The box, the tree. Four times over'],
+'s27':['В прошлом году ёлку нарядили, а Сугроб её разрядил. С тех пор он подрос.','Last year they trimmed the tree and Snowdrift untrimmed it. He has grown since then.'],
+'l28.title':['Лунатик','The sleepwalker'], 'l28.sub':['Дедушка спит. Но не лежит','Grandpa is asleep. Just not in bed'],
+'s28':['Полночь. Все спят. Дедушка Захар тоже спит: на кухне, в мастерской и немного в сенях.','Midnight. Everyone is asleep. So is Grandpa Zach: in the kitchen, the workshop and the hall.'],
+'l29.title':['Гости из города','Guests from town'], 'l29.sub':['Снег, сапоги и снова снег','Snow, boots and more snow'],
+'s29':['Едут двое гостей. Бабушка напекла на двадцать. Сугроб спокоен: он умеет считать.','Two guests are on their way. Granny has baked for twenty. Snowdrift is calm: he can count.'],
+'l30.title':['С Новым годом!','Happy New Year!'], 'l30.sub':['Всё успеть до полуночи','Everything before midnight'],
+'s30':['До полуночи совсем немного. У снеговика во дворе почему-то фотоаппарат.','It is almost midnight. For some reason the snowman in the yard has a camera.'],
+'c3.1':['Полночь. Все загадали желание. Дедушка загадал вслух: «Выспаться».','Midnight. Everyone has made a wish. Grandpa made his out loud: “A good night’s sleep.”'],
+'c3.2':['Бабушка связала пару к зелёному носку. Красную. «Зато тёплая», — говорит бабушка.','Granny has knitted a partner for the green sock. A red one. “But warm,” says Granny.'],
+'h-snow':['Снег! Через полминуты он растает, а лужу вытирать дольше','Snow! In half a minute it melts, and a puddle takes longer to mop'], 'h-log':['Огонь гаснет! Полено у двери, очаг посередине','The fire is dying! A log by the door, the hearth in the middle'],
+'h-shake':['Сугроб просится домой. Сейчас он отряхнётся','Snowdrift wants to come in. He is about to shake himself'], 'h-bowl':['Сугроб голодный: мешок с кормом, миска','Snowdrift is hungry: the sack, then the bowl'],
+'h-tea':['Чай: чайник, потом тот, кто ждёт','Tea: the kettle, then whoever is waiting'], 'h-fuse':['Свет погас, и техника встала. Щиток у входной двери','Lights out, machines stopped! The fuse box is by the door'],
+'h-trim':['Возьмите игрушку из коробки и повесьте на ёлку','Take a bauble from the box and hang it on the tree'], 'h-sleep':['Дедушка ходит во сне. Нажмите, и Даша уложит его','Grandpa is sleepwalking. Tap him and Dasha will take him to bed'],
+'fx.log':['Тепло!','Cosy!'], 'fx.tea':['Какой чай!','Lovely tea!'], 'fx.bowl':['Хрум!','Crunch!'], 'fx.light':['Есть свет!','Lights on!'], 'fx.dark':['Ой, темно!','Oh, it’s dark!'], 'fx.trim':['Красота!','Beautiful!'], 'fx.sleep':['Баю-бай','Back to bed'], 'fx.home':['Дома!','Home again!'], 'fx.help.vicky':['Я сама!','I did it!'],
+'say.dark':['Без света не включить','It won’t start in the dark'], 'say.log':['Сначала полено из дровника','A log from the woodpile first'], 'say.kibble':['Сначала корм из мешка','The food from the sack first'],
+'say.kettle':['Чайник ещё греется','The kettle is still warming up'], 'say.tea':['Сначала чай из чайника','Tea from the kettle first'], 'say.bauble':['Сначала игрушка из коробки','A bauble from the box first'],
+'shop.robot':['Робот «Жук»','Beetle the robot'], 'shop.robot.line':['Сам убирает одну вещь в полминуты','Clears one thing every half minute'],
+'name.vera':['Вера','Vera'], 'name.kostya':['Костя','Connor'], 'name.zakhar':['Захар','Zach'], 'name.zoya':['Зоя','Zoe'], 'name.micky':['Миша','Micky'], 'name.ricky':['Гриша','Ricky'], 'name.vicky':['Ариша','Vicky'], 'name.snowdrift':['Сугроб','Snowdrift']
+});
+})(globalThis.SN=globalThis.SN||{});

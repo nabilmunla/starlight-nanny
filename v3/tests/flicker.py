@@ -136,7 +136,7 @@ def main():
 
         if 'play' in want:
             # every level in play, fast, to the win wave and the result card
-            for level, speed in (('l1', 1), ('l9', 6), ('l10', 6), ('l20', 6)):
+            for level, speed in (('l1', 1), ('l9', 6), ('l10', 6), ('l20', 6), ('l26', 6), ('l30', 6)):
                 c, pg, scr = page('play ' + level)
                 pg.evaluate("l=>{SN.test.level(l,{seed:2})}", level); pg.wait_for_timeout(900); begin(pg, scr); pg.evaluate(AUTO, speed)
                 try: pg.wait_for_function("SN.screens.open==='result'", timeout=90000)
@@ -170,12 +170,12 @@ def main():
             report('cards', pg, scr); c.close()
 
         if 'house' in want:
-            # into the penthouse and back, a phone that is turned on the way, and the evening light
-            c, pg, scr = page('house'); pg.evaluate("()=>{const d=SN.save.d;for(let i=1;i<20;i++)d.lv['l'+i]={t:900,star:0,n:1};d.seen['gift-villa']=1;SN.flow.title()}"); pg.wait_for_timeout(1000); begin(pg, scr)
+            # into the penthouse and back, into the chalet, a phone that is turned on the way, and the evening light
+            c, pg, scr = page('house'); pg.evaluate("()=>{const d=SN.save.d;for(let i=1;i<27;i++)d.lv['l'+i]={t:900,star:0,n:1};d.seen['gift-villa']=d.seen['gift-penthouse']=d.seen.o3=1;SN.flow.title()}"); pg.wait_for_timeout(1000); begin(pg, scr)
             pg.evaluate("delete SN.save.d.lv.l11"); tap(pg, '#screen .btn.play', 1200); cards(pg, 'invite'); tap(pg, BIG, 100); pg.wait_for_selector('.c-way .big:not([disabled])'); pg.wait_for_timeout(700); tap(pg, BIG, 900)
             for _ in range(3): tap(pg, BIG, 600)
             cards(pg, 'level'); tap(pg, BIG, 1500); tap(pg, '.menu'); tap(pg, '#screen .foot .pair button:nth-child(2)', 1200); cards(pg, 'title')
-            for level in 'l2', 'l20':
+            for level in 'l2', 'l20', 'l26':
                 pg.evaluate("SN.save.d.lv.l11={t:900,star:0,n:1};SN.flow.map()"); pg.wait_for_timeout(500); pg.locator('.num').nth(int(level[1:]) - 1).tap()
                 if level == 'l20': pg.wait_for_timeout(250); pg.set_viewport_size({'width': 664, 'height': 390}); pg.wait_for_timeout(1300); pg.set_viewport_size({'width': 390, 'height': 664}); pg.wait_for_timeout(900)
                 pg.wait_for_function("SN.screens.open!=='way'&&SN.screens.open!=='map'", timeout=20000); pg.wait_for_timeout(900)

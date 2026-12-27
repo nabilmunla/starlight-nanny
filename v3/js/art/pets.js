@@ -91,4 +91,15 @@ SN.pets={H:{},dog(name,look){SN.pets.H[name]=look.H;SN.pets[name]=(c,X,Y,d)=>dra
 const G=pal('#E08A3C','#7E3F14');
 SN.pets.dog('bagel',{H:28,k:1,head:1,belly:[5.9,6.1],coat:pal('#FFFCF7','#86707C','#DCD2E2'),patch:G,ear:1,collar:pal('#2E7FE0'),
   spot(X,Y,r,s){x.beginPath();x.ellipse(X,Y,4.3*s,2.9*s,r,0,TAU);x.strokeStyle=G.c;x.lineWidth=2.5*s;x.stroke()}});
+
+/* ================= Beetle, the robot from the shop: he goes with her into every house =================
+   a tin beetle with two lamps for eyes: idle he sleeps, walk he drives, eat he takes something up */
+const way=(x,...l)=>{x.beginPath();x.moveTo(...l[0]);for(let i=1;i<l.length;i++){const p=l[i];p.length>4?x.bezierCurveTo(...p):p.length>2?x.quadraticCurveTo(...p):x.lineTo(...p)}};
+SN.pets.H.beetle=11;
+SN.pets.beetle=(x,X,Y,d)=>{const A=d.a||0,T=d.clock||0,m=d.anim||'idle',go=m!=='idle'&&m!=='sleep',co=cos(A),si=sin(A),fx=(co-si)*.7071,fy=(co+si)*.3536,sx=(-si-co)*.7071,sy=(co-si)*.3536,j=go?sin(T*38)*.35:0,G='#0F4A34',at_=(f,s,z)=>[X+f*fx+s*sx,Y+f*fy+s*sy-z+j],
+  st=(c,w)=>{x.strokeStyle=c;x.lineWidth=w;x.stroke()},ov=(p,w,h,c,e,l=1.2)=>{x.beginPath();x.ellipse(p[0],p[1],w,h,0,0,TAU);if(e)st(e,l);x.fillStyle=c;x.fill()},rod=(a,b,c,w,e)=>{x.lineCap='round';way(x,a,b);if(e)st(e,w+1.3);st(c,w)};
+  x.save();ov([X,Y+.6],13,6,'rgba(60,35,50,.24)');const eyes=()=>{for(const s of[-1,1]){const p=at_(8.6,s*3.6,6),r=at_(12.4,s*(4.6+j*1.4),14+(go?sin(T*9+s):-3));ov(p,2.5,2.5,go?'#FFF3A8':'#7E8FA0','#3A3410');go?ov([p[0]+fx*.8,p[1]+fy*.6],1.1,1.2,'#2A1B22'):rod([p[0]-1.4,p[1]],[p[0]+1.4,p[1]+.3],'#22303A',.9);rod(at_(8,s*2.4,8),r,'#4A5664',1);ov(r,1.5,1.5,go?'#FF5A4A':'#C98A84','#5E1A20',1)}};
+  if(fy<0)eyes();for(const s of[-1,1])for(const f of[-6,0,6])rod(at_(f,s*8.4,3),at_(f*1.2,s*(11.6+(go?sin(T*20+f+s)*.8:0)),.4),'#3A4653',1.7,'#1E262E');
+  ov([X,Y-2.4+j],10.6,6.2,'#4A5664','#1E262E',1.5);way(x,[X-10,Y-3+j],[X-10.4,Y-14.4+j,X+10.4,Y-14.4+j,X+10,Y-3+j]);x.ellipse(X,Y-3+j,10,5.2,0,0,PI);x.closePath();st(G,1.6);x.fillStyle=grad(x,[X-9,Y-12],[X+9,Y],[0,'#A6EBC4'],[.4,'#2FA873'],[1,'#167050']);x.fill();
+  x.save();x.clip();way(x,at_(6.5,0,9.4),[X-fx*2,Y-12.4+j,...at_(-11,0,3)]);st(G,go?1.8:1.1);way(x,at_(6.4,-9,3),[...at_(5.4,0,13),...at_(6.4,9,3)]);st(G,1.1);for(const s of[-1,1])for(const f of[-1,-6])ov(at_(f,s*4.6,9.4+f*.3),2,1.5,'#F6D24A',G,.7);x.restore();ov([X-4.4,Y-9+j],2.4,1.2,'rgba(255,255,255,.8)');if(fy>=0)eyes();x.restore()};
 })(globalThis.SN=globalThis.SN||{});

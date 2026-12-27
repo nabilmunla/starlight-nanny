@@ -105,6 +105,7 @@ function tap(S,raw){if(S.phase!=='play'||!raw)return no('nothing');
   return{ok:true,at:enqueue(S,ref)}}
 /* the kettle or the press is at work, or she is just setting it going */
 const boiling=(S,id)=>{for(const k in T.wishes){const w=T.wishes[k];if(w.boil&&w.from===id)return!!S.f[id].state||!!S.n.job&&S.n.job.kind===w.make}return false};
+const brewing=(S,r)=>{const w=wish(S,r.id),k=w&&T.wishes[w.kind];return k&&k.boil&&!held(S,k.hold)&&light(S.n.hold)&&!S.dark&&S.f[k.from].state?k.from:null};
 /* a bottle in her hands that no other hungry baby is waiting for in the queue */
 const spare=S=>held(S,'bottle')&&S.n.hold.n>S.babies.filter(b=>b.need&&b.need.kind==='bottle'&&(S.q.some(r=>r.id===b.id)||S.n.job&&S.n.job.ref.id===b.id)).length;
 /* while she fills a machine it may be tapped for the next visit */
@@ -149,6 +150,8 @@ function nanny(S,dt){const n=S.n;
   if(!ref){if(n.to||n.path.length)halt(n);idle(S,n,dt);return}
   n.idle=0;S.nudge=null;
   if(!wants(S,ref)){S.q.shift();halt(n);if(!ref.auto)SN.emit('unqueue',{S,ref});return}
+  /* to somebody who waits for tea, without any, and the kettle is on: there first, and she waits for it */
+  const pot=n.to&&same(n.to,ref)?null:brewing(S,ref);if(pot){const i=S.q.findIndex(r=>r.type==='f'&&r.id===pot);if(i>=0)S.q.splice(i,1);S.q.unshift({type:'f',id:pot,u:ref.u});return}
   if(!same(n.to,ref)||roams(S,ref)&&strayed(S,n,ref)){const d=SN.jobs[kindOf(S,ref)];if(d&&binFirst(S,d)){toBin(S);return}
     const c=N.near([n.x,n.y],cells(S,ref)),p=c&&N.path([n.x,n.y],c);if(!p){S.q.shift();halt(n);refuse(S,'nothing',ref);return}
     n.to=ref;n.at=c;n.path=p.length||early(S,ref)?p:[c]}

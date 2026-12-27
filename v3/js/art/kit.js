@@ -160,10 +160,10 @@ const kerb=({side,right,top,line})=>(x,k)=>{if(!k.g){const f=SN.iso.face,a=[k.x,
 /* A canvas only notes down what is drawn and paints it later, all at once: half a second in one go. So each step ends by asking for one
    pixel (of a small copy, the big picture itself stays where it is): then it has really been painted, and prepare() can count its time */
 let dot=null;const done=x=>{if(!dot){const c=document.createElement('canvas');c.width=c.height=1;dot=c.getContext('2d',{willReadFrequently:true})}dot.drawImage(x.canvas,0,0,1,1,0,0,1,1);dot.getImageData(0,0,1,1)};
-/* a house: steps() -> its painters, asked when they are needed; kerb(x,k), or colours for the one above; live(x,S,clock) */
+/* a house: steps() -> its painters, asked when they are needed; kerb(x,k), or colours for the one above; live(x,S,clock); light: its own hours of the day (render.js) */
 const all={},now=()=>{const h=all[SN.house.id];if(!h.list)h.list=h.steps().map(f=>x=>{x.save();f(x);x.restore();done(x)});return h};
-SN.shell={add(id,o){all[id]={steps:o.steps,kerb:typeof o.kerb==='function'?o.kerb:kerb(o.kerb),live:o.live||null}},
-  get steps(){return now().list},get live(){return now().live},kerb:(x,k)=>all[SN.house.id].kerb(x,k)};
+SN.shell={add(id,o){all[id]={steps:o.steps,kerb:typeof o.kerb==='function'?o.kerb:kerb(o.kerb),live:o.live||null,light:o.light||null}},
+  get steps(){return now().list},get live(){return now().live},get light(){return now().light},kerb:(x,k)=>all[SN.house.id].kerb(x,k)};
 
 SN.kit={U,WH,oval,smooth,line,prism,cyl,ball,soft,leaf,frond,bush,flower,cush,flat,paper,book,mug,spilt,plate,crumbs,wrap,sock,vase,shine,steam,
   quad,segs,blot,lounger,parasol,pot,palm,hedge,bed,tree,lantern,floor,floors,rug,L,R,uL,uR,tiles,trims,win,art,boardShade,foot,sun,inset,shades,kerbShade};
