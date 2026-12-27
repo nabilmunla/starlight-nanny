@@ -8,7 +8,7 @@ A new game beside the earlier one: the same nanny, but a villa seen from above a
 | Pictures | 54 pieces of furniture, clean and dirty, dirty to be seen without the glow |
 | Interface | Russian and English; 390x664, 375x553, 844x340, 768x1024, 1280x800 |
 | Sound | 58 KB; 87 of 87 events make their sound once; loudness within .6 dB |
-| Times | perfect 1:30, 2:55, 3:50; limit 4:00, 6:00, 9:00 |
+| Times | perfect 1:30, 4:00, 5:15; limit 4:00, 8:00, 11:00 (longer since a real player asked for it) |
 | Speed (test machine, no graphics chip) | script 3.3 to 3.6 ms a frame, 13 to 14 ms with drawing, pictures 73 MB, ready after 1.1 s |
 
 ## Bugs worth remembering: where it showed, where it started

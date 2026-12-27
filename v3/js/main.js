@@ -161,7 +161,10 @@ function edges(){const bad=[];for(const o of SN.house.f)for(const v of SN.furn.v
 /* ================= go ================= */
 SN.calm=!!(quiet&&quiet.matches);if(quiet&&quiet.addEventListener)quiet.addEventListener('change',()=>{SN.calm=quiet.matches});
 function page(){document.documentElement.lang=SN.lang;document.title=T('ui.name');cv.setAttribute('aria-label',T('ui.aria.game'))}
-SN.save.load();const wish=ask.get('lang'),pick=l=>l==='ru'||l==='en'?l:null;
+SN.save.load();
+/* the perfect times were made longer once: a level already cleaned that fast has its star now */
+for(const id in SN.save.d.lv){const l=SN.save.d.lv[id];if(l.n&&l.t<=SN.levels[id].perfect)l.star=1}
+const wish=ask.get('lang'),pick=l=>l==='ru'||l==='en'?l:null;
 SN.lang=pick(wish)||D().lang||SN.save.gift().lang||(/^(ru|be|uk|kk)/i.test(navigator.language||'')?'ru':'en');
 SN.audio.set({music:D().music,fx:D().fx});page();$('wait').textContent=T('ui.loading');$('name').removeAttribute('id');
 apply(Math.max(1,stage.clientWidth),Math.max(1,stage.clientHeight));
