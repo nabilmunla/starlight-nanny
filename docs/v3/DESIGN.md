@@ -44,7 +44,7 @@ Pictures, rooms, characters, logo, dial and words are our own, drawn and written
 
 | Who | ru / en | Look | Height, units |
 |---|---|---|---|
-| `dasha` the nanny | Карина / Karina | auburn ponytail, yellow hairband, pink T-shirt, white apron with a bow at the back, blue jeans, white sneakers | 70 |
+| `dasha` the nanny | Карина / Karina | about 27; long blond ponytail, blue hairband, green eyes, pearl studs, pink T-shirt, white apron with a bow at the back, blue jeans, white sneakers | 70 |
 | `mark` father | Марк / Mark | short dark hair, blue shirt, sand trousers | 75 |
 | `lina` mother | Лина / Lina | long blond hair, white blouse, green skirt, red shoes | 71 |
 | `theo` son, 9 | Тёма / Theo | ginger, green T-shirt, dark shorts, red trainers | 50 |
@@ -56,7 +56,7 @@ Pictures, rooms, characters, logo, dial and words are our own, drawn and written
 
 Mark builds boats, Lina hosts a morning show called "Always Tidy". The families of the other houses: 15 to 17.
 
-Colours are in `LOOK` in `v3/js/art/people.js`. Nobody else wears pink with white, so the nanny is found at a glance; under her feet lies a white ring on a turquoise one `#19A7BE`, the colour of her arrow at the edge (ellipse 15 x 7), pulsing gently.
+Colours are in `LOOK` in `v3/js/art/people.js`, faces in `v3/js/art/faces.js`. Nobody else wears pink with white, so the nanny is found at a glance; under her feet lies a white ring on a turquoise one `#19A7BE`, the colour of her arrow at the edge (ellipse 15 x 7), pulsing gently.
 
 ---
 
@@ -101,7 +101,7 @@ Outside of them lies the world picture, X -640..820, Y -230..700: if a side of t
 
 ## 4. Style guide
 
-**Feel:** clean, bright, midday. Cartoon furniture with volume, thin dark edges, glossy highlights, strong accent colours on warm floors. No paper grain, no vignettes, no plum shadows of version 2.
+**Feel:** clean, bright, midday. Cartoon furniture with volume, thin dark edges, people with natural faces, glossy highlights, strong accent colours on warm floors. No paper grain, no vignettes, no plum shadows of version 2.
 
 - **Light** from the upper left, in front. Top face = colour +30% white; left face (towards gy+) = the colour; right face (towards gx+) = colour +20% `#2A1A3A`. Each face has a small gradient (10% lighter at the top edge, 7 to 10% darker at the bottom).
 - **Edges:** outline .9 units in the colour's own dark (`dk(c,.62)`), never pure black. Lit edge: white 65%, 1 unit, along both front top edges. Inner lines .6 to .8.
@@ -112,7 +112,7 @@ Outside of them lies the world picture, X -640..820, Y -230..700: if a side of t
 
 | Use | Colours |
 |---|---|
-| Ink | `#3B2A33` people, own dark for things |
+| Ink | everybody and everything in its own dark; lids and lashes `#3A2622` |
 | Kitchen and living floor, tiles 1 cell, four tones | `#E3B978`, `#DDB47E` |
 | Hall, planks half a cell | `#D2925A` |
 | Bath tiles / laundry tiles | `#F3EBCB` / `#CFE6DF` |
@@ -141,6 +141,9 @@ The code is in `v3/js/art/`. In words:
 
 **Person:** a skeleton in three dimensions `[forward, right, up]`, turned by the walking angle, projected, limbs drawn as tapered capsules sorted by depth. So all eight directions, walking, carrying, bending and sitting come out of one drawing. The head without hair goes a good 6 times into an adult and about 4 times into a child: this tells big from small at a glance. Walk: 1.55 cells per cycle at speed 4, foot swing 12, knee lift 5, body bob .8.
 Poses: `idle walk carry work mop reach sit jump eat wave talk sorry` and, for the nanny, `drink cheer`. Tools in hand: cloth, mop, duster, watering can, rubbish bag, wash basket, bottle, plate, pot; new: vacuum cleaner (red, round, hose and nozzle, follows on the floor), bucket, dress on a hanger, log, cup, glass, bauble, suitcase, cake.
+**Small faces:** a slim head with cheek and jaw, eyes with white, iris and lid, edges 1 to 1.35 units in the colour's own dark, a touch of shade on skin and clothes.
+
+**Portrait:** no outlines. An oval with cheekbones and jaw, light from the upper left, shade in the eye sockets, under nose, lip and chin; eyes a little larger than in life, the upper lid cuts the iris; hair as strands between two edges, light in the middle of each mass. Grown-ups long and calm, children rounder, a baby all cheek. Men have a jaw, brows, stubble or beard, old people kind wrinkles. Expressions come from brows, lids, cheeks and mouth together and must be told apart at 60 px: smile, beaming (teeth, narrow eyes), worried (wide eyes, a drop), sad, cheeky (one brow), asleep, talk, howl. Warm and funny, never stern, never a doll. All faces are invented. The large figures on the cards wear the same heads, turned a little with the body, and are painted like them: hardly an edge, light from the upper left, soft folds, fingers.
 **Animals** are drawn like people: live, eight directions, one skeleton for the two dogs in different sizes; at most 30 paths each.
 
 **Red glow:** take the sprite, make its silhouette in one colour (`source-in`), stamp it in 16 directions: radii 11, 9, 7, 5 at alpha .05, .06, .08, .12, then radius 2.3 solid. One cached picture per piece, drawn under the piece, alpha .82 to 1 in a 1.6 s sine. No `filter`, no `shadowBlur`, no `getImageData`.
@@ -423,8 +426,8 @@ Bought with coins, kept for good. A thing has up to three steps; the next one ap
 Income (bot, calm): about 110 to 200 coins a level, 40 more with the star, presents 4 x 200: some 6000 to 8500 over the game; everything together costs 6980. So there is something new to buy after every second level until the last house, and replaying for stars is worth it. Levels are balanced for a careful buyer (9), so the shop makes things easier than right and is never needed.
 
 **House-warming.** The first time a house is finished: 200 coins and an apron: mimosa (house 1: white with yellow sprigs), stars (2: midnight hem, gold stars), knitted (3: red and green border), pomegranate (4: garnet embroidery). The apron stays light with a white bib, so that Karina is found at a glance.
-**Stars** open hairbands: sky 5, polka dots 12, emerald 20, pearl 30, gold with a small star 40. Nothing else depends on stars.
-Both are chosen under "Outfit", the second page of the shop: she turns round in it. Only what is worn is saved; what is owned follows from houses and stars.
+The first hairband is sky blue. **Stars** open the others: yellow 5, polka dots 12, emerald 20, pearl 30, gold with a small star 40. Nothing else depends on stars.
+Both are chosen under "Outfit", the second page of the shop: she turns this way and that in it. Only what is worn is saved; what is owned follows from houses and stars.
 
 ---
 
@@ -490,14 +493,14 @@ From level 11 on the times are more generous: the calm player gets the star in a
 | 30 | New Year: seven at home | vera kostya zakhar zoya micky ricky vicky | 6 rubbish, 3 puddle, 3 toy, 5 sand, 4 snow; 15 pieces | dinner and cake · trim 25 · photo 60 · log 95 · quarrel 125 · photo 150 · trim 180 | 6:15 / 12:30 |
 | 31 | toddler | jasmine rafi zuzu | 8 rubbish, 5 toy, 6 sand; 12 pieces | tantrum 25 · tantrum 90 | 3:45 / 7:30 |
 | 32 | peacock | amir jasmine leila | 6 rubbish, 3 puddle, 7 clothes, 3 sand; 12 pieces | peacock 15 · peacock 78 · peacock 140 | 4:15 / 8:30 |
-| 33 | fountain runs over | amir rafi zuzu rosa | 4 rubbish, 5 puddle, 5 clothes, 3 toy; 9 pieces | leak fount 20 · tantrum 75 · leak fount 115 | 4:00 / 8:00 |
-| 34 ~ | robot in reverse | jasmine leila rafi | 5 rubbish, 2 toy, 8 sand; 9 pieces | robot 14 · robot 62 · robot 115 | 3:15 / 6:30 |
+| 33 | fountain runs over | amir rafi zuzu rosa | 4 rubbish, 5 puddle, 5 clothes, 3 toy; 9 pieces | leak fount 20 · tantrum 75 · leak fount 115 | 4:15 / 8:30 |
+| 34 ~ | robot in reverse | jasmine leila rafi | 5 rubbish, 2 toy, 8 sand; 9 pieces | robot 14 · robot 62 · robot 115 | 3:30 / 7:00 |
 | 35 | suitcases; juice | amir leila zuzu rosa | 6 rubbish, 4 puddle, 4 sand, 5 case; 13 pieces | juice 62 · juice 140 | 4:45 / 9:30 |
-| 36 | dance pupils; photographer as a palm | jasmine leila pupil* pupil2* pupil3* | 7 rubbish, 4 puddle, 12 clothes; 16 pieces | bell 16 · photo 58 · bell 75 · juice 90 · photo 120 | 5:15 / 10:30 |
+| 36 | dance pupils; photographer as a palm | jasmine leila pupil* pupil2* pupil3* | 7 rubbish, 4 puddle, 12 clothes; 16 pieces | bell 16 · photo 58 · bell 75 · juice 90 · photo 120 | 5:30 / 11:00 |
 | 37 ~ | search for the ring | amir jasmine rosa | 6 rubbish, 2 puddle, 5 sand; 9 pieces | seek 12 · seek 12 · seek 12 · seek 12 · seek 12 | 3:15 / 6:30 |
-| 38 | heat: plants wilt again | amir jasmine leila rafi zuzu | 8 rubbish, 3 puddle, 6 clothes; 15 pieces | juice 25 · juice 85 · tantrum 115 · juice 150 | 5:30 / 11:00 |
+| 38 | heat: plants wilt again | amir jasmine leila rafi zuzu | 8 rubbish, 3 puddle, 6 clothes; 15 pieces | juice 25 · juice 85 · tantrum 115 · juice 150 | 5:45 / 11:30 |
 | 39 | everything of the house | amir jasmine leila rafi zuzu rosa pupil* pupil2* | 5 rubbish, 2 puddle, 5 clothes, 3 toy, 5 sand; 12 pieces | peacock 20 · bell 50 · leak fount 75 · bell 105 · robot 125 · quarrel 160 | 5:00 / 10:00 |
-| 40 | guests from all houses | amir jasmine leila zuzu mark* lina* stella* zoya* | 6 rubbish, 3 puddle, 3 toy, 6 sand; 12 pieces | dinner and cake · bell 18 · bell 60 · juice 85 · bell 105 · peacock 130 · juice 150 · photo 200 | 5:45 / 11:30 |
+| 40 | guests from all houses | amir jasmine leila zuzu mark* lina* stella* zoya* | 6 rubbish, 3 puddle, 3 toy, 6 sand; 12 pieces | dinner and cake · bell 18 · bell 60 · juice 85 · bell 105 · peacock 130 · juice 150 · tantrum 200 | 6:00 / 12:00 |
 
 The counter stands at 16 to 42 at the start. For the calm player it may stand still for a while when wishes and mischief come as fast as she works: 75 s at most (`bot.js` checks it), otherwise the timetable is spread.
 
@@ -729,11 +732,11 @@ SN.text({
 SN.text({
 'o4.1':['Гранатовый двор. Снаружи стена и дверь. Внутри фонтан, деревья и шум.','Pomegranate Court. Outside, a wall and a door. Inside, a fountain, trees and noise.'],
 'o4.2':['Амир делает кольца, Жасмин танцует, а павлин Павлиныч следит, чтобы смотрели на него.','Amir makes rings, Jasmine dances, and Lord Plume the peacock makes sure people look at him.'],
-'o4.3':['«Я на пять минут», — говорит Карина. Ей уже несут чай.','“I’m only here for five minutes,” says Karina. Somebody is already bringing tea.'],
+'o4.3':['«Я на пять минут», — говорит Карина. Ей уже несут лимонад.','“I’m only here for five minutes,” says Karina. Somebody is already bringing lemonade.'],
 'l31.title':['Зузу идёт','Here comes Zuzu'], 'l31.sub':['Ей два года, и она всё может сама','She is two and does it all by herself'],
 'l32.title':['Павлин Павлиныч','Lord Plume'], 'l32.sub':['Проводите павлина к фонтану','Show the peacock back to his fountain'],
 's32':['Павлиныч нашёл зеркала в танцевальном зале. Теперь павлинов двое, и второй ужасно дерзкий.','Lord Plume has found the mirrors in the studio. Now there are two of him, and the other one is rude.'],
-'l33.title':['Большая вода','High water'], 'l33.sub':['Перекройте фонтан, потом лужи','Shut off the fountain, then mop up'],
+'l33.title':['Большая вода','High water'], 'l33.sub':['Сначала фонтан, потом лужи','Shut off the fountain, then mop up'],
 's33':['Рафи улучшил фонтан. Раньше вода била вверх. Теперь во все стороны.','Rafi has improved the fountain. The water used to go up. Now it goes everywhere.'],
 'l34.title':['Робот Рафи','Rafi’s robot'], 'l34.sub':['Пылесос наоборот. Ловите!','A vacuum in reverse. Catch it!'],
 's34':['Рафи собрал робот-пылесос. Осталась одна лишняя деталь. Видимо, важная.','Rafi has built a robot vacuum. One part was left over. An important one, it seems.'],
@@ -752,28 +755,34 @@ SN.text({
 'f.1':['«Внимание, снимаю!» Впервые никто не закрыл перед ним окно.','“Ready? Smile!” For the first time, nobody has shut the window on him.'],
 'f.2':['Нашёлся и второй зелёный носок. Павлиныч хранил в нём сокровища.','The other green sock has turned up, too. Lord Plume kept his treasures in it.'],
 'f.3':['Карина садится на диван. Все двигаются и уступают ей лучшее место.','Karina sits down on the sofa. Everybody moves over and gives her the best seat.'],
-'h-zuzu':['Зузу обиделась на стул. Обнимите её','Zuzu is cross with a chair. Give her a hug'], 'h-peacock':['Павлиныч гуляет и теряет перья. Проводите его к фонтану','Lord Plume is out and losing feathers. Show him back to the fountain'],
-'h-fount':['Фонтан льётся через край! Перекройте воду','The fountain is running over! Shut it off'], 'h-robot':['Робот рассыпает пыль! Поймайте его','The robot is spreading dust! Catch it'],
+'h-zuzu':['Зузу обиделась на стул. Обнимите её','Zuzu is cross with a chair. Give her a hug'], 'h-peacock':['Павлиныч гуляет и теряет перья. Проводите его к фонтану','Lord Plume is out, losing feathers. Show him back to the fountain'],
+'h-fount':['Фонтан переполнен! Перекройте воду','The fountain is running over! Shut it off'], 'h-robot':['Робот рассыпает пыль! Поймайте его','The robot is spreading dust! Catch it'],
 'h-case':['Чемоданы носят по одному: взять и в шкаф','Suitcases go one at a time: pick up, then the wardrobe'], 'h-juice':['Лимонад: пресс, стакан, тот, кто ждёт','Lemonade: the press, a glass, whoever is waiting'],
 'h-ring':['Что-то блестит! Проверьте все пять мест','Something glitters! Check all five places'], 'h-wilt':['Жарко! Политые растения снова захотят пить','It is hot! The plants will get thirsty again'],
 'fx.peacock':['Прошу к фонтану!','This way, my lord!'], 'fx.robot':['Выключили!','Switched off!'], 'fx.juice':['Освежает!','Refreshing!'], 'fx.case':['Готово, осталось {n}','Done, {n} to go'], 'fx.fount':['Тише, вода!','Easy, water!'], 'fx.not':['Не то…','Not this one…'], 'fx.sock':['Носок!','A sock!'], 'fx.ring':['Кольцо!','The ring!'],
+'say.case':['Сначала чемодан с пола','A suitcase off the floor first'], 'say.juice':['Сначала стакан лимонада','A glass of lemonade first'], 'say.juicer':['Пресс ещё работает','The press is still working'],
 'name.amir':['Амир','Amir'], 'name.jasmine':['Жасмин','Jasmine'], 'name.leila':['Лейла','Leila'], 'name.rafi':['Рафи','Rafi'], 'name.zuzu':['Зузу','Zuzu'], 'name.rosa':['Роза','Rosa'], 'name.peacock':['Павлин Павлиныч','Lord Plume'], 'name.pupil':['Ученица','Pupil']
 });
 ```
 
 ---
 
-## 12. Dedication
+## 12. Finale and dedication
 
-It belongs to the end of the whole game: after level 40 come the finale cards `f.1` to `f.3`, then the dedication card, and from then on it can be opened on the page of the houses.
-- **Until then.** Level 3 no longer ends the game. Whoever has seen the dedication after level 3 (`seen.end`) keeps the button at the foot of the houses; it shows the old end (`end.1`, `end.2`) and the card, in every release. Whoever has not seen it finds no hint of it before the finale. After the finale (`seen.fin`) the button shows `f.1` to `f.3` and the card.
-- **Nothing is lost:** a line that was written stays in the save and in the transfer code; the star beside the name on the title still opens the field.
-- Ends of the houses 1 to 3: two closing cards, present, "to be continued" (10).
-- The finale: the court in the evening, lanterns, the long table; `f.1` shows everybody who was in the house at the end of level 40 in one group picture, seen through a white photo frame, the photographer's cap in the corner; `f.2` the sock, large; `f.3` Karina in the middle of the pomegranate sofa.
-- Read `localStorage['starlight-nanny-2']` once, inside `try`; parse; take `ded` if it is a string with letters in it; cut to 60 characters. **Read only. Never write, copy, log or send it.** Put it on the page as text, never as HTML.
-- Nothing there: the card shows only the villa, Karina on the sofa and "ded.foot".
-- Look: warm evening, Karina on the sofa seen in the living room of the villa, the sea in the window (after the finale: in the court, lanterns), the text in Caveat 30 px, dark plum on cream; music `tender`; no counters, no buttons for the first 2 s, then "Next".
-- The language of version 2 (`lang`) is used as the first choice of language, the same way.
+They belong to the end of the first forty levels. After level 40: result, shop, the present (she wears the garnet apron from here on), the finale, "to be continued", the houses. From then on a button at the foot of the houses plays the finale again.
+
+**The finale** is one picture over the whole screen, painted live; the words lie on a plate at the bottom, the button comes only when there has been time to look. It is made for a phone held upright and has a layout of its own for one that lies on its side. With less motion everything stands where it ends.
+1. **The photograph** (`f.1`). Night, lanterns, and everybody from all four houses in rows, waving, Karina in the middle, pets and babies in front; seen through the finder with its red light. "Next": the photographer runs past us to the others, the red light hurries, everybody throws up his arms, flash. The picture comes out so large that every face can be found, then it goes up to the line. Whoever's files have not come leaves no gap.
+2. **The line** (`f.2`). It hangs between the two green socks; the second one jumps up last. Below stands Lord Plume with what he kept in it: spoon, marble, ring, button.
+3. **The best seat** (`f.3`). The lounge, everybody round the brass table. Two move apart, Karina comes through the middle and sits down between them. From here on `tender` plays.
+4. **The words.** The camera rises to the sky, the lights in the house go down a little, from behind the wall a lantern goes up for each of them; between them the words, one line after the other, in Caveat, light on the night. Lanterns that pass behind the words turn pale. Below, last: "ded.foot".
+
+**The words.** Those written by hand win: a star beside the name on the title, held for 3 s, opens the field; they stay in the save and in the transfer code. Without them come the words that lie in the game. They are somebody's private words: `save.js` carries them only scrambled, unrolls them at the moment they are shown and writes them nowhere, neither into the save nor into the code. No paper, comment or test says them; tests know how long they are and a number made of them.
+- **Until then.** Level 3 no longer ends the game. Whoever has seen the old end after level 3 (`seen.end`) keeps its button at the foot of the houses: `end.1`, `end.2` and a card with the line written by hand, or, without one, only "ded.foot". Nothing on it tells of the finale. After the finale (`seen.fin`) the button plays the finale.
+- Ends of the houses 1 to 3: two closing cards, present, invitation to the next house.
+- "To be continued" shows the postcard of the next house under tracing paper; if none has a name yet, a road by night with one lit window at its end.
+- Whoever leaves between level 40 and the end of the finale finds what is missing behind "Play".
+- Of the earlier game only the language is read (`localStorage['starlight-nanny-2']`, inside `try`), as the first choice of language; nothing is ever written there.
 
 ---
 

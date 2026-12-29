@@ -1,11 +1,14 @@
 /* The save: load, check, write. ARCHITECTURE 7. Nothing in here may throw: a phone in private mode, a full disk and a
-   hand-edited save all end in a game that starts. The save of the earlier game is only read, for the dedication (DESIGN 12).
+   hand-edited save all end in a game that starts. The save of the earlier game is only read, for the language that was chosen there.
    Levels, things of the shop and what was seen are taken by their form, not by a list: an older page must not throw away what a newer one wrote. */
 (function(SN){'use strict';
 /* COPY: the last good text before the present one; ASIDE: the game that stood here before another one was brought in by a code */
 const KEY='starlight-nanny-3', COPY=KEY+'b', ASIDE=KEY+'old', EARLIER='starlight-nanny-2', UP='shoes mop wash coffee vac hands cook warm bag cookies robot'.split(' ');
+const LAST='EkV+uJcd5tZ9DhCeMgWw4HVkeyUem2vKXkGLyyn7';
+/* the words of the earlier game: codes of versions 312 to 334 carried them along as if somebody had written them here. They do not count as written by hand */
+const OLDER=397424263,tag=t=>{let h=2166136261;for(const b of new TextEncoder().encode(t))h=Math.imul(h^b,16777619)>>>0;return h};
 const LEVEL=/^l[1-9]\d?$/, THING=/^[a-z]{2,10}$/, SEEN=/^[a-z][\w-]{0,23}$/;
-const fresh=()=>({v:1,lang:null,music:1,fx:1,easy:0,glow:'red',ded:'',coins:0,up:Object.fromEntries(UP.map(k=>[k,0])),lv:{},seen:{},last:null,wear:{apron:'white',band:'yellow'}});
+const fresh=()=>({v:1,lang:null,music:1,fx:1,easy:0,glow:'red',ded:'',coins:0,up:Object.fromEntries(UP.map(k=>[k,0])),lv:{},seen:{},last:null,wear:{apron:'white',band:'sky'}});
 
 /* each takes anything and gives back something sane */
 const isObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
@@ -24,6 +27,9 @@ function check(o){const d=fresh();if(!isObj(o))return d;
   each(o.seen,SEEN,400,(k,v)=>{if(bit(v))d.seen[k]=1});
   if(typeof o.last==='string'&&LEVEL.test(o.last))d.last=o.last;
   if(isObj(o.wear))for(const k in d.wear)if(typeof o.wear[k]==='string'&&THING.test(o.wear[k]))d.wear[k]=o.wear[k];
+  /* until version 340 everybody began with the yellow band. Who had won the blue one and still wears the yellow has chosen it (w-sky, w-yellow in
+     seen: she has looked at them in Outfit); all others begin with the blue one now */
+  if(d.wear.band==='yellow'&&!d.seen['w-yellow']&&!d.seen['w-sky'])d.wear.band='sky';
   return d}
 
 let box=null;
@@ -41,8 +47,10 @@ SN.save={d:fresh(),fresh,check,
   bring(d){try{const here=SN.save.d;box.setItem(ASIDE,JSON.stringify(check(here)));SN.save.d=Object.assign(check(d),{lang:here.lang,music:here.music,fx:here.fx,glow:here.glow});return SN.save.write()}catch(e){return false}},
   kept(){const o=box&&get(box,ASIDE),d=o&&check(o);return!!d&&(d.coins>0||Object.keys(d.lv).length>0)},
   undo(){const o=box&&get(box,ASIDE);if(!o)return false;const here=SN.save.d;SN.save.d=check(o);try{box.setItem(ASIDE,JSON.stringify(check(here)))}catch(e){}return SN.save.write()},
-  /* what the earlier game knows: {ded:'' or up to 60 characters, lang}. To be shown as text, never as HTML, never kept */
-  gift(storage){const b=disk(storage),o=b&&get(b,EARLIER)||{};
-    return{ded:words(o.ded),lang:lang(o.lang)}}
+  /* the language chosen in the earlier game, or null. Its save is only read */
+  earlier(storage){const b=disk(storage),o=b&&get(b,EARLIER);return o?lang(o.lang):null},
+  /* The words at the very end of the game: those written by hand (DESIGN 12), else the ones that lie here, rolled up, so that nobody
+     meets them by chance in these files. They are unrolled only when they are shown, and are never written anywhere */
+  last(){const d=SN.save.d.ded;if(d&&tag(d.toLowerCase().replace(/[^\p{L}\p{N}]/gu,''))!==OLDER)return d;let k=91,s='';for(const c of atob(LAST)){const b=c.charCodeAt(0)^k;s+=String.fromCharCode(b);k=k*73+41+b&255}return s}
 };
 })(globalThis.SN=globalThis.SN||{});

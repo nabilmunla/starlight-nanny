@@ -43,13 +43,14 @@ Every file: `(function(SN){'use strict'; ... })(globalThis.SN=globalThis.SN||{})
 | `js/houses/<id>/shell.js` | | the world picture of the house as a list of steps, its kerb, its weather and its hours of the day (`light`, section 5). The villa's stands in `index.html`, the others come through `need.js` |
 | `js/houses/<id>/furn.js` | | its skins, its new furniture, its own things on the floor and signs (`SN.items.add`). As above; the villa needs none |
 | `js/houses/<id>/cast.js` | | its people and animals. As above |
-| `js/houses/<id>/scenes.js` | | the pictures of its stories: `SN.scenes[house]={'o2.1'(x,w,h){},...}`, and `over`, `ded` in place of the villa's. As above |
+| `js/houses/<id>/scenes.js` | | the pictures of its stories: `SN.scenes[house]={'o2.1'(x,w,h){},...}`, and `over`, `ded` in place of the villa's. The court's also carries the finale, `SN.finale` (section 6). As above |
 | `js/houses/<id>/music.js` | | its piece. As above |
 | `js/art/furn-a.js` | | kitchen, bath, laundry, nursery, small things |
 | `js/art/furn-b.js` | | living room, bedroom, plants, piano, aquarium, bins |
 | `js/art/people.js` | | skeleton, poses, looks of the villa, the photographer, the courier, baby, tools in hand, `SN.people.add` |
+| `js/art/faces.js` | | portraits of everybody and the heads of the large figures on the cards: one painter, a config for each person (villa and visitors here, the others in their `cast.js`) |
 | `js/art/pets.js` | | the dogs, the robot of the shop (he comes along into every house); `SN.pets` |
-| `js/art/items.js` | | floor messes, badges, icons, dust, arrows, tool icons, portraits |
+| `js/art/items.js` | | floor messes, badges, icons, dust, arrows, tool icons |
 | `js/fx.js` | | particles, words, win wave |
 | `js/render.js` | | camera, order, frame, `pick`, edge arrows |
 | `js/audio/synth.js score.js sfx.js` | | DESIGN 13 |
@@ -76,7 +77,7 @@ SN.P(gx,gy,z=0) -> [X,Y]      // units.   SN.G(X,Y) -> [gx,gy] on the floor.   S
 
 ### 3.1 The registry
 ```js
-SN.houses.list=[{id:'villa',n:1,from:1,to:10,out:1},{id:'penthouse',n:2,from:11,to:20,out:1},{id:'chalet',n:3,from:21,to:30,out:1},{id:'court',n:4,from:31,to:40,out:0}]
+SN.houses.list=[{id:'villa',n:1,from:1,to:10,out:1},{id:'penthouse',n:2,from:11,to:20,out:1},{id:'chalet',n:3,from:21,to:30,out:1},{id:'court',n:4,from:31,to:40,out:1}]
                                                  // the only place that says which houses are released
 SN.houses.add(def)                               // data.js: rows (id,kind,x,y,w,d,h,face,...use,{more}), rooms, low, front, stroll, views, mess, seats, table, family, guests, babies, pets, drips, song, dock, music, title. The first house added is the present one at once
                                                  // pets: {who:{home: cell | id of its piece, walk,run,stride, in: it wants in, not out}}; dock: cell of the shop's robot (else stroll[0])
@@ -97,6 +98,7 @@ The ids of what the rules know are the same in every house: `washer dryer dresse
 ```js
 SN.need(id,tell(0..1)) -> Promise<true|false>    // shell, furn, cast, music, scenes of the house, in this order, with the same ?v= as the page; false if one failed twice or was silent for 20 s twice. What has arrived is not fetched again by the next call
 ```
+**Guests from other houses** (level 40, the finale): `SN.need.cast([ids]) -> Promise` fetches only the `cast.js` of these houses; they stand alone, without their furniture. `main.js` asks for them from two levels before on (`hosts`), and waits at most 6 s for them behind the card that is there. Whoever does not come is not missed: `attended()` gives the rules a level without him, his ring at the door and his wish.
 `index.html` carries everything of the villa and data and levels of what is out. The pictures of a house are asked for when it is entered, and quietly in advance once the last level but one of the house before has been won. The page starts in the house of `save.last`. If its files are not there after 12 s, it starts in the villa. Scripts of `need.js` carry `data-late`: `boot.js` does not take them for lost parts of the page. `travel(id,then)` in `main.js`: travel card, `need`, then `move()`: the last picture is kept at half size and stands still (`still()`), `SN.at` frees the old house, `R.prepare(tell)`, and the new house stands behind the card. She can turn back until the files are there; if they do not come, nothing has changed and the card says `way.lost`. The first time a button leads on, later it goes by itself. A page that begins in another house and gets no files begins in the villa.
 
 ### 3.3 A house
@@ -198,8 +200,11 @@ SN.furn.inside[kind]=(x,o,S,clock)  SN.furn.front[kind]=(x,o,v)    // crib: the 
 SN.furn.variants(o) -> ['clean','dirty',...states]    SN.furn.variant(o,f) -> which one    SN.furn.sprite(o,variant)
 SN.people.draw(x,who,X,Y,{a,anim,ph,p,hold,tool,z,face,clock})    // X,Y the feet on the floor; ph radians; p 0..1 of the job; z height of the seat;
                                          // face 'smile'|'worried'|'cheeky'|'sad'. who 'button': anim = S.baby.mood, at:[gx,gy] inside the crib
-SN.people.H[who]    SN.people.POSES    SN.people.portrait(canvas,who,face)
-SN.people.add(who,look)                  // look: as LOOK in people.js; hair styles tail short long spiky tails, new: bun bob braid curls bald; extras beard moustache glasses shades cap hat phones; round 0..1 the waist
+SN.people.H[who]    SN.people.POSES    SN.people.portrait(canvas,who,face)    // face: smile worried beaming sad|sorry cheeky asleep talk howl
+SN.people.picture(who,face,w,h) -> canvas     // the same, painted once and kept (faces.js, KEEP 6 MB, the oldest go; counted in SN.render.bytes); do not paint on it
+SN.people.head(x,who,face,turn,part,unit,px)  // only the head, for a large figure: `big` in people.js, outside the running game and above 2.4 px a unit. Such a figure is also painted without hard edges: spot, fold, hand
+SN.people.paint                               // the brushes of faces.js for the configs in cast.js: mass lock braid ringlets mop roots crew bare collar swept beard glasses tash brim ... A config may have state(): whatever changes him from level to level (patch, soot), part of the key under which his picture is kept
+SN.people.add(who,look,face)                  // look: as LOOK in people.js; hair styles tail short long spiky tails, new: bun bob braid curls bald; extras beard moustache glasses shades cap hat phones; round 0..1 the waist
 SN.people.outfit={apron,band}            // what Karina wears
 SN.pets[kind]=(x,X,Y,{a,anim,ph,clock,z})  SN.pets.H[kind]
 SN.items.mess(x,item,queued)  .prepare() -> [fn]  .dust(x,X,Y,u,clock)                                   // units
@@ -230,13 +235,14 @@ One sign per thing: a next step (or a hint) that has a badge makes the badge hop
 ```js
 SN.cam={x,y,k,base,z,vw,vh,play,ch,top,left,right,dpr,ox,oy,K,OX,OY}    // x,y centre in units; k=base*z css px per unit; css px = (X-x)*k+ox; K,OX,OY the same in device px
 SN.render.prepare(tell(0..1)) -> Promise // world picture, sprites, red glows of SN.house; in slices. Other glows are dyed when first needed. After SN.at: what belonged to the old house is freed first, then painted
+SN.render.level(lv)                     // with each begin(): pieces the level never dirties give their dirty picture and red glow back, missing ones of the others are painted while the card is read
 SN.render.frame(x,S,clock)
 SN.render.pick(S,cssX,cssY) -> ref|null  // DESIGN 3.3        .arrow(cssX,cssY) -> [gx,gy]|null   an edge arrow lies there: glide to it
 SN.render.settle()                       // camera back inside its limits; main.js calls it before each frame. The world may end behind the bar of the game, only while SN.hud.on
 SN.render.busy                           // prepare is running: do not paint rooms on cards now
 SN.render.fit() -> true: prepare again   .center(gx,gy,glide) .pan(dx,dy) .fling(vx,vy) .zoom(factor,cssX,cssY) .free() .camera(S,dt,secondsSinceTouch)
 SN.render.at(S,ref) -> [X,Y]             // top middle of a thing, units. ref {type:'who',id:'dasha'} works here
-SN.render.mark=ref|null                  // the bouncing yellow arrow of a hint     .bare=1: no signs     .low: 0|1 no live|2 coarser from the next level on (then .coarse)     .red: colour of the setting
+SN.render.mark=ref|null                  // the bouncing yellow arrow of a hint     .bare=1: no signs     .card=1: one still picture for a card, set by screens.js only     .low: 0|1 no live|2 coarser from the next level on (then .coarse)     .red: colour of the setting
 ```
 
 **Resolution.** World picture 1460 x 930 units (X -640..820, Y -230..700) at `q = min(k*dpr, 2.57, sqrt(9e6/(1460*930)))`. Sprites at `min(k*dpr, 2.6)`. Pinch zoom never repaints anything. Turning the phone repaints only if `k*dpr` changes by more than 8%, behind a card.
@@ -245,19 +251,21 @@ SN.render.mark=ref|null                  // the bouncing yellow arrow of a hint 
 
 ```js
 SN.hud.show(on) .on .update(S,dt) .hint(text|null) .height() -> css px of the bar with the safe area under it (asked at every change of size)
-SN.screens.title({play,levels,settings,lang,star}) .write({text,earlier},done(text)) .story(ids,done) .level(id,go) .result(r,{next,again,shop}) .over({again,easy}) .shop(back,page) .map(back,go) .invite(id,go,back) .travel(id,{go|null,back,again})->{tell(0..1),packed(),ready(),lost()} .gift(id,done) .soon(done) .move({back,first}) .settings(back) .pause({resume,restart,home}) .dedication(text,done) .hide()
-SN.flow={title,enter,story,start(id),pause,over(result),closing(id),end}      // every way into a level goes through approach(id) in main.js: another house -> travel(); its first time -> the invitation before it
+SN.screens.title({play,levels,settings,lang,star}) .write({text},done(text)) .story(ids,done) .level(id,go) .result(r,{next,again,shop}) .over({again,easy}) .shop(back,page) .map(back,go) .invite(id,go,back) .travel(id,{go|null,back,again})->{tell(0..1),packed(),ready(),lost()} .gift(id,done) .soon(done) .move({back,first}) .settings(back) .pause({resume,restart,home}) .dedication(text,done) .hide()
+SN.flow={title,enter,story,start(id),pause,over(result),closing(id),finale,end}      // every way into a level goes through approach(id) in main.js: another house -> travel(); its first time -> the invitation before it
                                          // title → [opening of the house] → level card → play → result → shop → story → next level ... → closing cards → present → travel to the next house, or "to be continued" ... → finale → dedication → title
 ```
+`SN.finale(words(),done)` (houses/court/scenes.js; DESIGN 12): a card `fin` with a canvas of its own and its own loop, which ends with the card. `words()` is called when the last picture begins, not before. Four pictures (`PICT`), each `make()` once for a size and `draw()` in every frame: the house is painted once into a plate, every person into a small picture of his own, a few of them anew in each frame. About 9 ms a frame at 3 px to the px.
+
 `SN.flow` also has `mode` (`load title card play end pause still stopped`), `S`, `play`, `drift`, `end`. Two events of the interface: `setting{k}` after a change in `SN.save.d`, `buy{k}`. Elements main.js needs: `#stage #g #hud #screen #safe #load #wait`. Story cards find their words by name (`o<n>.*` opening of house n, `s<level>`, `c<n>.*` closing, `f.*` finale; levels 1 to 3 keep `open.* mid2.1 mid3.1`), their pictures in `SN.scenes[key]=(x,w,h)`, else painted from the level: its `cam`, its mess, the person of `card`.
 Leaving the page pauses. The back button of the browser is not used. Links open without a new tab.
 
 ## 7. Save
 
-`{v:1, lang, music:1, fx:1, easy:0, glow:'red'|'blue', ded:'', coins:0, up:{shoes:0..3,mop,wash,coffee,vac,hands,cook,warm,bag,cookies,robot}, lv:{l1:{t:best,star:0|1,n:plays}}, seen:{open:1,h1:1,...}, last:'l3', wear:{apron:'white',band:'yellow'}}`
-**The key and `v:1` never change, and every save since the first release opens:** what is missing gets its beginning, `up` of 1 is step 1. The check takes levels by their form (`/^l\d{1,2}$/`), things of the shop by theirs (`/^[a-z]{2,10}$/`, 0 to 9), so that an older page never throws away what a newer one has written. Before each write the last good text goes to `starlight-nanny-3b`; `load` takes it if the first one is broken. Aprons, hairbands and presents are not saved, they follow from levels and stars; only `seen['gift-<house>']` says that the coins have been paid.
-`SN.save.load(storage)` never throws, checks field by field, `SN.save.d` is the live object, `SN.save.write()` after every result, purchase and setting. `SN.save.gift(storage) -> {ded:string,lang:'ru'|'en'|null}` reads version 2's save, read only. Private mode: everything works, nothing is kept.
-`ded`: a dedication of this game's own, one line, at most 60 characters, checked by `SN.save.words` like the one of version 2, always shown as text. Written on a card that opens when a star beside the name on the title is held for 3 s (nothing on the title says so). It wins over version 2's; empty: version 2's counts.
+`{v:1, lang, music:1, fx:1, easy:0, glow:'red'|'blue', ded:'', coins:0, up:{shoes:0..3,mop,wash,coffee,vac,hands,cook,warm,bag,cookies,robot}, lv:{l1:{t:best,star:0|1,n:plays}}, seen:{open:1,h1:1,...}, last:'l3', wear:{apron:'white',band:'sky'}}`
+**The key and `v:1` never change, and every save since the first release opens:** what is missing gets its beginning, `up` of 1 is step 1. The check takes levels by their form (`/^l\d{1,2}$/`), things of the shop by theirs (`/^[a-z]{2,10}$/`, 0 to 9), so that an older page never throws away what a newer one has written. Before each write the last good text goes to `starlight-nanny-3b`; `load` takes it if the first one is broken. A yellow band without `seen['w-yellow']` or `seen['w-sky']` comes from before version 340, when it was the first one: `check` makes it the blue one. Aprons, hairbands and presents are not saved, they follow from levels and stars; only `seen['gift-<house>']` says that the coins have been paid.
+`SN.save.load(storage)` never throws, checks field by field, `SN.save.d` is the live object, `SN.save.write()` after every result, purchase and setting. `SN.save.earlier(storage) -> 'ru'|'en'|null` reads the language out of version 2's save, read only. Private mode: everything works, nothing is kept.
+`ded`: a dedication written by hand, one line, at most 60 characters, checked by `SN.save.words`, always shown as text. Written on a card that opens when a star beside the name on the title is held for 3 s (nothing on the title says so). `SN.save.last()` gives the last words of the game: `ded`, else the ones that lie scrambled in `save.js`; the words of the earlier game, which codes of versions 312 to 334 carried along, do not count as `ded` (known by a number made of their letters). They are private: never write them down anywhere, also not in a test, a log or a commit; `text.js` looks through game, papers and tests for them.
 
 **The code** (`js/code.js`, the coder of version 2 copied, a format of its own):
 ```js
@@ -269,7 +277,7 @@ Lists in the code are part of its format: what is new later is written by its na
 
 ## 8. Rules for speed and against flicker
 
-1. Per frame no new arrays in loops, no `measureText`, no `getImageData`, no `filter`, no `shadowBlur`, no `Path2D`. Gradients only in people.
+1. Per frame no new arrays in loops, no `measureText`, no `getImageData`, no `filter`, no `shadowBlur`, no `Path2D`. Gradients only in people. A portrait is painted once for each face, expression and size, at most 25 ms, never in a frame of the game but the first that shows it.
 2. Budgets on the test machine (2 cores, no graphics card, 390x664 at 3x, level 3 with 8 people): script at most 5 ms per frame, frame with drawing at most 34 ms; `prepare` at most 1.5 s; picture memory at most 90 MB (world 36, sprites and glows 45).
 3. Over 37 ms on average for 3 s on the phone (a phone that saves power draws 30 pictures a second, 33 ms, and is not slow): first the `live` details stop, then at the next level the picture density falls to 2 (`begin()` sets `SN.render.coarse`, the only thing the density asks for). Never during play.
 4. Setting `width` or `height` of the canvas empties it: only `apply()` in `main.js` does it, in the same task that paints the whole picture, at the head of the one animation frame there is.
@@ -277,7 +285,7 @@ Lists in the code are part of its format: what is new later is written by its na
 6. No transition, opacity or `will-change` on anything that covers the whole canvas during play. Pictures melt into each other inside the canvas. Card follows card in one frame.
 7. `globalAlpha` is clamped to 0..1 before use (a negative value means "no change" and flashes).
 8. A sideways drag must never go "back": `touch-action:none` on the canvas and `overscroll-behavior:none` on the page are not enough for Safari, only a cancelled `touchstart` is. `main.js` cancels it on the canvas, and within 24 px of the left and right edge everywhere but on `button`, `a` and `input`. Pointer events and the waking of the sound (`touchend`) go on as before.
-9. **One house at a time:** budgets 2 hold for every house; `perf.py` measures the fullest level of each. Changing the house: old pictures freed before new ones are painted, at most 2.5 s on the test machine, behind the travel card. Files of a house that are fetched later: at most 220 KB together (the chalet is the largest: 216, packed 84). What `index.html` loads may grow to at most 330 KB packed; with three houses it is 283: what belongs to one house goes into that house's own files. The first page stays within 1.1 times its present time.
+9. **One house at a time:** budgets 2 hold for every house; `perf.py` measures the fullest level of each. Changing the house: old pictures freed before new ones are painted, at most 2.5 s on the test machine, behind the travel card. Files of a house that are fetched later: at most 220 KB together (the chalet is the largest: 216, packed 84). What `index.html` loads may grow to at most 330 KB packed; with four houses it is 310: what belongs to one house goes into that house's own files. The first page stays within 1.1 times its present time.
 10. The light layer is one rectangle (or one small picture laid over the whole) and at most 14 sprites over it; if rule 3 finds the phone slow, lamps, rain and snow go with the live details, a paler tint stays. When the fuse goes the light blinks once, no more (no flashing).
 11. At most 8 people, 1 pet and 1 runner in a level.
 12. Sound starts inside the first tap; the wake-up code of version 2 stays as it is.
@@ -291,7 +299,7 @@ SN.test.house('chalet')                     // enter it, also if it is not out
 SN.test.sheet('people'|'furn'|'dirty') shows the present house
 SN.test.still('l3',{t:40,seed:1,think:.5,cam:[14,9],z:1,lang,hud:1})  // steps to t with the bot, draws one frozen frame
 SN.test.sim('l3',{seed,think,easy,up}) -> result       // plays headless to the end
-SN.test.screen('title'|'open'|'level'|'result'|'over'|'shop'|'outfit'|'map'|'travel'|'gift'|'soon'|'move'|'story'|'settings'|'pause'|'ded'|'write'|'finale',{...})
+SN.test.screen('title'|'open'|'level'|'result'|'over'|'shop'|'outfit'|'map'|'travel'|'gift'|'soon'|'move'|'story'|'settings'|'pause'|'ded'|'write'|'fin',{...})
 SN.test.sheet('people'|'furn'|'dirty'|'items'|'icons') -> canvas      SN.test.view(cx,cy,k)      SN.test.errors
 SN.test.ready                               // Promise: all pictures are there. Wait for it first
 SN.test.edges() -> ['sofa dirty: top +3']    // sprites that are cut off      SN.test.calmly=true: never go coarser
@@ -306,33 +314,11 @@ In Node: `const SN=require('./load.js')()`, then `SN.sim` with refs. `?lang=en&l
 | `bot.js` | plays all levels headless: `--think .5 --runs 20`; table of time, chains, caught, walking share; no level hangs. `--tune l4`: proposes perfect and limit by the rule of DESIGN 9. The full run asks for that rule in every level that is out. `--golden` prints `golden.json`, which is never written again |
 | `text.js` | the blocks of DESIGN 11 letter for letter, both languages complete, no Latin in Russian, no Cyrillic in English (except `ui.lang`, which names the other language), lengths |
 | `shots.py` | pictures to `/tmp/sn3/shots`: `shots.py l3 --t 40 --size 390x664,844x340 --lang ru`, any level, `--house chalet sheet:people`, `edges` |
-| `fingers.py` | real touches: 20 drags = 0 taps, 20 trembling taps = 20, slip, inertia, pinch, arrow, turning the phone, 60 aimed taps at 375x553, a finger from the edge, signs clear of the camera at 844x340, reach of the camera of the house, the held star and the dedication, once through all cards in both languages |
-| `play.py` | real taps and drags from the title through one level of each new kind to the present and "to be continued", three sizes, both languages, no error; parts `save` and `moved`: a save of each earlier release goes in and nothing is missing; from house to house, also with a line that breaks |
+| `fingers.py` | real touches: 20 drags = 0 taps, 20 trembling taps = 20, slip, inertia, pinch, arrow, turning the phone, 60 aimed taps at 375x553, a finger from the edge, signs clear of the camera at 844x340, reach of the camera of the house, whatever calls has a sign or an arrow from everywhere (four houses), the held star and the last words, once through all cards to the end of the finale in both languages |
+| `play.py` | real taps and drags from the title through all levels to the finale, four sizes, both languages, no error; parts `save moved moved2 moved3`: a save of each earlier release goes in and nothing is missing; from house to house, also with a line that breaks; the feast without the guests of one house |
 | `code.js` | 2000 made-up saves there and back, broken, cut and old codes |
 | `flicker.py` `perf.py` | rules of section 8 |
-| `icon.py` | B | no test: makes `icon-180.png` from the portrait of the nanny |
+| `icon.py` | B | no test: makes `icon-180.png` from the portrait of the nanny; again whenever she changes |
 
 `bash v3/tests/all.sh`. One browser at a time on this machine: every browser test takes the lock `flock /tmp/sn3.lock`. Chrome: `/usr/bin/google-chrome` through Python Playwright.
 
----
-
-## 10. From one house to four: what assumed one house, three levels, fixed people
-
-To be done first, in this order; when it is done, this chapter goes. Until the end of step 1 levels 1 to 3 must give the same results, seed for seed (`golden.json`: clock, score, chains, 40 seeds a level, written before the first change).
-
-| File | What stood there | Becomes |
-|---|---|---|
-| `art/iso.js` | `box` knows one side of the light; sprite keys by the id alone | `flip`; everything freed in `SN.at` |
-| `art/shell.js` | all of the villa, `FLOOR` by room, walls 19 and 28, `H.f` `H.low` at the top | `art/kit.js` and `houses/villa/shell.js` |
-| `art/furn-a.js` `furn-b.js` | colours in the drawing, by id: `bed1 bed2 bed3`, `kbin bbin hbin`, plants by id | `o.skin`; `o.look` for the kind of plant and quilt; the villa's data carries today's colours |
-| `art/items.js` | `inside()` looks for `theo` and `sonya`, else `mark` | `S.fight.pair`, the look of whoever is in the cloud |
-| `art/people.js` | five looks; idle by name (`mark lina`); apron and band for `dasha`; one baby | `idle` in the look; `outfit`; `opt.suit opt.curl` for a baby |
-| `render.js` | `H`, `boxes order boxOf` at load; `'crib' 'button' 'basin'`; `far(13.5,19,...)` for the baby, `far(.5,13,...)` for the leak; `READY NEED` by id; fill colours of sea and lawn | `SN.build`; signs from `ask`, `ring`; places from the pieces; `shell.out` colour |
-| `fx.js` | `basin stove table button` | the ref of the event |
-| `audio/score.js` | pieces in a fixed list; `sunny` everywhere | `SN.score.piece(name,...)` open to `houses/<id>/music.js`; `SN.house.music` |
-| `audio/sfx.js` | `/^bed/`; machine sounds by id | the same, plus rows for the new events |
-| `ui/hud.js` | hints by level id (`l1 l2 l3`), `sofa washer fridge basin theo` | those stay for levels 1 to 3; the rule `h-<kind>` for the rest |
-| `ui/screens.js` | `house()` with `SN.levels.l1`; `SCENES` for three levels; `WHO`; `levels()`; `GOODS` for four things; ribbon `ui.villa` | the level's own picture; `map.js`; steps; name of the house |
-| `main.js` | `level='l1'`, `BEFORE`, `amble` with `/mark\|lina/`, `begin('l3')` for the title, `drift` round 12,9, `lv.l3`, `sunny`, `seen('end')` after the last level, `sheet` with five names, `screen` | `save.last`, words by name, `SN.folk`, `title` of the house, `flow.closing` |
-| `index.html` | the villa's name in the description, script list | as in section 1 |
-| tests | `shots.py` `('l1','l2','l3')`; `text.js` `/^l\d\./` and eleven hints; `perf.py` `flicker.py` `fingers.py` `play.py` levels and the way to the dedication | by registry |

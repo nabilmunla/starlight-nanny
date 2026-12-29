@@ -65,7 +65,7 @@ const PIC={
 PIC.feathers=feathers;PIC.popcorn=popcorn;COL.feathers=COL.popcorn=COL.sand;
 /* of which kind of dirt a heap for the vacuum is: that belongs to the house and to its light */
 const look=i=>OWN[SN.house.id]?OWN[SN.house.id].look(i)||i.k:i.k!=='sand'||SN.house.id!=='penthouse'?i.k:i.by!=='bird'&&SN.render.S&&SN.render.S.lv.mood==='eve'?'popcorn':'feathers';
-/* What a house brings along (its furn.js): pic {name:[four looks]}, col {name: colour of its light}, icon {name: drawing}, look(item) -> the name of its
+/* What a house brings along (its furn.js): pic {name:[four looks, or five]}, col {name: colour of its light}, icon {name: drawing}, look(item) -> the name of its
    picture, if that is not its kind. Brushes for it: SN.items.kit */
 const OWN={},BASE=['rubbish','puddle','clothes','toy'];
 const add=(house,o)=>{OWN[house]=Object.assign({look:()=>null},o);Object.assign(PIC,o.pic);Object.assign(COL,o.col);Object.assign(ICON,o.icon)};
@@ -110,7 +110,7 @@ const ICON={
   cake(x){I(x,'M-7.4 .6L-7.4 5.4Q0 8.4 7.4 5.4L7.4 .6z','#F6D9A6');I(x,'M-7.4 3L7.4 3',null,'#FF7FA3',1.2);I(x,'M-7.8 -1.4Q0 -4.2 7.8 -1.4L7.8 1.4Q6.6 3.2 5.2 1.6Q3.8 3.8 2.2 2Q.6 4.2 -1.2 2Q-3 3.8 -4.4 1.8Q-6.2 3.2 -7.8 1.4z','#FFFFFF');I(x,'M-.9 -7L.9 -7L.9 -2.4L-.9 -2.4z','#59C8FF');I(x,'M0 -11Q1.9 -8.6 0 -7.4Q-1.9 -8.6 0 -11z','#FFD23A','#B8560A',.8);for(const a of[-4.6,4.6])O(x,a,-1.6,1.2,1.2,'#FF4F6A',DK,.7)},
   vac(x){I(x,'M-1.6 -1Q-1 -8.4 4.4 -8Q7.4 -7.4 7 -3L6.4 4.4',null,DK,3.2);I(x,'M-1.6 -1Q-1 -8.4 4.4 -8Q7.4 -7.4 7 -3L6.4 4.4',null,'#FFFFFF',1.7);I(x,'M3.6 4.4L9 4.4L9.4 7L3.2 7z','#FFD23A');O(x,-6.2,6,1.8,1.8,'#4A3A5C');O(x,.4,6,1.8,1.8,'#4A3A5C');O(x,-3,2,5.6,5,'#FF5C4C');I(x,'M-8.4 2.4L2.4 2.4',null,'#FFFFFF',1.7);O(x,-5,-.8,1.4,.9,'#FFFFFF',null,0,-.4)},
   glove(x){I(x,'M-3.6 3.4L-6.8 -.4Q-8 -2.4 -6.2 -3Q-4.8 -3.2 -3.8 -1.4L-3.6 -6.6Q-3 -8.4 -1.6 -7Q-.4 -9.6 1 -7.6Q2.6 -8.8 3.2 -6.6Q5.4 -7.2 5.4 -4.6L5 3.4z','#FFD23A');I(x,'M-1.4 -6.4L-1.2 -2.4M1 -7L1 -2.6M3.2 -6L3 -2.4',null,'#A86A0A',.9);I(x,'M-4.4 3.4L5.8 3.4L5.4 7.6L-3.8 7.6z');I(x,'M-4 5.4L5.4 5.4',null,'#FF7FA3',1.2)},
-  nanny(x){/* her portrait, small */const h='#96492A';I(x,'M3 -6.6Q10 -9.4 9 -1Q9.4 2.6 7.4 5Q7 1 5.4 -1z',h,'#4A2012',.9);O(x,0,-.6,6.9,7,h,'#4A2012',.9);O(x,0,1.6,5.3,5.6,'#F9CFAC','#8A4A3A',.7);I(x,'M-5.6 2.4Q-6.4 -3.8 -3 -5L4.4 -4.4Q5.8 -2 5.6 2.4Q4.8 -1.2 3 -3.2Q0 -.8 -4.2 -1Q-5.2 .4 -5.6 2.4z',h,null);I(x,'M-6.4 -1.8Q-5 -7 0 -7Q5 -7 6.4 -1.8',null,'#94600E',2.9);I(x,'M-6.4 -1.8Q-5 -7 0 -7Q5 -7 6.4 -1.8',null,'#FFD02E',1.8);O(x,-2.1,2,.95,1.35,'#2A1B22',null);O(x,2.1,2,.95,1.35,'#2A1B22',null);O(x,-2.4,1.5,.35,.35,'#FFFFFF',null);O(x,1.8,1.5,.35,.35,'#FFFFFF',null);O(x,-3.4,4,1.1,.7,'rgba(242,104,96,.5)',null);O(x,3.4,4,1.1,.7,'rgba(242,104,96,.5)',null);I(x,'M-1.7 4.2Q0 6 1.7 4.2',null,'#C93E54',1)},
+  nanny(x){/* her portrait, small */const h='#DDB676',e='#8A6234',b='M-6.5 -.6Q-6.6 -7.4 0 -7.4Q6.6 -7.4 6.5 -.8';I(x,'M2.6 -7Q9.6 -10 9.4 -2.4Q9.2 .6 9.8 3Q9.8 6 6.8 8.6Q7.4 5 6 2z',h,e,.8);I(x,'M8 -5.6Q7.4 -1 8.4 2.4Q8.6 4.6 7.6 6.6',null,'#F6E2AE',.8);O(x,0,-1,6.6,7.2,h,e,.8);I(x,'M-5.2 -2Q-5.4 3.2 -2.4 6.2Q0 8 2.4 6.2Q5.4 3.2 5.2 -2Q3 -5.6 0 -5.4Q-3 -5.6 -5.2 -2z','#F9D2B0','#B9785A',.6);I(x,'M-5.9 2.6Q-6.6 -5.6 1 -6.6L1.4 -4.6Q-.6 -2.2 -4.4 -1.4Q-5 .6 -5.9 2.6zM1.2 -6.4Q6.6 -5.6 5.9 2.4Q5 .4 4.6 -1.4Q2.4 -2.6 1.2 -4.8z',h,null);I(x,b,null,'#1B4F86',2.4);I(x,b,null,'#4C9FE6',1.6);for(const s of[-1,1]){O(x,s*2.2,1,1.15,.95,'#FFFFFF',null);O(x,s*2.2,1,.75,.85,'#3E7A54',null);O(x,s*2.2-.3,.7,.28,.28,'#FFFFFF',null);O(x,s*3.2,3,1,.6,'rgba(240,112,106,.4)',null)}I(x,'M-3.4 .3Q-2.2 -.7 -1 .2M3.4 .3Q2.2 -.7 1 .2',null,'#3A2622',.6);I(x,'M-3.5 -1.1Q-2.3 -1.9 -1.1 -1.3M3.5 -1.1Q2.3 -1.9 1.1 -1.3',null,'#A07447',.6);I(x,'M-1.6 4.2Q0 6 1.6 4.2Q0 4.8 -1.6 4.2z','#D2616A','#B8444E',.6)},
   food(x){I(x,'M-6.4 -1L-4.8 -8.4L-2.2 -8L-2.6 -1z','#F2B45C');I(x,'M1 -1L-.2 -6L1.8 -5L3 -8.2L4.4 -5.6L7 -6.8L5.4 -1z','#7DD65C');O(x,.2,-1.8,2.4,2.4,'#FF5C4C');I(x,'M-7 -1.6L-3.6 -.6L0 -1.8L3.6 -.6L7 -1.6L6.2 8L-6.2 8z','#E8BC80')},
   bin(x){I(x,'M-5.8 -3.6L5.8 -3.6L4.8 7.8L-4.8 7.8z','#DDE6EF');I(x,'M-2.6 -1L-2.2 5.6M0 -1L0 5.6M2.6 -1L2.2 5.6',null,'#7A8AA0',1.1);I(x,'M-7 -6L7 -6L7 -3.4L-7 -3.4z');I(x,'M-2.2 -8L2.2 -8L2.2 -6L-2.2 -6z')},
   basket(x){O(x,-3,-2.6,3.4,2.8,'#6CC6FF');O(x,3,-2.8,3.4,2.8,'#FF7FA3');O(x,0,-4,3.4,2.8);I(x,'M-8 -2.4L8 -2.4L6.2 6.8L-6.2 6.8z','#F2B45C');I(x,'M-7.2 .8L7.2 .8M-6.6 3.8L6.6 3.8M-3 -2L-2.4 6.6M3 -2L2.4 6.6',null,'#A8682A',.9)},
@@ -160,11 +160,11 @@ const drops=(x,X,Y,t)=>{const u=(t*1.15)%1;if(u<.55){const q=u/.55,Z=Y-96*(1-q*q
 const TK={sx:1,sy:1};
 SN.items={COL,get ICONS(){return Object.keys(ICON)},icon,add,kit:{shape,oval,two,shade,I,O,DK},
   /* item={k,x,y,v}, x and y in cells (the middle of the cell is .5,.5); queued: the glow turns white-gold */
-  mess(x,i,queued,clock){const X=(i.x-i.y)*24,Y=(i.x+i.y)*12;SN.blit(x,pic(look(i),i.v&3,queued),X,Y);if(i.k==='drip')drops(x,X,Y-.6,clock||0)},
+  mess(x,i,queued,clock){const X=(i.x-i.y)*24,Y=(i.x+i.y)*12;const k=look(i);SN.blit(x,pic(k,i.v%PIC[k].length,queued),X,Y);if(i.k==='drip')drops(x,X,Y-.6,clock||0)},
   /* where the ceiling leaked: the bucket that ends it. X,Y the middle of its bottom */
   bucket(x,X,Y,clock){oval(x,X+1,Y+.6,9,4,'rgba(60,35,50,.24)');SN.people.bucket(x,X,Y);drops(x,X,Y-11,clock)},
   /* all pictures that may be needed, for render.prepare */
-  prepare:()=>BASE.concat(OWN[SN.house.id]?Object.keys(OWN[SN.house.id].pic):SN.house.id==='penthouse'?['feathers','popcorn','foam']:['sand','paws','drip']).flatMap(k=>[0,1,2,3].map(v=>()=>pic(k,v))).concat([0,1,2].map(i=>()=>{puff(i);puff(i,true)}),[()=>{for(let i=0;i<5;i++)fly(i);starS();boltS()}]),
+  prepare:()=>BASE.concat(OWN[SN.house.id]?Object.keys(OWN[SN.house.id].pic):SN.house.id==='penthouse'?['feathers','popcorn','foam']:['sand','paws','drip']).flatMap(k=>PIC[k].map((_,v)=>()=>pic(k,v))).concat([0,1,2].map(i=>()=>{puff(i);puff(i,true)}),[()=>{for(let i=0;i<5;i++)fly(i);starS();boltS()}]),
   /* X,Y the middle of the disc, 30 px wide, tail downwards. ring: 0..1 how much of the time has gone; -1 none.
      hop: the clock, if this is the next step: then it hops in a gold frame, and no arrow is needed beside it */
   badge(x,X,Y,name,o){const col=o.col||'#7A4FD0',gold=o.hop>=0,s=SN.spr('b/'+col+(gold?'g':''),48,56,24,22,y=>{

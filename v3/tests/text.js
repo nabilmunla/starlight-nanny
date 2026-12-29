@@ -11,7 +11,7 @@ const design=fs.readFileSync(path.join(load.ROOT,'..','docs','v3','DESIGN.md'),'
 for(const head of['## 11. Words','### 11.2 ',...SN.houses.list.filter(h=>h.out&&h.n>1).map(h=>`### 11.${h.n+1} `)])vm.runInNewContext(design.slice(design.indexOf(head)).match(/```js\n([\s\S]*?)```/)[1],{SN:{text:o=>Object.assign(want,o)}});
 for(const k in want){ok(k in dict,'missing: '+k);if(k in dict)for(const i of[0,1])ok(dict[k][i]===want[k][i],`${k} differs from DESIGN 11: ${dict[k][i]}`)}
 const EXTRA=['h1.blue','say.cook','say.warm','say.dress','say.iron','ui.done','ded.note','news.1','news.star','ui.paste','move.now','news.house','way.1','way.2','way.back','way.lost'];
-for(const why of'hands hands.wash hands.meal hands.bottle clothes run bottle food coffee cook warm dress iron'.split(' '))ok('say.'+why in dict,'no words for the refusal '+why);
+for(const why of'hands hands.wash hands.meal hands.bottle clothes run bottle food coffee cook warm dress iron dark log kibble kettle tea bauble case juice juicer'.split(' '))ok('say.'+why in dict,'no words for the refusal '+why);
 for(const k of keys)ok(k in want||EXTRA.includes(k),'not in DESIGN 11 and not listed here: '+k);
 
 /* both languages, the right letters, the same blanks */
@@ -38,27 +38,27 @@ for(const f of['js/ui/hud.js','js/ui/screens.js','js/ui/map.js','js/main.js']){c
 {const hud=read('js/ui/hud.js');for(let i=1;i<=11;i++)ok('h'+i in dict,'no hint h'+i);
   for(const k of keys)if(/^h(\d+|-.+)$/.test(k)&&k!=='h1.blue')ok(new RegExp(`'${k}'|\\b${k}:`).test(hud)||k.slice(2)in SN.tune.calls||k.slice(2)in SN.tune.leaks||k.slice(2)in SN.tune.wishes||k.slice(2)in SN.tune.runners,'hint '+k+' has no trigger')}
 for(const id of SN.levels.order)for(const k of[id+'.title',id+'.sub',id==='l1'?'open.1':id==='l2'?'mid2.1':id==='l3'?'mid3.1':/1$/.test(id)?'o'+(1+id.slice(1)/10|0)+'.1':'s'+id.slice(1)])ok(k in dict,'missing '+k);
-for(const h of SN.houses.list){for(const k of['h2.','place.'])ok(k+h.id in dict,'missing '+k+h.id);if(h.out)for(const k of['.1','.2'])ok('c'+h.n+k in dict,'missing c'+h.n+k);if(h.out&&h.n>1)for(const k of['.1','.2','.3'])ok('o'+h.n+k in dict,'missing o'+h.n+k)}
+for(const h of SN.houses.list){for(const k of['h2.','place.'])ok(k+h.id in dict,'missing '+k+h.id);/* the last house ends with the finale */if(h.out)for(const k of h.id==='court'?['f.1','f.2','f.3']:['c'+h.n+'.1','c'+h.n+'.2'])ok(k in dict,'missing '+k);if(h.out&&h.n>1)for(const k of['.1','.2','.3'])ok('o'+h.n+k in dict,'missing o'+h.n+k)}
 /* the shop: a line for every step the houses that are out can sell; the outfit */
 const far=Math.max(...SN.houses.list.filter(h=>h.out).map(h=>h.to));
 for(const[k,l]of Object.entries(SN.tune.shop))l.forEach(([,from],i)=>{if(from<=far)for(const q of i?['.'+(i+1)]:['','.line'])ok('shop.'+k+q in dict,'missing shop.'+k+q)});
 for(const w of['apron','band'])for(const[k]of SN.tune.wear[w])ok((w==='band'?'band.':'wear.')+k in dict,'no name for the '+w+' '+k);
 for(const c of['red','blue'])ok('ui.glow.'+c in dict,'glow word '+c);
 
-/* the dedication: somebody else's words. Present, absent, broken, with html in it; the earlier save stays byte for byte */
+/* the last words of the game: those written by hand, else the ones that lie rolled up in save.js. This test never says them: only how long they are, and a
+   number made out of them. They must not lie anywhere in the open: neither whole nor a sentence of them, in no file of the game, the papers and the tests */
 const store=o=>({o,wrote:0,getItem(k){return k in this.o?this.o[k]:null},setItem(k,v){this.wrote++;this.o[k]=String(v)},removeItem(k){this.wrote++;delete this.o[k]}});
-const KEY='starlight-nanny-2',long='Очень длинные проверочные слова '.repeat(5);
-for(const[name,raw,ded]of[
-  ['present','{"v":2,"ded":"Проверочные слова","lang":"ru"}','Проверочные слова'],
-  ['absent',null,''],['no words in it','{"v":2}',''],['broken','{"ded":"Пр',''],['not an object','"text"',''],['a number','{"ded":7}',''],['digits only','{"ded":"123 !"}',''],
-  ['html in it','{"ded":"<b>Проба</b><img src=x onerror=alert(1)>"}','<b>Проба</b><img src=x onerror=alert(1)>'],
-  ['too long',JSON.stringify({ded:long}),Array.from(long.trim()).slice(0,60).join('')]]){
-  const b=store(raw===null?{}:{[KEY]:raw});let g=null;try{g=SN.save.gift(b)}catch(e){bad.push(name+': gift throws')}
-  if(!g)continue;ok(g.ded===ded,`${name}: gift gives ${JSON.stringify(g.ded)}`);ok(b.wrote===0&&(raw===null?!(KEY in b.o):b.o[KEY]===raw),name+': the earlier save was touched')}
+const KEY='starlight-nanny-2',long='Очень длинные проверочные слова '.repeat(5),number=s=>{let h=2166136261;for(const c of Buffer.from(s))h=Math.imul(h^c,16777619)>>>0;return h};
+{SN.save.load(store({[KEY]:'{"ded":"Прежние слова"}'}));const last=SN.save.last(),l=last.split('\n');ok(last.length===30&&number(last)===3191287440,'the last words are not what they were: '+last.length+' signs');ok(SN.save.d.ded==='','they have got into the save');
+  ok(l.length===2&&l.every(q=>q.length<=24),'their lines do not fit');
+  const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(d,e.name)):/\.(js|py|html|css|md|sh|json|txt)$/.test(e.name)?[path.join(d,e.name)]:[]),flat=s=>s.toLowerCase().replace(/[^\p{L}]+/gu,' ');
+  for(const f of[...walk(load.ROOT),...walk(path.join(load.ROOT,'..','docs'))]){const s=flat(fs.readFileSync(f,'utf8'));for(const q of l)if(s.includes(flat(q).trim()))bad.push(path.relative(load.ROOT,f)+' has the last words in the open')}
+  const code=SN.code.read(SN.code.make(SN.save.d));ok(code.d&&code.d.ded==='','they travel in the code for another phone')}
 /* a line of its own, written on the title: checked like every other field, kept in the save of this game only */
 for(const[name,v,ded]of[['a line','Для проверки','Для проверки'],['none',undefined,''],['a number',7,''],['an object',{a:1},''],['only blanks','   ',''],['no letters','!!! 5',''],['two lines','Раз\nдва','Раз два'],['html','<b>Проба</b>','<b>Проба</b>'],['too long',long,Array.from(long.trim()).slice(0,60).join('').trim()]]){
   const b=store({[KEY]:'{"ded":"Прежние слова"}','starlight-nanny-3':JSON.stringify({v:1,ded:v})});SN.save.load(b);ok(SN.save.d.ded===ded,`own line, ${name}: ${JSON.stringify(SN.save.d.ded)}`);
-  ok(SN.save.write()&&JSON.parse(b.o['starlight-nanny-3']).ded===ded,'own line, '+name+': not written as it was read');ok(b.o[KEY]==='{"ded":"Прежние слова"}'&&SN.save.gift(b).ded==='Прежние слова','own line: the earlier save was touched')}
+  ok(SN.save.write()&&JSON.parse(b.o['starlight-nanny-3']).ded===ded,'own line, '+name+': not written as it was read');ok(b.o[KEY]==='{"ded":"Прежние слова"}','own line: the earlier save was touched');
+  ok(ded?SN.save.last()===ded:SN.save.last().length===30,`own line, ${name}: not the last words`)}
 /* and the page shows them as text: no way into HTML anywhere in the interface */
 for(const f of['js/ui/hud.js','js/ui/screens.js','js/ui/map.js','js/main.js'])ok(!/innerHTML|outerHTML|insertAdjacentHTML|document\.write/.test(read(f)),f+' builds HTML from strings');
 

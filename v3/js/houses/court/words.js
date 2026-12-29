@@ -1,0 +1,37 @@
+/* "Pomegranate Court" and the finale: their words. DESIGN 11.5 letter for letter (tests/text.js). */
+(function(SN){'use strict';
+SN.text({
+'o4.1':['Гранатовый двор. Снаружи стена и дверь. Внутри фонтан, деревья и шум.','Pomegranate Court. Outside, a wall and a door. Inside, a fountain, trees and noise.'],
+'o4.2':['Амир делает кольца, Жасмин танцует, а павлин Павлиныч следит, чтобы смотрели на него.','Amir makes rings, Jasmine dances, and Lord Plume the peacock makes sure people look at him.'],
+'o4.3':['«Я на пять минут», — говорит Карина. Ей уже несут лимонад.','“I’m only here for five minutes,” says Karina. Somebody is already bringing lemonade.'],
+'l31.title':['Зузу идёт','Here comes Zuzu'], 'l31.sub':['Ей два года, и она всё может сама','She is two and does it all by herself'],
+'l32.title':['Павлин Павлиныч','Lord Plume'], 'l32.sub':['Проводите павлина к фонтану','Show the peacock back to his fountain'],
+'s32':['Павлиныч нашёл зеркала в танцевальном зале. Теперь павлинов двое, и второй ужасно дерзкий.','Lord Plume has found the mirrors in the studio. Now there are two of him, and the other one is rude.'],
+'l33.title':['Большая вода','High water'], 'l33.sub':['Сначала фонтан, потом лужи','Shut off the fountain, then mop up'],
+'s33':['Рафи улучшил фонтан. Раньше вода била вверх. Теперь во все стороны.','Rafi has improved the fountain. The water used to go up. Now it goes everywhere.'],
+'l34.title':['Робот Рафи','Rafi’s robot'], 'l34.sub':['Пылесос наоборот. Ловите!','A vacuum in reverse. Catch it!'],
+'s34':['Рафи собрал робот-пылесос. Осталась одна лишняя деталь. Видимо, важная.','Rafi has built a robot vacuum. One part was left over. An important one, it seems.'],
+'l35.title':['Тётушка Роза','Aunt Rosa'], 'l35.sub':['Пять чемоданов, и каждый в шкаф','Five suitcases, all for the wardrobe'],
+'s35':['Тётушка Роза приехала на выходные. С ней пять чемоданов и шляпа с отдельным билетом.','Aunt Rosa has come for the weekend, with five suitcases and a hat that had its own ticket.'],
+'l36.title':['Урок танцев','Dance class'], 'l36.sub':['Три ученицы, и кофты повсюду','Three pupils, and cardigans everywhere'],
+'s36':['Жасмин ведёт урок. Пальма в углу кланяется не в такт. Вчера её здесь не было.','Jasmine is teaching. The palm in the corner is out of step. It was not there yesterday.'],
+'l37.title':['Пропало кольцо','The lost ring'], 'l37.sub':['Проверьте всё, что блестит','Check everything that glitters'],
+'s37':['Амир убрал кольцо в надёжное место. Такое надёжное, что и сам не найдёт.','Amir put the ring somewhere safe. So safe that even he cannot find it.'],
+'l38.title':['Жара','The heatwave'], 'l38.sub':['Лимонад людям, воду деревьям','Lemonade for people, water for trees'],
+'s38':['Сорок градусов в тени. Тень попросила лимонада.','Forty degrees in the shade. The shade has asked for lemonade.'],
+'l39.title':['Завтра праздник','The day before'], 'l39.sub':['Всё и сразу. Уже привычно!','Everything at once. You know the drill!'],
+'s39':['Завтра во дворе праздник. Приглашены все, за кем Карина когда-либо убирала.','Tomorrow there is a feast in the court. Everyone Karina ever cleaned up after is invited.'],
+'l40.title':['Праздник во дворе','The feast'], 'l40.sub':['Все дома за одним столом','All the houses at one table'],
+'s40':['Вечер, фонари, длинный стол. У ворот фотограф. На этот раз с приглашением.','Evening, lanterns, a long table. The photographer is at the gate. This time he has an invitation.'],
+'f.1':['«Внимание, снимаю!» Впервые никто не закрыл перед ним окно.','“Ready? Smile!” For the first time, nobody has shut the window on him.'],
+'f.2':['Нашёлся и второй зелёный носок. Павлиныч хранил в нём сокровища.','The other green sock has turned up, too. Lord Plume kept his treasures in it.'],
+'f.3':['Карина садится на диван. Все двигаются и уступают ей лучшее место.','Karina sits down on the sofa. Everybody moves over and gives her the best seat.'],
+'h-zuzu':['Зузу обиделась на стул. Обнимите её','Zuzu is cross with a chair. Give her a hug'], 'h-peacock':['Павлиныч гуляет и теряет перья. Проводите его к фонтану','Lord Plume is out, losing feathers. Show him back to the fountain'],
+'h-fount':['Фонтан переполнен! Перекройте воду','The fountain is running over! Shut it off'], 'h-robot':['Робот рассыпает пыль! Поймайте его','The robot is spreading dust! Catch it'],
+'h-case':['Чемоданы носят по одному: взять и в шкаф','Suitcases go one at a time: pick up, then the wardrobe'], 'h-juice':['Лимонад: пресс, стакан, тот, кто ждёт','Lemonade: the press, a glass, whoever is waiting'],
+'h-ring':['Что-то блестит! Проверьте все пять мест','Something glitters! Check all five places'], 'h-wilt':['Жарко! Политые растения снова захотят пить','It is hot! The plants will get thirsty again'],
+'fx.peacock':['Прошу к фонтану!','This way, my lord!'], 'fx.robot':['Выключили!','Switched off!'], 'fx.juice':['Освежает!','Refreshing!'], 'fx.case':['Готово, осталось {n}','Done, {n} to go'], 'fx.fount':['Тише, вода!','Easy, water!'], 'fx.not':['Не то…','Not this one…'], 'fx.sock':['Носок!','A sock!'], 'fx.ring':['Кольцо!','The ring!'],
+'say.case':['Сначала чемодан с пола','A suitcase off the floor first'], 'say.juice':['Сначала стакан лимонада','A glass of lemonade first'], 'say.juicer':['Пресс ещё работает','The press is still working'],
+'name.amir':['Амир','Amir'], 'name.jasmine':['Жасмин','Jasmine'], 'name.leila':['Лейла','Leila'], 'name.rafi':['Рафи','Rafi'], 'name.zuzu':['Зузу','Zuzu'], 'name.rosa':['Роза','Rosa'], 'name.peacock':['Павлин Павлиныч','Lord Plume'], 'name.pupil':['Ученица','Pupil']
+});
+})(globalThis.SN=globalThis.SN||{});

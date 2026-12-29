@@ -132,6 +132,20 @@ P('powerout',.22,v=>end(add(add(tone(.95,t=>210*Math.exp(-t*1.9)+34,(t,u)=>Math.
 P('powerup',.22,v=>end(add(add(tone(.85,t=>70+150*Math.min(1,t*2.2),(t,u)=>.8*Math.sin(Math.PI*Math.pow(u,.6)),[1,.4,.2]),clink(.12,[[360+v*20,.8,.025],[980,.3,.012]]),0,1.4),lp(noise(.05,dec(.01)),2400,1),0,.9),.2,.12));
 P('whistle',.1,v=>{const f=t=>(980+v*14)*(1+.42*Math.min(1,t*1.8))*(1+.008*Math.sin(TAU*24*t));return end(add(tone(1.05,f,(t,u)=>Math.min(1,t*3)*Math.min(1,(1-u)*6),[1,.12]),svf(noise(1.05,(t,u)=>.6*Math.sin(Math.PI*u)),2600,.8,1),0,.3),.2,.12)});
 P('storm',.05,()=>level(seam(add(svf(noise(5,t=>.55+.45*Math.sin(TAU*t/4.5)),t=>420+210*Math.sin(TAU*t/2.25)+90*Math.sin(TAU*t/1.5),3.2,1),lp(noise(5),240,1),0,.5),.5)),{loop:1,make1:1,fade:.8});
+/* the court: his lordship calls; the lever of the press; ice in a glass; a suitcase goes up and goes home; the fountain, and more of it than there should be; Rafi's robot, and how it stops; something glitters; not the ring */
+P('peacock',.13,v=>{const o=buf(1.1);for(const[a,l,f]of[[0,.34,560+v*16],[.42,.52,600-v*14]])add(o,throat(l,{f:(t,u)=>f*(1+.42*Math.sin(Math.PI*Math.pow(u,.42))-.22*u),path:'maAe',amp:(t,u)=>Math.min(1,t*26)*Math.pow(1-u,.5),scale:1.2,breath:.12,q:5}),a,1);return end(lp(o,3800),.2,.1)});
+P('lever',.18,v=>{const o=svf(noise(.62,(t,u)=>Math.pow(Math.abs(Math.sin(t*(58+v*5))),6)*Math.sin(Math.PI*u)),t=>620+520*t,5,1);add(o,lp(svf(noise(.3,hump(.7)),t=>900-1500*t,1.2,1),2600),.3,1.3);return end(lp(add(o,drops(.3,7,500,1300,v+3),.32,.45),3600),.2,.06)});
+P('glassful',.16,v=>{const o=buf(.72);add(o,drops(.42,11,520,1500,v+5),0,.8);return end(add(o,clink(.4,[[2380+v*70,.45,.05],[3170+v*50,.2,.035],[2620,.35,.045,.09],[2210,.25,.05,.2]]),.3,.8),.2,.1)});
+P('caseup',.2,v=>end(add(clink(.3,[[760+v*30,.35,.012],[980,.25,.01,.07]]),lp(noise(.2,hump(.6)),900,1),.05,.9),.2,.06));
+P('caseon',.24,v=>{const o=buf(.5);add(o,lp(noise(.14,hump(.6)),700,1),0,.7);add(o,tone(.16,t=>150-v*7-t*190,dec(.045),[1,.4]),.14,1.2);return end(add(o,clink(.12,[[330+v*20,.6,.02]]),.15,.8),.2,.05)});
+P('fountain',.026,()=>level(seam(lp(add(noise(3.2,t=>.7+.3*Math.sin(TAU*t/1.6)),drops(3.2,60,700,1900,21),0,1.1),2300),.6)),{loop:1,make1:1,fade:.7});
+P('gush',.075,()=>level(seam(add(svf(noise(2.6,t=>.75+.25*Math.sin(TAU*t/1.3)),t=>760+240*Math.sin(TAU*t/1.3),.8,1),drops(2.6,46,380,1100,33),0,.9),.5)),{loop:1,make1:1,fade:.5});
+P('whirr',.055,()=>level(seam(lp(add(tone(1.7,t=>118+9*Math.sin(TAU*t/.6),(t,u)=>.8+.2*Math.sin(TAU*t*11),[1,.6,.4,.3,.2]),noise(1.7,t=>Math.pow(Math.abs(Math.sin(TAU*2.5*t)),8)),0,.5),2200),.2)),{loop:1,make1:1,fade:.2});
+P('windown',.2,v=>end(lp(add(tone(.6,t=>(150+v*6)*Math.exp(-t*2.6)+30,(t,u)=>Math.pow(1-u,.8),[1,.6,.4,.3]),clink(.1,[[700,.7,.014]]),0,1.2),2600),.2,.08));
+O('glimmer',h=>[91,96,88].forEach((m,i)=>h('celesta',m,i*.13,.4,.26-.04*i)));
+O('notit',h=>{h('marimba',67,0,.1,.4);h('marimba',63,.13,.2,.36)});
+O('ringfound',h=>{[79,84,88,91,96].forEach((m,i)=>h('celesta',m,i*.07,.5+i*.2,.34+.02*i));h('vibes',76,.32,1.2,.36);h('vibes',84,.36,1.3,.34)});
+O('droop',h=>{h('pizz',67,0,.16,.36);h('pizz',64,.15,.16,.32);h('pizz',60,.3,.3,.3)});
 O('bauble',(h,o)=>{const m=[84,88,91,96][(o.n|0)%4];h('celesta',m,0,.5,.4);h('box',m+7,.09,.6,.24)});
 O('lullaby',h=>[79,76,79,76,72].forEach((m,i)=>h('box',m,i*.24,i===4?1.2:.34,.34-.02*i)));
 O('beetle',h=>{h('marimba',88,0,.08,.3);h('marimba',93,.09,.12,.34);h('marimba',88,.2,.1,.24)});
@@ -201,21 +215,21 @@ function tick(){if(!ctx||!PL)return;alive();if(ctx.state!=='running')return;
   try{PL.pump(ctx.currentTime+.25);watch()}catch(e){clearInterval(timer);timer=0}} // silence, never a broken game
 
 /* who waits goes on calling: [sound, seconds between]. The first time comes with the event */
-const AGAIN={dog:['bark',9],tantrum:['sob',3.6],seek:['giggle',7],phone:['phone',2.4]};
+const AGAIN={dog:['bark',9],tantrum:['sob',3.6],seek:['giggle',7],phone:['phone',2.4]},GLITTER=['glimmer',5.5];   // in a search nobody giggles: it glitters
 const GRUFF=.62;                       // the voice of the big dog: lower
 /* the dog that wants in is the big one */
 const voice=()=>{const p=S.pets[0];return p&&SN.house.pets[p.who]&&SN.house.pets[p.who].in?GRUFF:1};
-/* steps, and everything that sounds as long as it lasts. A game that stands still is silent */
-const WOOD=/^(hall2?|pass|passage|nursery|bedroom|salon|dining|terrace|margo|closet|kids|grands|parents|shop)$/;
+/* steps, and everything that sounds as long as it lasts. A game that stands still is silent. In the court most floors are tiles */
+const WOOD=/^(hall2?|pass|passage|nursery|bedroom|salon|dining|terrace|margo|closet|kids|grands|parents|shop)$/,PLANKS=/^(atelier|studio)$/;
 function watch(){const t=ctx.currentTime;if(!S)return;if(S.t!==sT){if(S.t>sT)sAt=t;sT=S.t}const live=t-sAt<.3&&S.phase==='play',n=S.n;
-  if(n){const a=Math.floor((n.ph||0)/TAU);if(live&&n.mv&&a!==stepN){const room=SN.nav&&SN.nav.room(Math.floor(n.x),Math.floor(n.y));fx(WOOD.test(room)?'step_deck':'step_wood',{v:.4})}stepN=a}
+  if(n){const a=Math.floor((n.ph||0)/TAU);if(live&&n.mv&&a!==stepN){const room=SN.nav&&SN.nav.room(Math.floor(n.x),Math.floor(n.y));fx((S.house==='court'?PLANKS:WOOD).test(room)?'step_deck':'step_wood',{v:.4})}stepN=a}
   if(live)for(const p of S.pets){const a=Math.floor((p.ph||0)/TAU);if(p.mv&&!p.out&&a!==pawN)fx('paws',{v:p.fast?1:.6});pawN=a}
   if(live)for(const p of S.runs){const a=Math.floor(S.t*1.7);if(p.anim==='fly'&&a!==flapN)fx('wings',{pan:side({type:'who',id:p.who})});flapN=a}
-  if(live)for(const c of S.calls){const a=AGAIN[c.kind];if(!a)continue;if(said[c.id]==null)said[c.id]=S.t;else if(S.t-said[c.id]>=a[1]){said[c.id]=S.t;fx(a[0],{v:.7,pan:side(c.ref),rate:c.kind==='dog'?voice():1})}}
+  if(live)for(const c of S.calls){const a=c.kind==='seek'&&S.lv.ring?GLITTER:AGAIN[c.kind];if(!a)continue;if(said[c.id]==null)said[c.id]=S.t;else if(S.t-said[c.id]>=a[1]){said[c.id]=S.t;fx(a[0],{v:.7,pan:side(c.ref),rate:c.kind==='dog'?voice():1})}}
   if(live&&S.bucket){const a=Math.floor(S.t/2.4);if(a!==plinkN)fx('plink',{v:.55});plinkN=a}
-  const want={};if(live){const f=S.f||{};if(f.washer&&f.washer.state==='run')want.washer=1;if(f.dryer&&f.dryer.state==='run')want.dryer=1;if(f.stove&&f.stove.state==='cook')want.sizzle=1;if(n.job&&n.job.group==='vac')want.vacuum=1;if(S.lv.mood==='rain')want.rain=1;if(S.lv.mood==='storm')want.storm=1;if(f.hearth&&f.hearth.state!=='low')want.fire=1;
+  const want={};if(live){const f=S.f||{};if(f.washer&&f.washer.state==='run')want.washer=1;if(f.dryer&&f.dryer.state==='run')want.dryer=1;if(f.stove&&f.stove.state==='cook')want.sizzle=1;if(n.job&&n.job.group==='vac')want.vacuum=1;if(S.lv.mood==='rain')want.rain=1;if(S.lv.mood==='storm')want.storm=1;if(f.hearth&&f.hearth.state!=='low')want.fire=1;if(f.fount)want[S.leaks.fount?'gush':'fountain']=1;if(S.runs.some(p=>p.who==='robot'&&p.anim!=='shake'))want.whirr=1;
     if(S.ppl.some(p=>p.dust&&p.dust.song))want.aria=1;else if(S.fight)want.quarrel=1;else if(S.ppl&&S.ppl.some(p=>p.dust))want.dust=1}
-  for(const k of['washer','dryer','sizzle','dust','quarrel','vacuum','rain','aria','storm','fire']){if(want[k])loopOn(k,1,true);else if(looped[k]&&looped[k].own)loopOff(k)}}
+  for(const k of['washer','dryer','sizzle','dust','quarrel','vacuum','rain','aria','storm','fire','fountain','gush','whirr']){if(want[k])loopOn(k,1,true);else if(looped[k]&&looped[k].own)loopOff(k)}}
 
 const painted=(x,name,v)=>{x.b=x.b||[];if(!x.b[v]){Y.grain(name,v);x.b[v]=x.make(v)}return x.b[v]};
 /* the shared doing: engine e, deck d. A sound never comes twice at quite the same pitch */
@@ -255,7 +269,7 @@ const hear=(name,fn)=>{if(SN.on)SN.on(name,d=>{try{if(!d||d.S&&d.S!==S)return;if
 const WORK={rubbish:'paper',puddle:'mop',clothes:'fabric',toy:'pick',wash:'fabric',wet:'fabric',dry:'fabric',dryout:'fabric',washswap:'fabric',dryswap:'fabric',fold:'fabric',
   food:'cup',cook:'plate',dish:'plate',serve:'plate',clear:'plate',load:'plate',warm:'pour',bottle:'cup',feed:'pick',nappy:'fabric',cuddle:'blanket',fix:'water',
   paws:'mop',foam:'mop',drip:'drop',photo:'blind',tantrum:'blanket',seek:'fabric',cake:'cup',slice:'plate',phone:'receiver',gown:'hanger',iron:'steam',give:'fabric',valve:'water',bird:'wings',
-  snow:'crunch',wood:'logs',stoke:'logs',sack:'grains',fill:'kibble',boil:'pour',cup:'cup',tea:'cup',press:'pour',stow:'parcel',box:'paper',hang:'bauble',fuse:'latch'};
+  snow:'crunch',wood:'logs',stoke:'logs',sack:'grains',fill:'kibble',boil:'pour',cup:'cup',tea:'cup',press:'lever',glass:'glassful',juice:'cup',case:'caseup',stow:'caseon',peacock:'fabric',robot:'latch',box:'paper',hang:'bauble',fuse:'latch'};
 const GROUP={wipe:'duster',dust:'duster',scrub:'water',water:'pour'};
 /* a little to the left or right of the nanny, as the picture has it */
 function side(ref){if(!S||!ref||!S.n)return 0;let x,y;if(ref.type==='f'){const o=SN.house&&SN.house.byId[ref.id];if(o){x=o.x+o.w/2;y=o.y+o.d/2}}
@@ -282,15 +296,19 @@ if(SN.on){
   hear('coffee',d=>{if(d.state==='full')fx('cup',{v:.7});else if(d.state==='drink'){fx('slurp');fx('coffee')}});
   hear('leak',d=>{if(d.src==='washer'){if(d.state!=='fixed')fx('foam')}else if(d.state==='on'||d.state==='drip')fx('drip');else if(d.src==='roof')fx('plink')});
   /* on: he calls; ok: she was there; late: too late (the photographer costs seconds, which are heard as the penalty) */
-  const CALL={dog:['bark','latch','mess'],fuse:['powerout','powerup'],bell:['doorbell','parcel','mess'],photo:['fabric',null,'shutter'],tantrum:['sob','hug','mess'],seek:['giggle','found'],phone:['phone',null,'receiver']};
+  const CALL={dog:['bark','latch','mess'],fuse:['powerout','powerup'],bell:['doorbell','parcel','mess'],photo:['fabric',null,'shutter'],tantrum:['sob','hug','mess'],seek:[S=>S.lv.ring?'glimmer':'giggle','found'],phone:['phone',null,'receiver']};
+  const FOUND={sock:'found',ring:'ringfound'};
   /* no courier is at the door: then it is guests who come, in the penthouse by the lift */
-  hear('call',d=>{const l=CALL[d.kind],n=d.kind==='bell'&&!S.visitor&&d.state!=='late'?d.state==='on'?S.house==='penthouse'?'lift':'doorbell':'latch':l&&l[d.state==='on'?0:d.state==='ok'?1:2];if(n)fx(n,{pan:side(d.ref),rate:n==='bark'?voice():1});
+  hear('call',d=>{const l=CALL[d.kind],q=d.find?FOUND[d.find]||'notit':d.kind==='bell'&&!S.visitor&&d.state!=='late'?d.state==='on'?S.house==='penthouse'?'lift':'doorbell':'latch':l&&l[d.state==='on'?0:d.state==='ok'?1:2],n=typeof q==='function'?q(S):q;if(n)fx(n,{pan:side(d.ref),rate:n==='bark'?voice():1});
     /* the parrot has been listening */if(d.kind==='phone'&&d.state==='ok'&&!S.runs.length)fx('mimic',{at:2.2,v:.8})});
-  hear('run',d=>{fx(d.state==='home'?'found':'squawk',{pan:side(d.ref),v:d.state==='drop'?.6:1})});
+  const RUN={bird:['squawk','squawk','found'],peacock:['peacock','wings','found'],robot:['beetle','grains','windown']};
+  hear('run',d=>fx(RUN[d.kind][['out','drop','home'].indexOf(d.state)],{pan:side(d.ref),v:d.state==='drop'?.6:1}));
   /* who or what waits, and when it has come. The dog says himself that his bowl is empty */
-  const WISH={dress:['sigh','hug'],tea:['sigh','hug'],log:['burn','blaze'],bowl:['bark'],trim:['bauble','shimmer']};
-  hear('wish',d=>{const n=d.state==='ready'?'chimeup':(WISH[d.kind]||[])[d.state==='on'?0:d.state==='ok'?1:2];if(n)fx(n,{pan:side(d.ref),rate:n==='bark'?voice():1,n:d.n||0});if(d.n===4)fx('cake',{at:.6})});
+  const WISH={dress:['sigh','hug'],tea:['sigh','hug'],log:['burn','blaze'],bowl:['bark'],trim:['bauble','shimmer'],juice:['sigh','hug']},DEEP=/^(amir|zakhar)$/;
+  hear('wish',d=>{const n=d.state==='ready'?'chimeup':(WISH[d.kind]||[])[d.state==='on'?0:d.state==='ok'?1:2];if(n)fx(n,{pan:side(d.ref),rate:n==='bark'?voice():n==='sigh'&&DEEP.test(d.ref.id)?.74:1,n:d.n||0});if(d.n===4)fx('cake',{at:.6})});
   hear('melt',d=>fx('drip',{v:.45,pan:side(d.ref)}));
+  hear('stow',d=>{if(!d.left)fx('chimeup',{at:.2})});
+  hear('wilt',d=>fx('droop',{pan:side(d.ref)}));
   hear('sleep',d=>{if(d.state==='bed')fx('lullaby',{at:.2})});
   hear('robot',()=>fx('beetle'));
   hear('song',d=>{if(d.state==='stop')fx('cough',{at:.12});else if(d.state==='lost')fx('plate',{at:.2})});

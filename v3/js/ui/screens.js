@@ -44,10 +44,10 @@ function view(x,w,h,o){const R=SN.render,V=SN.cam,old=Object.assign({},V),bare=R
     X=SN.clamp((gx-gy)*24,-636+hw,816-hw),Y=SN.clamp((gx+gy)*12-(o.z||30),-226+hh,696-hh);
   Object.assign(V,{vw:w,ch:h,vh:h,play:h,top:0,left:0,right:0,dpr:d,k,x:X,y:Y,ox:w/2,oy:h/2,K:k*d,OX:Math.round((w/2-X*k)*d),OY:Math.round((h/2-Y*k)*d)});
   x.save();if(SN.fx)SN.fx.clear();       // no words left over from the level on a picture
-  try{R.bare=true;R.mark=null;R.frame(x,house(o),0)}finally{Object.assign(V,old);R.bare=bare;R.S=was;R.mark=mark;x.restore();x.setTransform(d,0,0,d,0,0)}}
+  try{R.bare=R.card=true;R.mark=null;R.frame(x,house(o),0)}finally{Object.assign(V,old);R.bare=bare;R.card=false;R.S=was;R.mark=mark;x.restore();x.setTransform(d,0,0,d,0,0)}}
 /* somebody large in front: feet at u (part of the width), height part of the picture */
 function big(x,w,h,who,o){const pet=SN.pets[who],s=h*(o.size||.86)/((pet?SN.pets.H:SN.people.H)[who]+6),px=w*o.u,py=h*(o.v||.97);
-  x.save();x.translate(px,py);x.scale(s,s);x.beginPath();x.ellipse(0,0,17,6,0,0,TAU);x.fillStyle='rgba(60,35,50,.25)';x.fill();
+  x.save();x.translate(px,py);x.scale(s,s);if(pet){x.beginPath();x.ellipse(0,0,17,6,0,0,TAU);x.fillStyle='rgba(60,35,50,.25)';x.fill()}
   const d={a:o.a==null?Math.PI/4:o.a,anim:o.anim||'idle',ph:o.ph||1,p:.5,clock:o.clock||.5,face:o.face||'smile',hold:o.hold||null,tool:o.tool||null,z:0};if(pet)pet(x,0,0,d);else SN.people.draw(x,who,0,0,d);x.restore()}
 /* a soft light from above so that the large people stand out from the small house */
 const veil=(x,w,h)=>{const g=x.createRadialGradient(w/2,h*.45,h*.2,w/2,h*.55,w*.75);g.addColorStop(0,'rgba(255,255,255,.3)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,w,h)};
@@ -105,7 +105,7 @@ const SCENES=SN.scenes={
     /* a paper crown */x.save();x.translate(w*.755,h*.2);x.rotate(.09);x.scale(h/200,h/200);x.beginPath();x.moveTo(-27,8);x.lineTo(-31,-20);x.lineTo(-14,-7);x.lineTo(0,-27);x.lineTo(14,-7);x.lineTo(31,-20);x.lineTo(27,8);x.quadraticCurveTo(0,14,-27,8);x.closePath();x.fillStyle='#FFD23A';x.fill();x.strokeStyle='#8A5206';x.lineWidth=2.4;x.lineJoin='round';x.stroke();
     for(const[a,b,c]of[[-31,-21,'#FF5C86'],[0,-28,'#38BFE0'],[31,-21,'#5AC86A']]){x.beginPath();x.arc(a,b,4.4,0,TAU);x.fillStyle=c;x.fill();x.stroke()}x.restore()},
   'c1.1'(x,w,h){view(x,w,h,{at:[14,4.5],k:.72,fit:1});veil(x,w,h);big(x,w,h,'theo',{u:.2,size:.7,anim:'cheer',face:'beaming',a:.4});big(x,w,h,'sonya',{u:.52,size:.82,anim:'wave',face:'cheeky'});big(x,w,h,'bagel',{u:.83,size:.48,anim:'up',a:Math.PI*.45});
-    /* cream round her mouth: she was very near the candle */const s=h*.82/50,X=w*.52,Y=h*.97-31.2*s;x.fillStyle='#FFFFFF';x.strokeStyle='rgba(150,110,130,.7)';x.lineWidth=.8;for(const[a,b,r]of[[-2.4,-1.8,.95],[1.8,-1.9,.9],[.1,-3.2,.75]]){x.beginPath();x.arc(X+a*s,Y+b*s,r*s,0,TAU);x.fill();x.stroke()}
+    /* cream round her mouth: she was very near the candle */const s=h*.82/50,X=w*.52,Y=h*.97-31.2*s;x.fillStyle='#FFFFFF';x.strokeStyle='rgba(150,110,130,.7)';x.lineWidth=.35;for(const[a,b,r]of[[-2.3,-1.5,.72],[2,-1.7,.62],[-.1,-3.4,.55]]){x.beginPath();x.arc(X+a*s,Y+b*s,r*s,0,TAU);x.fill();x.stroke()}
     for(const[u,v,r]of[[.1,.2,.09],[.88,.16,.11],[.7,.3,.06],[.33,.13,.06]])glint(x,w*u,h*v,h*r)},
   'c1.2'(x,w,h){view(x,w,h,{at:[25,10.5],k:.95,fit:1});veil(x,w,h);big(x,w,h,'dasha',{u:.34,size:.92,anim:'idle',face:'smile',a:Math.PI*.2});const q=Math.min(h*.78,w*.5);trunk(x,w*.71,h*.95,q);sock(x,w*.72,h*.95-q*.76,q*.036,-.12)},
   'end.1'(x,w,h){view(x,w,h,{at:[13.5,18],k:1,fit:1,mood:'sleep'});},
@@ -122,7 +122,7 @@ const SCENES=SN.scenes={
 /* the picture of a level: painted from the level itself, and the one it is about in front */
 const plan=id=>SCENES.level[id]||((x,w,h)=>{const[who,anim,face]=SN.levels[id].card;room(x,w,h,id);const small=!!SN.pets[who];big(x,w,h,who,{u:.17,v:SN.pets.H[who]>30?.89:.97,size:small?.6:/photo|cleaner/.test(who)?.9:SN.people.H[who]<60?.7:.88,anim,face:face||'smile',tool:{mop:'mop',work:'squeegee'}[anim]||null,hold:anim==='carry'?{k:SN.levels[id].dinner===2?'cake':'clothes',n:5}:null,clock:.33})});
 /* a large head: portrait of somebody, its middle at X,Y, s high */
-function face(x,who,f,X,Y,s){const c=document.createElement('canvas');c.width=c.height=Math.round(s*dpr());SN.people.portrait(c,who,f);x.drawImage(c,X-s/2,Y-s/2,s,s)}
+function face(x,who,f,X,Y,s){const n=Math.round(s*dpr());x.drawImage(SN.people.picture(who,f,n,n),X-s/2,Y-s/2,s,s)}
 
 /* ---------- the name of the game: its own lettering ---------- */
 function lettering(x,w,h){const words=T('ui.name').split(' ');x.textBaseline='alphabetic';x.textAlign='left';x.lineJoin='round';
@@ -256,7 +256,7 @@ const B=SN.screens={open:null,
   /* The game as a code. first: with the field for a code open. home: where one lands after the change.
      A code is read as soon as it lies in the field; what is in it and what would make room for it is said before anything happens */
   move({back,first,home}){const s=card('move','wide'),d=SN.save.d;head(s,T('ui.move'));const b=el('div','body',null,s),f=el('div','foot',null,s),here=sum(d);
-    if(!first){el('p','small',T('move.1'),b);const code=el('p','code',SN.code.make(Object.assign({},d,{ded:d.ded||SN.save.gift().ded})),b);code.lang='en';
+    if(!first){el('p','small',T('move.1'),b);const code=el('p','code',SN.code.make(d),b);code.lang='en';
       const c=btn(T('ui.copy'),()=>copy(code,()=>{c.classList.add('ok');c.firstChild.textContent=T('ui.copied');later(()=>{c.classList.remove('ok');c.firstChild.textContent=T('ui.copy')},2500)}),'btn copy',b);
       btn(T('ui.move.have'),()=>B.move({back:()=>B.move({back,home}),first:true,home}),'btn',b);
       if(SN.save.kept())btn(T('ui.undo'),()=>{SN.save.undo();SN.emit('setting',{k:'game'});home()},'btn',b);btn(T('ui.back'),back,'btn big',f);return show()}
@@ -274,14 +274,14 @@ const B=SN.screens={open:null,
       btn(T('ui.play'),home,'btn big',f);if(SN.save.kept()&&(here.n||d.coins))btn(T('ui.undo'),()=>{SN.save.undo();SN.emit('setting',{k:'game'});home()},'btn',f);show()}
     read();btn(T('ui.back'),back,'btn',f);show()},
 
-  pause({resume,restart,home}){const s=card('pause');head(s,T('ui.menu'));art(s,'face',(x,w,h,d)=>{const c=document.createElement('canvas');c.width=c.height=Math.round(Math.min(w,h)*d*.9);SN.people.portrait(c,'dasha','smile');const r=c.width/d,cx=w/2,cy=h/2;
+  pause({resume,restart,home}){const s=card('pause');head(s,T('ui.menu'));art(s,'face',(x,w,h,d)=>{const n=Math.round(Math.min(w,h)*d*.9),c=SN.people.picture('dasha','smile',n,n),r=c.width/d,cx=w/2,cy=h/2;
       x.beginPath();x.arc(cx,cy,r/2,0,TAU);x.fillStyle='#DFF6FA';x.fill();x.save();x.clip();x.drawImage(c,cx-r/2,cy-r/2+r*.04,r,r);x.restore();x.beginPath();x.arc(cx,cy,r/2,0,TAU);x.lineWidth=4;x.strokeStyle='#fff';x.stroke();x.beginPath();x.arc(cx,cy,r/2+2.5,0,TAU);x.lineWidth=2;x.strokeStyle='#1798B2';x.stroke()});
     const f=el('div','foot',null,s);btn(T('ui.resume'),resume,'btn big',f);btn(T('ui.restart'),restart,'btn',f);
     const p=el('div','pair',null,f);btn(T('ui.settings'),()=>B.settings(()=>B.pause({resume,restart,home})),'btn',p);btn(T('ui.home'),home,'btn',p);show()},
 
-  /* the line that will stand on the last card. earlier: what stands there now without it, only shown in grey */
-  write({text,earlier},done){const s=card('ded','write');B.open='write';art(s,'scene',scene('ded'));const b=el('div','body',null,s);el('h2',null,T('ded.head'),b);
-    const f=el('form',null,null,b),i=el('input','hand line',null,f);i.type='text';i.maxLength=60;i.value=text||'';i.placeholder=earlier||'';i.autocomplete='off';i.spellcheck=false;i.setAttribute('enterkeyhint','done');i.setAttribute('aria-label',T('ded.note'));
+  /* the line that will stand at the very end */
+  write({text},done){const s=card('ded','write');B.open='write';art(s,'scene',scene('ded'));const b=el('div','body',null,s);el('h2',null,T('ded.head'),b);
+    const f=el('form',null,null,b),i=el('input','hand line',null,f);i.type='text';i.maxLength=60;i.value=text||'';i.autocomplete='off';i.spellcheck=false;i.setAttribute('enterkeyhint','done');i.setAttribute('aria-label',T('ded.note'));
     let over=false;const go=()=>{if(over)return;over=true;const v=i.value;i.blur();scrollTo(0,0);done(v)};f.addEventListener('submit',e=>{e.preventDefault();go()});el('p','small',T('ded.note'),b);
     btn(T('ui.done'),go,'btn big',el('div','foot',null,s));show();i.focus()},
 
@@ -302,14 +302,14 @@ function goods(b,d,again){chip(b,'money',T('shop.coins',{n:d.coins}),true);const
     const buy=btn(null,()=>{if((d.up[k]||0)!==n||d.coins<price)return;d.coins-=price;d.up[k]=n+1;SN.save.write();SN.audio.fx('buy');SN.emit('buy',{k});again()},'btn price',r);
     art(buy,'coin',(x,w)=>coin(x,w));el('span',null,String(price),buy);buy.setAttribute('aria-label',T('shop.'+k)+': '+price);buy.disabled=d.coins<price}
   if(all.length){const h=el('div','bought',null,b);el('b',null,T('shop.have'),h);for(const k of all){const c=art(h,'good',GOODS[k]);c.removeAttribute('aria-hidden');c.setAttribute('role','img');c.setAttribute('aria-label',T('shop.'+k))}}}
-/* She turns round in front of the glass. A tap puts on what is hers at once; what is not hers yet can be tried on, and the line says how to get it */
+/* She turns this way and that in front of the glass, never so far that her face is lost. A tap puts on what is hers at once; what is not hers yet can be tried on, and the line says how to get it */
 function outfit(b,d){for(const k of news(d))d.seen['w-'+k]=1;const on=Object.assign({},d.wear);let t0=performance.now(),last=0;
   const c=art(b,'mirror',(x,w,h)=>{x.fillStyle=SN.iso.grad(x,[0,0],[0,h],[0,'#FFF4DC'],[1,'#FFD9B8']);x.fillRect(0,0,w,h);x.save();x.translate(w/2,h*.93);for(let i=0;i<18;i++){x.rotate(TAU/18);x.beginPath();x.moveTo(0,0);x.lineTo(-w*.12,-w);x.lineTo(w*.12,-w);x.fillStyle=i%2?'rgba(255,255,255,0)':'rgba(255,255,255,.34)';x.fill()}x.restore();
       for(const[y,r,c]of[[.955,.4,'#C98A4A'],[.93,.4,'#FFF3DA'],[.925,.33,'#F2B9C4']]){x.beginPath();x.ellipse(w/2,h*y,h*r,h*r*.17,0,0,TAU);x.fillStyle=c;x.fill()}
-      const u=(performance.now()-t0)/1000;dressed(on,()=>big(x,w,h,'dasha',{u:.5,v:.925,size:.9,clock:u,a:Math.PI/4+(SN.calm?0:u*.8)}))}),
+      const u=(performance.now()-t0)/1000;dressed(on,()=>big(x,w,h,'dasha',{u:.5,v:.925,size:.9,clock:u,a:Math.PI/4+(SN.calm?0:Math.sin(u*.9)*.72)}))}),
     r=el('div','side',null,b),say=el('p','fit',null,r);
   const lists=KINDS.map(kind=>{const l=el('div','racks',null,r);for(const w of SN.tune.wear[kind]){const[id]=w,own=owned(d,kind,w),name=T((kind==='band'?'band.':'wear.')+id),e=btn(null,()=>{on[kind]=id;/* she faces us first */t0=performance.now();if(own&&d.wear[kind]!==id){d.wear[kind]=id;SN.save.write();SN.emit('setting',{k:'wear'})}tell(name,own,kind,w);mark();paint(shot)},'hang'+(own?'':' not'),l);
-      e.dataset.id=id;e.setAttribute('aria-label',own?T('ui.wear')+': '+name:name);art(e,'swatch',(x,W,H)=>{if(kind==='band')dressed({apron:'white',band:id},()=>face(x,'dasha','smile',W/2,H*.78,W*1.36));else dressed({apron:id,band:'yellow'},()=>big(x,W,H,'dasha',{u:.52,v:1.42,size:2.05,a:Math.PI/4}))})}return l});
+      e.dataset.id=id;e.setAttribute('aria-label',own?T('ui.wear')+': '+name:name);art(e,'swatch',(x,W,H)=>{if(kind==='band')dressed({apron:'white',band:id},()=>face(x,'dasha','smile',W/2,H*.78,W*1.36));else dressed({apron:id,band:'sky'},()=>big(x,W,H,'dasha',{u:.52,v:1.42,size:2.05,a:Math.PI/4}))})}return l});
   const mark=()=>lists.forEach((l,i)=>{for(const e of l.children)e.setAttribute('aria-pressed',String(e.dataset.id===on[KINDS[i]]))});
   const tell=(name,own,kind,w)=>{say.textContent='';el('b',null,name,say);el('span',own?'yes':'',own?T('ui.worn'):kind==='band'?T('band.need',{n:w[1]}):T('wear.need',{n:SN.houses.list.find(h=>h.id===w[1]).n}),say)};
   const shot=arts.find(a=>a.c===c);tell(T('wear.'+d.wear.apron),true);mark();SN.save.write();

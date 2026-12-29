@@ -90,6 +90,11 @@ function prepare(tell){const me=busy=++run,q=want(),jobs=[],old=world.want!==q||
   return new Promise(ok=>{let i=0;const go=()=>{if(me!==run)return ok(false);const t=performance.now();
       while(i<jobs.length&&performance.now()-t<22)try{jobs[i++]()}catch(e){SN.fail(e,'prepare')}
       if(tell)tell(i/jobs.length);if(i<jobs.length)setTimeout(go,0);else{SN.glow.rest();busy=0;ok(true)}};go()})}
+/* What a level never dirties needs no dirty picture and no red glow: they go, and what is missing for it is painted, both while its card is read.
+   Whatever gets dirty all the same paints itself when it is seen */
+function level(lv){if(busy)return;const own=new Set(lv.dirty.concat(...Object.values(lv.ideas),lv.songs?H.song:[])),jobs=[],me=++run;
+  for(const o of H.f){if(o.open||!o.mess)continue;if(own.has(o.id))jobs.push(()=>SN.glow(SN.furn.sprite(o,'dirty'),R.red));else for(const k of['f/','g/f/'])SN.spr.free(k+o.id+'/dirty')}
+  const go=()=>{if(me!==run)return;const t=performance.now();while(jobs.length&&performance.now()-t<12)jobs.pop()();if(jobs.length)setTimeout(go,16);else SN.glow.rest()};setTimeout(go,60)}
 
 /* ================= the frame ================= */
 let X=null,C=0,VL=0,VT=0,VR=0,VB=0,pulse=1;
@@ -208,7 +213,7 @@ function rain(x){x.beginPath();for(let i=0;i<900;i++){const h=LUCK[i],Y=T0+(h*WH
 /* ================= signs, in css px ================= */
 const badges=[],JUST=34;let nb=0;                   // JUST: css px outside of the picture that count as inside: no arrow, half of the thing is seen
 /* pictures of the signs: what a baby needs, what is ready, and for the arrow at the edge the next step of a wish */
-const NEED={bottle:'bottle',nappy:'nappy',cuddle:'heart'},READY={washer:'shirt',dryer:'shirt',stove:'plate',warmer:'bottle',coffee:'coffee',table:'plate',dresser:'shirt',dishw:'plate',crib:'bottle',kettle:'tea'},STEP={wood:'log',hearth:'log',sack:'bowl',bowl:'bowl',decobox:'bauble',tree:'bauble',rail:'dress',iron:'dress'},VIOLET='#7A4FD0',TURQ='#19A7BE',GREY='#8C86A0';
+const NEED={bottle:'bottle',nappy:'nappy',cuddle:'heart'},READY={washer:'shirt',dryer:'shirt',stove:'plate',warmer:'bottle',coffee:'coffee',table:'plate',dresser:'shirt',dishw:'plate',crib:'bottle',kettle:'tea',juicer:'juice'},STEP={wood:'log',hearth:'log',sack:'bowl',bowl:'bowl',decobox:'bauble',tree:'bauble',rail:'dress',iron:'dress',juicer:'juice',ward:'case'},VIOLET='#7A4FD0',TURQ='#19A7BE',GREY='#8C86A0';
 /* where the menu pill ends, right and below, css px from the corner of the safe area (its size is in style.css) */
 const TABX=100,TABY=46;
 /* a sign of a thing that is in the picture, or as good as in it, is in the picture too: not under the menu pill, not behind the camera of the phone */
@@ -286,20 +291,20 @@ function pick(S,X,Y){const all=SN.sim.useful(S).concat(S.q),has=(t,i)=>all.some(
   for(const r of all){const b=r.type==='item'?null:boxOf[r.type==='f'?r.id:cribs[r.id]];near(r,b?Math.min(gap(hex(b),X,Y),dist(r,1)):dist(r,1),28,0)}
   return best?give(best):null}
 
-const R=SN.render={fit,settle:set,center,pan,fling,zoom,free,camera,prepare,frame,pick,arrow:arrowAt,
+const R=SN.render={fit,settle:set,center,pan,fling,zoom,free,camera,prepare,level,frame,pick,arrow:arrowAt,
   /* top middle of a thing in units, for words and sparks: [X,Y] or null */
   at:(S,ref)=>at(S,ref),inside,covers,get order(){return order},
   /* the ref over which the yellow arrow bounces (hints) */
   mark:null,
-  /* the state drawn last; bare: no signs; low: 1 no live details, 2 the next level gets coarser pictures (slow phone);
+  /* the state drawn last; bare: no signs; card: a still picture for a card, people are painted with care; low: 1 no live details, 2 the next level gets coarser pictures (slow phone);
      coarse: it has got them. Only main.js begin() sets it: asked for in mid-play, new pictures would stop the game */
-  S:null,bare:false,low:0,coarse:false,
+  S:null,bare:false,card:false,low:0,coarse:false,
   /* no picture of this house yet: there is nothing to draw */
   get blank(){return!world.c&&!mini.c},
   /* the pictures are being painted */
   get busy(){return!!busy},
   get red(){return SN.save.d.glow==='blue'?'#1450FF':'#F0141E'},
-  bytes:()=>(small.c?small.c.width*small.c.height*4:0)+(world.c?world.c.width*world.c.height*4:0)+(mini.c?mini.c.width*mini.c.height*4:0)+R.resting()+SN.spr.bytes(),
+  bytes:()=>(small.c?small.c.width*small.c.height*4:0)+(world.c?world.c.width*world.c.height*4:0)+(mini.c?mini.c.width*mini.c.height*4:0)+R.resting()+SN.spr.bytes()+SN.people.pictures(),
   /* of these: the small pictures of whoever rests */
   resting:()=>[...calms.values()].reduce((n,s)=>n+s.c.width*s.c.height*4,0)};
 /* what the picture itself remembers for a moment */

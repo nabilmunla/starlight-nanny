@@ -32,7 +32,7 @@ REACH = r'''async level=>{await SN.test.still(level,{t:20});const V=SN.cam,R=SN.
 CALLS = r'''async level=>{await SN.test.still(level,{t:1});const S=SN.flow.S,V=SN.cam,I=SN.items,x=document.getElementById('g').getContext('2d'),mute=[];let n=0,shown=0;
   for(const[k,at]of[['badge',3],['arrow',4]]){const f=I[k];I[k]=(...a)=>{if(a[at]==='bolt')shown=1;return f(...a)}}
   const cams=[S.lv.cam];for(let a=2;a<28;a+=4)for(let b=2;b<20;b+=3)cams.push([a,b]);
-  for(const id of new Set([...S.lv.calls,...S.lv.wishes||[]].map(c=>c[2]).filter(id=>S.f[id]))){const f=S.f[id];f.ask='bolt';f.ring=.3;for(const c of cams){SN.render.center(...c);shown=0;SN.render.frame(x,S,50);n++;if(!shown)mute.push(id+' from '+c)}f.ask=null;f.ring=-1}
+  for(const id of new Set([...S.lv.calls,...S.lv.wishes||[],...S.lv.leaks.map(l=>[0,0,l[1]])].map(c=>c[2]).filter(id=>S.f[id]))){const f=S.f[id];f.ask='bolt';f.ring=.3;for(const c of cams){SN.render.center(...c);shown=0;SN.render.frame(x,S,50);n++;if(!shown)mute.push(id+' from '+c)}f.ask=null;f.ring=-1}
   /* people too: on their feet, on the floor in a tantrum, high up */const p=S.ppl[0];p.dust=null;p.ask='bolt';for(const as of[{anim:'stand',z:0},{anim:'tantrum',z:0},{anim:'stand',z:70}]){Object.assign(p,as);for(let a=2;a<28;a+=2)for(let b=2;b<20;b++){SN.render.center(a,b);shown=0;SN.render.frame(x,S,50);n++;if(!shown)mute.push(p.who+' '+as.anim+' '+as.z+' from '+[a,b])}}
   return{n,mute}}'''
 
@@ -112,17 +112,17 @@ def main():
             pg.set_viewport_size({'width': 390, 'height': 604}); pg.wait_for_timeout(900); m = [js('SN.flow.mode'), js('SN.cam.vh'), js('SN.spr.q') == fine]
             js("SN.flow.start('l2')"); pg.wait_for_timeout(2500); ok(m == ['play', 604, True] and js('SN.spr.q') == 2 and js('!SN.render.busy'), f'a slow phone, another height in play: {m}; density {fine:.2f}, at the next level {js("SN.spr.q"):.2f}'); pg.close()
             # the thumb: 100 things of all levels on the smallest phone, aimed at their middle with 5 px of tremble; what lies under a sign or in a cloud is not aimed at
-            for house in 'villa', 'penthouse', 'chalet':
+            for house in 'villa', 'penthouse', 'chalet', 'court':
                 pg = shots.open_page(b, '375x553', 2, errs=errs); r = pg.evaluate(TAPS, house)
                 for m in r['bad']: print('      ', m)
                 ok(r['n'] == 100 and r['ok'] >= 97, f'{house}: {r["ok"]} of {r["n"]} taps at 375x553 did what was meant'); pg.close()
             # where the camera of the house can go
             for size in ('390x664', '375x553', '844x340', '932x360'):
-                for level in 'l3', 'l20', 'l30':
+                for level in 'l3', 'l20', 'l30', 'l40':
                     pg = shots.open_page(b, size, 1, errs=errs); r = pg.evaluate(REACH, level); pg.close(); w = min(r['ends'])
                     ok(not r['lost'] and (w >= .35 or size[0] in '89'), f'{size} {level}: {r["n"]} places can be brought clear, at the ends {w:.0%} of the view is house {r["lost"][:5]}')
             for size in '844x340', '390x664':
-                for level in 'l7', 'l26':
+                for level in 'l7', 'l26', 'l36', 'l39':
                     pg = shots.open_page(b, size, 1, errs=errs); r = pg.evaluate(CALLS, level); pg.close(); ok(r['n'] > 40 and not r['mute'], f'{size} {level}: whatever calls has a sign or an arrow, {r["n"]} looks, {len(r["mute"])} without {r["mute"][:4]}')
             # the pointer of a hint lies on the house: a drag that begins on it moves the house, a tap on it leads to the thing
             pg = shots.open_page(b, '390x664', 2, errs=errs); js = pg.evaluate; cdp = pg.context.new_cdp_session(pg)
@@ -162,13 +162,13 @@ def main():
             cdp.send('Emulation.setSafeAreaInsetsOverride', {'insets': {'left': 59, 'leftMax': 59, 'right': 59, 'rightMax': 59, 'bottom': 21, 'bottomMax': 21}}); pg.wait_for_timeout(500)
             r = js('''async()=>{const V=SN.cam,I=SN.items,out={n:0,bad:[],icons:{},ins:[V.left,V.right,V.vh-V.play]};let on=false;for(const k of['badge','arrow']){const f=I[k];I[k]=(x,X,Y,...a)=>{if(on){const h=k==='badge'?20:16,name=k==='badge'?a[0]:a[1];out.n++;if(k==='arrow')out.icons[name]=1;
                 if(X<59+h||X>V.vw-59-h||X<59+98+h&&Y<44+h)out.bad.push(k+' '+name+' '+Math.round(X)+','+Math.round(Y))}return f(x,X,Y,...a)}}
-              for(let i=0;i<88;i++){on=false;await SN.test.still(['l3','l7','l9','l10','l12','l17','l18','l20','l22','l26','l29'][i>>3],{t:15+i%64*3,seed:i+1,think:1.5});on=true;for(const c of[[2,18],[26,3],[14,9],[6,4]]){SN.render.center(...c);SN.test.view(...c)}}return out}''')
+              for(let i=0;i<112;i++){on=false;await SN.test.still(['l3','l7','l9','l10','l12','l17','l18','l20','l22','l26','l29','l33','l36','l40'][i>>3],{t:15+i%64*3,seed:i+1,think:1.5});on=true;for(const c of[[2,18],[26,3],[14,9],[6,4]]){SN.render.center(...c);SN.test.view(...c)}}return out}''')
             ok(r['ins'] == [59, 59, 67] and r['n'] > 300 and not r['bad'], f'on its side: {r["n"]} signs and arrows, {len(r["bad"])} behind the camera or the menu {r["bad"][:4]}')
             ok('coffee' not in r['icons'] and 'broom' not in r['icons'], f'arrows at the edge show {" ".join(sorted(r["icons"]))}'); pg.close()
-            # the star beside the name, held: the line of the dedication; own words win, none: those of the earlier game
+            # the star beside the name, held: the line of the dedication; own words win, none: the ones that lie in the game, of which only the length is told here. The earlier game has none to give
             pg = shots.open_page(b, '390x664', 2, errs=errs); js = pg.evaluate; cdp = pg.context.new_cdp_session(pg)
             js("()=>localStorage.setItem('starlight-nanny-2','{\"ded\":\"Прежние слова\"}')"); pg.reload(); pg.wait_for_function('window.SN&&SN.test&&SN.test.ready'); js('async()=>{await SN.test.ready}')
-            last = lambda: js("()=>{SN.test.screen('ded');const e=document.querySelector('.hand'),t=e&&e.textContent;SN.flow.title();return t}")
+            last = lambda: js('SN.save.last()')
             def hold(ms):
                 q = js("()=>{const r=document.querySelector('.logo canvas').getBoundingClientRect();return[r.left+r.width*.085,r.top+r.height*.19]}")
                 cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': q[0], 'y': q[1]}]}); pg.wait_for_timeout(ms); o = js('SN.screens.open'); cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); pg.wait_for_timeout(260); return o
@@ -177,7 +177,7 @@ def main():
             ok([short, still, long_] == ['title', 'title', 'write'], f'the star held for 1.5 s: {short}, {still}; for 3.3 s: {long_}')
             write('Для <b>пробы</b> ' + 'ю' * 80); own = last(); pg.reload(); pg.wait_for_function('window.SN&&SN.test&&SN.test.ready'); js('async()=>{await SN.test.ready}'); kept = last()
             hold(3300); write(''); after = last()
-            ok(before == after == 'Прежние слова' and own == kept and own.startswith('Для <b>пробы</b> ю') and len(own) == 60, f'last card: {before} / {own} / {after}')
+            ok(before == after and len(before) == 30 and own == kept and own.startswith('Для <b>пробы</b> ю') and len(own) == 60, f'last words: {len(before)} signs, by hand {own}, then {len(after)} again')
             ok(js("localStorage.getItem('starlight-nanny-2')") == '{"ded":"Прежние слова"}', 'the earlier save is as it was'); pg.close()
             # through the cards with real clicks
             for lang, size in (('ru', '390x664'), ('en', '844x340')):
@@ -190,8 +190,8 @@ def main():
                     if o: pg.locator('#screen button.big').first.click()
                     else: js('boost()')
                     pg.wait_for_timeout(30)
-                n = js('SN.levels.order.length'); house = ['story', 'level', 'result', 'shop'] * 9 + ['story', 'level', 'result', 'story', 'gift']; want = ['title'] + (house + ['invite', 'way']) * (n // 10 - 1) + house + ['soon', 'map', 'title']
-                ok(seen == want, f'{lang} {size}: through {n} levels to the present' + ('' if seen == want else ': ' + ' > '.join(seen)))
+                n = js('SN.levels.order.length'); house = ['story', 'level', 'result', 'shop'] * 9 + ['story', 'level', 'result', 'story', 'gift']; feast = ['story', 'level', 'result', 'shop'] * 9 + ['story', 'level', 'result', 'gift', 'fin', 'soon', 'map', 'title']; want = ['title'] + (house + ['invite', 'way']) * (n // 10 - 1) + feast
+                ok(seen == want, f'{lang} {size}: through {n} levels to the finale' + ('' if seen == want else ': ' + ' > '.join(seen)))
                 ok(js("Object.keys(SN.save.d.lv).length") == n and js("Object.keys(localStorage).sort().join()") == 'starlight-nanny-3,starlight-nanny-3b', 'all levels are saved, under one key and its copy')
                 errs.extend('game: ' + e for e in js('SN.test.errors')); pg.close()
         finally: b.close()

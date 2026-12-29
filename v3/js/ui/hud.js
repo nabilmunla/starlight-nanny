@@ -12,7 +12,7 @@ const short=()=>innerWidth>innerHeight&&innerHeight<500;
    Drawn on 92 x 86 units: a chrome half round with twelve segments, the nanny's face in the middle, a needle over both.
    The words are DOM text under it, so that they stay sharp and never run into the face. */
 const GW=92,GH=74,CX=46,CY=47;
-const dial=document.createElement('canvas');let faces={};
+const dial=document.createElement('canvas');
 const grad=(x,a,b,c,d,...s)=>{const g=x.createLinearGradient(a,b,c,d);s.forEach(q=>g.addColorStop(q[0],q[1]));return g};
 const half=(x,r)=>{x.beginPath();x.arc(CX,CY,r,A,TAU);x.closePath()};
 function paintDial(x){
@@ -26,14 +26,13 @@ function paintDial(x){
     x.beginPath();x.arc(CX,CY,40,a+.02,b-.02);x.arc(CX,CY,36,b-.02,a+.02,true);x.closePath();x.fillStyle='rgba(255,255,255,.45)';x.fill()}
   /* base plate of the rim */
   x.fillStyle=grad(x,0,CY-2,0,CY+3,[0,'#F4FCFD'],[1,'#7FA2AD']);x.beginPath();x.roundRect(.6,CY-1.5,GW-1.2,4.5,2);x.fill()}
-function portrait(face){let c=faces[face];if(!c){c=faces[face]=el('canvas');c.width=c.height=168;try{SN.people.portrait(c,'dasha',face)}catch(e){SN.fail(e,'portrait')}}return c}
 function gauge(o){const c=made.g,w=c.clientWidth||GW,d=Math.min(devicePixelRatio||1,3),W=Math.round(w*d),H=Math.round(w*GH/GW*d);
   if(c.width!==W||c.height!==H){c.width=W;c.height=H;dial.width=W;dial.height=H;const y=dial.getContext('2d');y.scale(W/GW,H/GH);paintDial(y)}
   const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,H);x.drawImage(dial,0,0);x.setTransform(W/GW,0,0,H/GH,0,0);
   const face=o<.33?'worried':o<.75?'smile':'beaming';
   /* the face in its chrome ring */
   x.beginPath();x.arc(CX,CY+2.5,24,0,TAU);x.fillStyle=grad(x,0,CY-22,0,CY+27,[0,'#FFFFFF'],[1,'#8FB1BB']);x.fill();x.strokeStyle='#27505C';x.lineWidth=1;x.stroke();
-  x.save();x.beginPath();x.arc(CX,CY+2.5,21,0,TAU);x.fillStyle=grad(x,0,CY-18,0,CY+24,[0,'#E9FBFF'],[1,'#8FD9E8']);x.fill();x.clip();x.drawImage(portrait(face),CX-22,CY-20,44,44);x.restore();
+  x.save();x.beginPath();x.arc(CX,CY+2.5,21,0,TAU);x.fillStyle=grad(x,0,CY-18,0,CY+24,[0,'#E9FBFF'],[1,'#8FD9E8']);x.fill();x.clip();x.drawImage(SN.people.picture('dasha',face,162,162),CX-27,CY-21.5,54,54);x.restore();
   x.beginPath();x.arc(CX,CY+2.5,21,A*1.12,A*1.88);x.arc(CX,CY+13,24,A*1.7,A*1.3,true);x.closePath();x.fillStyle='rgba(255,255,255,.32)';x.fill();
   /* the needle: from the rim of the face to the outer chrome */
   const a=A+A*SN.clamp(o,.035,.965),co=Math.cos(a),si=Math.sin(a),p=(r,s)=>[CX+co*r-si*s,CY+si*r+co*s];
@@ -61,7 +60,7 @@ const kick=(e,cls)=>{e.classList.remove(cls);void e.offsetWidth;e.classList.add(
 
 /* ================= hints (DESIGN 9) =================
    One plate, one arrow. Never stops the game; gone when done or after 8 s of play; each once per save. */
-const SOON={h4:1,h7:1,h10:1,'h-dog':1,'h-shake':1,'h-sleep':1,'h-photo':1,'h-tantrum':1,'h-bell':1,'h-phone':1,'h-song':1,'h-bird':1};          // about things that will not wait
+const SOON={h4:1,h7:1,h10:1,'h-dog':1,'h-shake':1,'h-sleep':1,'h-photo':1,'h-tantrum':1,'h-bell':1,'h-phone':1,'h-song':1,'h-bird':1,'h-zuzu':1,'h-peacock':1,'h-robot':1,'h-fount':1};          // about things that will not wait
 let cur=null,later=[],age=0;
 const R=()=>SN.render,live=S=>!!S&&SN.flow&&S===SN.flow.S&&SN.flow.mode==='play';
 const same=(a,b)=>!!a&&!!b&&a.type===b.type&&a.id===b.id;
@@ -70,7 +69,7 @@ const thing=id=>({type:'f',id}),who=id=>({type:'who',id});
 const wishOf=id=>SN.tune.wishes[id.slice(2)],DUSTY=['h4','h-song','h-sleep'];
 /* is what the hint points at still there? */
 function there(S,h){const r=h.ref;if(h.call)return S.calls.some(c=>c.id===h.call);if(!r)return true;if(r.type==='item')return S.items.some(i=>i.id===r.id);
-  if(r.type==='who'){const b=S.babies.find(b=>b.id===r.id);if(b)return!!b.need;if(h.id==='h-bird')return S.runs.some(p=>p.who===r.id);if(h.id==='h10')return!!S.fight;if(DUSTY.includes(h.id))return S.ppl.some(p=>p.who===r.id&&p.dust)}return!wishOf(h.id)||S.wishes.some(w=>same(w.ref,r))}
+  if(r.type==='who'){const b=S.babies.find(b=>b.id===r.id);if(b)return!!b.need;if(SN.tune.runners[r.id])return S.runs.some(p=>p.who===r.id);if(h.id==='h10')return!!S.fight;if(DUSTY.includes(h.id))return S.ppl.some(p=>p.who===r.id&&p.dust)}return!wishOf(h.id)||S.wishes.some(w=>same(w.ref,r))}
 /* call: the id of the call it is about: the hint goes when that is over */
 function offer(id,ref,delay,call){const d=SN.save.d;if(d.seen[id]||cur&&cur.id===id||later.some(h=>h.id===id))return;
   const h={id,ref:ref||null,wait:delay||0,call};
@@ -101,7 +100,7 @@ function place(S){const e=made.hint;if(e.hidden||!cur)return;const V=SN.cam,t=cu
   /* off the screen: a pointer at the edge, a tap glides there */
   const l=V.left,r=V.vw-V.right,off=t.ax<l-6||t.ax>r+6||t.ay<0||t.ay>V.play+10,pt=made.point;
   if(!off){pt.hidden=true;return}
-  const low=e.classList.contains('under'),m=cur.call||/roof|h11/.test(cur.id)?78:34,y0=V.top+(low?m+24:P.top.b+m),y1=V.play-(low?P.h+m+44:m+40),cx=(l+r)/2,cy=(y0+y1)/2,dx=t.ax-cx,dy=t.ay-cy;
+  const low=e.classList.contains('under'),m=cur.call||/roof|h11|fount/.test(cur.id)?78:34,y0=V.top+(low?m+24:P.top.b+m),y1=V.play-(low?P.h+m+44:m+40),cx=(l+r)/2,cy=(y0+y1)/2,dx=t.ax-cx,dy=t.ay-cy;
   const k=Math.min(dx?((r-l)/2-m)/Math.abs(dx):1e9,dy?Math.max(10,(y1-y0)/2)/Math.abs(dy):1e9),X=cx+dx*k,Y=cy+dy*k;
   made.px=X;made.py=Y;made.to=SN.G(t.ax/V.k-V.ox/V.k+V.x,(t.ay-V.oy)/V.k+V.y+20);
   pt.hidden=false;pt.style.transform=`translate(${Math.round(X-21)}px,${Math.round(Y-21)}px)`;made.pointArrow.style.transform=`rotate(${Math.atan2(t.ay-Y,t.ax-X).toFixed(2)}rad)`}
@@ -120,7 +119,7 @@ function third(S,g){const l=[];for(const i of S.items)if(SN.tune.floor[i.k].grou
 /* about a baby who calls: one, or twins */
 const NEED=['h7','h-twins'];
 /* hints about any thing of a kind on the floor */
-const FLOOR={h5:'clothes','h-sand':'sand','h-snow':'snow'},WHERE={h5:S=>S.id==='l2','h-sand':S=>S.house==='villa','h-snow':()=>true};
+const FLOOR={h5:'clothes','h-sand':'sand','h-snow':'snow','h-case':'case'},WHERE={h5:S=>S.id==='l2','h-sand':S=>S.house==='villa','h-snow':()=>true,'h-case':()=>true};
 const when=(name,fn)=>SN.on(name,d=>{if(on&&d&&live(d.S))fn(d,d.S)});
 when('queue',(d,S)=>{const r=d.ref;if(cur){const done=cur.id==='h1'||same(cur.ref,r)||cur.id==='h2'&&S.q.length+(S.n.job?1:0)>=2||
       r.type==='item'&&FLOOR[cur.id]&&lying(S,FLOOR[cur.id]).some(c=>c[0].id===r.id)||NEED.includes(cur.id)&&(same(cur.ref,r)||r.id==='warmer')||wishOf(cur.id)&&wishOf(cur.id).from===r.id||cur.id==='h3'&&group(S,r)===cur.g;
@@ -138,12 +137,12 @@ when('lastcloth',()=>offer('h6',thing('washer')));
 when('fight',(d,S)=>{if(d.state==='on')offer('h10',who(S.fight&&S.fight.who&&[].concat(S.fight.who)[0]||'theo'));else if(cur&&cur.id==='h10')hide()});
 when('leak',d=>{const id={basin:'h11',washer:'h-foam'}[d.src]||'h-'+d.src;if(d.state==='on')offer(id,d.ref);else if(d.state==='fixed'&&cur&&cur.id===id)hide()});
 /* from level 4 on: the first time a new kind of thing begins, its words h-<kind>, if there are any */
-when('call',(d,S)=>{const id=d.kind==='dog'&&SN.house.pets[S.pets[0].who].in?'h-shake':'h-'+d.kind;if(d.state==='on'&&SN.has(id)&&(d.kind!=='bell'||S.visitor))offer(id,d.ref,0,d.id)});
+when('call',(d,S)=>{const id=d.kind==='dog'&&SN.house.pets[S.pets[0].who].in?'h-shake':d.kind==='tantrum'&&d.ref.id==='zuzu'?'h-zuzu':d.kind==='seek'&&S.lv.ring?'h-ring':'h-'+d.kind;if(d.state==='on'&&SN.has(id)&&(d.kind!=='bell'||S.visitor))offer(id,d.ref,0,d.id)});
 when('meal',d=>{if(d.state==='cake')offer('h-cake',thing('fridge'))});
 /* its words are about him */
 when('help',d=>{if(d.who==='theo')offer('h-help',null)});
 /* she has changed: her portrait is painted again */
-SN.on('setting',d=>{if(d.k==='wear'||d.k==='game'){faces={};shown.g=null}});
+SN.on('setting',d=>{if(d.k==='wear'||d.k==='game'){shown.g=null}});
 /* also when somebody else asks for the plate (the event of ARCHITECTURE 4) */
 SN.on('hint',d=>{if(!made||!d.id||!live(d.S))return;if(!cur){if(SN.save.d.seen[d.id])return;SN.save.d.seen[d.id]=1;cur={id:d.id,ref:d.ref||null,wait:0};age=0;SN.render.mark=cur.ref}else if(cur.id!==d.id)return;
   made.hint.textContent=SN.t(d.key||d.id);made.hint.classList.remove('under');made.hint.hidden=false;made.pk=null;kick(made.hint,'in')});
@@ -158,6 +157,7 @@ SN.hud={
   start(S){reset();needle=S.order;if(made){made.timeCap.classList.remove('good','bad','late')}
     if(S.t!==0)return;const l=S.id;
     if(l==='l1')offer('h1',thing('sofa'));else if(l==='l3')offer('h9',thing('fridge'));
+    if(S.lv.wilt)offer('h-wilt',third(S,'water'));
     for(const id in FLOOR){const r=WHERE[id](S)&&one(S,FLOOR[id]);if(r)offer(id,r)}},
   update(S,dt){if(!on||!made)return;put('time',mmss(S.clock));put('perfect',mmss(S.perfect));put('score',String(S.score));
     const was=shown.mess;/* fewer: a hop; more: a shake */if(put('mess',String(S.left))&&was!==undefined&&dt){made.messCap.classList.remove('hop','more');kick(made.messCap,S.left<+was?'hop':'more')}

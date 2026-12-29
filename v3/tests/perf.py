@@ -2,7 +2,7 @@
 """Speed and memory (ARCHITECTURE 8), 390x664 at 3 px to the px: level 3, the fullest level of each house, and the one in the rain.
 And the way from house to house.
 
-  flock /tmp/sn3.lock python3 v3/tests/perf.py [l3 l9 l10 l20 l26 l30]
+  flock /tmp/sn3.lock python3 v3/tests/perf.py [l3 l9 l10 l20 l26 l30 l38 l40]
 
   script   a step of the rules, the effects, the bar and the drawing calls of one frame      at most 5 ms
   drawn    the same with the picture really finished (no graphics card here)                 at most 34 ms
@@ -46,7 +46,7 @@ LIVE = r'''async level=>{await SN.test.level(level,{seed:4});const S=SN.flow.S;f
   return{fps:n/(performance.now()-t0)*1000,long}}'''
 
 # there and back twice, as the travel card does it
-MOVE = r'''async()=>{const mb=()=>SN.render.bytes()/1048576,start=mb(),ms=[],size=[];for(const id of['penthouse','chalet','villa','penthouse','chalet','villa']){await new Promise(ok=>setTimeout(ok,300));const t=performance.now();if(!await SN.test.house(id))throw Error(id+' does not come');ms.push(performance.now()-t);size.push(mb())}return{ms,size,start}}'''
+MOVE = r'''async()=>{const mb=()=>SN.render.bytes()/1048576,start=mb(),ms=[],size=[];for(const id of['penthouse','chalet','court','villa','penthouse','chalet','court','villa']){await new Promise(ok=>setTimeout(ok,300));const t=performance.now();if(!await SN.test.house(id))throw Error(id+' does not come');ms.push(performance.now()-t);size.push(mb())}return{ms,size,start}}'''
 
 # the clock of the pictures by hand: ms between two of them
 SAVER = "()=>{let t=0,l=[];window.gap=33.4;window.requestAnimationFrame=f=>{if(l.push(f)===1)setTimeout(()=>{const go=l;l=[];t+=window.gap;for(const f of go)f(t)},0)}}"
@@ -60,7 +60,7 @@ def main():
         try:
             t = b.new_context(viewport={'width': 390, 'height': 664}, device_scale_factor=3, has_touch=True)
             rows = []; url = shots.serve()
-            for level in sys.argv[1:] or ('l3', 'l9', 'l10', 'l20', 'l26', 'l30'):   # each on a page of its own: the measuring leaves another density behind
+            for level in sys.argv[1:] or ('l3', 'l9', 'l10', 'l20', 'l26', 'l30', 'l38', 'l40'):   # each on a page of its own: the measuring leaves another density behind
                 pg = t.new_page(); pg.on('pageerror', lambda e: errs.append('page: ' + str(e)))
                 pg.goto(url); pg.wait_for_function('window.SN&&SN.test&&SN.test.ready', timeout=20000)
                 load = pg.evaluate('async()=>{SN.test.calmly=true;await SN.test.ready;return performance.now()}')
@@ -77,7 +77,7 @@ def main():
     print(f"      at 30 pictures a second details {'gone' if pace['saver'] else 'kept'}, at 25 {'gone' if pace['slow'] else 'kept'}")
     print(f"      from house to house {', '.join('%.0f' % m for m in move['ms'])} ms; pictures at the start {move['start']:.0f} MB, then {', '.join('%.0f' % m for m in move['size'])} MB")
     if max(move['ms']) > 2500: over.append(f"a change of house takes {max(move['ms']):.0f} ms")
-    if any(b > a + 3 for a, b in zip(move['size'], move['size'][3:])): over.append(f"the memory grows with every change of house: {move['size']}")
+    if any(b > a + 3 for a, b in zip(move['size'], move['size'][4:])): over.append(f"the memory grows with every change of house: {move['size']}")
     if pace['saver'] or not pace['slow']: over.append(f'the pace of the pictures is misjudged: {pace}')
     if errs or over: sys.exit('perf: FAILED\n  ' + '\n  '.join(over + list(dict.fromkeys(errs))))
     print('perf: ok')

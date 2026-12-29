@@ -1,17 +1,17 @@
 # Version 3: progress
 
-A new game beside the earlier one: the same nanny, but a house seen from above at an angle, small people, dirty furniture that glows, a clock, a counter, chains. Four houses are planned, forty levels; the first three houses and their thirty levels are playable. The earlier game at `../` is untouched.
+A new game beside the earlier one: the same nanny, but a house seen from above at an angle, small people, dirty furniture that glows, a clock, a counter, chains. Four houses, forty levels and a finale are playable from the first card to the last. The earlier game at `../` is untouched.
 
 | What | Result |
 |---|---|
-| Levels | 1 to 10 in Villa Mimosa. New since the first release: sand, a dog, hide and seek, a photographer, a child in tears, a child that helps, rain, a leaking roof, a doorbell, a second course. 11 to 20 in the Cloud Nine Penthouse: twins, a parrot, a dress to be ironed, a telephone, an aria, guests by the lift, a photographer at two windows, foam, popcorn, evening light. 21 to 30 in Bullfinch Lodge: three generations, triplets and a St Bernard; snow that melts, a fire that wants logs, a bowl, tea, three quarrels in a circle, a storm and a blown fuse (the house is dark and stays playable), a tree to trim, a sleepwalker by moonlight, a photographer dressed as a snowman, New Year's Eve; Beetle, the robot of the shop |
-| Around them | page of the houses, story before each level, closing cards, present, shop with steps, outfit, the game as a code for another phone; an invitation and a travel card between the houses |
-| Earlier players | a save written by the first release opens with everything it had and goes on with level 4, one written after ten levels goes on into the penthouse, one after twenty into the chalet; `play.py save moved moved2` |
+| Levels | 1 to 10 in Villa Mimosa. New since the first release: sand, a dog, hide and seek, a photographer, a child in tears, a child that helps, rain, a leaking roof, a doorbell, a second course. 11 to 20 in the Cloud Nine Penthouse: twins, a parrot, a dress to be ironed, a telephone, an aria, guests by the lift, a photographer at two windows, foam, popcorn, evening light. 21 to 30 in Bullfinch Lodge: three generations, triplets and a St Bernard; snow that melts, a fire that wants logs, a bowl, tea, three quarrels in a circle, a storm and a blown fuse (the house is dark and stays playable), a tree to trim, a sleepwalker by moonlight, a photographer dressed as a snowman, New Year's Eve; Beetle, the robot of the shop. 31 to 40 in Pomegranate Court: a toddler, a peacock who walks off and shows his wheel, a fountain that runs over, a robot that spreads dust, five suitcases, lemonade from the press, a dance class, a photographer as a palm, the search for the ring, forty degrees with plants that wilt again, a feast by lantern light with guests from all houses |
+| Around them | page of the houses, story before each level, closing cards, present, shop with steps, outfit, the game as a code for another phone; an invitation and a travel card between the houses; after level 40 the finale (DESIGN 12): the photograph with everybody from all houses, the second green sock, the best seat, lanterns over the wall and the last words; then "to be continued" |
+| Earlier players | a save written by the first release opens with everything it had and goes on with level 4, one written after ten levels goes on into the penthouse, one after twenty into the chalet, one after thirty into the court; `play.py save moved moved2 moved3` |
 | Rules | levels 1 to 3 as in the first release, seed for seed; `rules`, `bot` |
-| Real taps | all thirty levels won by taps and drags at 390x664, seven more each at 844x340 and 1280x800, four at 375x553; none of 2557 taps meant something else |
-| Change of house | 0.7 to 1.2 s at 3 px to the px; pictures 61 MB in the villa, 66 in the penthouse, 70 in the chalet, the same after going round twice; no flicker, also when the phone is turned on the way; a lost file leaves everything as it was |
-| Sound | 206 of 206 events make exactly their sound |
-| Speed (test machine, no graphics chip) | script 2 to 5 ms a frame, 5 to 19 ms with drawing (the most in the storm of level 26), pictures and canvas 82 MB on level 30 |
+| Real taps | all forty levels won by taps and drags at 390x664, nine more each at 844x340 and 1280x800, six at 375x553, and on through the finale; 3 of 3400 taps meant something else |
+| Change of house | 0.8 to 1.4 s at 3 px to the px; pictures 58 to 62 MB in every house, the same after going round twice; no flicker, also when the phone is turned on the way; a lost file leaves everything as it was |
+| Sound | 242 of 242 events make exactly their sound |
+| Speed (test machine, no graphics chip) | script 2 to 6 ms a frame, 5 to 20 ms with drawing, 23 in the storm of level 26; the finale 9; pictures and canvas 73 MB on level 40. `perf.py` allows the script 5 ms: on a busy machine it goes over that on levels 3, 26 and 38 |
 
 ## Bugs worth remembering: where it showed, where it started
 

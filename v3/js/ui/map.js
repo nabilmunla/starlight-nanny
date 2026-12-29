@@ -102,7 +102,15 @@ court(x){sky(x,[0,'#3F9FCB'],[.35,'#A8DCE4'],[.6,'#FFE3AE'],[1,'#F9CB86']);sun(x
   x.beginPath();x.moveTo(-9,-7);x.quadraticCurveTo(-6,-15,3,-13);x.quadraticCurveTo(4,-24,7,-27);x.quadraticCurveTo(13,-30,14,-24);x.quadraticCurveTo(10,-20,11,-9);x.quadraticCurveTo(6,1,-3,-1);x.closePath();x.fillStyle=grad(x,[-8,-26],[12,0],[0,'#3FA8F0'],[1,'#173F9E']);x.fill();x.strokeStyle='#0E2A6A';x.lineWidth=.9;x.stroke();poly(x,[[14,-26],[19,-24],[13.6,-23]]);x.fillStyle='#FFB02E';x.fill();x.beginPath();x.arc(10.6,-25.4,1.1,0,TAU);x.fillStyle='#FFFFFF';x.fill();x.strokeStyle='#173F9E';x.lineWidth=1;for(const a of[-3,0,3]){x.beginPath();x.moveTo(9.6,-28);x.lineTo(9+a,-35);x.stroke();x.beginPath();x.arc(9+a,-35.6,1.4,0,TAU);x.fillStyle='#FFD34E';x.fill()}x.restore();
   /* pomegranates close by */const fruit=(X,Y,r,open)=>{K.ball(x,X,Y,r,'#D2263F');x.fillStyle='#A8182F';poly(x,[[X-r*.36,Y+r*.86],[X-r*.5,Y+r*1.5],[X-r*.12,Y+r*1.16],[X,Y+r*1.56],[X+r*.14,Y+r*1.16],[X+r*.5,Y+r*1.48],[X+r*.36,Y+r*.84]]);x.fill();if(open){x.save();x.translate(X+r*.1,Y-r*.02);x.rotate(.3);x.beginPath();x.ellipse(0,0,r*.6,r*.46,0,0,TAU);x.fillStyle='#FFE3C8';x.fill();for(let i=0;i<9;i++){x.beginPath();x.ellipse(Math.cos(i*2.4)*r*.34*(i%3/2+.1),Math.sin(i*2.4)*r*.26*(i%3/2+.1),r*.13,r*.16,i,0,TAU);x.fillStyle=i%2?'#E8274A':'#B80F34';x.fill()}x.restore()}};
   x.strokeStyle='#6A4326';x.lineWidth=2.6;x.lineCap='round';x.beginPath();x.moveTo(-4,6);x.quadraticCurveTo(36,4,70,20);x.moveTo(26,6);x.quadraticCurveTo(34,16,32,26);x.moveTo(54,13);x.quadraticCurveTo(62,20,60,30);x.stroke();for(let i=0;i<15;i++){const u=i/14,X=u*80-2,Y=5+u*u*17;K.leaf(x,X,Y,X+8+(i%3)*3,Y+(i%2?-13:13),3.2,i%3?'#4C9E4A':'#6CB852',i%2?2:-2,1)}
-  fruit(31,33,9.5,1);fruit(61,37,7.6);fruit(8,22,7)}
+  fruit(31,33,9.5,1);fruit(61,37,7.6);fruit(8,22,7)},
+
+/* nobody knows yet where the next one stands: a road by night, and one lit window at the end of it */
+next(x){sky(x,[0,'#1F2F74'],[.45,'#5A5CB4'],[.72,'#F2A08E'],[1,'#FFD79A']);const R=SN.rng('card next');x.fillStyle='#FFFFFF';for(let i=0;i<46;i++){x.globalAlpha=.35+R()*.6;x.beginPath();x.arc(R()*W,R()*70,.5+R()*.9,0,TAU);x.fill()}x.globalAlpha=1;
+  hill(x,'#7E73B8',[-5,98],[70,82],[150,96],[236,78],[347,92]);hill(x,'#5A5698',[-5,112],[90,104],[180,112],[262,92],[347,106]);
+  plan(x,206,78,.4,()=>{box(x,0,0,0,4,3.4,34,{c:'#4A4080',right:'#3A3068',top:'#5A4E92'});box(x,-.4,-.4,34,4.8,4.2,7,{c:'#3A3068',top:'#6A5CA4'});onL(x,0,3.4,0,34,q=>{q.fillStyle='#FFDF8A';q.fillRect(34,8,22,18)})});sun(x,198,103,2.4,'#FFD97A',.7);
+  hill(x,'#3E4A86',[-5,128],[110,122],[230,116],[347,124]);poly(x,[[204,118],[211,118],[190,134],[196,155],[92,155],[150,134]],6);x.fillStyle='#E9C9A8';x.fill();
+  for(const[X,Y,s]of[[30,140,1.1],[64,132,.8],[318,138,1.1],[296,128,.7]]){x.beginPath();x.moveTo(X,Y-44*s);x.bezierCurveTo(X+9*s,Y-20*s,X+8*s,Y,X,Y);x.bezierCurveTo(X-8*s,Y,X-9*s,Y-20*s,X,Y-44*s);x.fillStyle='#2A3468';x.fill()}
+  /* she is on her way */x.save();x.translate(150,146);trunk(x,0,0,17);x.restore()}
 };
 
 /* ---------- a postcard ---------- */
@@ -111,9 +119,9 @@ function deckle(x,w,h,r){const nx=Math.round((w-4)/(r*2)),ny=Math.round((h-6)/(r
   for(let i=0;i<nx;i++)x.arc(2+a*(i+.5),3,a*.42,Math.PI,0,true);for(let i=0;i<ny;i++)x.arc(w-3,2+b*(i+.5),b*.42,-Math.PI/2,Math.PI/2,true);
   for(let i=nx-1;i>=0;i--)x.arc(2+a*(i+.5),h-4,a*.42,0,Math.PI,true);for(let i=ny-1;i>=0;i--)x.arc(3,2+b*(i+.5),b*.42,Math.PI/2,-Math.PI/2,true);x.closePath()}
 /* the stamp: number of the house, a postmark over it */
-const INKS={villa:'#E9702F',penthouse:'#7A3FA8',chalet:'#C2383C',court:'#1F8E94'};
+const INKS={next:'#5A5CB4',villa:'#E9702F',penthouse:'#7A3FA8',chalet:'#C2383C',court:'#1F8E94'};
 function stamp(x,h){const X=W-46,Y=13,c=INKS[h.id];x.save();x.translate(X+16,Y+19);x.rotate(.06);x.fillStyle='rgba(40,20,40,.3)';x.fillRect(-15,-17.5,33,39);x.fillStyle='#FFFFFF';x.beginPath();x.rect(-16.5,-19.5,33,39);x.fill();for(let i=0;i<7;i++)for(const s of[-1,1]){x.beginPath();x.arc(-14+i*4.7,s*19.5,1.3,0,TAU);x.arc(s*16.5,-16.8+i*5.6,1.3,0,TAU);x.fillStyle='rgba(90,60,90,.35)';x.fill()}
-  x.fillStyle=grad(x,[0,-16],[0,16],[0,lt(c,.25)],[1,dk(c,.15)]);x.fillRect(-13,-16,26,32);x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=.9;x.strokeRect(-11,-14,22,28);x.fillStyle='#FFFFFF';x.textAlign='center';x.textBaseline='middle';x.font='900 21px Rubik,"Trebuchet MS",sans-serif';x.fillText(String(h.n),0,1.5);x.restore();
+  x.fillStyle=grad(x,[0,-16],[0,16],[0,lt(c,.25)],[1,dk(c,.15)]);x.fillRect(-13,-16,26,32);x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=.9;x.strokeRect(-11,-14,22,28);x.fillStyle='#FFFFFF';x.textAlign='center';x.textBaseline='middle';x.font='900 21px Rubik,"Trebuchet MS",sans-serif';x.fillText(h.n?String(h.n):'?',0,1.5);x.restore();
   x.strokeStyle='rgba(40,30,80,.55)';x.lineWidth=1.3;x.beginPath();x.arc(X-3,Y+30,12.5,0,TAU);x.moveTo(X+6,Y+30);x.arc(X-3,Y+30,9,0,TAU);for(let i=0;i<3;i++){x.moveTo(X-44,Y+25+i*5);for(let j=0;j<3;j++)x.quadraticCurveTo(X-41+j*9.4,Y+22+i*5+(j%2)*6,X-35+j*9.4,Y+25+i*5)}x.stroke()}
 function postcard(x,w,h,house){x.scale(w/W,h/H);x.fillStyle='rgba(20,40,60,.28)';x.save();x.translate(0,2);deckle(x,W,H,4);x.fill();x.restore();deckle(x,W,H-1,4);x.fillStyle='#FFFFFF';x.fill();
   const frame=()=>rr(x,8,7.5,W-16,H-17,2),inner=q=>{q.save();q.translate(8,7.5);q.scale((W-16)/W,(H-17)/H);VIEW[house.id](q);q.restore()};
@@ -124,7 +132,7 @@ function postcard(x,w,h,house){x.scale(w/W,h/H);x.fillStyle='rgba(20,40,60,.28)'
   /* the words lie on the lower left */x.save();x.translate(60,H);x.scale(1,.46);const g=x.createRadialGradient(0,0,20,0,0,190);g.addColorStop(0,'rgba(12,22,48,.62)');g.addColorStop(.55,'rgba(12,22,48,.34)');g.addColorStop(1,'rgba(12,22,48,0)');x.fillStyle=g;x.fillRect(-60,-330,W,330);x.restore();x.restore();
   x.fillStyle='rgba(255,255,255,.18)';poly(x,[[8,7.5],[150,7.5],[70,H-9.5],[8,H-9.5]]);x.fill();stamp(x,house)}
 /* with its name, and how many stars of it are won */
-function front(to,h,d){const f=el('div','post'+(h.out?'':' later'),null,to);art(f,'view',(x,w,q)=>postcard(x,w,q,h));const n=el('div','name-of',null,f);el('h3',null,T('h2.'+h.id),n);el('p',null,T('place.'+h.id),n);
+function front(to,h,d){const f=el('div','post'+(h.out?'':' later'),null,to);art(f,'view',(x,w,q)=>postcard(x,w,q,h));const n=el('div','name-of',null,f);if(h.n){el('h3',null,T('h2.'+h.id),n);el('p',null,T('place.'+h.id),n)}
   if(h.out){const p=el('p','tally',null,f);art(p,'coin',(x,w,q)=>star(x,w/2,q*.54,w*.42));el('span',null,T('ui.stars',{n:sum(d,h).m,m:h.to-h.from+1}),p)}else el('p','ribbon-of',T('ui.soon'),el('div','corner',null,f));return f}
 
 Object.assign(B,{
@@ -157,8 +165,8 @@ Object.assign(B,{
     return{tell,packed(){home.remove()},ready(){tell(1);if(off){off.disabled=false;say.textContent=T('way.2')}},
       lost(){say.textContent=T('way.lost');bar.remove();if(off)off.remove();f.prepend(btn(T('ui.again'),again,'btn big',f))}}},
 
-  /* the end of what there is: the next house, not yet to be entered */
-  soon(done){const s=card('soon'),h=SN.houses.list.find(h=>!h.out);head(s,T('soon.1'));const b=el('div','body',null,s);front(b,h,SN.save.d);el('p','words',T('soon.2'),b);
+  /* the end of what there is: the next house, not yet to be entered. If nobody has named one yet, a road */
+  soon(done){const s=card('soon'),h=SN.houses.list.find(h=>!h.out)||{id:'next'};head(s,T('soon.1'));const b=el('div','body',null,s);front(b,h,SN.save.d);el('p','words',T('soon.2'),b);
     btn(T('ui.map'),done,'btn big',el('div','foot',null,s));show()}
 });
 })(globalThis.SN=globalThis.SN||{});

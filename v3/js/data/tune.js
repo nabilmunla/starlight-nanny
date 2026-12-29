@@ -63,7 +63,7 @@ SN.tune={
   shop:{shoes:[[80,1],[320,7],[900,21]],mop:[[100,1],[340,7],[900,21]],wash:[[100,1],[300,7]],coffee:[[120,1],[300,11]],
     vac:[[140,4],[360,11]],hands:[[180,4],[420,11],[900,21]],cook:[[160,4]],warm:[[120,4]],bag:[[90,4]],cookies:[[450,11]],robot:[[700,21]]},
   /* coins for a house that is finished; aprons with the house whose present they are, hairbands with the stars they need */
-  gift:200, wear:{apron:[['white',0],['mimosa','villa'],['stars','penthouse'],['knit','chalet'],['garnet','court']],band:[['yellow',0],['sky',5],['dots',12],['leaf',20],['pearl',30],['gold',40]]},
+  gift:200, wear:{apron:[['white',0],['mimosa','villa'],['stars','penthouse'],['knit','chalet'],['garnet','court']],band:[['sky',0],['yellow',5],['dots',12],['leaf',20],['pearl',30],['gold',40]]},
   /* what a thing is worth at step 0, 1, 2, 3. shoes: speed; mop: seconds of mop, wipe, scrub; wash: seconds a machine runs; coffee: seconds it lasts;
      vac, hands: seconds of vacuuming, and of fluff, dust, tidy, water; cook, warm: seconds dinner and bottle (and tea, lemonade) take; bag: pieces it holds; robot: seconds between two things Beetle clears, 0: there is none;
      cookies: the time between two pieces of mischief */

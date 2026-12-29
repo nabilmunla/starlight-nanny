@@ -2,7 +2,7 @@
 """Pictures of the game, to be looked at. They go to /tmp/sn3/shots (or --out DIR).
 
   shots.py l3 --t 40 --size 390x664,844x340 --lang ru       a level, played by the bot to second 40, frozen
-  shots.py title map open story level result over shop look settings move pause gift soon ded write      (--level l3 where it matters,
+  shots.py title map open story level result over shop look settings move pause gift soon ded write fin  (--level l3 where it matters,
                                                             --ids s5 for a story, --save FILE: with this save)
   shots.py --house chalet sheet:people | sheet:furn | sheet:dirty | sheet:items | sheet:icons        (also a house that is not out)
   shots.py edges                                            which sprites are cut off (SN.test.edges)
@@ -14,7 +14,7 @@ import argparse, base64, functools, http.server, json, os, re, sys, threading
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SCREENS = 'title map open story level result over shop look settings move pause gift soon ded write invite way'.split()
+SCREENS = 'title map open story level result over shop look settings move pause gift soon ded write invite way fin'.split()
 LEVEL = re.compile(r'l\d+$')
 ARGS = ['--no-sandbox', '--disable-background-networking', '--disable-component-update', '--disable-sync', '--no-first-run']
 

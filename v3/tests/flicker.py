@@ -136,7 +136,7 @@ def main():
 
         if 'play' in want:
             # every level in play, fast, to the win wave and the result card
-            for level, speed in (('l1', 1), ('l9', 6), ('l10', 6), ('l20', 6), ('l26', 6), ('l30', 6)):
+            for level, speed in (('l1', 1), ('l9', 6), ('l10', 6), ('l20', 6), ('l26', 6), ('l30', 6), ('l33', 6), ('l40', 6)):
                 c, pg, scr = page('play ' + level)
                 pg.evaluate("l=>{SN.test.level(l,{seed:2})}", level); pg.wait_for_timeout(900); begin(pg, scr); pg.evaluate(AUTO, speed)
                 try: pg.wait_for_function("SN.screens.open==='result'", timeout=90000)

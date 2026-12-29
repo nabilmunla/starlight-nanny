@@ -23,7 +23,7 @@ ok(SN.code.read('2K7KsPuZwww3Ukam').why==='old','a code of the earlier game: '+J
 ok(SN.code.read('4fQazU6dQDTz').why==='new','a code of a later game: '+JSON.stringify(SN.code.read('4fQazU6dQDTz')));
 
 /* the whole game, everything seen and bought */
-const full=SN.save.fresh();LV.forEach((id,i)=>{full.lv[id]={t:140+n(1600)/10,star:R()<.85?1:0,n:1+n(3)};full.seen[i<3?['open','mid2','mid3'][i]:'s'+(i+1)]=1});for(const k of UP)full.up[k]=1+n(3);full.coins=1234;full.ded='Для проверки';for(let i=1;i<12;i++)full.seen['h'+i]=1;
+const full=SN.save.fresh();LV.forEach((id,i)=>{full.lv[id]={t:140+n(1600)/10,star:R()<.85?1:0,n:1+n(3)};full.seen[i<3?['open','mid2','mid3'][i]:'s'+(i+1)]=1});for(const k of UP)full.up[k]=1+n(3);full.coins=1234;full.ded='Для проверки';for(let i=1;i<12;i++)full.seen['h'+i]=1;for(const h of SN.houses.list)full.seen['gift-'+h.id]=1;full.seen.fin=1;
 longest=SN.code.make(full).length;ok(longest<190,'the code of a finished game has '+longest+' letters');
 const three=SN.save.fresh();Object.assign(three,{coins:412,lv:{l1:{t:71.4,star:1,n:2},l2:{t:221.9,star:1,n:3},l3:{t:362.2,star:0,n:1}}});const short=SN.code.make(three).length;
 
