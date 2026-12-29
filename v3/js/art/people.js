@@ -242,7 +242,7 @@ const hang=(i,f,l,y,w)=>{P2[2*i]=l*hc+f*hs_;P2[2*i+1]=y+(f*hc-l*hs_)*.30;W[i]=w}
 const curl=(col,a,b,lw=1)=>{x.strokeStyle=al(col.l,.9);x.lineWidth=lw;x.lineCap='round';x.beginPath();x.moveTo(P4[0]*.5+P4[2]*.5+a,P4[1]*.4+P4[3]*.6);x.quadraticCurveTo(P4[4]+a,P4[5],P4[4]*.4+P4[6]*.6+b,P4[5]*.4+P4[7]*.6);x.stroke()};
 /* swing of loose hair: with the step, and a little always */
 let sway=0,hop=0;
-function tail(){/* Dasha: high, always thrown to the side on which it can be seen; it swings over when she turns */
+function tail(){/* Karina: high, always thrown to the side on which it can be seen; it swings over when she turns */
   let e=clamp((hs_-.02)/.42,0,1);e=1-2*e*e*(3-2*e);const V=sway,up=hc>0?.35+.65*Math.min(1,abs(e)*1.25):1;/* straight behind the head it is held up: no beard */
   hang(0,-4.2,1.6*e,-4.9,1.5);hang(1,-8.6,4.2*e+V*.5,-6.6+hop*.4,2.7);hang(2,-11,6.2*e+V*1.3,-1+hop,3.5);hang(3,-10.6,6.4*e+V*2.3,5*up+hop*1.4,2.7);hang(4,-9,5*e+V*3,10.4*up+hop*1.2,.5);lock(5,o.hair);x.fillStyle=grad(x,[P4[4]-4,0],[P4[4]+5,0],[0,o.hair.l],[.4,o.hair.c],[1,o.hair.d]);x.fill();curl(o.hair,-1,-.8,1.1);
   const a=P4[0]*.7+P4[2]*.3,b=P4[1]*.7+P4[3]*.3;oval(a,b,1.15,1.6,'#FFD34E','#8A5A10',.3)}
@@ -468,7 +468,7 @@ function babyFace(m){x.lineCap='round';x.strokeStyle=INK;const shut=m==='sleep'|
    poses{anim}, ears 0, foot its length, baby {suit,curl -1|1,hair}. B.X B.Y: the place found last by pt, mid, on */
 const MORE={poses:{},goods:{},tools:{}},B={get x(){return x},get o(){return o},get k(){return k},get T(){return T},get X(){return q0},get Y(){return q1},get hc(){return hc},get hs(){return hs_},get yaw(){return yaw},get fx(){return fx},get fy(){return fy},get sway(){return sway},get hop(){return hop},get fine(){return fine},get sitting(){return sitting},
   now,P2,P4,W,KN,EL,at:{PEL,CH,HD,FL,FR,AL,AR,NL,NR,LOOKY,PITCH,PL,PR,TW,TILT},set,pt,mid,on,seen,blob,ink,wash,lock,cap,hx,facing,line,oval,star,dep,get C(){return C},get gr(){return gr}};
-SN.people={/* what Dasha wears; main.js takes it from the save */outfit:{apron:'white',band:'yellow'},cake,/* X,Y the middle of its bottom */bucket(c,X,Y){const y=x;x=c;bucket(X,Y);x=y},/* a person of a house: look as in LOOK with its own parts (above), bust as in BUST */add(who,look,bust){LOOK[who]=look;SN.people.H[who]=look.H;if(bust)BUST[who]=bust},...MORE,brush:B,pal,skin,BANDS:Object.keys(BAND),APRONS:Object.keys(APRON),bandColour:b=>BAND[b].c,
+SN.people={/* what Karina wears; main.js takes it from the save */outfit:{apron:'white',band:'yellow'},cake,/* X,Y the middle of its bottom */bucket(c,X,Y){const y=x;x=c;bucket(X,Y);x=y},/* a person of a house: look as in LOOK with its own parts (above), bust as in BUST */add(who,look,bust){LOOK[who]=look;SN.people.H[who]=look.H;if(bust)BUST[who]=bust},...MORE,brush:B,pal,skin,BANDS:Object.keys(BAND),APRONS:Object.keys(APRON),bandColour:b=>BAND[b].c,
   /* for tests: the ankles of the person drawn last, in body units */get feet(){return[now[FL],now[FL+2],now[FR],now[FR+2],k]},LOOK,H:{dasha:70,mark:75,lina:71,theo:50,sonya:44,photo:74,courier:72,button:20},POSES:'idle walk carry work mop reach sit jump eat wave talk sorry drink cheer vac hug pull tantrum sneak photo'.split(' '),
   /* X,Y: the feet on the floor, units. o: a angle, anim pose, ph phase (radians, grows with the way), p how much of the job is done 0..1,
      hold {k,n} what she carries: bag nappy clothes wet dry food dish dishes bottle; tool: cloth sponge brush duster can (work), bottle

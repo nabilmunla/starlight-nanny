@@ -23,7 +23,7 @@ SN.text({
 'say.bottle':['Сначала нужна тёплая бутылочка','A warm bottle first'], 'say.food':['Сначала продукты из холодильника','Food from the fridge first'], 'say.coffee':['Кофе ещё варится','The coffee is still brewing'],
 
 'h1':['Красный контур — значит беспорядок. Нажмите на диван!','A red outline means a mess. Tap the sofa!'],
-'h2':['Нажимайте сразу на несколько вещей: Даша всё запомнит','Tap several things at once: Dasha will remember them all'],
+'h2':['Нажимайте сразу на несколько вещей: Карина всё запомнит','Tap several things at once: Karina will remember them all'],
 'h3':['Три одинаковых дела подряд — это цепочка: минус 5 секунд!','Three jobs of a kind in a row make a chain: 5 seconds off!'],
 'h4':['Облако пыли! Нажмите на него, пока пыль не осела','A dust cloud! Tap it before the dust settles'],
 'h5':['Соберите с пола всю одежду','Pick up all the clothes'],
@@ -36,7 +36,7 @@ SN.text({
 
 'open.1':['Вилла «Мимоза». До моря — две минуты. До порядка — немного дальше.','Villa Mimosa. Two minutes to the sea. Rather more to a tidy room.'],
 'open.2':['Марк и Лина весь вечер прибирались. Стало вот так.','Mark and Lina spent all evening tidying up. This is the result.'],
-'open.3':['Даша завязывает фартук. «Ничего, — говорит она. — Бывало и хуже. Нет, не бывало».','Dasha ties her apron. “I have seen worse,” she says. “No. I haven’t.”'],
+'open.3':['Карина завязывает фартук. «Ничего, — говорит она. — Бывало и хуже. Нет, не бывало».','Karina ties her apron. “I have seen worse,” she says. “No. I haven’t.”'],
 'l.star':['Успеете за {t} — золотая звезда','Finish within {t} for a gold star'],
 'l1.title':['Доброе утро, хаос','Good morning, chaos'], 'l1.sub':['Кухня и гостиная ждут','The kitchen and the living room are waiting'],
 'mid2.1':['Из лагеря вернулся Тёма. Привёз чемодан, полный футболок, и ни одной чистой.','Theo is back from camp with a suitcase full of T-shirts. Not one of them is clean.'],
@@ -44,7 +44,7 @@ SN.text({
 'mid3.1':['Сегодня ужинают все вместе. Соня уже накрыла на стол. Фломастерами.','Dinner is for everyone tonight. Sonya has already set the table. In felt-tip pen.'],
 'l3.title':['Ужин на шестерых','Dinner for six'], 'l3.sub':['Всё и сразу. Глубокий вдох!','Everything at once. Deep breath!'],
 'end.1':['Дом сияет. Все сыты. Кнопка спит.','The house shines. Everyone has eaten. Button is asleep.'],
-'end.2':['Даша садится на чистый диван. Впервые за день его никто не занял.','Dasha sits down on the clean sofa. For once, nobody got there first.'],
+'end.2':['Карина садится на чистый диван. Впервые за день его никто не занял.','Karina sits down on the clean sofa. For once, nobody got there first.'],
 'ded.head':['Эта игра — для тебя','This game is for you'], 'ded.note':['Эта строчка появится в самом конце','This line appears at the very end'], 'ded.foot':['Тебе здесь всегда рады','You are always welcome here'],
 
 'res.win':['Чисто!','Spotless!'], 'res.star':['Золотая звезда!','A gold star!'], 'res.fast':['Быстрее идеального на {n} с','{n} s faster than perfect'], 'res.near':['До звезды не хватило {n} с','{n} s short of the star'], 'res.far':['Звезда ждёт: {t}','The star is waiting: {t}'],
@@ -52,12 +52,12 @@ SN.text({
 'over.title':['Время вышло','Time’s up'], 'over.1':['Ничего страшного. Диван подождёт: он привык.','Never mind. The sofa can wait: it is used to it.'], 'over.2':['Можно ещё раз или совсем без часов.','Try again, or play without the clock.'],
 
 'shop.coins':['Монеты: {n}','Coins: {n}'], 'shop.have':['Куплено','Bought'], 'shop.few':['Не хватает {n}','{n} more needed'],
-'shop.shoes':['Быстрые кеды','Quick sneakers'], 'shop.shoes.line':['Даша ходит на 20% быстрее','Dasha walks 20% faster'],
+'shop.shoes':['Быстрые кеды','Quick sneakers'], 'shop.shoes.line':['Карина ходит на 20% быстрее','Karina walks 20% faster'],
 'shop.mop':['Чудо-швабра','Wonder mop'], 'shop.mop.line':['Мыть и вытирать на 30% быстрее','Mopping and wiping 30% faster'],
 'shop.wash':['Турбостирка','Turbo laundry'], 'shop.wash.line':['Стирка и сушка вдвое быстрее','Washing and drying twice as fast'],
 'shop.coffee':['Большой кофейник','Big coffee pot'], 'shop.coffee.line':['Бодрости хватает на 20 секунд','The boost lasts 20 seconds'],
 
-'name.dasha':['Даша','Dasha'], 'name.mark':['Марк','Mark'], 'name.lina':['Лина','Lina'], 'name.theo':['Тёма','Theo'], 'name.sonya':['Соня','Sonya'], 'name.button':['Кнопка','Button'],
+'name.dasha':['Карина','Karina'], 'name.mark':['Марк','Mark'], 'name.lina':['Лина','Lina'], 'name.theo':['Тёма','Theo'], 'name.sonya':['Соня','Sonya'], 'name.button':['Кнопка','Button'],
 
 /* not in DESIGN 11: the first hint when the glow is set to blue */
 'h1.blue':['Синий контур — значит беспорядок. Нажмите на диван!','A blue outline means a mess. Tap the sofa!'],
@@ -66,7 +66,7 @@ SN.text({
 /* on the title, for somebody who comes back */
 'news.1':['Новое: {n} уровней, наряды, карта домов','New: {n} levels, outfits, a house map'], 'news.star':['Новых звёзд: {n}. Время стало добрее','New stars: {n}. The times are kinder now'], 'news.house':['Новый дом открыт: {t}','A new house is open: {t}'],
 /* on the way to another house */
-'way.1':['Укладываем чемодан…','Packing the suitcase…'], 'way.2':['Всё влезло! С третьего раза.','Everything fits! At the third attempt.'], 'way.back':['Даша возвращается. Её уже ждут.','Dasha is coming back. They are waiting for her.'], 'way.lost':['Чемодан застрял по дороге: слабая связь. Попробуем ещё раз?','The suitcase got stuck on the way: a weak connection. Try again?'],
+'way.1':['Укладываем чемодан…','Packing the suitcase…'], 'way.2':['Всё влезло! С третьего раза.','Everything fits! At the third attempt.'], 'way.back':['Карина возвращается. Её уже ждут.','Karina is coming back. They are waiting for her.'], 'way.lost':['Чемодан застрял по дороге: слабая связь. Попробуем ещё раз?','The suitcase got stuck on the way: a weak connection. Try again?'],
 /* the code: a tap instead of typing, and what happens to the game that is here */
 'ui.paste':['Вставить','Paste'], 'move.now':['Сейчас здесь: пройдено {n}, звёзд {m}. Эта игра уступит место, но её можно будет вернуть','Here now: {n} levels, {m} stars. This game will make room, but you can bring it back']
 });
@@ -84,7 +84,7 @@ SN.text({
 'h2.villa':['Вилла «Мимоза»','Villa Mimosa'], 'h2.penthouse':['Пентхаус «Седьмое небо»','Cloud Nine Penthouse'], 'h2.chalet':['Шале «Снегирь»','Bullfinch Lodge'], 'h2.court':['Гранатовый двор','Pomegranate Court'],
 'place.villa':['у тёплого моря','by a warm sea'], 'place.penthouse':['сороковой этаж','fortieth floor'], 'place.chalet':['высоко в горах','high in the mountains'], 'place.court':['за высокой стеной','behind a high wall'],
 
-'l4.title':['Песок повсюду','Sand everywhere'], 'l4.sub':['Пылесос Даша достанет сама','Dasha will fetch the vacuum herself'],
+'l4.title':['Песок повсюду','Sand everywhere'], 'l4.sub':['Пылесос Карина достанет сама','Karina will fetch the vacuum herself'],
 's4':['Семья ходила на пляж. Судя по ковру, пляж пошёл их провожать.','The family went to the beach. Judging by the rug, the beach walked them home.'],
 'l5.title':['Знакомьтесь: Бублик','Meet Bagel'], 'l5.sub':['Просится гулять? Откройте ему дверь','If he asks to go out, open the door'],
 's5':['Тёма просил ещё одну рыбку. Марк просил тишины. В итоге у них собака.','Theo asked for one more fish. Mark asked for some quiet. So now they have a dog.'],
@@ -99,8 +99,8 @@ SN.text({
 'l10.title':['Кнопке один год!','Button turns one!'], 'l10.sub':['Ужин, торт и звонки в дверь','Dinner, cake and a ringing doorbell'],
 's10':['Кнопке сегодня год. Торт на двадцать человек, свечка одна, именинница спит.','Button is one today. A cake for twenty, a single candle, and the birthday girl is asleep.'],
 'c1.1':['Дом сияет. Торта нет. Свечку задула Соня. Три раза.','The house shines. The cake is gone. Sonya blew out the candle. Three times.'],
-'c1.2':['Даша собирает чемодан. В нём один зелёный носок. Второго нигде нет.','Dasha packs her suitcase. There is one green sock in it. The other one is nowhere.'],
-'soon.1':['Продолжение следует','To be continued'], 'soon.2':['В новом доме уже ждут Дашу. И на всякий случай прячут вазы.','They are waiting for Dasha at the next house. And hiding the vases, just in case.'],
+'c1.2':['Карина собирает чемодан. В нём один зелёный носок. Второго нигде нет.','Karina packs her suitcase. There is one green sock in it. The other one is nowhere.'],
+'soon.1':['Продолжение следует','To be continued'], 'soon.2':['В новом доме уже ждут Карину. И на всякий случай прячут вазы.','They are waiting for Karina at the next house. And hiding the vases, just in case.'],
 
 'h-sand':['Песок убирают пылесосом. Несколько куч подряд — это цепочка','Sand goes into the vacuum. Several spots in a row make a chain'],
 'h-dog':['Бублик ждёт у двери! Выпустите его, пока не поздно','Bagel is waiting at the door! Let him out before it is too late'],

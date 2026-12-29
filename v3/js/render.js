@@ -173,7 +173,7 @@ const LAMPS={sidetable:[40,1.1],nightstand:[34,.9],vanity:[40,1],table:[50,1.15]
 const lamp=()=>SN.spr('lamp',150,150,75,75,x=>{const g=x.createRadialGradient(0,0,2,0,0,74);g.addColorStop(0,'rgba(255,196,96,.62)');g.addColorStop(.28,'rgba(255,170,80,.30)');g.addColorStop(1,'rgba(255,140,60,0)');x.fillStyle=g;x.fillRect(-75,-75,150,150)},1);
 function lamps(x){x.globalCompositeOperation='lighter';for(const o of H.f){const l=LAMPS[o.kind];if(l)SN.put(x,lamp(),(o.x+o.w/2-o.y-o.d/2)*24,(o.x+o.w/2+o.y+o.d/2)*12-l[0],{sx:l[1],sy:l[1]*.8})}x.globalCompositeOperation='source-over'}
 /* A house may have hours of its own (SN.shell.light): then all the light there is goes into a small picture, and that is laid over the whole. What
-   has to be found shines by itself: each outline throws its own colour, what lies on the floor and who lives here is lit, and Dasha most of all.
+   has to be found shines by itself: each outline throws its own colour, what lies on the floor and who lives here is lit, and Karina most of all.
    tone(S,d) -> the colour of the house, or null: broad day. paint(L,S,clock,d,spot); rim(L,S,d): what the outlines do not light, the snow outside; then bloom(x,S,clock,d,spot): lamps and flames over the picture.
    d: how dark it is because of the fuse, 0..1. spot(x,X,Y,r,col,a): a round soft light, units */
 const LM=4,small={c:null,x:null,S:null,t:0,key:0};

@@ -147,7 +147,7 @@ Object.assign(B,{
   invite(id,go,back){const s=card('soon','won');B.open='invite';head(s,T('news.house',{t:T('h2.'+id)}));const b=el('div','body',null,s);el('i','rays',null,b);front(b,SN.houses.list.find(h=>h.id===id),SN.save.d);el('p','words',T('soon.2'),b);
     const f=el('div','foot',null,s);btn(T('ui.pack'),go,'btn big',f);btn(T('ui.back'),back,'btn',f);show();SN.audio.fx('star')},
 
-  /* On the way: Dasha and her suitcase before the postcard, a bar that fills while the pictures of the house come and are painted.
+  /* On the way: Karina and her suitcase before the postcard, a bar that fills while the pictures of the house come and are painted.
      go: "off we go", only the first time; back: as long as nothing has been put away; again: the line was too weak.
      -> tell(0..1), packed(): no way back now, ready(), lost() */
   travel(id,{go,back,again}){const s=card('way');head(s,T('h2.'+id));

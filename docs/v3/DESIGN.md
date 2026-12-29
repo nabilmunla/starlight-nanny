@@ -44,7 +44,7 @@ Pictures, rooms, characters, logo, dial and words are our own, drawn and written
 
 | Who | ru / en | Look | Height, units |
 |---|---|---|---|
-| `dasha` the nanny | Даша / Dasha | auburn ponytail, yellow hairband, pink T-shirt, white apron with a bow at the back, blue jeans, white sneakers | 70 |
+| `dasha` the nanny | Карина / Karina | auburn ponytail, yellow hairband, pink T-shirt, white apron with a bow at the back, blue jeans, white sneakers | 70 |
 | `mark` father | Марк / Mark | short dark hair, blue shirt, sand trousers | 75 |
 | `lina` mother | Лина / Lina | long blond hair, white blouse, green skirt, red shoes | 71 |
 | `theo` son, 9 | Тёма / Theo | ginger, green T-shirt, dark shorts, red trainers | 50 |
@@ -398,7 +398,7 @@ They walk from place to place of the house's strolling list, never within 3 cell
 - At most eight people besides her are in the house.
 
 ### 7.21 Light and weather
-One coloured layer over the house, under all signs, so that outlines and badges stay as bright as ever: `rain` cool grey `#C9D6E6`, thin strokes outside the house, drops on the windows; `eve` warm `#FFE0C2`, lamps glow; `storm` blue `#C4D2EE`, snow across the windows; `night` blue `#A9B4E6`, moonlight in the windows' shape on the floor, lamps on; `lamps` rose gold `#FFD3B0`, strings of lanterns; dark (fuse): `#7F88BE`. Never darker than that: everything must be seen. In the chalet light is painted, not only a tint: the snow outside stays blue while the rooms are warm on New Year's Eve; fire and lamps throw pools; and what has to be found shines by itself, each outline in its own colour, Dasha brightest of all. The storm takes the mountains away and drives snow past every pane; at night there are a moon and stars; on New Year's Eve now and then a rocket goes up over the valley. The fuse lets the light blink once, then it is dark.
+One coloured layer over the house, under all signs, so that outlines and badges stay as bright as ever: `rain` cool grey `#C9D6E6`, thin strokes outside the house, drops on the windows; `eve` warm `#FFE0C2`, lamps glow; `storm` blue `#C4D2EE`, snow across the windows; `night` blue `#A9B4E6`, moonlight in the windows' shape on the floor, lamps on; `lamps` rose gold `#FFD3B0`, strings of lanterns; dark (fuse): `#7F88BE`. Never darker than that: everything must be seen. In the chalet light is painted, not only a tint: the snow outside stays blue while the rooms are warm on New Year's Eve; fire and lamps throw pools; and what has to be found shines by itself, each outline in its own colour, Karina brightest of all. The storm takes the mountains away and drives snow past every pane; at night there are a moon and stars; on New Year's Eve now and then a rocket goes up over the valley. The fuse lets the light blink once, then it is dark.
 
 ---
 
@@ -422,7 +422,7 @@ Bought with coins, kept for good. A thing has up to three steps; the next one ap
 
 Income (bot, calm): about 110 to 200 coins a level, 40 more with the star, presents 4 x 200: some 6000 to 8500 over the game; everything together costs 6980. So there is something new to buy after every second level until the last house, and replaying for stars is worth it. Levels are balanced for a careful buyer (9), so the shop makes things easier than right and is never needed.
 
-**House-warming.** The first time a house is finished: 200 coins and an apron: mimosa (house 1: white with yellow sprigs), stars (2: midnight hem, gold stars), knitted (3: red and green border), pomegranate (4: garnet embroidery). The apron stays light with a white bib, so that Dasha is found at a glance.
+**House-warming.** The first time a house is finished: 200 coins and an apron: mimosa (house 1: white with yellow sprigs), stars (2: midnight hem, gold stars), knitted (3: red and green border), pomegranate (4: garnet embroidery). The apron stays light with a white bib, so that Karina is found at a glance.
 **Stars** open hairbands: sky 5, polka dots 12, emerald 20, pearl 30, gold with a small star 40. Nothing else depends on stars.
 Both are chosen under "Outfit", the second page of the shop: she turns round in it. Only what is worn is saved; what is owned follows from houses and stars.
 
@@ -501,7 +501,7 @@ From level 11 on the times are more generous: the calm player gets the star in a
 
 The counter stands at 16 to 42 at the start. For the calm player it may stand still for a while when wishes and mischief come as fast as she works: 75 s at most (`bot.js` checks it), otherwise the timetable is spread.
 
-**Story.** Three running jokes hold the houses together: the photographer (7.16); the green sock without a partner; Dasha, who has only come "for a week". Each house has three opening cards, a card before each level (none before its first), two closing cards. In the end the photographer takes the one good picture, the sock is found, and Dasha gets the best seat on the sofa.
+**Story.** Three running jokes hold the houses together: the photographer (7.16); the green sock without a partner; Karina, who has only come "for a week". Each house has three opening cards, a card before each level (none before its first), two closing cards. In the end the photographer takes the one good picture, the sock is found, and Karina gets the best seat on the sofa.
 
 **Hints.** One line on a small plate at the top plus the bouncing arrow; never stops the game; gone once done or after 8 s; each shown once per save. Triggers: `h1` start of level 1, arrow on the sofa; `h2` after the first tap; `h3` when 2 of a group are done and a third is near; `h4` first dust cloud; `h5` start of level 2, arrow on a shirt; `h6` all clothes picked, arrow on the washer; `h7` first need; `h8` coffee full for the first time in level 2; `h9` start of level 3, arrow on the fridge; `h10` first fight; `h11` leak. From level 4 on one rule for all: the first time a kind of 7.14 begins and there are words `h-<kind>`, they are shown with the arrow on it.
 
@@ -518,7 +518,7 @@ The counter stands at 16 to 42 at the start. For the calm player it may stand st
 **Level card:** one line about the level and `l.star` with the perfect time. **Result without the star:** up to 30 s missing `res.near`, more `res.far`.
 
 **The houses** (`map`, instead of the list of levels): four postcards, 342 x 150, one under the other upright, two by two lying: a painted view (villa and sea, tower at sunset, chalet in the snow, gate with pomegranates), a scalloped white edge, a stamp with the number, the name in Rubik 900, the place in small type, and "7 of 10" beside a star. Below the card ten round buttons, 5 x 2, each 52 px with the number and its star (gold, grey, none); the next one to play pulses gently; levels ahead are pale. A house that is not out yet: the postcard under tracing paper (white .62, slightly blurred drawing: painted at a fifth of the size and enlarged), a ribbon "coming soon" across the corner, no buttons. A house that is out but not reached: in colour, with the buttons pale. The page opens at the house one is in. At its foot, for whoever has seen it before: "This game is for you".
-**Moving house.** "Pack the suitcase" → travel card: Dasha with her suitcase before the postcard of the next house, a bar that fills while its pictures are painted, then "Off we go!" becomes tappable.
+**Moving house.** "Pack the suitcase" → travel card: Karina with her suitcase before the postcard of the next house, a bar that fills while its pictures are painted, then "Off we go!" becomes tappable.
 **End of what is there.** After the last level of a house: two closing cards, the present, then either the travel card or "To be continued" with the pale postcard of the next house and a button to the houses.
 **Before a level:** the story card the first time, afterwards only the level card. Level cards are painted from the level itself: its own mess at its own place (`cam`), and the person named in `card` large in front.
 **Shop:** two pages, "Shop" and "Outfit", as tabs under the header; steps as small dots under the name; at most seven things in view, things for later levels are not shown.
@@ -556,7 +556,7 @@ SN.text({
 'say.bottle':['Сначала нужна тёплая бутылочка','A warm bottle first'], 'say.food':['Сначала продукты из холодильника','Food from the fridge first'], 'say.coffee':['Кофе ещё варится','The coffee is still brewing'],
 
 'h1':['Красный контур — значит беспорядок. Нажмите на диван!','A red outline means a mess. Tap the sofa!'],
-'h2':['Нажимайте сразу на несколько вещей: Даша всё запомнит','Tap several things at once: Dasha will remember them all'],
+'h2':['Нажимайте сразу на несколько вещей: Карина всё запомнит','Tap several things at once: Karina will remember them all'],
 'h3':['Три одинаковых дела подряд — это цепочка: минус 5 секунд!','Three jobs of a kind in a row make a chain: 5 seconds off!'],
 'h4':['Облако пыли! Нажмите на него, пока пыль не осела','A dust cloud! Tap it before the dust settles'],
 'h5':['Соберите с пола всю одежду','Pick up all the clothes'],
@@ -569,7 +569,7 @@ SN.text({
 
 'open.1':['Вилла «Мимоза». До моря — две минуты. До порядка — немного дальше.','Villa Mimosa. Two minutes to the sea. Rather more to a tidy room.'],
 'open.2':['Марк и Лина весь вечер прибирались. Стало вот так.','Mark and Lina spent all evening tidying up. This is the result.'],
-'open.3':['Даша завязывает фартук. «Ничего, — говорит она. — Бывало и хуже. Нет, не бывало».','Dasha ties her apron. “I have seen worse,” she says. “No. I haven’t.”'],
+'open.3':['Карина завязывает фартук. «Ничего, — говорит она. — Бывало и хуже. Нет, не бывало».','Karina ties her apron. “I have seen worse,” she says. “No. I haven’t.”'],
 'l.star':['Успеете за {t} — золотая звезда','Finish within {t} for a gold star'],
 'l1.title':['Доброе утро, хаос','Good morning, chaos'], 'l1.sub':['Кухня и гостиная ждут','The kitchen and the living room are waiting'],
 'mid2.1':['Из лагеря вернулся Тёма. Привёз чемодан, полный футболок, и ни одной чистой.','Theo is back from camp with a suitcase full of T-shirts. Not one of them is clean.'],
@@ -577,7 +577,7 @@ SN.text({
 'mid3.1':['Сегодня ужинают все вместе. Соня уже накрыла на стол. Фломастерами.','Dinner is for everyone tonight. Sonya has already set the table. In felt-tip pen.'],
 'l3.title':['Ужин на шестерых','Dinner for six'], 'l3.sub':['Всё и сразу. Глубокий вдох!','Everything at once. Deep breath!'],
 'end.1':['Дом сияет. Все сыты. Кнопка спит.','The house shines. Everyone has eaten. Button is asleep.'],
-'end.2':['Даша садится на чистый диван. Впервые за день его никто не занял.','Dasha sits down on the clean sofa. For once, nobody got there first.'],
+'end.2':['Карина садится на чистый диван. Впервые за день его никто не занял.','Karina sits down on the clean sofa. For once, nobody got there first.'],
 'ded.head':['Эта игра — для тебя','This game is for you'], 'ded.foot':['Тебе здесь всегда рады','You are always welcome here'],
 
 'res.win':['Чисто!','Spotless!'], 'res.star':['Золотая звезда!','A gold star!'], 'res.fast':['Быстрее идеального на {n} с','{n} s faster than perfect'], 'res.near':['До звезды не хватило {n} с','{n} s short of the star'], 'res.far':['Звезда ждёт: {t}','The star is waiting: {t}'],
@@ -585,12 +585,12 @@ SN.text({
 'over.title':['Время вышло','Time’s up'], 'over.1':['Ничего страшного. Диван подождёт: он привык.','Never mind. The sofa can wait: it is used to it.'], 'over.2':['Можно ещё раз или совсем без часов.','Try again, or play without the clock.'],
 
 'shop.coins':['Монеты: {n}','Coins: {n}'], 'shop.have':['Куплено','Bought'], 'shop.few':['Не хватает {n}','{n} more needed'],
-'shop.shoes':['Быстрые кеды','Quick sneakers'], 'shop.shoes.line':['Даша ходит на 20% быстрее','Dasha walks 20% faster'],
+'shop.shoes':['Быстрые кеды','Quick sneakers'], 'shop.shoes.line':['Карина ходит на 20% быстрее','Karina walks 20% faster'],
 'shop.mop':['Чудо-швабра','Wonder mop'], 'shop.mop.line':['Мыть и вытирать на 30% быстрее','Mopping and wiping 30% faster'],
 'shop.wash':['Турбостирка','Turbo laundry'], 'shop.wash.line':['Стирка и сушка вдвое быстрее','Washing and drying twice as fast'],
 'shop.coffee':['Большой кофейник','Big coffee pot'], 'shop.coffee.line':['Бодрости хватает на 20 секунд','The boost lasts 20 seconds'],
 
-'name.dasha':['Даша','Dasha'], 'name.mark':['Марк','Mark'], 'name.lina':['Лина','Lina'], 'name.theo':['Тёма','Theo'], 'name.sonya':['Соня','Sonya'], 'name.button':['Кнопка','Button']
+'name.dasha':['Карина','Karina'], 'name.mark':['Марк','Mark'], 'name.lina':['Лина','Lina'], 'name.theo':['Тёма','Theo'], 'name.sonya':['Соня','Sonya'], 'name.button':['Кнопка','Button']
 });
 ```
 
@@ -608,7 +608,7 @@ SN.text({
 'h2.villa':['Вилла «Мимоза»','Villa Mimosa'], 'h2.penthouse':['Пентхаус «Седьмое небо»','Cloud Nine Penthouse'], 'h2.chalet':['Шале «Снегирь»','Bullfinch Lodge'], 'h2.court':['Гранатовый двор','Pomegranate Court'],
 'place.villa':['у тёплого моря','by a warm sea'], 'place.penthouse':['сороковой этаж','fortieth floor'], 'place.chalet':['высоко в горах','high in the mountains'], 'place.court':['за высокой стеной','behind a high wall'],
 
-'l4.title':['Песок повсюду','Sand everywhere'], 'l4.sub':['Пылесос Даша достанет сама','Dasha will fetch the vacuum herself'],
+'l4.title':['Песок повсюду','Sand everywhere'], 'l4.sub':['Пылесос Карина достанет сама','Karina will fetch the vacuum herself'],
 's4':['Семья ходила на пляж. Судя по ковру, пляж пошёл их провожать.','The family went to the beach. Judging by the rug, the beach walked them home.'],
 'l5.title':['Знакомьтесь: Бублик','Meet Bagel'], 'l5.sub':['Просится гулять? Откройте ему дверь','If he asks to go out, open the door'],
 's5':['Тёма просил ещё одну рыбку. Марк просил тишины. В итоге у них собака.','Theo asked for one more fish. Mark asked for some quiet. So now they have a dog.'],
@@ -623,8 +623,8 @@ SN.text({
 'l10.title':['Кнопке один год!','Button turns one!'], 'l10.sub':['Ужин, торт и звонки в дверь','Dinner, cake and a ringing doorbell'],
 's10':['Кнопке сегодня год. Торт на двадцать человек, свечка одна, именинница спит.','Button is one today. A cake for twenty, a single candle, and the birthday girl is asleep.'],
 'c1.1':['Дом сияет. Торта нет. Свечку задула Соня. Три раза.','The house shines. The cake is gone. Sonya blew out the candle. Three times.'],
-'c1.2':['Даша собирает чемодан. В нём один зелёный носок. Второго нигде нет.','Dasha packs her suitcase. There is one green sock in it. The other one is nowhere.'],
-'soon.1':['Продолжение следует','To be continued'], 'soon.2':['В новом доме уже ждут Дашу. И на всякий случай прячут вазы.','They are waiting for Dasha at the next house. And hiding the vases, just in case.'],
+'c1.2':['Карина собирает чемодан. В нём один зелёный носок. Второго нигде нет.','Karina packs her suitcase. There is one green sock in it. The other one is nowhere.'],
+'soon.1':['Продолжение следует','To be continued'], 'soon.2':['В новом доме уже ждут Карину. И на всякий случай прячут вазы.','They are waiting for Karina at the next house. And hiding the vases, just in case.'],
 
 'h-sand':['Песок убирают пылесосом. Несколько куч подряд — это цепочка','Sand goes into the vacuum. Several spots in a row make a chain'],
 'h-dog':['Бублик ждёт у двери! Выпустите его, пока не поздно','Bagel is waiting at the door! Let him out before it is too late'],
@@ -656,7 +656,7 @@ SN.text({
 SN.text({
 'o2.1':['Пентхаус «Седьмое небо». Сороковой этаж, лифт и ни одной лужайки.','The Cloud Nine Penthouse. Fortieth floor, one lift and no lawn at all.'],
 'o2.2':['Виктор поёт в опере. Стелла снимается в кино. Дома оба делают и то и другое.','Victor sings at the opera. Stella is a film star. At home they both do both.'],
-'o2.3':['«Я на недельку», — говорит Даша и ставит чемодан. Попугай смеётся.','“Just for a week,” says Dasha and puts down her suitcase. The parrot laughs.'],
+'o2.3':['«Я на недельку», — говорит Карина и ставит чемодан. Попугай смеётся.','“Just for a week,” says Karina and puts down her suitcase. The parrot laughs.'],
 'l11.title':['Тик и Так','Tick and Tock'], 'l11.sub':['Близнецы. Спят строго по очереди','Twins. They sleep strictly in turns'],
 'l12.title':['Маэстро на свободе','Maestro is out'], 'l12.sub':['Поймайте попугая, пока перья не везде','Catch the parrot before it snows feathers'],
 's12':['Попугай Маэстро сам открывает клетку. Закрывать её он считает ниже своего достоинства.','Maestro the parrot opens his cage by himself. Closing it is beneath him.'],
@@ -677,7 +677,7 @@ SN.text({
 'l20.title':['Большая премьера','Opening night'], 'l20.sub':['Платье, гости и тишина в детской','A dress, guests and a quiet nursery'],
 's20':['Сегодня премьера, а после неё все едут сюда. Даже те, кто не понял фильм.','Tonight is the premiere, and then everybody comes here. Even those who did not get the film.'],
 'c2.1':['Гости уехали. Тик спит. Так спит. Одновременно! И никто этого не видел.','The guests have gone. Tick is asleep. Tock is asleep. At the same time! And nobody saw it.'],
-'c2.2':['Маэстро принёс Даше зелёный носок. Нет, это снова тот же самый.','Maestro has brought Dasha a green sock. No, it is the same one again.'],
+'c2.2':['Маэстро принёс Карине зелёный носок. Нет, это снова тот же самый.','Maestro has brought Karina a green sock. No, it is the same one again.'],
 'h-twins':['Близнецы! У каждого свой кружок и своё терпение','Twins! Each has a ring and a patience of their own'], 'h-bird':['Маэстро улетел! Нажмите на него, пока не насыпал перьев','Maestro is out! Tap him before he drops his feathers'],
 'h-dress':['Стелла ждёт платье: вешалка, утюг, Стелла','Stella wants a dress: rail, iron, Stella'], 'h-phone':['Телефон! Возьмите трубку, пока не взяла Марго','The phone! Answer it before Margo does'],
 'h-song':['Виктор берёт верхнюю ноту! Остановите его, пока висят картины','Victor is going for the high note! Stop him while the pictures hang'], 'h-foam':['Из машины лезет пена! Сначала машина, потом пена','Foam is coming out of the washer! First the washer, then the foam'],
@@ -691,7 +691,7 @@ SN.text({
 SN.text({
 'o3.1':['Шале «Снегирь». Воздух здесь чистый. Всё остальное пока нет.','Bullfinch Lodge. The air is clean. The rest of it, not yet.'],
 'o3.2':['Три поколения, тройняшки и пёс Сугроб. Телевизора нет: есть дедушка.','Three generations, triplets and a dog called Snowdrift. No television: there is Grandpa.'],
-'o3.3':['«Я только до праздников», — говорит Даша. Бабушка уже вяжет ей свитер.','“Only until the holidays,” says Dasha. Granny is already knitting her a sweater.'],
+'o3.3':['«Я только до праздников», — говорит Карина. Бабушка уже вяжет ей свитер.','“Only until the holidays,” says Karina. Granny is already knitting her a sweater.'],
 'l21.title':['Снег в доме','Indoor snow'], 'l21.sub':['Уберите снег, пока он не стал лужей','Sweep up the snow before it melts'],
 'l22.title':['Поближе к огню','Close to the fire'], 'l22.sub':['Дрова у двери, очаг посередине','Logs by the door, the hearth in the middle'],
 's22':['Дедушка Захар вырезает снегиря. Пока готовы сорок стружек и один клюв.','Grandpa Zach is carving a bullfinch. So far: forty shavings and one beak.'],
@@ -716,7 +716,7 @@ SN.text({
 'h-snow':['Снег! Через полминуты он растает, а лужу вытирать дольше','Snow! In half a minute it melts, and a puddle takes longer to mop'], 'h-log':['Огонь гаснет! Полено у двери, очаг посередине','The fire is dying! A log by the door, the hearth in the middle'],
 'h-shake':['Сугроб просится домой. Сейчас он отряхнётся','Snowdrift wants to come in. He is about to shake himself'], 'h-bowl':['Сугроб голодный: мешок с кормом, миска','Snowdrift is hungry: the sack, then the bowl'],
 'h-tea':['Чай: чайник, потом тот, кто ждёт','Tea: the kettle, then whoever is waiting'], 'h-fuse':['Свет погас, и техника встала. Щиток у входной двери','Lights out, machines stopped! The fuse box is by the door'],
-'h-trim':['Возьмите игрушку из коробки и повесьте на ёлку','Take a bauble from the box and hang it on the tree'], 'h-sleep':['Дедушка ходит во сне. Нажмите, и Даша уложит его','Grandpa is sleepwalking. Tap him and Dasha will take him to bed'],
+'h-trim':['Возьмите игрушку из коробки и повесьте на ёлку','Take a bauble from the box and hang it on the tree'], 'h-sleep':['Дедушка ходит во сне. Нажмите, и Карина уложит его','Grandpa is sleepwalking. Tap him and Karina will take him to bed'],
 'fx.log':['Тепло!','Cosy!'], 'fx.tea':['Какой чай!','Lovely tea!'], 'fx.bowl':['Хрум!','Crunch!'], 'fx.light':['Есть свет!','Lights on!'], 'fx.dark':['Ой, темно!','Oh, it’s dark!'], 'fx.trim':['Красота!','Beautiful!'], 'fx.sleep':['Баю-бай','Back to bed'], 'fx.home':['Дома!','Home again!'], 'fx.help.vicky':['Я сама!','I did it!'],
 'say.dark':['Без света не включить','It won’t start in the dark'], 'say.log':['Сначала полено из дровника','A log from the woodpile first'], 'say.kibble':['Сначала корм из мешка','The food from the sack first'],
 'say.kettle':['Чайник ещё греется','The kettle is still warming up'], 'say.tea':['Сначала чай из чайника','Tea from the kettle first'], 'say.bauble':['Сначала игрушка из коробки','A bauble from the box first'],
@@ -729,7 +729,7 @@ SN.text({
 SN.text({
 'o4.1':['Гранатовый двор. Снаружи стена и дверь. Внутри фонтан, деревья и шум.','Pomegranate Court. Outside, a wall and a door. Inside, a fountain, trees and noise.'],
 'o4.2':['Амир делает кольца, Жасмин танцует, а павлин Павлиныч следит, чтобы смотрели на него.','Amir makes rings, Jasmine dances, and Lord Plume the peacock makes sure people look at him.'],
-'o4.3':['«Я на пять минут», — говорит Даша. Ей уже несут чай.','“I’m only here for five minutes,” says Dasha. Somebody is already bringing tea.'],
+'o4.3':['«Я на пять минут», — говорит Карина. Ей уже несут чай.','“I’m only here for five minutes,” says Karina. Somebody is already bringing tea.'],
 'l31.title':['Зузу идёт','Here comes Zuzu'], 'l31.sub':['Ей два года, и она всё может сама','She is two and does it all by herself'],
 'l32.title':['Павлин Павлиныч','Lord Plume'], 'l32.sub':['Проводите павлина к фонтану','Show the peacock back to his fountain'],
 's32':['Павлиныч нашёл зеркала в танцевальном зале. Теперь павлинов двое, и второй ужасно дерзкий.','Lord Plume has found the mirrors in the studio. Now there are two of him, and the other one is rude.'],
@@ -746,12 +746,12 @@ SN.text({
 'l38.title':['Жара','The heatwave'], 'l38.sub':['Лимонад людям, воду деревьям','Lemonade for people, water for trees'],
 's38':['Сорок градусов в тени. Тень попросила лимонада.','Forty degrees in the shade. The shade has asked for lemonade.'],
 'l39.title':['Завтра праздник','The day before'], 'l39.sub':['Всё и сразу. Уже привычно!','Everything at once. You know the drill!'],
-'s39':['Завтра во дворе праздник. Приглашены все, за кем Даша когда-либо убирала.','Tomorrow there is a feast in the court. Everyone Dasha ever cleaned up after is invited.'],
+'s39':['Завтра во дворе праздник. Приглашены все, за кем Карина когда-либо убирала.','Tomorrow there is a feast in the court. Everyone Karina ever cleaned up after is invited.'],
 'l40.title':['Праздник во дворе','The feast'], 'l40.sub':['Все дома за одним столом','All the houses at one table'],
 's40':['Вечер, фонари, длинный стол. У ворот фотограф. На этот раз с приглашением.','Evening, lanterns, a long table. The photographer is at the gate. This time he has an invitation.'],
 'f.1':['«Внимание, снимаю!» Впервые никто не закрыл перед ним окно.','“Ready? Smile!” For the first time, nobody has shut the window on him.'],
 'f.2':['Нашёлся и второй зелёный носок. Павлиныч хранил в нём сокровища.','The other green sock has turned up, too. Lord Plume kept his treasures in it.'],
-'f.3':['Даша садится на диван. Все двигаются и уступают ей лучшее место.','Dasha sits down on the sofa. Everybody moves over and gives her the best seat.'],
+'f.3':['Карина садится на диван. Все двигаются и уступают ей лучшее место.','Karina sits down on the sofa. Everybody moves over and gives her the best seat.'],
 'h-zuzu':['Зузу обиделась на стул. Обнимите её','Zuzu is cross with a chair. Give her a hug'], 'h-peacock':['Павлиныч гуляет и теряет перья. Проводите его к фонтану','Lord Plume is out and losing feathers. Show him back to the fountain'],
 'h-fount':['Фонтан льётся через край! Перекройте воду','The fountain is running over! Shut it off'], 'h-robot':['Робот рассыпает пыль! Поймайте его','The robot is spreading dust! Catch it'],
 'h-case':['Чемоданы носят по одному: взять и в шкаф','Suitcases go one at a time: pick up, then the wardrobe'], 'h-juice':['Лимонад: пресс, стакан, тот, кто ждёт','Lemonade: the press, a glass, whoever is waiting'],
@@ -769,10 +769,10 @@ It belongs to the end of the whole game: after level 40 come the finale cards `f
 - **Until then.** Level 3 no longer ends the game. Whoever has seen the dedication after level 3 (`seen.end`) keeps the button at the foot of the houses; it shows the old end (`end.1`, `end.2`) and the card, in every release. Whoever has not seen it finds no hint of it before the finale. After the finale (`seen.fin`) the button shows `f.1` to `f.3` and the card.
 - **Nothing is lost:** a line that was written stays in the save and in the transfer code; the star beside the name on the title still opens the field.
 - Ends of the houses 1 to 3: two closing cards, present, "to be continued" (10).
-- The finale: the court in the evening, lanterns, the long table; `f.1` shows everybody who was in the house at the end of level 40 in one group picture, seen through a white photo frame, the photographer's cap in the corner; `f.2` the sock, large; `f.3` Dasha in the middle of the pomegranate sofa.
+- The finale: the court in the evening, lanterns, the long table; `f.1` shows everybody who was in the house at the end of level 40 in one group picture, seen through a white photo frame, the photographer's cap in the corner; `f.2` the sock, large; `f.3` Karina in the middle of the pomegranate sofa.
 - Read `localStorage['starlight-nanny-2']` once, inside `try`; parse; take `ded` if it is a string with letters in it; cut to 60 characters. **Read only. Never write, copy, log or send it.** Put it on the page as text, never as HTML.
-- Nothing there: the card shows only the villa, Dasha on the sofa and "ded.foot".
-- Look: warm evening, Dasha on the sofa seen in the living room of the villa, the sea in the window (after the finale: in the court, lanterns), the text in Caveat 30 px, dark plum on cream; music `tender`; no counters, no buttons for the first 2 s, then "Next".
+- Nothing there: the card shows only the villa, Karina on the sofa and "ded.foot".
+- Look: warm evening, Karina on the sofa seen in the living room of the villa, the sea in the window (after the finale: in the court, lanterns), the text in Caveat 30 px, dark plum on cream; music `tender`; no counters, no buttons for the first 2 s, then "Next".
 - The language of version 2 (`lang`) is used as the first choice of language, the same way.
 
 ---
@@ -808,7 +808,7 @@ Steps at .5 of the loudness of version 2: there is much more walking.
 4. Level 3 at 800x600: adults about 1/8 of the picture height, over 20 messes in view, a bright and sunny picture.
 5. Every released house from its opening to its present without an error, in both languages, portrait and landscape.
 6. A save of any earlier release opens with every level, star, coin, purchase, setting and dedication it had.
-7. Each house is recognised from any corner of it, at a glance, and Dasha in it.
+7. Each house is recognised from any corner of it, at a glance, and Karina in it.
 8. The first page is there as fast as with one house.
 
 ---
@@ -889,7 +889,7 @@ Rugs: round emerald under the piano (r 2.6), ivory with a brass line under the s
 
 **In one line:** three generations, triplets and a dog the size of a sofa share one fire; there is no television, there is Grandpa.
 
-**Place and light.** Deep snow, blue shadows, sun low: snow `#F2F7FC`, shade `#C9DCF0`, sky `#BFE0F6`. Behind the right wall a white mountain, dark firs `#2F6B52`, a chair lift with red seats, ski tracks in curves. Left: the yard with a snowman (hat, carrot; he will have a camera), sledge run, woodshed. In front: a cleared path, fence with snow caps, frozen pond with skates, bird table with three bullfinches. Smoke from the hearth pipe. Snow lies on the wall tops and on the front kerbs (white, soft edge). Flakes: 24 slow ones as `live`, none when motion is reduced.
+**Place and light.** Deep snow, blue shadows, sun low: snow `#F2F7FC`, shade `#C9DCF0`, sky `#BFE0F6`. Behind the right wall a wide white mountain with two round summits, dark firs `#2F6B52`, a chair lift with red seats, ski tracks in curves. Left: the yard with a snowman (hat, carrot; he will have a camera), sledge run, woodshed. In front: a cleared path, fence with snow caps, frozen pond with skates, bird table with three bullfinches. Smoke from the hearth pipe. Snow lies on the wall tops and on the front kerbs (white, soft edge). Flakes: 24 slow ones as `live`, none when motion is reduced.
 **Colours:** honey pine `#C98F55` (planks 1/2 cell, hall), dark beam `#7A4B30`, bottle green `#2F6B52`, berry red `#C2383C`, cream `#F6ECD9`, tartan (red, green, cream), slate `#8E8A86` (mud room), brick tiles `#B9785A` (kitchen), moss carpet `#7E9C6E` (parents), red carpet `#D9694F` (children), straw `#C9A878` (grandparents), ice blue tiles `#D6E6E4` (bath).
 **Walls:** round logs in 9 rows with light ends; stone base 14 high. Windows with green shutters: large one over gx 9 to 16 (mountain), one over 25, left ones over gy 7-9 and 18. Carved shelf with plates over the kitchen, skis crossed, cow bell, family photographs in a row.
 

@@ -61,7 +61,7 @@ const room=(x,w,h,id,o)=>{const l=SN.levels[id];view(x,w,h,Object.assign({at:l.c
 const glint=(x,X,Y,r,c)=>{x.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,q=i%2?r*.22:r;x[i?'lineTo':'moveTo'](X+Math.cos(a)*q,Y+Math.sin(a)*q)}x.closePath();x.fillStyle=c||'#FFFFFF';x.fill()};
 /* the one green sock */
 const sock=(x,X,Y,s,r)=>{SN.kit.sock(x,X,Y,'#3FAE5A',r||0,s)};
-/* the suitcase, open: what Dasha has with her. X,Y the middle of its lower edge, s its width */
+/* the suitcase, open: what Karina has with her. X,Y the middle of its lower edge, s its width */
 function trunk(x,X,Y,s){x.save();x.translate(X,Y);x.scale(s/100,s/100);x.lineJoin='round';const R=(a,b,w,h,r,c,e)=>{x.beginPath();x.roundRect(a,b,w,h,r);x.fillStyle=c;x.fill();x.strokeStyle=e;x.lineWidth=1.8;x.stroke()};
   x.beginPath();x.ellipse(2,1,56,7,0,0,TAU);x.fillStyle='rgba(60,35,50,.28)';x.fill();
   R(-47,-66,94,38,8,'#C96A3A','#5C2413');R(-41,-61,82,30,4,'#FFE9C9','#9A6A4A');x.beginPath();for(let i=-30;i<41;i+=12){x.moveTo(i,-61);x.lineTo(i,-31)}x.strokeStyle='rgba(224,120,140,.4)';x.lineWidth=3;x.stroke();
@@ -114,7 +114,7 @@ const SCENES=SN.scenes={
     l2:(x,w,h)=>{view(x,w,h,{at:[13,13],k:.62,fit:1,dirty:['bed1','bed2','toys'],items:[['clothes',12,11],['clothes',14,12],['clothes',10,10],['clothes',17,11],['clothes',8,11]]});big(x,w,h,'theo',{u:.17,size:.7,anim:'wave',face:'cheeky'})},
     l3:(x,w,h)=>{view(x,w,h,{at:[8,5],k:.62,fit:1,dirty:['bed1','tv'],items:[['rubbish',9,2],['rubbish',9,7],['puddle',4,7],['toy',7,8]],ppl:[['mark',8,3,1,'idle'],['lina',10,6,2,'talk'],['theo',3,7,0,'idle']]});big(x,w,h,'sonya',{u:.16,size:.7,anim:'cheer',face:'cheeky'})}},
   over(x,w,h){view(x,w,h,{at:[17,3],k:.85,fit:1,dirty:LIVING,items:MESS});veil(x,w,h);big(x,w,h,'dasha',{u:.5,size:.9,anim:'sorry',face:'sad'})},
-  /* warm evening: Dasha on the sofa in the living room, the sea in the window */
+  /* warm evening: Karina on the sofa in the living room, the sea in the window */
   ded(x,w,h){const s=SN.house.byId.sofa.seats[0];view(x,w,h,{at:[15.3,1.3],k:1.45,fit:1,sit:{x:s.x,y:s.y,z:s.z},z:46});
     dusk(x,w,h)}
 };
@@ -190,7 +190,7 @@ const reached=d=>Math.min(SN.levels.order.length,Math.max(0,...Object.keys(d.lv)
 /* an apron comes with the present of a house, a hairband with so many stars; w: its row in SN.tune.wear */
 const owned=(d,kind,w)=>kind==='band'?sum(d).m>=w[1]:!w[1]||!!d.seen['gift-'+w[1]];
 const KINDS=['apron','band'],news=d=>KINDS.flatMap(k=>SN.tune.wear[k].filter(w=>w[1]&&owned(d,k,w)&&!d.seen['w-'+w[0]]).map(w=>w[0]));
-/* Dasha in other clothes, for one picture */
+/* Karina in other clothes, for one picture */
 function dressed(wear,fn){const P=SN.people,was=P.outfit;P.outfit=wear;try{fn()}finally{P.outfit=was}}
 
 /* ---------- the cards ---------- */

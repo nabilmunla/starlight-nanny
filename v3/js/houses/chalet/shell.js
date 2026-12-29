@@ -9,8 +9,6 @@ const{U,WH,oval,smooth,line,prism,cyl,ball,leaf,bush,flower,flat,mug,plate,vase,
 /* sky from top to horizon, the sun; snow in the light, in the shade, in hollows; the mist that far things fade into; glass with frost */
 const AIR={top:'#79BCEE',mid:'#BFE2F7',low:'#FFEFD2',sun:'#FFF9E2',glow:'255,236,204',snow:'#F8FBFE',gold:'#FFF6E4',shade:'#CFE0F3',deep:'#A9C6E7',mist:'#C6DBF0',frost:'255,255,255',ray:'255,232,170'};
 const PINE='#C98F55',LARCH='#D9A366',BEAM='#7A4B30',GREEN='#2F6B52',BERRY='#C2383C',CREAM='#F6ECD9',FIR='#2F6B52',LAMP='#FFD36B';
-/* the mountain on the horizon: 1 one plain peak, 2 two round summits */
-const PEAKS=1;
 const lay=(x,pts,c,l,w)=>{poly(x,pts);x.fillStyle=c;x.fill();if(l)line(x,l,w||.8)};
 /* a soft line through points, X growing: goes on in the current path */
 const run=(x,p,first=1)=>{if(first)x.moveTo(...p[0]);else x.lineTo(...p[0]);for(let i=1;i<p.length-1;i++)x.quadraticCurveTo(...p[i],(p[i][0]+p[i+1][0])/2,(p[i][1]+p[i+1][1])/2);x.lineTo(...p[p.length-1])};
@@ -27,28 +25,25 @@ function range(x,Y,list,c,k){for(const[X,h,w]of list){const m=(u,v)=>[X+u*w,Y-v*
     lay(x,l.concat(r.slice(1)),grad(x,[0,Y-h],[0,Y],[0,mix(AIR.gold,c,k*.5)],[1,mix(AIR.gold,AIR.mist,.75)]));lay(x,[...r,m(.1,0),m(.16,.2),m(-.02,.4),m(.08,.62),m(-.02,.8)],grad(x,[0,Y-h],[0,Y],[0,mix(c,AIR.deep,.35)],[1,AIR.mist]));
     x.beginPath();for(const[a,b,d,e]of[[-.3,.6,-.42,.3],[-.14,.62,-.2,.36],[-.56,.3,-.64,.1]]){x.moveTo(...m(a,b));x.lineTo(...m(d,e))}line(x,al(AIR.deep,.55),1.6)}}
 const ranges=x=>{range(x,12,[[-600,74,120],[-470,56,110],[-200,92,130],[-60,104,140],[90,112,150],[760,104,150],[640,70,100]],AIR.mist,.8);range(x,24,[[-540,58,100],[-392,40,96],[-268,62,110],[210,96,120],[806,72,90]],AIR.shade,.3)};
-/* THE mountain: middle of its foot at X,Y, w wide, h high; n summits (PEAKS). Also seen through the windows */
-function mountain(x,X,Y,w,h,n=PEAKS){const m=(u,v)=>[X+u*w/2,Y-v*h],M=l=>l.map(p=>m(...p)),lit=grad(x,m(-.5,.9),m(.1,.1),[0,'#FFFFFF'],[.4,AIR.gold],[1,mix(AIR.snow,AIR.mist,.6)]),sh=grad(x,m(0,1),m(.5,0),[0,mix(AIR.shade,AIR.deep,.45)],[.6,AIR.deep],[1,AIR.mist]),fine=Math.max(.5,w/500);
+/* THE mountain: an old wide volcano under ice, two round summits with a saddle between them. Middle of its foot at X,Y, w wide, h high. Also seen
+   through the windows */
+function mountain(x,X,Y,w,h){const m=(u,v)=>[X+u*w/2,Y-v*h],M=l=>l.map(p=>m(...p)),lit=grad(x,m(-.35,1),m(.05,.1),[0,'#FFFFFF'],[.3,mix(AIR.gold,'#FFFFFF',.62)],[.6,'#EDF3FC'],[1,mix(AIR.snow,AIR.mist,.6)]),sh=grad(x,m(.1,1),m(.5,0),[0,mix(AIR.shade,AIR.deep,.45)],[.6,AIR.deep],[1,AIR.mist]),fine=Math.max(.5,w/600);
   const crags=l=>{x.beginPath();const S=SN.rng('rock');for(const[a,b,e,d]of l){/* flat above, teeth below */
-      const g=a<-.03?1:-1,p=[],N=4;for(let i=0;i<=N;i++)p.push([a+(i/N-.5)*e,b+(i/N-.5)*e*g*1.1+(i%2?.018:0)+S()*.012]);for(let i=N*2;i>=0;i--){const t=i/N/2;p.push([a+(t-.5)*e-g*(i%2?.022:0),b+(t-.5)*e*g*1.1-(i%2?d*(.45+S()*.55):.022+S()*.02)])}p.forEach((q,t)=>x[t?'lineTo':'moveTo'](...m(...q)));x.closePath()}x.fillStyle=al('#7C90B8',.6);x.fill()};
-  if(n===2){/* two round summits under ice, the farther one a little lower */
-    const l=[[-1,0],[-.84,.09],[-.68,.25],[-.55,.34],[-.42,.55],[-.3,.75],[-.21,.89],[-.14,.94],[-.07,.925],[-.01,.86],[.05,.85],[.11,.93],[.17,.99],[.22,1]],r=[[.22,1],[.29,.965],[.36,.85],[.45,.65],[.57,.48],[.7,.33],[.84,.12],[1,0]],rib=[[.42,0],[.36,.14],[.42,.27],[.3,.42],[.34,.56],[.23,.7],[.25,.86],[.2,.95]],soften=p=>{x.beginPath();run(x,M(p));x.closePath()};
-    soften(l.concat(r));x.fillStyle=lit;x.fill();x.save();x.clip();
-    const f=(p,a,b,t=0)=>{x.beginPath();run(x,M(p));x.closePath();x.fillStyle=grad(x,m(0,.95),m(0,t),[0,a],[1,b]);x.fill()};lay(x,M([[.22,1.02],[1,1.02],[1,0],...rib]),sh);
-    f([[-.13,.95],[-.03,.9],[.06,.85],[.02,.7],[.08,.58],[.0,.42],[.05,.3],[-.08,.44],[-.03,.6],[-.1,.74],[-.07,.86],[-.13,.95]],mix(AIR.shade,AIR.deep,.35),AIR.shade,.3);
-    f([[-.3,.76],[-.24,.62],[-.3,.48],[-.21,.32],[-.27,.16],[-.2,0],[-.4,0],[-.38,.18],[-.31,.34],[-.38,.5],[-.3,.76]],AIR.shade,AIR.mist);f([[-.55,.35],[-.5,.24],[-.56,.12],[-.52,0],[-.72,0],[-.64,.14],[-.6,.26],[-.55,.35]],AIR.shade,AIR.mist);f([[.13,.6],[.17,.44],[.1,.3],[.17,.14],[.12,0],[.02,0],[.07,.16],[.02,.3],[.1,.44],[.13,.6]],AIR.shade,AIR.mist);
-    f([[.36,.84],[.37,.68],[.46,.52],[.43,.34],[.54,.18],[.5,0],[.66,0],[.62,.2],[.53,.36],[.55,.48],[.43,.66],[.36,.84]],'#E6EFFA',AIR.mist);
-    crags([[-.46,.44,.07,.12],[-.34,.36,.06,.12],[-.62,.24,.08,.1],[-.14,.4,.07,.13],[.2,.34,.06,.12],[.36,.5,.06,.13],[.6,.36,.08,.13],[.46,.24,.06,.1],[.75,.2,.06,.09]]);x.beginPath();x.moveTo(...m(.22,1));for(const p of rib.slice().reverse())x.lineTo(...m(...p));line(x,'rgba(255,255,255,.85)',1.6*fine);x.restore();soften(l.concat(r));line(x,al('#6F8FBE',.55),.9*fine)}
-  else{const l=[[-1,0],[-.8,.13],[-.7,.27],[-.6,.31],[-.47,.52],[-.38,.55],[-.24,.8],[-.15,.83],[-.03,1]],r=[[-.03,1],[.05,.92],[.11,.79],[.21,.74],[.31,.54],[.42,.5],[.54,.3],[.68,.25],[.82,.09],[1,0]],rib=[[.24,0],[.2,.12],[.27,.24],[.12,.38],[.17,.5],[.03,.62],[.06,.76],[-.04,.88]];
-    lay(x,M(l.concat(r)),lit);lay(x,M(r.concat(rib)),sh);
-    /* ribs: a shade behind each on the bright side, a light on each in the shade */
-    for(const f of[[[-.24,.8],[-.17,.66],[-.23,.52],[-.13,.36],[-.2,.18],[-.12,0],[-.34,0],[-.32,.2],[-.24,.36],[-.31,.5],[-.24,.64]],[[-.47,.52],[-.42,.4],[-.5,.28],[-.44,.12],[-.5,0],[-.66,0],[-.56,.16],[-.58,.28],[-.5,.4]]])lay(x,M(f),grad(x,m(0,.8),m(0,0),[0,AIR.shade],[1,AIR.mist]));
-    for(const f of[[[.21,.74],[.2,.6],[.3,.44],[.27,.28],[.38,.12],[.36,0],[.5,0],[.46,.16],[.37,.3],[.4,.42],[.28,.58]],[[.54,.3],[.54,.18],[.64,0],[.76,0],[.62,.18]]])lay(x,M(f),grad(x,m(0,.8),m(0,0),[0,'#E6EFFA'],[1,AIR.mist]));
-    /* bare rock: slivers side by side, where it is too steep for snow */
-    crags([[-.1,.88,.07,.1],[-.34,.58,.1,.15],[-.2,.56,.06,.12],[-.59,.3,.09,.13],[-.44,.26,.06,.1],[-.1,.42,.09,.14],[.06,.86,.05,.1],[.12,.68,.07,.17],[.3,.5,.08,.16],[.17,.38,.06,.11],[.52,.29,.08,.13],[.4,.2,.06,.1],[.7,.2,.06,.09]]);
-    x.beginPath();x.moveTo(...m(-.03,1));for(const p of rib.slice().reverse())x.lineTo(...m(...p));line(x,'rgba(255,255,255,.9)',1.6*fine);x.beginPath();x.moveTo(...m(...l[0]));for(const p of l.concat(r))x.lineTo(...m(...p));line(x,al('#6F8FBE',.55),.9*fine)}
+      const g=a<-.09?1:-1,p=[],N=4;for(let i=0;i<=N;i++)p.push([a+(i/N-.5)*e,b+(i/N-.5)*e*g*1.1+(i%2?.018:0)+S()*.012]);for(let i=N*2;i>=0;i--){const t=i/N/2;p.push([a+(t-.5)*e-g*(i%2?.022:0),b+(t-.5)*e*g*1.1-(i%2?d*(.45+S()*.55):.022+S()*.02)])}p.forEach((q,t)=>x[t?'lineTo':'moveTo'](...m(...q)));x.closePath()}x.fillStyle=al('#64769F',.72);x.fill()};
+  const l=[[-1,0],[-.86,.1],[-.73,.26],[-.61,.42],[-.51,.6],[-.43,.77],[-.36,.9],[-.3,.96],[-.24,.972],[-.18,.945],[-.13,.875],[-.085,.845],[-.04,.875],[0,.945],[.04,.988],[.09,1]],r=[[.09,1],[.15,.975],[.21,.89],[.28,.77],[.37,.65],[.48,.51],[.6,.36],[.76,.2],[1,0]],rib=[[.32,0],[.26,.14],[.3,.28],[.18,.42],[.22,.56],[.13,.7],[.16,.84],[.1,.93]],soften=()=>{x.beginPath();run(x,M(l.concat(r)));x.closePath()};
+  soften();x.fillStyle=lit;x.fill();x.save();x.clip();
+  const f=(p,a,b,t=0)=>{x.beginPath();run(x,M(p));x.closePath();x.fillStyle=grad(x,m(0,.95),m(0,t),[0,a],[1,b]);x.fill()};lay(x,M([[.09,1.02],[1,1.02],[1,0],...rib]),sh);
+  /* the side of the left summit that looks away from the sun, and the saddle; long soft hollows of the glaciers below */
+  f([[-.21,.965],[-.13,.875],[-.07,.845],[-.02,.8],[-.06,.68],[.0,.54],[-.07,.4],[-.02,.28],[-.12,.42],[-.08,.56],[-.15,.7],[-.13,.83],[-.21,.965]],mix(AIR.shade,AIR.deep,.8),AIR.shade,.3);
+  f([[-.4,.8],[-.34,.66],[-.39,.52],[-.3,.36],[-.35,.18],[-.28,0],[-.48,0],[-.46,.18],[-.4,.36],[-.46,.52],[-.4,.8]],AIR.shade,AIR.mist);f([[-.62,.4],[-.58,.28],[-.63,.14],[-.59,0],[-.8,0],[-.71,.15],[-.67,.28],[-.62,.4]],AIR.shade,AIR.mist);f([[.03,.62],[.08,.46],[.01,.32],[.09,.15],[.04,0],[-.08,0],[-.03,.16],[-.08,.32],[0,.46],[.03,.62]],AIR.shade,AIR.mist);
+  f([[.26,.8],[.28,.64],[.38,.5],[.35,.32],[.47,.17],[.43,0],[.6,0],[.56,.19],[.46,.34],[.48,.45],[.35,.62],[.26,.8]],'#E6EFFA',AIR.mist);
+  f([[-.3,.9],[-.26,.78],[-.3,.66],[-.22,.52],[-.27,.4],[-.33,.54],[-.36,.68],[-.33,.8],[-.3,.9]],AIR.shade,mix(AIR.shade,AIR.mist,.6),.4);f([[.03,.93],[.06,.82],[.01,.72],[.07,.6],[.02,.62],[-.03,.72],[.01,.84],[.03,.93]],AIR.shade,mix(AIR.shade,AIR.mist,.6),.5);
+  /* cracks in the ice under the saddle */x.beginPath();for(const[a,b,e]of[[-.1,.76,.05],[-.085,.71,.06],[-.1,.655,.05],[-.05,.6,.05],[-.2,.44,.06],[-.18,.385,.07],[.14,.62,.04],[.05,.52,.05]]){x.moveTo(...m(a-e/2,b+.008));x.quadraticCurveTo(...m(a,b-.028),...m(a+e/2,b+.012))}line(x,al('#7FA3D2',.75),1.1*fine);
+  /* bare lava: a chain of rocks up to the left summit, broken ridges low down */
+  crags([[-.29,.83,.035,.08],[-.345,.76,.03,.07],[-.31,.68,.045,.09],[-.31,.58,.04,.09],[-.34,.46,.05,.11],[-.54,.44,.06,.11],[-.7,.22,.08,.1],[-.2,.36,.07,.13],[-.48,.24,.07,.11],[.12,.86,.03,.07],[.1,.74,.035,.09],[-.02,.66,.03,.07],[.07,.34,.06,.12],[.28,.5,.05,.12],[.5,.36,.08,.13],[.37,.22,.06,.1],[.68,.18,.07,.09]]);
+  x.beginPath();x.moveTo(...m(.09,1));for(const p of rib.slice().reverse())x.lineTo(...m(...p));line(x,'rgba(255,255,255,.85)',1.4*fine);x.restore();soften();line(x,al('#6F8FBE',.6),.9*fine);
   /* it stands in mist */const q=m(-1,.3),e=m(1,0);x.fillStyle=grad(x,[0,q[1]],[0,e[1]],[0,al(AIR.mist,0)],[1,al(AIR.mist,.85)]);x.save();poly(x,M([[-1,0],[-.6,.31],[.55,.3],[1,0]]));x.clip();x.fillRect(q[0],q[1],w,e[1]-q[1]);x.restore()}
-const peak=x=>{mountain(x,440,84,760,266);x.beginPath();for(const[X,Y,w]of[[230,6,120],[560,16,170],[330,44,150]]){x.moveTo(X-w,Y);x.quadraticCurveTo(X-w*.4,Y-9,X,Y-3);x.quadraticCurveTo(X+w*.5,Y-10,X+w,Y);x.quadraticCurveTo(X,Y+8,X-w,Y)}x.fillStyle='rgba(255,255,255,.5)';x.fill()};
+const peak=x=>{mountain(x,264,88,900,204);x.beginPath();for(const[X,Y,w]of[[230,6,120],[560,16,170],[330,44,150]]){x.moveTo(X-w,Y);x.quadraticCurveTo(X-w*.4,Y-9,X,Y-3);x.quadraticCurveTo(X+w*.5,Y-10,X+w,Y);x.quadraticCurveTo(X,Y+8,X-w,Y)}x.fillStyle='rgba(255,255,255,.5)';x.fill()};
 
 /* firs far away, all of a wood in three paths: [X,Y,height] */
 function wood(x,l,c,snow=.9){const tri=(k0,k1,a)=>{for(const[X,Y,h]of l){const w=h*.3;for(const[t,b,s]of[[.45,1,1],[.18,.7,.74],[0,.4,.5]]){x.moveTo(X-(k0?0:w*s),Y-h*(1-(k0?t:b)));if(k0){x.lineTo(X-w*s*a,Y-h*(1-t-(b-t)*a));x.lineTo(X-w*s*a*.3,Y-h*(1-t-(b-t)*a*.72));x.lineTo(X+w*s*.12,Y-h*(1-t-(b-t)*.62))}else{x.lineTo(X,Y-h*(1-t));x.lineTo(X+w*s,Y-h*(1-b))}x.closePath()}}};
@@ -252,7 +247,7 @@ function stones(q,u,v,w,h,seed,row=12){const S=SN.rng('st'+seed),n=Math.max(1,Ma
 /* what one sees through a window, flat, all of them on the same morning. o: peak where the mountain stands (0..1), hz horizon, seed */
 function view(q,u,v,w,h,o={}){const hz=o.hz||v+h*.62,s=o.s||1,S=SN.rng('vw'+(o.seed||u));q.save();q.beginPath();q.rect(u,v,w,h);q.clip();q.fillStyle=grad(q,[0,v],[0,hz],[0,AIR.top],[.6,AIR.mid],[1,AIR.low]);q.fillRect(u,v,w,h);
   for(let i=0;i<w/80;i++)cloud(q,u+20+i*80+S()*18,v+7+S()*8,.24*s);
-  for(const[X,k,d]of[[.1,20,34],[.33,15,26],[.86,22,36]])range(q,hz+6,[[u+w*X,k*s,d*s]],AIR.shade,.5);if(o.peak!=null)mountain(q,u+w*o.peak,hz+8,(o.w||128)*s,(o.h||50)*s);
+  for(const[X,k,d]of[[.1,20,34],[.33,15,26],[.86,22,36]])range(q,hz+6,[[u+w*X,k*s,d*s]],AIR.shade,.5);if(o.peak!=null)mountain(q,u+w*o.peak,hz+8,(o.w||170)*s,(o.h||38)*s);
   const a=[[u-4,hz+3],[u+w*.25,hz-2],[u+w*.5,hz+4],[u+w*.78,hz-1],[u+w+4,hz+3]],lo=v+h;hill(q,a,lo,grad(q,[0,hz],[0,lo],[0,'#E6EFF9'],[1,AIR.snow]),'#FFFFFF');const l=[];for(let i=0;i<w/5;i++){const X=u+S()*w,t=S();l.push([X,hz+4+t*7*s,(6+t*6)*s])}l.sort((m,n)=>m[1]-n[1]);wood(q,l,'#5E958C',.8);
   const b=[[u-4,hz+15*s],[u+w*.3,hz+10*s],[u+w*.6,hz+16*s],[u+w+4,hz+11*s]];hill(q,b,lo+30,grad(q,[0,hz+10*s],[0,lo],[0,'#FFFFFF'],[1,'#E8F1FB']),'#FFFFFF');
   if(h>40)for(let i=0;i<w/58;i++){const X=u+12+i*58+S()*30;fir(q,X,Math.min(lo+4,hz+(24+S()*16)*s),(26+S()*14)*s,i+9)}q.restore()}

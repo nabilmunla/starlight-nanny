@@ -3,7 +3,7 @@
 SN.text({
 'o3.1':['Шале «Снегирь». Воздух здесь чистый. Всё остальное пока нет.','Bullfinch Lodge. The air is clean. The rest of it, not yet.'],
 'o3.2':['Три поколения, тройняшки и пёс Сугроб. Телевизора нет: есть дедушка.','Three generations, triplets and a dog called Snowdrift. No television: there is Grandpa.'],
-'o3.3':['«Я только до праздников», — говорит Даша. Бабушка уже вяжет ей свитер.','“Only until the holidays,” says Dasha. Granny is already knitting her a sweater.'],
+'o3.3':['«Я только до праздников», — говорит Карина. Бабушка уже вяжет ей свитер.','“Only until the holidays,” says Karina. Granny is already knitting her a sweater.'],
 'l21.title':['Снег в доме','Indoor snow'], 'l21.sub':['Уберите снег, пока он не стал лужей','Sweep up the snow before it melts'],
 'l22.title':['Поближе к огню','Close to the fire'], 'l22.sub':['Дрова у двери, очаг посередине','Logs by the door, the hearth in the middle'],
 's22':['Дедушка Захар вырезает снегиря. Пока готовы сорок стружек и один клюв.','Grandpa Zach is carving a bullfinch. So far: forty shavings and one beak.'],
@@ -28,7 +28,7 @@ SN.text({
 'h-snow':['Снег! Через полминуты он растает, а лужу вытирать дольше','Snow! In half a minute it melts, and a puddle takes longer to mop'], 'h-log':['Огонь гаснет! Полено у двери, очаг посередине','The fire is dying! A log by the door, the hearth in the middle'],
 'h-shake':['Сугроб просится домой. Сейчас он отряхнётся','Snowdrift wants to come in. He is about to shake himself'], 'h-bowl':['Сугроб голодный: мешок с кормом, миска','Snowdrift is hungry: the sack, then the bowl'],
 'h-tea':['Чай: чайник, потом тот, кто ждёт','Tea: the kettle, then whoever is waiting'], 'h-fuse':['Свет погас, и техника встала. Щиток у входной двери','Lights out, machines stopped! The fuse box is by the door'],
-'h-trim':['Возьмите игрушку из коробки и повесьте на ёлку','Take a bauble from the box and hang it on the tree'], 'h-sleep':['Дедушка ходит во сне. Нажмите, и Даша уложит его','Grandpa is sleepwalking. Tap him and Dasha will take him to bed'],
+'h-trim':['Возьмите игрушку из коробки и повесьте на ёлку','Take a bauble from the box and hang it on the tree'], 'h-sleep':['Дедушка ходит во сне. Нажмите, и Карина уложит его','Grandpa is sleepwalking. Tap him and Karina will take him to bed'],
 'fx.log':['Тепло!','Cosy!'], 'fx.tea':['Какой чай!','Lovely tea!'], 'fx.bowl':['Хрум!','Crunch!'], 'fx.light':['Есть свет!','Lights on!'], 'fx.dark':['Ой, темно!','Oh, it’s dark!'], 'fx.trim':['Красота!','Beautiful!'], 'fx.sleep':['Баю-бай','Back to bed'], 'fx.home':['Дома!','Home again!'], 'fx.help.vicky':['Я сама!','I did it!'],
 'say.dark':['Без света не включить','It won’t start in the dark'], 'say.log':['Сначала полено из дровника','A log from the woodpile first'], 'say.kibble':['Сначала корм из мешка','The food from the sack first'],
 'say.kettle':['Чайник ещё греется','The kettle is still warming up'], 'say.tea':['Сначала чай из чайника','Tea from the kettle first'], 'say.bauble':['Сначала игрушка из коробки','A bauble from the box first'],

@@ -1,5 +1,5 @@
 /* Penthouse "Cloud Nine": who lives here and who comes to visit (DESIGN 15). Skeleton, poses and brushes: js/art/people.js; here are the
-   looks and what only these people have. B = SN.people.brush. Stands after furn.js: the dress in Dasha's hand is one from the rail. */
+   looks and what only these people have. B = SN.people.brush. Stands after furn.js: the dress in Karina's hand is one from the rail. */
 (function(SN){'use strict';
 const P=SN.people,B=P.brush;if(!B)return SN.fail&&SN.fail(new Error('people.js without brush'),'cast');
 const{lt,dk,al,grad}=SN.iso,{pal,skin}=P,{at,now,P2,P4,W,set,pt,mid,on,seen,blob,ink,lock,hx,facing,line,oval,star,cap,C,gr}=B,PI=Math.PI,TAU=PI*2,sin=Math.sin,cos=Math.cos,abs=Math.abs,max=Math.max,min=Math.min;
@@ -157,7 +157,7 @@ P.add('cleaner',{...P.LOOK.photo,top:pal('#4F8BD6','#1C3C6E'),arms:pal('#FFFFFF'
 P.add('tick',{H:20,baby:{suit:'#7FD3AE',curl:-1,hair:'#8A4F2A'}});
 P.add('tock',{H:20,baby:{suit:'#B79DEB',curl:1,hair:'#8A4F2A'}});
 
-/* ================= what Dasha needs here ================= */
+/* ================= what Karina needs here ================= */
 P.goods.dress=(b,X,Y)=>{const w=sin(B.T*3)*.05+B.sway*.02,x=B.x;x.save();x.translate(X+2.6,Y-9);x.scale(1.02,.96);SN.kit.gown(x,0,0,'#2C8C6B',6,w);x.restore()};
 P.poses['work/iron']=()=>{const c=B.T*3.2;set(at.PEL,-2,0,35.2);set(at.CH,5,sin(c)*.6,53.4);set(at.HD,8.6,sin(c)*.8,59.4);now[at.PITCH]=1.2;set(at.AR,15+cos(c*2)*.8,3+sin(c)*6.5,33.4);set(at.NR,-.6,1,.2);set(at.AL,12.5,-6,32.6)};
 P.tools.iron=(b,X,Y)=>{const x=B.x,m=B.fx>=0?1:-1;Y+=2;x.save();x.translate(X,Y);x.scale(m,1);x.beginPath();x.moveTo(-6,2.6);x.quadraticCurveTo(-5.4,-2.4,1,-1.6);x.lineTo(8,2.6);x.closePath();ink('#8F3F3A',1.6);x.fillStyle='#F2706B';x.fill();x.fillStyle='#E9EEF4';x.fillRect(-6,1.8,14,1.5);x.beginPath();x.moveTo(-4,-1.6);x.quadraticCurveTo(-1,-6,3,-1.4);x.strokeStyle='#4A2430';x.lineWidth=1.9;x.stroke();x.restore();for(let i=0;i<3;i++){const u=(B.T*1.3+i/3)%1;x.fillStyle=`rgba(255,255,255,${(.75*(1-u)).toFixed(2)})`;x.beginPath();x.arc(X+m*(4+i*2)+sin(i*3+B.T)*2,Y-3-u*11,1.4+u*2.4,0,TAU);x.fill()}};

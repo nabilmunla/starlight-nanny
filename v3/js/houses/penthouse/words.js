@@ -3,7 +3,7 @@
 SN.text({
 'o2.1':['Пентхаус «Седьмое небо». Сороковой этаж, лифт и ни одной лужайки.','The Cloud Nine Penthouse. Fortieth floor, one lift and no lawn at all.'],
 'o2.2':['Виктор поёт в опере. Стелла снимается в кино. Дома оба делают и то и другое.','Victor sings at the opera. Stella is a film star. At home they both do both.'],
-'o2.3':['«Я на недельку», — говорит Даша и ставит чемодан. Попугай смеётся.','“Just for a week,” says Dasha and puts down her suitcase. The parrot laughs.'],
+'o2.3':['«Я на недельку», — говорит Карина и ставит чемодан. Попугай смеётся.','“Just for a week,” says Karina and puts down her suitcase. The parrot laughs.'],
 'l11.title':['Тик и Так','Tick and Tock'], 'l11.sub':['Близнецы. Спят строго по очереди','Twins. They sleep strictly in turns'],
 'l12.title':['Маэстро на свободе','Maestro is out'], 'l12.sub':['Поймайте попугая, пока перья не везде','Catch the parrot before it snows feathers'],
 's12':['Попугай Маэстро сам открывает клетку. Закрывать её он считает ниже своего достоинства.','Maestro the parrot opens his cage by himself. Closing it is beneath him.'],
@@ -24,7 +24,7 @@ SN.text({
 'l20.title':['Большая премьера','Opening night'], 'l20.sub':['Платье, гости и тишина в детской','A dress, guests and a quiet nursery'],
 's20':['Сегодня премьера, а после неё все едут сюда. Даже те, кто не понял фильм.','Tonight is the premiere, and then everybody comes here. Even those who did not get the film.'],
 'c2.1':['Гости уехали. Тик спит. Так спит. Одновременно! И никто этого не видел.','The guests have gone. Tick is asleep. Tock is asleep. At the same time! And nobody saw it.'],
-'c2.2':['Маэстро принёс Даше зелёный носок. Нет, это снова тот же самый.','Maestro has brought Dasha a green sock. No, it is the same one again.'],
+'c2.2':['Маэстро принёс Карине зелёный носок. Нет, это снова тот же самый.','Maestro has brought Karina a green sock. No, it is the same one again.'],
 'h-twins':['Близнецы! У каждого свой кружок и своё терпение','Twins! Each has a ring and a patience of their own'], 'h-bird':['Маэстро улетел! Нажмите на него, пока не насыпал перьев','Maestro is out! Tap him before he drops his feathers'],
 'h-dress':['Стелла ждёт платье: вешалка, утюг, Стелла','Stella wants a dress: rail, iron, Stella'], 'h-phone':['Телефон! Возьмите трубку, пока не взяла Марго','The phone! Answer it before Margo does'],
 'h-song':['Виктор берёт верхнюю ноту! Остановите его, пока висят картины','Victor is going for the high note! Stop him while the pictures hang'], 'h-foam':['Из машины лезет пена! Сначала машина, потом пена','Foam is coming out of the washer! First the washer, then the foam'],
