@@ -9,9 +9,11 @@ const L=SN.levels={},hide=(k,v)=>Object.defineProperty(L,k,{value:v});
 /* what every level has. leaks [at,source], fights [at,a,b], calls [at,kind,place or person]; needs without a name are for the first baby */
 const fill=l=>Object.assign({pets:[],needs:[],patience:35,calls:[],leaks:[],fights:[],help:[],dinner:0,mood:null,relax:0},l,{floor:Object.assign({rubbish:[],puddle:[],toy:[],clothes:[],sand:[]},l.floor)});
 hide('fill',fill);
-hide('add',(house,def)=>{for(const id in def)L[id]=fill(Object.assign({id,n:+id.slice(1),house},def[id]))});
-/* the levels of all houses that are out and here, 1 upwards */
-Object.defineProperty(L,'order',{get:()=>SN.houses.list.filter(h=>h.out).flatMap(h=>Array.from({length:h.to-h.from+1},(_,i)=>'l'+(h.from+i))).filter(id=>id in L)});
+/* levels that come late (houses 5 to 8) find the save open already: an old time that is good enough now gets its star here */
+hide('add',(house,def)=>{for(const id in def)L[id]=fill(Object.assign({id,n:+id.slice(1),house},def[id]));SN.emit('levels',{house,given:L.stars(def)})});
+hide('stars',ids=>{const d=SN.save&&SN.save.d;let n=0;if(d&&d.lv)for(const id in ids){const l=d.lv[id],v=L[id];if(v&&l&&l.n&&!l.star&&Math.floor(l.t+1e-6)<=v.perfect)l.star=++n&&1}return n});
+/* the levels of all houses that are out, 1 upwards: also those that need.js has still to bring */
+Object.defineProperty(L,'order',{get:()=>SN.houses.list.filter(h=>h.out).flatMap(h=>Array.from({length:h.to-h.from+1},(_,i)=>'l'+(h.from+i)))});
 
 const k=k=>({k});
 L.add('villa',{

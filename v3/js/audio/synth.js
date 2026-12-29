@@ -128,7 +128,8 @@ const I={
     const r=bp(o,4300+v*300,1.1);return{d:lp(r,6000)}}},
   block:{kit:3,g:.62,far:.22,pan:-.38,make(m,v){const o=buf(.16),f=[620,740,560][v];ring(o,f,1,.022);ring(o,f*1.51,.45,.014);ring(o,f*2.6,.12,.008);for(let i=0,s=noiseAt();i<90;i++)o[i]+=NOISE[(s+i)&(NN-1)]*.12*(1-i/90);fadeIn(o,.001);return{d:lp(o,3800)}}}
 };
-for(const k in I){const q=I[k];q.zones=[];q.k=k;if(q.kit){for(let v=0;v<q.kit;v++)q.zones.push({m:60,v,d:null})}else for(let m=q.lo+1;m-2<=q.hi;m+=4)q.zones.push({m,d:null})}
+const zones=k=>{const q=I[k];q.zones=[];q.k=k;if(q.kit){for(let v=0;v<q.kit;v++)q.zones.push({m:60,v,d:null})}else for(let m=q.lo+1;m-2<=q.hi;m+=4)q.zones.push({m,d:null})};
+for(const k in I)zones(k);
 
 const paint=(q,z)=>{if(z.d)return z;grain(q.k,z.m*3+(z.v||0));const r=q.make(q.kit?z.m:hz(z.m),z.v);z.f=r.f||hz(z.m);z.loop=r.loop||null;z.d=level(r.d,q.kit?.16:.2);
   const w=synth.work;w.n++;w.samples+=z.d.length;return z};
@@ -140,6 +141,8 @@ const now=()=>(typeof performance!=='undefined'?performance:Date).now();
 function slice(){busy=0;const t0=now();while(jobs.length&&now()-t0<6)jobs.shift()();synth.work.ms+=now()-t0;if(jobs.length)wake()}
 function wake(){if(busy||typeof setTimeout==='undefined')return;busy=1;if(typeof requestIdleCallback==='function')requestIdleCallback(slice,{timeout:300});else setTimeout(slice,24)}
 const synth=SN.synth={SR,I,hz,TAU,NOISE,NN,SIN,TN,noiseAt,grain,rnd,ring,lp,hp,bp,fadeIn,fadeOut,level,buf,wave,held,work:{ms:0,n:0,samples:0},
+  /* instruments that come later (js/more/sound.js) */
+  add(l){for(const k in l){I[k]=l[k];zones(k)}},
   job(fn){jobs.push(fn);wake()},
   prepare(names){for(const k of names){const q=I[k];if(q)for(const z of q.zones)if(!z.d)jobs.push(()=>paint(q,z))}wake()},
   paintAll(names){const t=now();for(const k of names||Object.keys(I))for(const z of I[k].zones)paint(I[k],z);return now()-t},

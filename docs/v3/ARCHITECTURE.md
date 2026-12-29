@@ -38,6 +38,10 @@ Every file: `(function(SN){'use strict'; ... })(globalThis.SN=globalThis.SN||{})
 | `js/sim/chains.js` | S | bins, laundry, dinner, baby, coffee, kettle, leak; the machines stand still in the dark |
 | `js/sim/family.js` | S | ideas, dust, catching, strolling, fights, eating, the sleepwalker |
 | `js/sim/calls.js` | S | the timetable: calls, wishes, runners, leaks, pets, the visitor, helper, the shop's robot, melting snow, plants that wilt in the heat (DESIGN 7.14 to 7.20) |
+| `js/more/rules.js` | S | what the houses 5 to 8 add to the rules (4.1). Late: `need.js` fetches it before the first of them, never in `index.html` |
+| `js/more/stage.js` | B | what they show beside furniture and people: fog, wave, gangways, the hare, the way to a place on the floor; their words and sparks (5.1). As above |
+| `js/more/sound.js` | B | their instruments and effects. As above |
+| `js/more/furn.js` `js/more/items.js` | | furniture, things on the floor and signs that several of these houses use. As above |
 | `js/art/iso.js` | | projection, brushes, sprite cache, glow, registry of the furniture (`SN.furn`) |
 | `js/art/kit.js` | | brushes `SN.kit`; building blocks for a world picture: floors by kind, rug, wall, window, picture, door, kerb, palm, tree, fence, sun, shadows; `SN.shell` |
 | `js/houses/<id>/shell.js` | | the world picture of the house as a list of steps, its kerb, its weather and its hours of the day (`light`, section 5). The villa's stands in `index.html`, the others come through `need.js` |
@@ -77,16 +81,20 @@ SN.P(gx,gy,z=0) -> [X,Y]      // units.   SN.G(X,Y) -> [gx,gy] on the floor.   S
 
 ### 3.1 The registry
 ```js
-SN.houses.list=[{id:'villa',n:1,from:1,to:10,out:1},{id:'penthouse',n:2,from:11,to:20,out:1},{id:'chalet',n:3,from:21,to:30,out:1},{id:'court',n:4,from:31,to:40,out:1}]
+SN.houses.list=[{id:'villa',n:1,from:1,to:10,out:1},{id:'penthouse',n:2,from:11,to:20,out:1},{id:'chalet',n:3,from:21,to:30,out:1},{id:'court',n:4,from:31,to:40,out:1},{id:'steamer',n:5,from:41,to:50,out:1}]
                                                  // the only place that says which houses are released
+SN.houses.later=[{id:'treetop',n:6,from:51,to:60,out:0},...]   // houses that are being built; one that is ready moves up into the list with out:1. Pages, shop and order know only the list
+SN.houses.row(id) -> its row in list or later
 SN.houses.add(def)                               // data.js: rows (id,kind,x,y,w,d,h,face,...use,{more}), rooms, low, front, stroll, views, mess, seats, table, family, guests, babies, pets, drips, song, dock, music, title. The first house added is the present one at once
                                                  // pets: {who:{home: cell | id of its piece, walk,run,stride, in: it wants in, not out}}; dock: cell of the shop's robot (else stroll[0])
 SN.houses.byId
-SN.houses.of('l12') -> 'penthouse'
+SN.houses.of('l12') -> 'penthouse'               // list and later
 SN.at(id) -> H                                   // this house is SN.house from now on; runs all builders. Nothing if it is so already. SN.sim.begin(level) calls it
-SN.build(fn)                                     // fn(H): works out a module's tables; called at once if there is a house, and after every SN.at, in the order of the scripts
+SN.at(id,lv)                                     // a level with off:[ids] or shut:[rooms] gets a map without them, made once and kept (H.variant); SN.at(id) brings the whole one back
+SN.build(fn)                                     // fn(H,{same}) (same 1: the same house, only another variant: no picture need be thrown away): works out a module's tables; called at once if there is a house, and after every SN.at, in the order of the scripts
 SN.levels.add('chalet',{l21:{...}})              // fills what is missing (SN.levels.fill): calls leaks fights help pets needs [], dinner 0, mood null, relax 0, patience 35, every kind of floor; id, n and house by the name. guests, wishes, runs, songs may be missing
-SN.levels.order                                  // the levels of all houses that are out, 1 upwards. for(id in SN.levels) runs over every one that is loaded
+SN.levels.order                                  // the levels of all houses in the list that are out, 1 upwards, also of those that need.js has still to bring: SN.levels[id] may be undefined. for(id in SN.levels) runs over every one that is loaded
+SN.levels.stars(ids) -> n                        // old times of these levels that are good enough now get their star in SN.save.d. add() calls it and tells: event levels{house,given}; whoever hears it writes the save
 SN.folk(who) -> {walk,stride,kid,beds,home}|null // family, guests and pets of the present house, else the family of another one (guests)
 ```
 No module keeps `SN.house` or anything worked out from it in a `const` at the top: it stands in `let` and is filled in `SN.build`. A drawing or state of one house never meets another: `SN.at` frees all sprites and the world picture.
@@ -97,6 +105,7 @@ The ids of what the rules know are the same in every house: `washer dryer dresse
 ### 3.2 Fetching
 ```js
 SN.need(id,tell(0..1)) -> Promise<true|false>    // shell, furn, cast, music, scenes of the house, in this order, with the same ?v= as the page; false if one failed twice or was silent for 20 s twice. What has arrived is not fetched again by the next call
+                                                 // houses 5 to 8: more/rules, more/furn, more/items, more/sound, more/stage (once for all of them), then words, data, levels, then the five above
 ```
 **Guests from other houses** (level 40, the finale): `SN.need.cast([ids]) -> Promise` fetches only the `cast.js` of these houses; they stand alone, without their furniture. `main.js` asks for them from two levels before on (`hosts`), and waits at most 6 s for them behind the card that is there. Whoever does not come is not missed: `attended()` gives the rules a level without him, his ring at the door and his wish.
 `index.html` carries everything of the villa and data and levels of what is out. The pictures of a house are asked for when it is entered, and quietly in advance once the last level but one of the house before has been won. The page starts in the house of `save.last`. If its files are not there after 12 s, it starts in the villa. Scripts of `need.js` carry `data-late`: `boot.js` does not take them for lost parts of the page. `travel(id,then)` in `main.js`: travel card, `need`, then `move()`: the last picture is kept at half size and stands still (`still()`), `SN.at` frees the old house, `R.prepare(tell)`, and the new house stands behind the card. She can turn back until the files are there; if they do not come, nothing has changed and the card says `way.lost`. The first time a button leads on, later it goes by itself. A page that begins in another house and gets no files begins in the villa.
@@ -106,7 +115,7 @@ SN.need(id,tell(0..1)) -> Promise<true|false>    // shell, furn, cast, music, sc
 SN.house={ W:28, D:21,
   rooms:[{id,x0,y0,x1,y1}],                       // cells, inclusive
   views:[{cell:[gx,gy],a}], drips:{basin:{near:[gx,gy],rooms:[id]}}, family:{who:{home,walk,stride,kid,beds}},
-  low:[[axis,line,from,to]], front:[...],         // axis 'x': on the line gx=line, along gy from..to (to excluded)
+  low:[[axis,line,from,to]], front:[...],         // axis 'x': on the line gx=line, along gy from..to (to excluded). A fifth sign 'rope': a rail of rope, a wall for feet, not for eyes (hidden() leaves it out)
   f:[{id,kind,x,y,w,d,h,face:'S'|'E',use:[[gx,gy]],mess:null|{group,sec,pts},seats:[{x,y,z,from:[gx,gy],face,a}]}],
   byId:{}, stroll:[[gx,gy]], hidden(gx,gy)->0..1 }   // hidden: how much of a floor mess in this cell stands behind furniture or kerbs
 ```
@@ -175,6 +184,40 @@ SN.job(kind,{can(S,ref),sec,anim,tool,group,start(S,ref),done(S,ref)->points})  
 
 **Events** (`SN.emit`, always with `S`): `begin queue{ref,n} unqueue{ref} clear refuse{why,ref,k} start{ref,sec,group} done{ref,group,pts,n} pick{k,n} drop{k} lastcloth chain{n,ref} all{group} bonus{sec} penalty{sec,why} dust{who,ref} settle{who,ref} catch{who,ref} fight{state:'on'|'peace'|'lost',at} need{kind,state:'on'|'cry'|'ok'|'late'} machine{id,state:'run'|'ready'|'empty'} meal{state:'cook'|'ready'|'smoke'|'serve'|'eat'|'dishes'|'end'} coffee{state:'full'|'drink'|'end'} leak{state:'on'|'drip'|'fixed'} hint{id,ref} left{n} over{won,result}`. Names are fixed; adding data is allowed, renaming is not.
 From release 1: `need` and `chain` as before, `need` with `who`; `call{id,kind,ref,state:'on'|'ok'|'late'} wish{id,kind,ref,state:'on'|'take'|'ready'|'ok'|'late',pts,n} run{who,kind,state:'out'|'drop'|'home',ref} leak{state,src} pet{who,state:'out'|'in'|'shake'|'eat'} song{who,state:'on'|'stop'|'lost'} help{who,ref} melt{ref} sleep{who,state:'bed'|'up'} robot{ref} wilt{ref} stow{ref,n,left} guest{who}`; `call` 'ok' of a search carries `find`. Dark and light are the call `fuse`.
+
+### 4.1 The houses 5 to 8: hooks, and `js/more/rules.js`
+The files of `js/sim/` know nothing of parcels or fog. They ask and tell, and `js/more/rules.js` answers. **A hook nobody uses, or whose answer is null, changes not one number**: levels 1 to 40 are the same seed for seed with and without the late file (`bot.js --same`, `--same --bare`, table `golden40.json`). The late file may arrive in the middle of a level of the house before: its hooks answer only for games that began with it (`S.late`).
+```js
+SN.sim.hook(name,fn) -> off
+  // told: begin(S) step(S,dt) over(S,won) job(S,j: work begins) useful(S,list).    added up: count(S) -> n
+  // asked, the first answer that is not null or false counts:
+  //   tap(S,ref) -> another ref              block(S,ref) -> why it cannot be used now      hide(S,ref) not seen yet         wants(S,ref)
+  //   kind(S,ref) -> job, '!why', '~'        cells(S,ref) to work from                      away(S,n,ref) the way anew       any(S,group) is left
+  //   rank(S,ref) in the queue               edge(S,n) -> the cell where she waits          spot(S,x,y,who) -> fn(cell)      shut(S,p,cell) he cannot get there now
+  //   strip(S) -> the goal in pictures       nowhere(S) -> where to go if nothing can be tapped
+SN.sim.carry(k,{first(S,d),to(S),idle(S)})       // a thing in her hands that she takes away by herself: before which job, where to, after how many idle seconds
+SN.sim.guess(kind,fn(S,ref,way,v,group))         // what bot and idle wave think of a job: seconds, the smaller the sooner; null: not now. '*': every kind. EVERY NEW KIND BRINGS ITS LINE, else both are blind
+SN.calls.add(kind,row,{come,ok,late})  .wish(kind,row)  .runner(who,row)      // the old kinds go through the same functions. Of a wish row: begin source meant paid; of a runner: step meant
+SN.sim.why(S,ref) -> 'gate'|null    .hidden(S,ref)    .strip(S) -> null|[{icon,n,of,done:0|1|2,now}]      // for the page
+SN.nav.gate(room,1|.5|0)            // open; whoever is in it may leave, nobody may enter; closed.    .lift(id) a piece is gone    .parts() .part(x,y) which cells hang together    .restore() at every begin
+ref {type:'cell',id:'12,7'}         // "go there": only in levels with a veil, no job, no number, no events start and done, one at a time
+```
+A word of refusal is `say.<why>`; new: `gate cabbage mark arms`.
+
+| Part | Field of the level | State | What it does (numbers in `SN.tune`) |
+|---|---|---|---|
+| haul `T.haul` | `floor.parcel` | `S.racks`, `S.n.hold {k:'parcel',n,l:[marks],who}`, `f[rack].state 't1'..'t4'` | mark v 0 sun, 1 anchor, 2 leaf. .4 s, 3 at once (`up.cart` 5); any other work waits until they are in their racks: .5 s and .15 for each further one of a mark, 30 points each. Counts 1 until it is there |
+| letters `T.haul.letter` | `drift:{kind,n,speed,path}` | `items[].afloat s net`, hold `letters` | they go round on a closed line and come by again. The net reaches 3.3 cells; at a few places the river is wider, for less than 3 s: she waits where it will come near. 8 at once, desk .6 s, 30 each |
+| tail `T.tail` | `floor.duck`, `runs [at,'goat']` | `S.tail`, `S.trail` her track, `S.n.bait` | ducklings .5 s, .7 cells apart, home 1 s, 30 each, all seven 5 s off. Goat: a tap means the cabbages (.5 s), she comes at 3.4, eats rubbish within 1.1 cells (20 each), shed 1 s, 75 |
+| shove `T.shove` | `waves [at,side,cells]` | `S.waves S.wave S.sway`, `items[].slide` | sign 3 s before; .35 s and .12 a cell; stops at wall, rail, piece, thing, gangway; if hidden, back to where it was seen last |
+| veil `T.veil` | `veil {kind,r,lamps,lit}`, `calls [at,'gong','bell']` | `S.veil` | she sees 4.2 cells (`up.lamp` 6), 5.5 round a lit lamp (.8 s, 40 points, not counted); the bell: 30 cells for 6 s. Unseen things count, but are not in `useful` |
+| gates `T.gate` | `gates [at,room,sec]` | `S.gates S.locks S.apart`, `S.n.wait` | sign 8 s before, closes when nobody is on it (the shop's robot too), always opens again. What lies beyond waits behind the rest of the queue; then she stands at the edge |
+| hunt `T.hunt` | `hunt {who,at,places,clues}` | `S.hunt`, `f[].kept` | a clue .8 s, 40 points, rules out 3, 3, 2; a look .6 s; found 150 points, `f[at].state 'open'` for good. Places do not get dirty and nobody sits on them |
+| orders `T.orders` | `orders [group,n]`, `chest` | `S.aim`, `S.loot` | n of a group in a row: 100 points; too few left: "At ease!" (done 2). Then the chest: 1.2 s, 50 coins, 10 if `begin({again:1})`. Counts 1 until it is open |
+| claim `T.wishes.claim` | `wishes [at,'claim',who,mark]` | `S.wishes[].v` | 60 s, .5 from the rack, .8 to him, 100 points, late 5 s once. If there is no such parcel anywhere, one lies in the rack |
+
+`floor` things with `looks` get their `v` in turn. Nothing falls where the way is longer than twice the distance and two cells, nor on a gangway that closes.
+**New events:** `haul{k,state:'in'|'out',ref,v,n,left} tail{k,state:'join'|'home',ref,n,left,all} munch{ref,who,pts,x,y} wave{state:'warn'|'roll'|'end',to,items} lamp{ref,n,left} veil{state:'back'} gate{id,state:'warn'|'up'|'down'} order{state:'new'|'step'|'ok'|'ease'|'glint'|'chest',i,n,of,group,coins} hunt{state:'clue'|'nobody'|'found',ref,gone} levels{house,given}`; `run` with `state:'bait'`.
 
 ## 5. Drawing
 
@@ -247,6 +290,21 @@ SN.render.mark=ref|null                  // the bouncing yellow arrow of a hint 
 
 **Resolution.** World picture 1460 x 930 units (X -640..820, Y -230..700) at `q = min(k*dpr, 2.57, sqrt(9e6/(1460*930)))`. Sprites at `min(k*dpr, 2.6)`. Pinch zoom never repaints anything. Turning the phone repaints only if `k*dpr` changes by more than 8%, behind a card.
 
+### 5.1 What only the houses 5 to 8 show
+```js
+SN.shell.add(id,{steps(stage),kerb,live,light,stages,ways})   // stages: the worlds a house has, the first is the usual one; ways(x,S,clock): what opens and shuts in the world, in every frame, also on a slow phone
+SN.shell.stage                      // the world that is wanted; main.js sets it from lv.stage before the level card. SN.render.stale: the picture shows another one: prepare() paints the world and leaves the sprites
+SN.render.add({lean(S,out),floor(x,S,clock),people(S,line,n)->n,air(x,S,clock),signs(x,S,clock)})   // asked only in games that have the late rules (S.late). lean: how far the picture leans, units
+SN.render.box(S,id) .lay(x,item,queued,clock) .unseen(S,type,id) .barred(S,type,id) .cssX .cssY .units   // for these hooks
+SN.hud.strips                       // css px from the edge to the end of the strip of orders; signs and arrows keep clear of it. The strip itself: SN.sim.strip(S)
+SN.fx.CALM WISH TRAIL               // tables of words and sparks a late file may add rows to; SN.fx.at head on: its helpers
+SN.audio.kit                        // tools and tables of sfx.js: P O (new effects), WORK RUN WISH CALL, hear, LOOPS, MORE: [(S,live,want)]; SN.synth.add(instruments)
+```
+- **Fog** is one small picture (a sixth of the size): white, thinner where she has been (28 x 21 points laid down as the floor lies), holes with soft edges round her and round lamps. What shines through is painted once more over it. 1 to 2 ms.
+- **What is not seen** (`SN.sim.hidden`) is not drawn, has no rim and no arrow, and `pick` cannot give it. **What cannot be reached** (`SN.sim.why`) is pale; asked five times a second and kept.
+- **What swims** has its place on the river, 36 units lower: `at()` knows it, so signs, fingers and arrows do too.
+- **Another stage**: the last picture stands still behind the card, the button of the level card waits, then the new one melts in.
+
 ## 6. Interface and flow
 
 ```js
@@ -269,7 +327,7 @@ Leaving the page pauses. The back button of the browser is not used. Links open 
 
 **The code** (`js/code.js`, the coder of version 2 copied, a format of its own):
 ```js
-SN.code.make(d) -> 'text'                 // letters and digits without 0 O l I; first byte 3 (version 2 has 1), 3 of checksum. Holds everything of the save but `last` and what is said about this very phone
+SN.code.make(d) -> 'text'                 // letters and digits without 0 O l I; first byte 4 (version 2 has 1; 3 = the same steps with the lists of forty levels: such codes are read for ever, `tests/codes.json` holds five of each release), 3 of checksum. Holds everything of the save but `last` and what is said about this very phone
 SN.code.read(text) -> {d}|{why:'empty'|'bad'|'old'|'new'}      // finds the code among other words, forgives spaces and line breaks; old: a code of the earlier game
 SN.save.bring(d) -> bool                  // the present game is put aside under 'starlight-nanny-3old'     SN.save.kept()  SN.save.undo()
 ```
@@ -308,15 +366,15 @@ In Node: `const SN=require('./load.js')()`, then `SN.sim` with refs. `?lang=en&l
 
 | File | Checks |
 |---|---|
-| `load.js` | files, order (section 1; `houses/*` by `SN.houses.list`), wrapping, same `?v=`, forbidden words in `S` files, **no address outside `v3/`, none of version 2's keys written** |
+| `load.js` | (as a module: `load()` what the page has, `load.all()` with the late rules and all houses, `load.all(4)` without the houses 5 to 8) files, order (section 1; `houses/*` by `SN.houses.list`), wrapping, same `?v=`, forbidden words in `S` files, **no address outside `v3/`, none of version 2's keys written** |
 | `house.js` | (`house.js all`: also houses that are not out) no overlap, every free cell and every `use` cell reached, distance of messes, none hidden, seats next to a free cell; `house.js map` prints the map, `-` = a mess there would be hidden. For every house; every place of every level; no useful piece more than 55% hidden; both sides of a kerb |
-| `rules.js` | one case for every sentence of DESIGN 7 that has a number (levels 1 to 3 give the same results as before the rebuilding, seed for seed: `golden.json`) |
-| `bot.js` | plays all levels headless: `--think .5 --runs 20`; table of time, chains, caught, walking share; no level hangs. `--tune l4`: proposes perfect and limit by the rule of DESIGN 9. The full run asks for that rule in every level that is out. `--golden` prints `golden.json`, which is never written again |
+| `rules.js` | one case for every sentence of DESIGN 7 that has a number (levels 1 to 3 give the same results as before the rebuilding, seed for seed: `golden.json`), and for every number of 4.1 |
+| `bot.js` | `--same`: levels 1 to 40 against `golden40.json`, `--bare` without the late rules; `--house steamer`: the whole check of one house; `--tune` from level 41 on also asks that four of five who think 3.5 s get the star. Plays all levels headless: `--think .5 --runs 20`; table of time, chains, caught, walking share; no level hangs. `--tune l4`: proposes perfect and limit by the rule of DESIGN 9. The full run asks for that rule in every level that is out. `--golden` prints `golden.json`, which is never written again |
 | `text.js` | the blocks of DESIGN 11 letter for letter, both languages complete, no Latin in Russian, no Cyrillic in English (except `ui.lang`, which names the other language), lengths |
 | `shots.py` | pictures to `/tmp/sn3/shots`: `shots.py l3 --t 40 --size 390x664,844x340 --lang ru`, any level, `--house chalet sheet:people`, `edges` |
-| `fingers.py` | real touches: 20 drags = 0 taps, 20 trembling taps = 20, slip, inertia, pinch, arrow, turning the phone, 60 aimed taps at 375x553, a finger from the edge, signs clear of the camera at 844x340, reach of the camera of the house, whatever calls has a sign or an arrow from everywhere (four houses), the held star and the last words, once through all cards to the end of the finale in both languages |
-| `play.py` | real taps and drags from the title through all levels to the finale, four sizes, both languages, no error; parts `save moved moved2 moved3`: a save of each earlier release goes in and nothing is missing; from house to house, also with a line that breaks; the feast without the guests of one house |
-| `code.js` | 2000 made-up saves there and back, broken, cut and old codes |
+| `fingers.py` | real touches: 20 drags = 0 taps, 20 trembling taps = 20, slip, inertia, pinch, arrow, turning the phone, 60 aimed taps at 375x553, a finger from the edge, signs clear of the camera at 844x340, reach of the camera of the house, whatever calls has a sign or an arrow from everywhere (five houses), the held star and the last words, once through all cards to the end of the finale in both languages |
+| `play.py` | real taps and drags from the title through all levels, the finale after 40 and the last present after 50, four sizes, both languages, no error; parts `save moved moved2 moved3 moved4`: a save of each earlier release goes in and nothing is missing; from house to house, also with a line that breaks; the feast without the guests of one house |
+| `code.js` | 2000 made-up saves there and back, broken, cut and old codes, and the frozen ones of `codes.json` |
 | `flicker.py` `perf.py` | rules of section 8 |
 | `icon.py` | B | no test: makes `icon-180.png` from the portrait of the nanny; again whenever she changes |
 

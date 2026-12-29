@@ -23,7 +23,9 @@ function comeIn(S,p,snow){p.out=0;p.plan='in';p.fast=1;p.snow=snow;p.path=[mat()
 /* ================= calls ================= */
 function ring(S,kind,ref){const c={id:kind+(++S.nid),kind,ref,t:0,sec:C[kind].wait*slow(S)};S.calls.push(c);const s=sign(S,ref);s.ask=C[kind].icon;s.ring=c.sec?0:-1;SN.emit('call',{S,id:c.id,kind,ref,state:'on'})}
 function close(S,c){S.calls.splice(S.calls.indexOf(c),1);const s=sign(S,c.ref);s.ask=null;s.ring=-1}
-for(const kind in C)SN.job(kind,{sec:C[kind].sec,anim:C[kind].anim,tool:C[kind].tool||null,any:1,done(S,ref){const c=X.call(S,ref),pts=C[kind].pts+(c.sec&&c.t<=c.sec/2?T.callExtra:0);close(S,c);S.stats.calls++;KINDS[kind].ok(S,c);SN.emit('call',{S,id:c.id,kind,ref,state:'ok',pts,find:c.find});return pts}});
+/* a kind of call: its row in tune.calls, what it does in KINDS. Those of the houses 5 to 8 are added with add() */
+const answers=kind=>SN.job(kind,{sec:C[kind].sec,anim:C[kind].anim,tool:C[kind].tool||null,any:1,done(S,ref){const c=X.call(S,ref),pts=C[kind].pts+(c.sec&&c.t<=c.sec/2?T.callExtra:0);close(S,c);S.stats.calls++;KINDS[kind].ok(S,c);SN.emit('call',{S,id:c.id,kind,ref,state:'ok',pts,find:c.find});return pts}});
+for(const kind in C)answers(kind);
 function tick(S,c,dt){const j=S.n.job;if(!c.sec||j&&X.same(j.ref,c.ref)&&j.kind===c.kind)return;c.t+=dt;sign(S,c.ref).ring=Math.min(1,c.t/c.sec);if(c.t<c.sec)return;
   close(S,c);S.stats.late++;const l=KINDS[c.kind].late(S,c);X.swap(S,c.ref,...l);SN.emit('call',{S,id:c.id,kind:c.kind,ref:c.ref,state:'late'})}
 const free=S=>!S.visitor&&!X.call(S,{type:'f',id:'door'})&&!S.pets.some(p=>/^(door|out|leave|in)$/.test(p.plan));
@@ -49,6 +51,7 @@ const KINDS={
     ok(S,c){S.f[c.ref.id].giggle=0;if(S.lv.ring)c.find=T.finds[S.finds++];else Y.found(S,c.ref.id)}},
   /* the fuse is gone: the machines stand until she has pushed the lever up */
   fuse:{come(S,id){if(S.dark)return false;S.dark=1;S.f[id].state='off';ring(S,'fuse',{type:'f',id});return true},ok(S,c){S.dark=0;S.f[c.ref.id].state=null}}};
+const add=(kind,row,def)=>{C[kind]=row;KINDS[kind]=def;answers(kind)};
 /* the courier hands over and goes; guests come in */
 function answer(S){const v=S.visitor;if(!v){Y.admit(S,S.plan.filter(p=>p[1]==='bell').length);return}v.hold=null;v.go='off';v.wait=.9}
 function visitor(S,dt){const v=S.visitor;if(v.wait>0){v.anim='wave';if((v.wait-=dt)<=0)v.path=[[mat()[0]+OUT,mat()[1]+.5]];return}
@@ -67,10 +70,11 @@ function drip(S,src){const l=T.leaks[src],d=SN.house.drips[src];S.drips[src]=S.t
   const c=Y.spot(S,d.near[0],d.near[1],l.r,(x,y)=>d.rooms.includes(N.room(x,y)));if(!c)return;const i=X.add(S,l.drop||'puddle',c[0],c[1]);i.leak=src;SN.emit('leak',{S,src,state:'drip',ref:{type:'item',id:i.id}})}
 
 /* ================= wishes: take it, make it ready, bring it. A tap on who waits goes to the next of these ================= */
-const show=(S,w)=>{const s=sign(S,w.ref);s.ask=W[w.kind].icon;s.ring=w.sec?Math.min(1,w.t/w.sec):-1};
+const show=(S,w)=>{const s=sign(S,w.ref);s.ask=w.icon||W[w.kind].icon;s.ring=w.sec?Math.min(1,w.t/w.sec):-1};
 /* a guest who has not rung yet wishes for nothing */
-function wished(S,[kind,id]){const k=W[kind],piece=!!SN.house.byId[id],p=!piece&&X.person(S,id);if(!piece&&!p||X.wish(S,id)||p&&!Y.ready(S,p))return false;
+function wished(S,[kind,id,v]){const k=W[kind],piece=!!SN.house.byId[id],p=!piece&&X.person(S,id);if(!piece&&!p||X.wish(S,id)||p&&!Y.ready(S,p))return false;
   const w={id:kind+(++S.nid),kind,ref:{type:piece?'f':'who',id},stage:'on',t:0,sec:k.wait*slow(S),late:0};
+  if(k.begin)k.begin(S,w,v);
   S.wishes.push(w);if(p)Y.rest(S,p);else if('wants' in k)S.f[id].state=k.wants;show(S,w);SN.emit('wish',{S,id:w.id,kind,ref:w.ref,state:'on'});return true}
 function wait(S,w,dt){const j=S.n.job;if(j&&X.same(j.ref,w.ref))return;w.t+=dt;show(S,w);if(w.late||!w.sec||w.t<w.sec)return;
   w.late=1;S.stats.late++;X.penalty(S,W[w.kind].penalty,'wish');SN.emit('wish',{S,id:w.id,kind:w.kind,ref:w.ref,state:'late'})}
@@ -78,11 +82,11 @@ function wait(S,w,dt){const j=S.n.job;if(j&&X.same(j.ref,w.ref))return;w.t+=dt;s
 const wishAt=(S,key,id)=>S.wishes.find(w=>W[w.kind][key]===id),waiting=(S,kind)=>S.wishes.find(w=>w.kind===kind&&w.stage==='on'),busy=(S,k)=>!!S.n.job&&S.n.job.kind===k;
 /* how far the wish will be when what is queued is done. The kettle is tapped twice: to boil and to pour */
 function ahead(S,w){const k=W[w.kind];let s=w.stage;if(s==='on'&&(busy(S,k.take)||X.inq(S,k.from)))s=k.via?'take':'carry';if(s==='take'&&(X.inq(S,k.via)||busy(S,'iron')))s='carry';return s}
-function source(S,ref){const w=X.wish(S,ref.id);if(!w)return ref;const s=ahead(S,w),k=W[w.kind];return s==='carry'||!k.via&&X.held(S,k.hold)?ref:{type:'f',id:s==='on'?k.from:k.via}}
+function source(S,ref){const w=X.wish(S,ref.id);if(!w)return ref;if(W[w.kind].source)return W[w.kind].source(S,w,ref);const s=ahead(S,w),k=W[w.kind];return s==='carry'||!k.via&&X.held(S,k.hold)?ref:{type:'f',id:s==='on'?k.from:k.via}}
 function taken(S,w){w.stage=W[w.kind].via?'take':'carry';X.take(S,W[w.kind].hold||w.kind);SN.emit('wish',{S,id:w.id,kind:w.kind,ref:w.ref,state:'take'})}
 /* she brings it: the wish is over, -> points */
 function fulfil(S,w){const pts=W[w.kind].pts+(w.sec&&w.t<=w.sec/2?T.callExtra:0),s=sign(S,w.ref),o={S,id:w.id,kind:w.kind,ref:w.ref,state:'ok',pts};
-  X.drop(S);S.wishes.splice(S.wishes.indexOf(w),1);s.ask=null;s.ring=-1;
+  if(!W[w.kind].paid)X.drop(S);S.wishes.splice(S.wishes.indexOf(w),1);s.ask=null;s.ring=-1;
   if(w.ref.type==='who'){if(s.seat)Y.rest(S,s);else Y.cheer(S,s)}else if(w.kind==='trim')S.f[w.ref.id].state='t'+(o.n=++S.trims);else s.state=w.kind==='bowl'?'full':null;
   if(w.kind==='bowl'){const p=S.pets[0];if(p&&!p.out&&/^(roam|pal)$/.test(p.plan))feed(S,p)}
   SN.emit('wish',o);return pts}
@@ -93,15 +97,17 @@ SN.job('gown',{sec:W.dress.sec[0],anim:'reach',hands:1,done(S,r){taken(S,wishAt(
 /* she lays it on the board, and takes it up again when it is smooth */
 SN.job('iron',{sec:W.dress.sec[1],anim:'work',tool:'iron',with:'dress',start(S,r){S.f[r.id].state=wishAt(S,'via',r.id).kind;S.n.hold=null},
   done(S,r){const w=wishAt(S,'via',r.id);S.f[r.id].state=null;w.stage='carry';X.take(S,w.kind);SN.emit('wish',{S,id:w.id,kind:w.kind,ref:w.ref,state:'ready'})}});
-SN.job('give',{sec:W.dress.sec[2],anim:'reach',with:'dress',done:(S,r)=>fulfil(S,X.wish(S,r.id))});
-/* the others are taken and brought. The source of tea is the kettle, a station of chains.js */
-for(const kind in W){const k=W[kind];if(k.via)continue;
+SN.job('give',{sec:W.dress.sec[2],anim:'reach',with:'dress',still:1,done:(S,r)=>fulfil(S,X.wish(S,r.id))});
+/* the others are taken and brought. The source of tea is the kettle, a station of chains.js. A kind with a way of its own (source, meant, paid) brings its jobs along */
+function brought(kind){const k=W[kind];if(k.via||k.source)return;
   if(!k.boil)X.station(k.from,{wants:S=>!!waiting(S,kind),act:()=>k.take});
   if(k.to)X.station(k.to,{wants:(S,id)=>!!X.wish(S,id),act:(S,id)=>meant(S,id)});
   SN.job(k.take,{sec:k.sec.at(k.to?0:-2),anim:'reach',hands:1,done(S){if(k.boil){const f=S.f[k.from];f.state=null;f.t=0;SN.emit('machine',{S,id:k.from,state:'empty'})}
       taken(S,waiting(S,kind));if(kind==='trim')S.n.hold.n=S.trims+1}});
   /* one cup is as good as another: who gets it, his wish is the one she carries */
-  SN.job(k.give,{sec:k.sec.at(-1),anim:k.to?'work':'reach',with:k.hold,done(S,r){const w=X.wish(S,r.id);if(w.stage!=='carry'){const o=S.wishes.find(o=>o.kind===kind&&o.stage==='carry');if(o)o.stage='on'}return fulfil(S,w)}})}
+  SN.job(k.give,{sec:k.sec.at(-1),anim:k.to?'work':'reach',with:k.hold,still:k.to?0:1,done(S,r){const w=X.wish(S,r.id);if(w.stage!=='carry'){const o=S.wishes.find(o=>o.kind===kind&&o.stage==='carry');if(o)o.stage='on'}return fulfil(S,w)}})}
+for(const kind in W)brought(kind);
+const wishKind=(kind,row)=>{W[kind]=row;if(row.boil)SN.chains.boils(kind);brought(kind)};
 /* the trees of a level that asks for fewer than four things are trimmed in part already */
 function decorated(S){const n=(S.lv.wishes||[]).filter(w=>w[1]==='trim').length;S.trims=n?4-n:0;if(S.trims)S.f[W.trim.to].state='t'+S.trims}
 
@@ -109,15 +115,18 @@ function decorated(S){const n=(S.lv.wishes||[]).filter(w=>w[1]==='trim').length;
 /* go, stop, caught: the parrot flies and sits; the others say in their rows what they do */
 const runner=(S,who)=>S.runs.find(p=>p.who===who);
 function flyOff(S,p){const r=R[p.who],n=S.n,l=SN.house.stroll.filter(c=>Math.hypot(c[0]+.5-n.x,c[1]+.5-n.y)>=r.keep&&Math.hypot(c[0]+.5-p.x,c[1]+.5-p.y)>=4);p.path=l.length&&N.path([p.x,p.y],pick(S,l))||[];p.wait=between(S,r.rest)}
-function flyOut(S,who){if(runner(S,who))return false;const r=R[who],o=SN.house.byId[r.home],c=o.use[0],p={who,x:c[0]+.5,y:c[1]+.5,z:r.z,a:Math.PI/2,ta:Math.PI/2,path:[],mv:0,ph:0,anim:r.go||'fly',walk:r.speed,stride:r.stride,wait:0,t:r.first?r.every-r.first:0,n:0,ask:r.icon,ring:-1};
+function flyOut(S,who){if(runner(S,who)||S.tail.some(p=>p.who===who))return false;const r=R[who],o=SN.house.byId[r.home],c=o.use[0],p={who,x:c[0]+.5,y:c[1]+.5,z:r.z,a:Math.PI/2,ta:Math.PI/2,path:[],mv:0,ph:0,anim:r.go||'fly',walk:r.speed,stride:r.stride,wait:0,t:r.first?r.every-r.first:0,n:0,ask:r.icon,ring:-1};
   S.runs.push(p);S.f[r.home].state='empty';flyOff(S,p);SN.emit('run',{S,who,kind:who,state:'out',ref:{type:'who',id:who}});return true}
-function run(S,p,dt){const r=R[p.who],j=S.n.job;p.t+=dt;if(j&&j.kind===p.who){p.mv=0;if(r.caught)p.anim=r.caught;return}
+function run(S,p,dt){const r=R[p.who],j=S.n.job;if(r.step&&r.step(S,p,dt))return;p.t+=dt;if(j&&j.kind===p.who){p.mv=0;if(r.caught)p.anim=r.caught;return}
   if(p.path.length){p.anim=r.go||'fly';X.walk(p,p.walk,dt)}else{p.anim=r.stop||'sit';p.mv=0;X.turn(p,dt,p.ta,8);if((p.wait-=dt)<=0)flyOff(S,p)}
   p.z+=((p.path.length?r.z:0)-p.z)*Math.min(1,dt*6);
-  if(p.n<r.max&&p.t>=r.every){const c=Y.spot(S,p.x-.5,p.y-.5,3);if(!c)return;const i=X.add(S,r.drop,c[0],c[1]);i.by=p.who;p.n++;p.t=0;SN.emit('run',{S,who:p.who,kind:p.who,state:'drop',ref:{type:'item',id:i.id}})}}
-for(const who in R)SN.job(who,{sec:R[who].sec,anim:R[who].anim||'reach',any:1,done(S,ref){S.runs.splice(S.runs.indexOf(runner(S,who)),1);S.f[R[who].home].state=null;SN.emit('run',{S,who,kind:who,state:'home',ref,pts:R[who].pts});return R[who].pts}});
+  if(p.n<r.max&&p.t>=r.every){const c=Y.spot(S,p.x-.5,p.y-.5,3,null,p);if(!c)return;const i=X.add(S,r.drop,c[0],c[1]);i.by=p.who;p.n++;p.t=0;SN.emit('run',{S,who:p.who,kind:p.who,state:'drop',ref:{type:'item',id:i.id}})}}
+const caught=who=>SN.job(who,{sec:R[who].sec,anim:R[who].anim||'reach',any:1,done(S,ref){S.runs.splice(S.runs.indexOf(runner(S,who)),1);S.f[R[who].home].state=null;SN.emit('run',{S,who,kind:who,state:'home',ref,pts:R[who].pts});return R[who].pts}});
+for(const who in R)caught(who);
+/* step(S,p,dt) in a row: true if it moves him itself this time; meant(S,p): the job a tap on him means */
+const runnerKind=(who,row)=>{R[who]=row;caught(who)};
 /* the job a tap on somebody means, when he is neither in a cloud nor calls */
-function meant(S,id){if(runner(S,id))return id;const w=X.wish(S,id);if(!w)return'!nothing';const k=W[w.kind];
+function meant(S,id){const p=runner(S,id);if(p)return R[id].meant?R[id].meant(S,p):id;const w=X.wish(S,id);if(!w)return'!nothing';const k=W[w.kind];if(k.meant)return k.meant(S,w);
   return!k.via?X.held(S,k.hold)?k.give:'!'+k.hold:w.stage==='carry'?'give':w.stage==='take'?'!iron':'!dress'}
 
 /* ================= the dog. plan: door leave away in roam pal; who wants in: out leave outside in; feed: at his bowl ================= */
@@ -166,7 +175,7 @@ function wilt(S){const w=S.lv.wilt,l=S.lv.dirty.filter(id=>SN.house.byId[id].mes
 
 /* ================= the timetable ================= */
 function begin(S){const lv=S.lv;S.finds=S.wilted=0;S.wiltAt=lv.wilt?lv.wilt.every:1e9;S.drips={};S.bucket=S.visitor=null;S.last=-9;S.lastAt=-1;S.helpAt=T.help.every;S.stats.calls=0;
-  S.plan=[...lv.calls,...lv.leaks.map(([at,src])=>[at,'leak',src]),...(lv.wishes||[]).map(([at,kind,w])=>[at,'wish',[kind,w]]),...(lv.runs||[]).map(([at,w])=>[at,'run',w])].sort((a,b)=>a[0]-b[0]);
+  S.plan=[...lv.calls,...lv.leaks.map(([at,src])=>[at,'leak',src]),...(lv.wishes||[]).map(([at,kind,w,v])=>[at,'wish',[kind,w,v]]),...(lv.runs||[]).map(([at,w])=>[at,'run',w])].sort((a,b)=>a[0]-b[0]);
   /* a pet whose home is a thing (the cage) stays in it and is drawn with it; what runs about then is a runner */
   S.pets=lv.pets.filter(who=>Array.isArray(SN.folk(who).home)).map(who=>{const f=SN.folk(who);return{who,walk:f.walk,run:f.run,stride:f.stride,x:f.home[0]+.5,y:f.home[1]+.5,a:Math.PI/4,ta:Math.PI/4,path:[],mv:0,ph:0,anim:'lie',plan:'roam',wait:between(S,T.pet.rest),fast:0,pal:null,out:0,snow:0}});
   S.robot=robot(S);decorated(S)}
@@ -182,5 +191,5 @@ function step(S,dt){
   if(S.lv.help.length&&S.t>=S.helpAt)S.helpAt=S.t+(S.lv.help.some(who=>help(S,who))?T.help.every:1)}
 /* everybody is called to the table: whoever sulks comes along */
 const hush=S=>{for(const c of S.calls.slice())if(c.ref.type==='who'){close(S,c);SN.emit('call',{S,id:c.id,kind:c.kind,ref:c.ref,state:'ok',pts:0})}};
-SN.calls={begin,step,hush,who:meant,source};
+SN.calls={begin,step,hush,who:meant,source,add,wish:wishKind,runner:runnerKind,ring,fulfil};
 })(globalThis.SN=globalThis.SN||{});

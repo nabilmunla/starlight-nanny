@@ -40,10 +40,25 @@ function gauge(o){const c=made.g,w=c.clientWidth||GW,d=Math.min(devicePixelRatio
   x.lineJoin='round';x.strokeStyle='#FFFFFF';x.lineWidth=3;x.stroke();x.fillStyle='#2B1630';x.fill();
   x.beginPath();x.moveTo(...p(36,2.2));x.lineTo(...p(45,.9));x.lineTo(...p(45,-.9));x.lineTo(...p(36,-2.2));x.closePath();x.fillStyle='#FF3D2E';x.fill()}
 
+/* ================= the strip =================
+   What an order of the captain asks for, in small round pictures beside the menu: three dots each, a tick on what is done, the present one larger.
+   l: [{icon,n,of,done: 1 carried out 2 not needed,now}] of SN.sim.strip, or null */
+let strips=0;
+function strip(l){const key=l?l.map(o=>[o.icon,o.n,o.done,o.now].join()).join(';'):'';if(shown.strip===key)return;const was=shown.strip;shown.strip=key;const e=made.strip;e.hidden=!l;hud.classList.toggle('orders',!!l);if(!l){e.textContent='';strips=0;return}
+  if(e.children.length!==l.length){e.textContent='';for(const o of l){const b=el('span','order',null,e),c=el('canvas',null,null,b);c.width=c.height=96;c.dataset.icon='';el('i',null,null,b)}}
+  l.forEach((o,i)=>{const b=e.children[i],c=b.firstChild,done=!!o.done,cls='order'+(o.now?' now':'')+(done?' done':'')+(o.icon==='chest'?' last':'');if(b.className!==cls)b.className=cls;
+    const k=[o.icon,o.n,o.done,o.now].join();if(c.dataset.icon===k)return;c.dataset.icon=k;const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,96,96);x.scale(2,2);
+    x.beginPath();x.arc(24,24,21,0,TAU);x.fillStyle=done?'#2FA85A':o.now?'#7A4FD0':'#5C7F8E';x.fill();x.lineWidth=3;x.strokeStyle=o.now?'#FFE28A':'#FFFFFF';x.stroke();x.globalAlpha=done?.55:1;SN.items.icon(x,o.icon,24,o.of?21:24,27);x.globalAlpha=1;
+    if(done){x.beginPath();x.moveTo(14,25);x.lineTo(21,32);x.lineTo(35,16);x.lineCap=x.lineJoin='round';x.strokeStyle='#0F5A2A';x.lineWidth=8;x.stroke();x.strokeStyle='#FFFFFF';x.lineWidth=5;x.stroke()}
+    else for(let j=0;j<o.of;j++){const X=24+(j-(o.of-1)/2)*9,Y=39;x.beginPath();x.arc(X,Y,3.8,0,TAU);x.fillStyle=j<o.n?'#FFD23A':'#FFFFFF';x.fill();x.lineWidth=1.6;x.strokeStyle=j<o.n?'#7A4A06':'#3B2A53';x.stroke()}
+    if(was)kick(b,'in')});
+  strips=e.offsetLeft+e.offsetWidth-(SN.cam.left||0)}
+
 /* ================= the bar ================= */
 function make(){made={lang:SN.lang};shown={};hud.textContent='';
   const menu=el('button','menu',null,hud);menu.type='button';const pill=el('span',null,null,menu);el('i',null,null,pill);pill.append(SN.t('ui.menu'));
   menu.addEventListener('click',()=>{SN.audio.unlock();SN.audio.fx('tap');SN.flow.pause()});
+  made.strip=el('span','strip',null,hud);made.strip.hidden=true;made.strip.setAttribute('aria-hidden','true');
   const clear=made.clear=el('button','clear',null,hud);clear.type='button';clear.setAttribute('aria-label',SN.t('ui.clear'));clear.title=SN.t('ui.clear');clear.hidden=true;
   const c=el('canvas',null,null,el('span',null,null,clear));c.width=c.height=84;SN.items.icon(c.getContext('2d'),'broom',42,42,60);
   clear.addEventListener('click',()=>{SN.audio.unlock();if(SN.flow.S)SN.sim.clear(SN.flow.S)});
@@ -60,7 +75,7 @@ const kick=(e,cls)=>{e.classList.remove(cls);void e.offsetWidth;e.classList.add(
 
 /* ================= hints (DESIGN 9) =================
    One plate, one arrow. Never stops the game; gone when done or after 8 s of play; each once per save. */
-const SOON={h4:1,h7:1,h10:1,'h-dog':1,'h-shake':1,'h-sleep':1,'h-photo':1,'h-tantrum':1,'h-bell':1,'h-phone':1,'h-song':1,'h-bird':1,'h-zuzu':1,'h-peacock':1,'h-robot':1,'h-fount':1};          // about things that will not wait
+const SOON={h4:1,h7:1,h10:1,'h-dog':1,'h-shake':1,'h-sleep':1,'h-photo':1,'h-tantrum':1,'h-bell':1,'h-phone':1,'h-song':1,'h-bird':1,'h-zuzu':1,'h-peacock':1,'h-robot':1,'h-fount':1,'h-goat':1,'h-wave':1,'h-gate':1,'h-gong':1,'h-claim':1};          // about things that will not wait
 let cur=null,later=[],age=0;
 const R=()=>SN.render,live=S=>!!S&&SN.flow&&S===SN.flow.S&&SN.flow.mode==='play';
 const same=(a,b)=>!!a&&!!b&&a.type===b.type&&a.id===b.id;
@@ -119,7 +134,7 @@ function third(S,g){const l=[];for(const i of S.items)if(SN.tune.floor[i.k].grou
 /* about a baby who calls: one, or twins */
 const NEED=['h7','h-twins'];
 /* hints about any thing of a kind on the floor */
-const FLOOR={h5:'clothes','h-sand':'sand','h-snow':'snow','h-case':'case'},WHERE={h5:S=>S.id==='l2','h-sand':S=>S.house==='villa','h-snow':()=>true,'h-case':()=>true};
+const FLOOR={h5:'clothes','h-sand':'sand','h-snow':'snow','h-case':'case','h-parcel':'parcel','h-letter':'letter'},WHERE={'h-parcel':()=>true,'h-letter':()=>true,h5:S=>S.id==='l2','h-sand':S=>S.house==='villa','h-snow':()=>true,'h-case':()=>true};
 const when=(name,fn)=>SN.on(name,d=>{if(on&&d&&live(d.S))fn(d,d.S)});
 when('queue',(d,S)=>{const r=d.ref;if(cur){const done=cur.id==='h1'||same(cur.ref,r)||cur.id==='h2'&&S.q.length+(S.n.job?1:0)>=2||
       r.type==='item'&&FLOOR[cur.id]&&lying(S,FLOOR[cur.id]).some(c=>c[0].id===r.id)||NEED.includes(cur.id)&&(same(cur.ref,r)||r.id==='warmer')||wishOf(cur.id)&&wishOf(cur.id).from===r.id||cur.id==='h3'&&group(S,r)===cur.g;
@@ -141,6 +156,10 @@ when('call',(d,S)=>{const id=d.kind==='dog'&&SN.house.pets[S.pets[0].who].in?'h-
 when('meal',d=>{if(d.state==='cake')offer('h-cake',thing('fridge'))});
 /* its words are about him */
 when('help',d=>{if(d.who==='theo')offer('h-help',null)});
+/* the houses 5 to 8: who follows her, the wave, the gangways */
+when('tail',d=>{if(d.state==='join'&&d.k==='goat')offer('h-munch',null,.8);else if(d.state==='join'&&d.n===3)offer('h-duck',thing('ramp'));else if(d.state==='home'&&cur&&(cur.id==='h-munch'||cur.id==='h-duck'))hide()});
+when('wave',d=>{if(d.state==='warn')offer('h-wave',null)});
+when('gate',d=>{if(d.state==='warn')offer('h-gate',null)});
 /* she has changed: her portrait is painted again */
 SN.on('setting',d=>{if(d.k==='wear'||d.k==='game'){shown.g=null}});
 /* also when somebody else asks for the plate (the event of ARCHITECTURE 4) */
@@ -157,9 +176,9 @@ SN.hud={
   start(S){reset();needle=S.order;if(made){made.timeCap.classList.remove('good','bad','late')}
     if(S.t!==0)return;const l=S.id;
     if(l==='l1')offer('h1',thing('sofa'));else if(l==='l3')offer('h9',thing('fridge'));
-    if(S.lv.wilt)offer('h-wilt',third(S,'water'));
+    if(S.lv.wilt)offer('h-wilt',third(S,'water'));if(S.veil)offer('h-fog',thing(S.veil.lamps.find(k=>S.f[k].state!=='lit')||S.veil.lamps[0]));if(S.aim)offer('h-orders',null);if(S.hunt)offer('h-hunt',null);
     for(const id in FLOOR){const r=WHERE[id](S)&&one(S,FLOOR[id]);if(r)offer(id,r)}},
-  update(S,dt){if(!on||!made)return;put('time',mmss(S.clock));put('perfect',mmss(S.perfect));put('score',String(S.score));
+  update(S,dt){if(!on||!made)return;strip(S.aim?SN.sim.strip(S):null);put('time',mmss(S.clock));put('perfect',mmss(S.perfect));put('score',String(S.score));
     const was=shown.mess;/* fewer: a hop; more: a shake */if(put('mess',String(S.left))&&was!==undefined&&dt){made.messCap.classList.remove('hop','more');kick(made.messCap,S.left<+was?'hop':'more')}
     const c=S.q.length<2;if(made.clear.hidden!==c)made.clear.hidden=c;
     if(flashT>0&&(flashT-=dt)<=0)made.timeCap.classList.remove('good','bad');
@@ -174,5 +193,7 @@ SN.hud={
   hint(text){if(!made)return;if(!text)return reset();made.hint.textContent=text;made.hint.hidden=false;made.pk=null},
   /* css px of the bar with the safe area below it; the play area ends there */
   height(){return(short()?46:58)+(parseFloat(getComputedStyle($('safe')).paddingBottom)||0)},
-  get current(){return cur&&cur.id},get on(){return on}};
+  get current(){return cur&&cur.id},get on(){return on},
+  /* css px from the left edge of the safe area to the end of the strip beside the menu, 0 without one */
+  get strips(){return on?strips:0}};
 })(globalThis.SN=globalThis.SN||{});

@@ -2,7 +2,7 @@
    Both languages complete; DESIGN 11 is in text.js letter for letter; no Latin in Russian, no Cyrillic in English; the same {blanks} in both;
    nothing too long for its place; every key the interface asks for exists; the save of version 2 is read and never written. */
 'use strict';
-const fs=require('fs'),path=require('path'),vm=require('vm'),load=require('./load.js'),SN=load();
+const fs=require('fs'),path=require('path'),vm=require('vm'),load=require('./load.js');load();load.all(5);const SN=globalThis.SN;
 const bad=[],ok=(c,t)=>{if(!c)bad.push(t)},read=f=>fs.readFileSync(path.join(load.ROOT,f),'utf8');
 const dict=SN.dict,keys=Object.keys(dict);
 
@@ -11,7 +11,7 @@ const design=fs.readFileSync(path.join(load.ROOT,'..','docs','v3','DESIGN.md'),'
 for(const head of['## 11. Words','### 11.2 ',...SN.houses.list.filter(h=>h.out&&h.n>1).map(h=>`### 11.${h.n+1} `)])vm.runInNewContext(design.slice(design.indexOf(head)).match(/```js\n([\s\S]*?)```/)[1],{SN:{text:o=>Object.assign(want,o)}});
 for(const k in want){ok(k in dict,'missing: '+k);if(k in dict)for(const i of[0,1])ok(dict[k][i]===want[k][i],`${k} differs from DESIGN 11: ${dict[k][i]}`)}
 const EXTRA=['h1.blue','say.cook','say.warm','say.dress','say.iron','ui.done','ded.note','news.1','news.star','ui.paste','move.now','news.house','way.1','way.2','way.back','way.lost'];
-for(const why of'hands hands.wash hands.meal hands.bottle clothes run bottle food coffee cook warm dress iron dark log kibble kettle tea bauble case juice juicer'.split(' '))ok('say.'+why in dict,'no words for the refusal '+why);
+for(const why of'hands hands.wash hands.meal hands.bottle clothes run bottle food coffee cook warm dress iron dark log kibble kettle tea bauble case juice juicer gate cabbage mark arms'.split(' '))ok('say.'+why in dict,'no words for the refusal '+why);
 for(const k of keys)ok(k in want||EXTRA.includes(k),'not in DESIGN 11 and not listed here: '+k);
 
 /* both languages, the right letters, the same blanks */

@@ -67,10 +67,10 @@ job('cuddle',{sec:B.cuddle,anim:'reach',done:ok});
 /* ================= coffee ================= */
 station('coffee',{wants:S=>S.pot===1,act:S=>S.f.coffee.state==='full'?'coffee':soon(S,'coffee')?'~':no(S,'coffee')});
 /* ================= tea and lemonade: kettle and press run while she does other things, like the bottle ================= */
-const BOIL=Object.keys(T.wishes).filter(k=>T.wishes[k].boil);
-for(const kind of BOIL){const k=T.wishes[kind],id=k.from;
+function boils(kind){const k=T.wishes[kind],id=k.from;
   station(id,{wants:S=>S.wishes.some(w=>w.kind===kind&&w.stage==='on'),act(S){const s=S.f[id].state;return s==='ready'?k.take:s?soon(S,id)?'~':no(S,id):k.make}});
   job(k.make,{sec:k.sec[0],anim:'work',tool:k.tool,done(S){set(S.f[id],'warm',S.up.warm?X.up(S,'warm'):k.boil);mach(S,id,'run')}})}
+for(const k in T.wishes)if(T.wishes[k].boil)boils(k);
 
 /* ================= suitcases: one at a time into the wardrobe ================= */
 station('ward',{wants:S=>held(S,'case')||busy(S,'case')||S.q.some(r=>r.type==='item'&&S.items.some(i=>i.id===r.id&&i.k==='case')),act:S=>held(S,'case')?'stow':'!case'});
@@ -108,5 +108,5 @@ function marks(S){const f=S.f,h=S.n.hold,free=X.light(h),d=dirt(S),m=S.meal?S.me
   /* of a wish: the source, then the place that makes it ready, or the piece it is brought to */
   for(const kind in T.wishes){const k=T.wishes[kind],w=S.wishes.find(w=>w.kind===kind);is(k.from,w&&w.stage==='on'&&free&&st(k.from)!=='warm');is(k.via,w&&w.stage==='take'&&h);is(k.to,held(S,k.hold))}
   is('ward',held(S,'case'));is('warmer',st('warmer')==='ready'&&free||asks(S,'bottle')&&!st('warmer')&&free);for(const b of S.babies)is(b.crib,held(S,'bottle')&&b.need&&b.need.kind==='bottle')}
-SN.chains={begin,step,open};
+SN.chains={begin,step,open,boils};
 })(globalThis.SN=globalThis.SN||{});

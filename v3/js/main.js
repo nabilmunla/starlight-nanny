@@ -91,8 +91,10 @@ const away=()=>{fingers.clear();pinch=null;if(mode==='end')flow.over(SN.sim.resu
 document.addEventListener('visibilitychange',()=>{if(document.hidden)away();else{last=performance.now();dirty=stale=true}});addEventListener('pageshow',()=>{dirty=stale=true});addEventListener('pagehide',away);addEventListener('blur',()=>{fingers.clear();pinch=null});
 let lock=null;const awake=on=>{try{if(on&&navigator.wakeLock&&!lock)navigator.wakeLock.request('screen').then(l=>{lock=l;l.addEventListener('release',()=>{lock=null})},()=>{});else if(!on&&lock)lock.release()}catch(_){}};
 
-/* a level: the state, the camera on its place. seed: always the same game */
-function begin(id,o={}){const d=D();S=SN.sim.begin(attended(id),{seed:o.seed==null?(Math.random()*1e9|0):o.seed,easy:o.easy==null?d.easy:o.easy,up:o.up||d.up});clock=0;rest=9;SN.fx.clear();R.center(...S.lv.cam);if(R.low>1&&!R.coarse){R.coarse=true;if(R.fit()&&mode!=='still')repaint()}R.level(S.lv);return S}
+/* a level: the state, the camera on its place. seed: always the same game. The world of a house may have several stages: whoever only wants the house to
+   be seen (title, the way) takes the one that is painted: o.as */
+const staged=l=>SN.shell.stage===(l.stage||null)?l:Object.assign({},l,{stage:SN.shell.stage});
+function begin(id,o={}){const d=D(),l=attended(id);S=SN.sim.begin(o.as?staged(l):l,{seed:o.seed==null?(Math.random()*1e9|0):o.seed,easy:o.easy==null?d.easy:o.easy,up:o.up||d.up,again:d.lv[id]?1:0});clock=0;rest=9;SN.fx.clear();R.center(...S.lv.cam);if(R.low>1&&!R.coarse){R.coarse=true;if(R.fit()&&mode!=='still')repaint()}R.level(S.lv);return S}
 
 /* ==================================================== FLOW: from here on ====================================================
    May use: S, mode, begin(id), melt(fn), awake(on), dirty=true (draw once more), page() after a change of language.
@@ -102,28 +104,28 @@ let level='l1',strolled=0,given=0;
 const seen=k=>!!D().seen[k],mark=k=>{D().seen[k]=1;SN.save.write()};
 /* the story that stands before a level, told once: [name in the save, its cards] */
 const story=id=>{const n=+id.slice(1);return n===1?['open',['open.1','open.2','open.3']]:n<4?['mid'+n,['mid'+n+'.1']]:n%10===1?opening(SN.houses.of(id)):['s'+n,['s'+n]]};
-const houseOf=id=>SN.houses.list.find(h=>h.id===id),opening=id=>{const k='o'+houseOf(id).n;return[k,[k+'.1',k+'.2',k+'.3']]},fresh=id=>id!=='villa'&&!seen(opening(id)[0]);
+const houseOf=id=>SN.houses.list.find(h=>h.id===id),stageOf=id=>SN.houses.of(id)===SN.house.id&&SN.levels[id]&&SN.levels[id].stage||null,opening=id=>{const k='o'+houseOf(id).n;return[k,[k+'.1',k+'.2',k+'.3']]},fresh=id=>id!=='villa'&&!seen(opening(id)[0]);
 /* Guests of a level who live in another house (level 40): their looks are fetched, for a few seconds at most, behind the card that is there. Whoever does
    not arrive is not missed: attended() */
-const LATE=6000,known=who=>who in SN.people.LOOK,homeOf=who=>SN.houses.list.find(h=>SN.houses.byId[h.id].family[who]).id,
+const LATE=6000,known=who=>who in SN.people.LOOK,homeOf=who=>SN.houses.list.find(h=>SN.houses.byId[h.id]&&SN.houses.byId[h.id].family[who]).id,
   invited=id=>(SN.levels[id].guests||[]).filter(who=>!known(who)),
   gather=ids=>ids.length?Promise.race([SN.need.cast(ids),new Promise(ok=>setTimeout(ok,LATE))]):Promise.resolve(),
   hosts=id=>gather([...new Set(invited(id).map(homeOf))]);
 /* a level without the guests who did not come: nobody rings for them, nobody waits for their lemonade */
 function attended(id){const l=SN.levels[id],off=invited(id);if(!off.length)return l;const guests=l.guests.filter(known);let n=guests.length;
   return Object.assign({},l,{guests,wishes:(l.wishes||[]).filter(w=>!off.includes(w[2])),calls:l.calls.filter(c=>c[1]!=='bell'||n-->0)})}
-function approach(id){const h=SN.houses.of(id),go=()=>approach(id);if(h!==SN.house.id)return fresh(h)?(mode='card',SN.hud.show(false),SN.need(h),B.invite(h,()=>travel(h,go),flow.title)):travel(h,go);
+function approach(id){const h=SN.houses.of(id),go=()=>approach(id);if(h!==SN.house.id)return fresh(h)?(mode='card',SN.hud.show(false),SN.need(h),B.invite(h,()=>travel(h,go,id),flow.title)):travel(h,go,id);
   const[k,ids]=story(id),coming=hosts(id),on=()=>coming.then(()=>flow.start(id));if(seen(k))return on();mode='card';flow.story(ids,()=>{mark(k);on()})}
 /* From one house into another: first its files come, then the old pictures go and the new ones are painted, so that never two houses lie in the memory.
    Until its files are there she can turn back, and if they do not come nothing has changed. The first time a button leads on, later it goes by itself */
-async function travel(id,then){mode='card';SN.hud.show(false);awake(false);let off=false;const card=B.travel(id,{go:fresh(id)?then:null,back(){off=true;flow.title()},again:()=>travel(id,then)});
+async function travel(id,then,level){mode='card';SN.hud.show(false);awake(false);let off=false;const card=B.travel(id,{go:fresh(id)?then:null,back(){off=true;flow.title()},again:()=>travel(id,then,level)});
   const here=await SN.need(id,u=>card.tell(u*.4));if(off)return;if(!here)return card.lost();
-  card.packed();await move(id,u=>card.tell(.4+u*.6));fade=SN.calm?0:performance.now();draw();card.ready();if(!fresh(id))then()}
+  card.packed();await move(id,u=>card.tell(.4+u*.6),level);fade=SN.calm?0:performance.now();draw();card.ready();if(!fresh(id))then()}
 /* the pictures of a house whose files are there. Ends with the house behind the card. One move after the other: two at once would each stop the painting
    of the other and begin again, for ever */
 let going=Promise.resolve();
-const move=(id,tell)=>going=going.then(()=>paint(id,tell));
-async function paint(id,tell){mode='card';keep();hold=moving=true;fade=0;S=null;SN.fx.clear();SN.at(id);while(!await R.prepare(tell)||R.fit());hold=moving=false;begin(SN.house.title.level,{seed:1});R.bare=true;R.center(...SN.house.title.at)}
+const move=(id,tell,level)=>going=going.then(()=>paint(id,tell,level));
+async function paint(id,tell,level){mode='card';keep();hold=moving=true;fade=0;S=null;SN.fx.clear();SN.at(id);if(level)SN.shell.stage=stageOf(level);while(!await R.prepare(tell)||R.fit());hold=moving=false;begin(SN.house.title.level,{seed:1,as:1});R.bare=true;R.center(...SN.house.title.at)}
 /* behind the title the family strolls about. Only the pictures move: the rules are not stepped, nothing is heard */
 function amble(dt){for(const p of[S.n,...S.ppl]){
     if(p.path.length){let left=(p.walk||1.7)*dt;p.anim='walk';p.mv=1;
@@ -131,11 +133,13 @@ function amble(dt){for(const p of[S.n,...S.ppl]){
         const go=Math.min(d,left);if(d>1e-6){p.x+=dx/d*go;p.y+=dy/d*go}p.ph+=go/p.stride*6.2832;left-=go;if(go>=d)p.path.shift()}
       if(!p.path.length){p.mv=0;p.anim=Math.random()<.4?'wave':'idle';p.rest=1+Math.random()*3}}
     else{p.ph+=dt*2;p.rest=(p.rest==null?Math.random()*1.5:p.rest)-dt;if(p.rest<=0){const l=SN.house.stroll;p.path=SN.nav.path([p.x,p.y],l[Math.random()*l.length|0])||[];p.rest=1}}}}
+/* the present house in front of another world: the picture stands still meanwhile */
+const staging=()=>{keep();hold=true;return going=going.then(repaint).then(ok=>{fade=SN.calm||!ok?0:performance.now();return ok})};
 /* the house with the feast at the end */
 const FEAST='court';
 const flow=SN.flow={
   get mode(){return mode},get S(){return S},
-  title(){awake(false);SN.hud.show(false);melt(()=>{begin(SN.house.title.level,{seed:1});mode='title';R.bare=true;strolled=clock;flow.drift(clock)});overture();
+  title(){awake(false);SN.hud.show(false);melt(()=>{begin(SN.house.title.level,{seed:1,as:1});mode='title';R.bare=true;strolled=clock;flow.drift(clock)});overture();
     const won=Object.keys(D().lv).length,stars=given;given=0;
     B.title({play:flow.enter,map:won?flow.map:null,move:won?null:()=>B.move({back:flow.title,first:true,home:flow.title}),next:flow.next(),house:flow.news(),stars,settings:()=>B.settings(flow.title,true),
       lang(){SN.lang=D().lang=SN.lang==='ru'?'en':'ru';SN.save.write();page();flow.title()},
@@ -149,9 +153,10 @@ const flow=SN.flow={
   enter(){const h=SN.houses.list.find(h=>h.out&&D().lv['l'+h.to]&&!seen('gift-'+h.id)),id=flow.next();h?flow.closing(h.id):seen('gift-'+FEAST)&&!seen('fin')?flow.finale():id?approach(id):flow.map()},
   /* the dedication belongs to the end of the game; whoever has seen it finds it at the foot of the houses. Before the finale that is the old end of the villa,
      with nothing on it that is not known already */
-  map(){mode='card';SN.hud.show(false);const fin=seen('fin');B.map(flow.title,approach,fin||seen('end')?{text:T(fin||D().ded?'ded.head':'ded.foot'),go:fin?flow.finale:flow.end}:null)},
+  map(){mode='card';SN.hud.show(false);SN.need.cards();const fin=seen('fin');B.map(flow.title,approach,fin||seen('end')?{text:T(fin||D().ded?'ded.head':'ded.foot'),go:fin?flow.finale:flow.end}:null)},
   story(ids,done){SN.hud.show(false);B.story(ids,done)},
-  start(id,o){level=D().last=id;SN.save.write();melt(()=>{mode='card';R.bare=true;begin(id,o)});SN.hud.show(false);B.level(id,flow.play)},
+  start(id,o){level=D().last=id;SN.save.write();SN.shell.stage=stageOf(id);const paint=R.stale?staging():null;melt(()=>{mode='card';R.bare=true;begin(id,o)});SN.hud.show(false);
+    /* another stage of the world: it is painted behind the card, and the button waits for it */B.level(id,flow.play,paint)},
   play(){B.hide();R.bare=false;mode='play';if(S.t===0)R.center(...S.lv.cam);SN.hud.show(true);SN.hud.start(S);SN.hud.update(S,0);SN.audio.track(SN.house.music);awake(true);last=performance.now()},
   pause(){if(mode!=='play')return;mode='pause';dirty=true;awake(false);B.pause({resume(){B.hide();mode='play';awake(true);last=performance.now()},restart:()=>flow.start(level),home:flow.title})},
   over(r){mode='card';awake(false);SN.hud.show(false);dirty=true;const d=D();if(!r.won){B.over({again:()=>flow.start(level),easy(){d.easy=1;SN.save.write();flow.start(level)}});return}
@@ -164,9 +169,10 @@ const flow=SN.flow={
   closing(id){if(SN.house.id!==id)return travel(id,()=>flow.closing(id));mode='card';const{n}=houseOf(id),on=SN.houses.list.find(h=>h.n===n+1&&h.out),
     present=then=>{const d=D();if(!seen('gift-'+id)){d.coins+=SN.tune.gift;mark('gift-'+id)}B.gift(id,then)};
     if(id===FEAST)return present(flow.finale);flow.story(['c'+n+'.1','c'+n+'.2'],()=>present(on?()=>approach(flow.next()||'l'+on.from):()=>B.soon(flow.map)))},
-  /* The end of the forty levels, for which everybody comes: played by houses/court/scenes.js. The first time a look ahead follows, later the houses */
+  /* The end of the forty levels, for which everybody comes: played by houses/court/scenes.js. The first time the invitation of the next house follows (or, if none is
+     open, a look ahead), later the houses */
   finale(){if(SN.house.id!==FEAST)return travel(FEAST,flow.finale);mode='card';SN.hud.show(false);const first=!seen('fin');
-    gather(SN.houses.list.map(h=>h.id).filter(id=>id!==FEAST)).then(()=>SN.finale(SN.save.last,()=>{mark('fin');overture();first?B.soon(flow.map):flow.map()}))},
+    gather(SN.houses.list.filter(h=>h.n<houseOf(FEAST).n).map(h=>h.id)).then(()=>SN.finale(SN.save.last,()=>{mark('fin');overture();const id=flow.next();!first?flow.map():id?approach(id):B.soon(flow.map)}))},
   /* the old end belongs to the villa */
   end(){if(SN.house.id!=='villa')return travel('villa',flow.end);mode='card';SN.audio.track('tender');flow.story(['end.1','end.2'],()=>{B.dedication(D().ded,()=>{overture();flow.map()});mark('end')})}
 };
@@ -184,9 +190,9 @@ addEventListener('unhandledrejection',e=>SN.errors.push(String(e.reason)));
 /* plays a state to second t, or to its end; think: seconds between two taps when there is nothing to do */
 function bot(S,o,t){let w=0;const seen={};while(S.phase==='play'&&S.t<t){SN.sim.step(S,.05);if(o.fx){SN.fx.step(.05);clock+=.05}if(!S.q.length&&!S.n.job){w+=.05;if(w>=(o.think==null?.5:o.think)){w=0;const h=SN.sim.hint(S);if(h)SN.sim.tap(S,h)}}}return S}
 /* another house, also one that is not out: its pictures are fetched, the old ones go */
-async function house(id){if(SN.house.id===id)return true;const ok=await SN.need(id);if(ok)await move(id);return ok}
+async function house(id,level){if(SN.house.id===id)return true;const ok=await SN.need(id);if(ok)await move(id,null,level);return ok}
 /* now, or once the house of the level and its guests are there */
-const inside=(id,fn)=>{const h=SN.levels[id].house;return moving?going.then(()=>inside(id,fn)):h===SN.house.id&&!invited(id).length?fn():house(h).then(ok=>ok&&hosts(id).then(fn))};
+const inside=(id,fn)=>{const h=SN.houses.of(id);if(moving)return going.then(()=>inside(id,fn));if(h!==SN.house.id)return house(h,id).then(ok=>ok&&inside(id,fn));SN.shell.stage=stageOf(id);if(R.stale)return staging().then(()=>inside(id,fn));return invited(id).length?hosts(id).then(fn):fn()};
 SN.test={errors:SN.errors,ready:null,last:null,tap:null,calmly:false,house,
   level:(id,o)=>inside(id,()=>{mode='card';level=id;begin(id,o);flow.play();return S}),
   still:(id,o={})=>inside(id,()=>{if(o.lang){SN.lang=o.lang;page()}mode='still';fade=0;rings.length=0;B.hide();V.z=o.z||1;R.fit();begin(id,Object.assign({seed:1,easy:0,up:{}},o));R.bare=false;if(o.hud!==0){SN.hud.show(true)}else SN.hud.show(false);bot(S,Object.assign({fx:1},o),o.t==null?20:o.t);if(o.cam)R.center(...o.cam);SN.hud.update(S,0);draw(true);return{t:S.t,left:S.left,phase:S.phase,items:S.items.length}}),
@@ -216,8 +222,9 @@ SN.calm=!!(quiet&&quiet.matches);if(quiet&&quiet.addEventListener)quiet.addEvent
 function page(){document.documentElement.lang=SN.lang;document.title=T('ui.name');cv.setAttribute('aria-label',T('ui.aria.game'))}
 SN.save.load();
 /* the perfect times were made longer once: a level already cleaned that fast has its star now */
-for(const id in SN.save.d.lv){const l=SN.save.d.lv[id],v=SN.levels[id];if(v&&l.n&&!l.star&&Math.floor(l.t+1e-6)<=v.perfect)l.star=++given&&1}
-if(given)SN.save.write();dress();
+given=SN.levels.stars(SN.save.d.lv);if(given)SN.save.write();dress();
+/* the levels of the houses 5 to 8 come late: the same for them, and the title tells of it the next time */
+SN.on('levels',d=>{if(d.given){given+=d.given;SN.save.write()}});
 const wish=ask.get('lang'),pick=l=>l==='ru'||l==='en'?l:null;
 SN.lang=pick(wish)||D().lang||SN.save.earlier()||(/^(ru|be|uk|kk)/i.test(navigator.language||'')?'ru':'en');
 SN.audio.set({music:D().music,fx:D().fx});page();$('wait').textContent=T('ui.loading');$('name').removeAttribute('id');
@@ -225,7 +232,7 @@ apply(Math.max(1,stage.clientWidth),Math.max(1,stage.clientHeight));
 /* letters painted on canvases need their fonts, which may come late or never */
 const fonts=document.fonts&&document.fonts.load?Promise.race([Promise.all(['900 12px Rubik','italic 900 12px Rubik','700 12px Rubik','500 12px Rubik','600 30px Caveat'].map(f=>document.fonts.load(f,'Да1').catch(()=>0))),new Promise(ok=>setTimeout(ok,2500))]):Promise.resolve();
 /* she wakes up in the house she was in; if its files do not come within 12 s, in the villa; what comes later is there when she presses "Play" */
-const asleep=SN.houses.of(D().last||'l1'),there=SN.levels.order.includes(D().last)&&asleep!=='villa'?Promise.race([SN.need(asleep),new Promise(ok=>setTimeout(ok,12000,false))]).then(ok=>{if(ok){SN.at(asleep);R.fit()}}):Promise.resolve();
-SN.test.ready=Promise.all([there.then(()=>R.prepare()),fonts]).then(()=>{hold=false;mode='card';$('load').remove();last=performance.now();const l=ask.get('level');if(l&&SN.levels[l]&&(SN.levels.order.includes(l)||ask.has('all')))SN.test.level(l,{seed:ask.has('seed')?+ask.get('seed'):null});else flow.title();return true});
+const asleep=SN.houses.of(D().last||'l1'),there=SN.levels.order.includes(D().last)&&asleep!=='villa'?Promise.race([SN.need(asleep),new Promise(ok=>setTimeout(ok,12000,false))]).then(ok=>{if(ok){SN.at(asleep);SN.shell.stage=stageOf(D().last);R.fit()}}):Promise.resolve();
+SN.test.ready=Promise.all([there.then(()=>R.prepare()),fonts]).then(()=>{hold=false;mode='card';$('load').remove();SN.need.cards();last=performance.now();const l=ask.get('level');if(l&&SN.houses.of(l)&&(SN.levels.order.includes(l)||ask.has('all')))SN.test.level(l,{seed:ask.has('seed')?+ask.get('seed'):null});else flow.title();return true});
 requestAnimationFrame(t=>{last=t;loop(t)});
 })(globalThis.SN=globalThis.SN||{});

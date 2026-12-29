@@ -81,8 +81,8 @@ SN.text({
 'move.there':['В этой игре: пройдено {n}, звёзд {m}','In this game: {n} levels, {m} stars'], 'move.done':['Готово! Игра переехала','Done! Your game has moved in'],
 'move.bad':['Код не подошёл. Проверьте, весь ли он','That code does not work. Is all of it there?'], 'move.empty':['Сначала вставьте код','Paste the code first'], 'move.old':['Это код от прежней игры','This code belongs to the earlier game'], 'move.new':['Код новее игры. Обновите страницу','A newer code than the game. Reload the page'], 'move.same':['Эта игра уже здесь','This game is here already'],
 
-'h2.villa':['Вилла «Мимоза»','Villa Mimosa'], 'h2.penthouse':['Пентхаус «Седьмое небо»','Cloud Nine Penthouse'], 'h2.chalet':['Шале «Снегирь»','Bullfinch Lodge'], 'h2.court':['Гранатовый двор','Pomegranate Court'],
-'place.villa':['у тёплого моря','by a warm sea'], 'place.penthouse':['сороковой этаж','fortieth floor'], 'place.chalet':['высоко в горах','high in the mountains'], 'place.court':['за высокой стеной','behind a high wall'],
+'h2.villa':['Вилла «Мимоза»','Villa Mimosa'], 'h2.penthouse':['Пентхаус «Седьмое небо»','Cloud Nine Penthouse'], 'h2.chalet':['Шале «Снегирь»','Bullfinch Lodge'], 'h2.court':['Гранатовый двор','Pomegranate Court'], 'h2.steamer':['Пароход «Тихий ход»','The Slow Ahead'],
+'place.villa':['у тёплого моря','by a warm sea'], 'place.penthouse':['сороковой этаж','fortieth floor'], 'place.chalet':['высоко в горах','high in the mountains'], 'place.court':['за высокой стеной','behind a high wall'], 'place.steamer':['на большой реке','on a wide river'],
 
 'l4.title':['Песок повсюду','Sand everywhere'], 'l4.sub':['Пылесос Карина достанет сама','Karina will fetch the vacuum herself'],
 's4':['Семья ходила на пляж. Судя по ковру, пляж пошёл их провожать.','The family went to the beach. Judging by the rug, the beach walked them home.'],
@@ -120,8 +120,10 @@ SN.text({
 'shop.hands':['Ловкие перчатки','Nimble gloves'], 'shop.hands.line':['Кровати, пыль, цветы: на 20% быстрее','Beds, dust and plants 20% faster'], 'shop.hands.2':['Кровати, пыль, цветы: на 30% быстрее','Beds, dust and plants 30% faster'], 'shop.hands.3':['Кровати, пыль, цветы: на 40% быстрее','Beds, dust and plants 40% faster'],
 'shop.cook':['Волшебная плита','Magic stove'], 'shop.cook.line':['Ужин готов за 6 секунд','Dinner is ready in 6 seconds'], 'shop.warm':['Быстрый чайник','Quick kettle'], 'shop.warm.line':['Бутылочки и чай греются мигом','Bottles and tea warm up at once'], 'shop.bag':['Мешок побольше','Bigger bag'], 'shop.bag.line':['Входит 16 вещей, а не 8','Holds 16 things, not 8'],
 
-'wear.white':['Белый фартук','White apron'], 'wear.mimosa':['Фартук с мимозами','Mimosa apron'], 'wear.stars':['Звёздный фартук','Starry apron'], 'wear.knit':['Вязаный фартук','Knitted apron'], 'wear.garnet':['Гранатовый фартук','Pomegranate apron'],
-'band.yellow':['Жёлтый ободок','Yellow band'], 'band.sky':['Небесный ободок','Sky band'], 'band.dots':['Ободок в горошек','Polka-dot band'], 'band.leaf':['Изумрудный ободок','Emerald band'], 'band.pearl':['Жемчужный ободок','Pearl band'], 'band.gold':['Золотой ободок','Golden band'],
+'shop.cart':['Тележка','Trolley'], 'shop.cart.line':['Карина несёт пять посылок, а не три','She carries five parcels, not three'],
+'shop.lamp':['Яркий фонарь','Bright lantern'], 'shop.lamp.line':['В тумане видно дальше','See further in the fog'],
+'wear.white':['Белый фартук','White apron'], 'wear.mimosa':['Фартук с мимозами','Mimosa apron'], 'wear.stars':['Звёздный фартук','Starry apron'], 'wear.knit':['Вязаный фартук','Knitted apron'], 'wear.garnet':['Гранатовый фартук','Pomegranate apron'], 'wear.sailor':['Морской фартук','Sailor apron'],
+'band.yellow':['Жёлтый ободок','Yellow band'], 'band.sky':['Небесный ободок','Sky band'], 'band.dots':['Ободок в горошек','Polka-dot band'], 'band.leaf':['Изумрудный ободок','Emerald band'], 'band.pearl':['Жемчужный ободок','Pearl band'], 'band.gold':['Золотой ободок','Golden band'], 'band.anchor':['Ободок с якорем','Anchor band'],
 'wear.need':['Подарок за дом {n}','A gift from house {n}'], 'band.need':['Нужно звёзд: {n}','Stars needed: {n}'], 'wear.new':['Новый ободок!','A new hairband!'],
 
 'name.bagel':['Бублик','Bagel'], 'name.photo':['Фотограф','The photographer'], 'name.courier':['Курьер','The courier']

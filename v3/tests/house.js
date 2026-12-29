@@ -1,7 +1,7 @@
 /* The maps and the levels: nothing overlaps, everything is reached, everything is seen and can be tapped. node tests/house.js [map|all]
    all: with the houses that are not out yet */
 'use strict';
-const load=require('./load.js'),SN=process.argv[2]==='all'?load.all():load(),N=SN.nav,bad=[],P=SN.P,key=(x,y)=>x+','+y,said=[];
+const load=require('./load.js'),SN=process.argv[2]==='all'?load.all():load.all(5),N=SN.nav,bad=[],P=SN.P,key=(x,y)=>x+','+y,said=[];
 /* how much of a piece stands behind others: points of its outline against everything in front of it. Of legs and rails one sees through half */
 const THIN=/table|chair|iron|crib|plant|stand|rail|rack|cage|lounger|stool|tray/;
 function outline(o){const l=[];for(let u=.1;u<1;u+=.2)for(let v=.1;v<1;v+=.2)l.push(P(o.x+o.w*u,o.y+o.d*v,o.h));for(let u=.1;u<1;u+=.2)for(let z=.15;z<1;z+=.3)l.push(P(o.x+o.w*u,o.y+o.d,o.h*z),P(o.x+o.w,o.y+o.d*u,o.h*z));return l}
@@ -36,7 +36,7 @@ for(const b of H.babies)if(!H.byId[b.crib])no('no crib for '+b.id);
 for(const s in H.drips){if(s!=='roof'&&!H.byId[s])no('nothing there that leaks: '+s);reach(H.drips[s].near,'drip');for(const r of H.drips[s].rooms||[])if(!H.rooms.some(q=>q.id===r))no(s+': no room '+r)}
 for(const id of H.song||[])if(!H.byId[id]||!H.byId[id].mess)no(id+' cannot be shaken crooked');
 /* ---------- the levels ---------- */
-for(const id in SN.levels){const L=SN.levels[id];if(L.house!==house)continue;const no=t=>bad.push(id+': '+t),l=Object.entries(L.floor).flatMap(([k,v])=>v.map(c=>({k,c}))),here=[...L.cast,...L.guests||[]];
+for(const id in SN.levels){const L=SN.levels[id];if(L.house!==house)continue;const no=t=>bad.push(id+': '+t),l=Object.entries(L.floor).flatMap(([k,v])=>v.map(c=>({k,c}))).concat(L.hunt?L.hunt.clues.map(c=>({k:'clue',c})):[]),here=[...L.cast,...L.guests||[]];
   if(SN.houses.of(id)!==house)no('belongs to '+SN.houses.of(id));
   for(const m of l){reach(m.c,id+': '+m.k);const h=H.hidden(...m.c);if(h>.4)no(`${m.k} ${m.c} is ${Math.round(h*100)}% hidden`)}
   for(let i=0;i<l.length;i++)for(let j=0;j<i;j++){const a=P(...l[i].c),b=P(...l[j].c),d=Math.hypot(a[0]-b[0],a[1]-b[1])*.84;if(d<40)no(`${l[i].k} ${l[i].c} and ${l[j].k} ${l[j].c} lie only ${d.toFixed(0)} px apart`)}
@@ -47,13 +47,28 @@ for(const id in SN.levels){const L=SN.levels[id];if(L.house!==house)continue;con
   for(const[,a,b]of L.fights)if(!H.family[a].kid||!H.family[b].kid||!here.includes(a)||!here.includes(b))no('a quarrel of '+a+' and '+b);
   for(const[,s]of L.leaks)if(!SN.tune.leaks[s]||!H.drips[s])no('nothing leaks at '+s);
   for(const[,k,p]of L.calls){if(!SN.tune.calls[k])no('no call '+k);if(H.byId[p]&&!H.byId[p].use.length)no(k+' at '+p+', and nobody can stand at it');if(!H.byId[p]&&!here.includes(p))no('call '+k+' at '+p);if(k==='dog'&&!L.pets.length)no('a dog wants out, and there is none')}
-  for(const[,k,w]of L.wishes||[]){const d=SN.tune.wishes[k];if(!d||!H.byId[d.from]||d.via&&!H.byId[d.via]||(d.to?w!==d.to||!H.byId[w]:!here.includes(w)))no('wish '+k+' of '+w)}
+  for(const[,k,w,v]of L.wishes||[]){const d=SN.tune.wishes[k];if(k==='claim'){if(!here.includes(w)||!H.byId[SN.tune.haul.parcel.to[v]])no('claim of '+w);continue}if(!d||!H.byId[d.from]||d.via&&!H.byId[d.via]||(d.to?w!==d.to||!H.byId[w]:!here.includes(w)))no('wish '+k+' of '+w)}
   if(L.sleep&&!L.cast.includes(L.sleep))no(L.sleep+' walks in his sleep and is not there');
   for(const[,w]of L.runs||[])if(!SN.tune.runners[w]||!L.pets.includes(w)||!H.byId[SN.tune.runners[w].home])no('nothing runs: '+w);
   /* the courier comes from outside; a door in the middle of the plan is a lift, and who rings there must be a guest */
   {const bells=L.calls.filter(c=>c[1]==='bell').length;if(bells&&H.byId.door.x<H.W-1&&(L.guests||[]).length<bells)no('a doorbell without a guest to let in')}
+  /* what is new in the houses 5 to 8 */
+  for(const k in L.floor)if(!SN.tune.floor[k])no('nothing known of '+k);
+  if(L.floor.parcel){for(const p of SN.tune.haul.parcel.to)if(!H.byId[p])no('no rack '+p);for(let v=0;v<3;v++)if((L.wishes||[]).filter(w=>w[1]==='claim'&&w[3]===v).length>L.floor.parcel.filter((_,i)=>i%3===v).length)no('more guests than parcels of mark '+v)}
+  for(const k in L.tail||{})if(!SN.tune.tail[k]||SN.tune.tail[k].to!==L.tail[k]||!H.byId[L.tail[k]])no('nowhere to lead '+k);
+  for(const[,to,n]of L.waves||[])if(!/^[NESW]$/.test(to)||!(n>0))no('a wave to '+to);
+  if(L.veil)for(const id of[...L.veil.lamps,...L.veil.lit])if(!H.byId[id]||!L.veil.lamps.includes(id))no('no lamp '+id);
+  for(const[,id]of L.gates||[]){if(!H.rooms.some(r=>r.id===id))no('no gangway '+id);for(const m of l)if(N.room(...m.c)===id)no(m.k+' lies on the gangway');for(const o of H.f)if(N.room(o.x,o.y)===id)no(o.id+' stands on the gangway')}
+  if(L.gates){const w=n=>H.f.filter(o=>o.kind==='bin'&&o.use.some(c=>N.part(...c)===n)).length;for(const[,id]of L.gates)N.gate(id,0);const n=N.parts();for(let i=1;i<=n;i++)if(!w(i))no('no bin on one side of the gangway');N.restore()}
+  if(L.drift){const s=require('fs').readFileSync(load.ROOT+'/js/houses/'+house+'/shell.js','utf8'),m=/drift=\{z:WL,line:(\[\[.*?\]\])\}/.exec(s);if(!m||JSON.stringify(eval(m[1]))!==JSON.stringify(L.drift.path))no('the line of shell.js is another one');
+    /* where the net does not reach, the river soon brings it nearer; nothing swims through ship or barge */
+    const p=L.drift.path;let far=0,most=0;for(let i=0;i<2*p.length;i++){const a=p[i%p.length],b=p[(i+1)%p.length],len=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let u=0;u<len;u+=.05){const x=a[0]+(b[0]-a[0])*u/len,y=a[1]+(b[1]-a[1])*u/len;let d=99;for(let gy=0;gy<D;gy++)for(let gx=0;gx<W;gx++)if(N.free(gx,gy)&&[[1,0],[-1,0],[0,1],[0,-1]].some(q=>!N.room(gx+q[0],gy+q[1])))d=Math.min(d,Math.hypot(gx+.5-x,gy+.5-y));far=d>SN.tune.haul.letter.net?far+.05:0;most=Math.max(most,far);if(N.free(x,y))no('a letter lies on the deck at '+x+','+y)}}
+    if(most/L.drift.speed>5)no('letters stay out of reach for '+(most/L.drift.speed).toFixed(1)+' s')}
+  if(L.hunt){if(!L.hunt.places.includes(L.hunt.at)||new Set(L.hunt.places).size!==1+SN.tune.hunt.gone.reduce((a,b)=>a+b))no('the clues do not leave one place');for(const p of L.hunt.places)if(!H.byId[p]||!H.byId[p].use.length||L.dirty.includes(p)||Object.values(L.ideas).flat().includes(p))no('the hare cannot sit in '+p)}
+  for(const[g,n]of L.orders||[]){const all=l.filter(m=>SN.tune.floor[m.k].group===g).length+L.dirty.filter(d=>H.byId[d].mess.group===g).length;if(all<n)no('an order of '+n+' '+g+', and there are '+all)}
+  if(L.orders&&(!H.byId[L.chest]||L.dirty.includes(L.chest)))no('no place for the chest');
   for(const w of L.help)if(!H.family[w].kid||!L.cast.includes(w))no(w+' cannot help');
-  for(const k of['calls','wishes','runs','leaks','fights'])for(let i=1;i<(L[k]||[]).length;i++)if(L[k][i][0]<L[k][i-1][0])no(k+' are not in order');
+  for(const k of['calls','wishes','runs','leaks','fights','waves','gates'])for(let i=1;i<(L[k]||[]).length;i++)if(L[k][i][0]<L[k][i-1][0])no(k+' are not in order');
   if(L.perfect*2>L.limit)no('the limit is less than twice the perfect time');
   reach(L.start,id+': start')}
 /* ---------- the paths ---------- */

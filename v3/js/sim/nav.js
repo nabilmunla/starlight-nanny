@@ -5,11 +5,23 @@
 const W=28,D=21,N=W*D,open=new Uint8Array(N),room=new Array(N),VX=new Uint8Array((W+1)*(D+1)),VY=new Uint8Array((W+1)*(D+1)),M=new Uint8Array(N),at=(x,y)=>y*W+x,fl=Math.floor;
 const DX=[1,-1,0,0,1,1,-1,-1],DY=[0,0,1,-1,1,-1,1,-1];
 /* open: free cells; VX: a kerb on the line gx=x beside row y; VY: on the line gy=y beside column x; M: all moves from a cell, 8 bits */
-SN.build(H=>{open.fill(0);room.fill(null);VX.fill(0);VY.fill(0);M.fill(0);
+/* moved: something is not as in the rows; half: rooms one may leave, but not enter */
+let H=null,moved=false;const half=new Set();
+SN.build(h=>{H=h;fill()});
+function fill(){moved=false;half.clear();open.fill(0);room.fill(null);VX.fill(0);VY.fill(0);
   for(const r of H.rooms)for(let y=r.y0;y<=r.y1;y++)for(let x=r.x0;x<=r.x1;x++){room[at(x,y)]=r.id;open[at(x,y)]=1}
   for(const o of H.f)if(!o.open)for(let y=o.y;y<o.y+o.d;y++)for(let x=o.x;x<o.x+o.w;x++)open[at(x,y)]=0;
   for(const[a,l,p,q]of H.low.concat(H.front))for(let i=p;i<q;i++)if(a==='x')VX[i*(W+1)+l]=1;else VY[l*(W+1)+i]=1;
-  for(let y=0;y<D;y++)for(let x=0;x<W;x++)if(open[at(x,y)])for(let i=0;i<8;i++)if(move(x,y,DX[i],DY[i]))M[at(x,y)]|=1<<i});
+  moves()}
+function moves(){M.fill(0);for(let y=0;y<D;y++)for(let x=0;x<W;x++)if(open[at(x,y)])for(let i=0;i<8;i++)if(move(x,y,DX[i],DY[i]))M[at(x,y)]|=1<<i;
+  for(const id of half)for(let c=0;c<N;c++)if(room[c]!==id)for(let i=0;i<8;i++)if(M[c]>>i&1&&room[c+DX[i]+DY[i]*W]===id)M[c]&=~(1<<i)}
+/* a room that closes and opens during play. how 1: open; .5: whoever is in it may leave, nobody may enter; 0: closed */
+function gate(id,how){moved=true;for(const r of H.rooms)if(r.id===id)for(let y=r.y0;y<=r.y1;y++)for(let x=r.x0;x<=r.x1;x++)open[at(x,y)]=how?1:0;half[how===.5?'add':'delete'](id);moves()}
+/* a piece is gone: its cells are floor */
+function lift(id){const o=H.byId[id];moved=true;for(let y=o.y;y<o.y+o.d;y++)for(let x=o.x;x<o.x+o.w;x++)open[at(x,y)]=1;moves()}
+/* which cells hang together: a number for each part, 0 for what is not free */
+const label=new Uint8Array(N);
+function parts(){label.fill(0);let n=0;for(let c=0;c<N;c++)if(open[c]&&!label[c]){n++;const l=[c];label[c]=n;while(l.length){const q=l.pop();for(let i=0;i<8;i++){const d=q+DX[i]+DY[i]*W;if(M[q]>>i&1&&!label[d]){label[d]=n;l.push(d)}}}}return n}
 function free(x,y){x=fl(x);y=fl(y);return x>=0&&y>=0&&x<W&&y<D&&open[at(x,y)]===1}
 /* one straight step from a free cell; move: also a diagonal one, only if all four cells round the corner are open */
 function step(x,y,dx,dy){return free(x+dx,y+dy)&&!(dx===1&&VX[y*(W+1)+x+1])&&!(dx===-1&&VX[y*(W+1)+x])&&!(dy===1&&VY[(y+1)*(W+1)+x])&&!(dy===-1&&VY[y*(W+1)+x])}
@@ -41,7 +53,9 @@ function path(a,b,o){if(!free(a[0],a[1])||!free(b[0],b[1]))return null;const s=a
     out.push(l[j]);x=l[j][0]+.5;y=l[j][1]+.5;i=j}
   return out}
 
-SN.nav={free,path,step,clear,
+SN.nav={free,path,step,clear,gate,lift,parts,part:(x,y)=>free(x,y)?label[at(fl(x),fl(y))]:0,
+  /* the map as it stands in the rows, at the beginning of every level */
+  restore(){if(moved)fill()},
   room:(x,y)=>x<0||y<0||x>=W||y>=D?null:room[at(fl(x),fl(y))],
   dist(a,b){if(!free(a[0],a[1])||!free(b[0],b[1]))return Infinity;const g=at(fl(b[0]),fl(b[1]));return flood(at(fl(a[0]),fl(a[1])),g)?G[g]:Infinity},
   /* the cell of the list that is reached first; null if none is */

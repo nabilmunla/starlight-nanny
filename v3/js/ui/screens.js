@@ -73,6 +73,8 @@ function dusk(x,w,h){x.save();x.globalCompositeOperation='multiply';const g=x.cr
 /* Pictures of the stories, by the name of their words. A house brings its own (houses/<id>/scenes.js: SCENES[house]), also in place of
    one that stands here; what has none is painted from its level */
 const scene=id=>(SCENES[SN.house.id]||{})[id]||SCENES[id];
+/* who changes from level to level (the small captain's eye patch) is shown as in the level the story leads to, not as in the one that was just played */
+const ofLevel=(n,fn)=>(x,w,h)=>{SN.people.level=n;try{fn(x,w,h)}finally{SN.people.level=0}};
 const SCENES=SN.scenes={
   'open.1'(x,w,h){view(x,w,h,{at:[9,3],k:h/520,z:0});},
   'open.2'(x,w,h){view(x,w,h,{at:[16,4],k:.78,fit:1,dirty:LIVING,items:MESS});veil(x,w,h);
@@ -170,6 +172,8 @@ const GOODS={
   warm(x,w){disc(x,w,'#7FD8C0','#1E7F78');on48(x,w,(P,O)=>{P('M8 -3Q17 -5 16 2Q15 9 8 8',null,'#123F48',4.6);P('M8 -3Q17 -5 16 2Q15 9 8 8',null,'#FF9A5A',2.4);P('M-8 -1L-17 -7L-18 -3L-9 6z','#FF9A5A');P('M-9 -6Q0 -12 9 -6L11 9Q10.6 13 7 13L-7 13Q-10.6 13 -11 9z','#FF9A5A');P('M-6 -7.4Q0 -11 6 -7.4z','#FFFFFF');O(0,-11.4,2,'#3B2A53');P('M-6 -2L-7 7',null,'#FFE3C8',2.4)});SN.items.icon(x,'heart',w*.5,w*.55,w*.22)},
   bag(x,w){disc(x,w,'#9FDB7C','#3C8A3E');SN.items.icon(x,'bag',w/2,w/2+1,w*.7)},
   cookies(x,w){disc(x,w,'#8FD0F2','#2F6FB8');on48(x,w,(P,O)=>{O(8.4,-12.4,5.6,'#D9944A');O(6.6,-13.4,1,'#5A2E16');O(10.4,-11,1,'#5A2E16');P('M-13 -7.4Q-15 -5 -15 -1L-15 11Q-14.6 15.4 -10 15.4L8 15.4Q12.6 15.4 13 11L13 -1Q13 -5 11 -7.4z','rgba(255,255,255,.55)');for(const[a,b]of[[-9,10],[-1,11],[7,9.6],[-5,3.6],[3.4,3.4]]){O(a,b,4.6,'#E0A055');O(a-1.4,b-1.2,.8,'#5A2E16');O(a+1.5,b+.9,.8,'#5A2E16')}P('M-14.6 -11.6L6 -11.6L6 -7.4L-14.6 -7.4z','#FF7A5A');P('M-12.4 -3L-12.4 9',null,'#FFFFFF',2)})},
+  cart(x,w){disc(x,w,'#F2C48A','#B06A2A');on48(x,w,(P,O)=>{P('M-19 -13L-14 -13L-10 8L13 8',null,'#4A2C1A',4.4);P('M-19 -13L-14 -13L-10 8L13 8',null,'#FFFFFF',2.2);for(const[a,b,s,c]of[[-6,-3,9,'#E6BC82'],[4,-3,9,'#D9A868'],[-1,-13,9,'#E6BC82']]){P(`M${a-s/2-.6} ${b}L${a+s/2+.6} ${b}L${a+s/2+.6} ${b+s+.6}L${a-s/2-.6} ${b+s+.6}z`,c);P(`M${a} ${b}L${a} ${b+s}M${a-s/2} ${b+s/2}L${a+s/2} ${b+s/2}`,null,'#D2453B',1.4)}O(-6,13,3.8,'#3B2A53');O(8,13,3.8,'#3B2A53');O(-6,13,1.3,'#FFFFFF');O(8,13,1.3,'#FFFFFF')})},
+  lamp(x,w){disc(x,w,'#5F86B8','#1F3A66');on48(x,w,(P,O)=>{const g=x.createRadialGradient(0,2,2,0,2,20);g.addColorStop(0,'rgba(255,236,150,.95)');g.addColorStop(1,'rgba(255,210,90,0)');x.fillStyle=g;x.beginPath();x.arc(0,2,20,0,TAU);x.fill();P('M-5 -11Q0 -20 5 -11',null,'#FFFFFF',2);P('M-8 -7L-4.6 -11.6L4.6 -11.6L8 -7z','#2C6B57');P('M-7 -7L7 -7L6 9L-6 9z','#FFF3B0');P('M0 -4.6Q4.4 1.4 0 6Q-4.4 1.4 0 -4.6z','#FF9A2E','#B8560A',1.2);P('M-8 9L8 9L9 13.4L-9 13.4z','#2C6B57')});star(x,w*.77,w*.26,w*.09,'#FFE85A')},
   robot(x,w){disc(x,w,'#FFE79A','#E39A2C');x.save();x.translate(w/2,w*.66);x.scale(w/38,w/38);SN.pets.beetle(x,0,0,{a:Math.PI*.3,anim:'walk',clock:.4});x.restore()}};
 /* small drawings on a disc: 48 units wide, 0,0 in the middle. P: a path, O: a dot, both edged in dark */
 function on48(x,w,fn){x.save();x.translate(w/2,w/2);x.scale(w/48,w/48);x.lineJoin=x.lineCap='round';
@@ -204,19 +208,20 @@ const B=SN.screens={open:null,
     if(has.n){const p=el('p','ribbon mine',null,row);art(p,'coin',(x,w,h)=>star(x,w/2,h*.54,w*.42));el('b',null,String(has.m),p);art(p,'coin',(x,w)=>coin(x,w));el('b',null,String(d.coins),p)}
     const low=el('div','low',null,s);if(stars)el('p','news',T('news.star',{n:stars}),low);else if(d.seen.end&&!d.lv.l4)el('p','news',T('news.1',{n:SN.levels.order.length-3}),low);
     else if(house)el('p','news',T('news.house',{t:T('h2.'+house)}),low);
-    const b=btn(T('ui.play'),play,'btn big play',low);if(next&&has.n)el('small',null,T('ui.level',{n:next.slice(1)})+': '+T(next+'.title'),b);
+    const b=btn(T('ui.play'),play,'btn big play',low);if(next&&has.n)el('small',null,T('ui.level',{n:next.slice(1)})+(SN.has(next+'.title')?': '+T(next+'.title'):''),b);
     const l=el('div','links',null,low);if(map)btn(T('ui.map'),map,'link',l);if(move)btn(T('ui.move.have'),move,'link',l);btn(T('ui.settings'),settings,'link',l);const g=btn(T('ui.lang'),lang,'link',l);g.lang=SN.lang==='ru'?'en':'ru';show()},
 
   /* ids: keys of the words, one card each */
   story(ids,done){let i=0;const go=()=>{if(i>=ids.length)return done();const id=ids[i++],s=card('story');
-      btn(T('ui.skip'),done,'skip',box);art(s,'scene',scene(id)||plan('l'+id.slice(1)));el('p','words',T(id),s);
+      btn(T('ui.skip'),done,'skip',box);art(s,'scene',ofLevel(id[0]==='s'?+id.slice(1):0,scene(id)||plan('l'+id.slice(1))));el('p','words',T(id),s);
       const f=el('div','foot',null,s);if(ids.length>1){const d=el('div','dots',null,f);for(let j=0;j<ids.length;j++)el('i',j===i-1?'on':'',null,d)}
       btn(T('ui.next'),go,'btn big',f);show()};go()},
 
-  level(id,go){const l=SN.levels[id],was=SN.save.d.lv[id],s=card('level');head(s,T(id+'.title'));art(s,'scene',plan(id));
+  /* wait: a promise: the world behind the card is still being painted */
+  level(id,go,wait){const l=SN.levels[id],was=SN.save.d.lv[id],s=card('level');head(s,T(id+'.title'));art(s,'scene',plan(id));
     const b=el('div','body',null,s);el('p','pill',T('ui.level',{n:l.n}),b);el('p','words',T(id+'.sub'),b);el('p','goal',T('l.star',{t:mmss(l.perfect)}),b);
     if(was){const c=el('p','chip',null,b);art(c,'coin',(x,w,h)=>star(x,w/2,h*.54,w*.42,null,!was.star));el('span',null,T('res.best',{t:mmss(was.t)}),c)}
-    const f=el('div','foot',null,s);btn(T('ui.play'),go,'btn big',f);show()},
+    const f=el('div','foot',null,s),play=btn(T('ui.play'),go,'btn big',f);if(wait){play.disabled=true;wait.then(()=>{play.disabled=false;focus()})}show()},
 
   /* r: the result, r.best: the best time of this level, r.first: the star is a new one */
   result(r,{next,again,shop}){const s=card('result',r.star?'won':''),d=Math.abs(Math.floor(r.clock+1e-6)-r.perfect);head(s,T('res.win'));
@@ -319,5 +324,5 @@ function copy(e,ok){const old=()=>{const r=document.createRange(),s=getSelection
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(e.textContent).then(ok,old);else old()}
 
 /* for js/ui/map.js and the scenes of the houses */
-B.kit={el,card,btn,head,art,show,chip,star,glint,big,sum,trunk,view,veil,sock,face,dusk};
+B.kit={el,card,btn,head,art,show,again:()=>{if(!box.hidden)again()},chip,star,glint,big,sum,trunk,view,veil,sock,face,dusk};
 })(globalThis.SN=globalThis.SN||{});

@@ -13,7 +13,7 @@ SN.tune={
     /* melt: seconds until it is a puddle */
     snow:{group:'mop',sec:.8,pts:30,melt:25},
     /* a suitcase: picked up with both hands, one at a time; the points come at the wardrobe (stow) */
-    case:{group:null,sec:.6,pts:0}},
+    case:{group:null,sec:.6,pts:0,looks:5}},
   stow:{sec:1.2,pts:60},
   /* what the five glints of a search turn out to be, in the order they are looked at (a level with ring:1) */
   finds:['sock','spoon','button','marble','ring'],
@@ -61,12 +61,14 @@ SN.tune={
   easy:1.6, warn:20, timePts:5, starPts:500, coins:{base:30,per:40,star:40},
   /* each step: price, and the level the player must have reached */
   shop:{shoes:[[80,1],[320,7],[900,21]],mop:[[100,1],[340,7],[900,21]],wash:[[100,1],[300,7]],coffee:[[120,1],[300,11]],
-    vac:[[140,4],[360,11]],hands:[[180,4],[420,11],[900,21]],cook:[[160,4]],warm:[[120,4]],bag:[[90,4]],cookies:[[450,11]],robot:[[700,21]]},
+    vac:[[140,4],[360,11]],hands:[[180,4],[420,11],[900,21]],cook:[[160,4]],warm:[[120,4]],bag:[[90,4]],cookies:[[450,11]],robot:[[700,21]],
+    /* of the houses 5 to 8: the trolley, the bright lantern */
+    cart:[[420,41]],lamp:[[300,41]]},
   /* coins for a house that is finished; aprons with the house whose present they are, hairbands with the stars they need */
-  gift:200, wear:{apron:[['white',0],['mimosa','villa'],['stars','penthouse'],['knit','chalet'],['garnet','court']],band:[['sky',0],['yellow',5],['dots',12],['leaf',20],['pearl',30],['gold',40]]},
+  gift:200, wear:{apron:[['white',0],['mimosa','villa'],['stars','penthouse'],['knit','chalet'],['garnet','court'],['sailor','steamer']],band:[['sky',0],['yellow',5],['dots',12],['leaf',20],['pearl',30],['gold',40],['anchor',48]]},
   /* what a thing is worth at step 0, 1, 2, 3. shoes: speed; mop: seconds of mop, wipe, scrub; wash: seconds a machine runs; coffee: seconds it lasts;
      vac, hands: seconds of vacuuming, and of fluff, dust, tidy, water; cook, warm: seconds dinner and bottle (and tea, lemonade) take; bag: pieces it holds; robot: seconds between two things Beetle clears, 0: there is none;
-     cookies: the time between two pieces of mischief */
-  up:{shoes:[1,1.2,1.3,1.4],mop:[1,.7,.6,.5],wash:[8,4,3],coffee:[12,20,30],vac:[1,.7,.55],hands:[1,.8,.7,.6],cook:[10,6],warm:[4,1.5],bag:[8,16],cookies:[1,1.2],robot:[0,30]}
+     cookies: the time between two pieces of mischief; cart: parcels she carries at once; lamp: how much farther she sees in fog */
+  up:{shoes:[1,1.2,1.3,1.4],mop:[1,.7,.6,.5],wash:[8,4,3],coffee:[12,20,30],vac:[1,.7,.55],hands:[1,.8,.7,.6],cook:[10,6],warm:[4,1.5],bag:[8,16],cookies:[1,1.2],robot:[0,30],cart:[3,5],lamp:[1,6/4.2]}
 };
 })(globalThis.SN=globalThis.SN||{});

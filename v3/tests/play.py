@@ -6,13 +6,15 @@
   later                390x664: level 6 -> ... -> level 10 -> closing cards -> present -> invitation -> the way to the penthouse -> its opening
   pent pent2           390x664: level 11 (from a save that ends with level 10) -> ... -> 15; 16 -> ... -> 20 -> closing cards -> present -> the way to the chalet
   chal chal2           390x664: level 21 (from a save that ends with level 20) -> ... -> 25; 26 -> ... -> 30 -> closing cards -> present -> the way to the court
-  court court2         390x664: level 31 (from a save that ends with level 30) -> ... -> 35; 36 -> ... -> 40 -> present -> finale -> to be continued -> the finale again
+  court court2         390x664: level 31 (from a save that ends with level 30) -> ... -> 35; 36 -> ... -> 40 -> present -> finale -> invitation -> the way to the steamer -> its opening
+  steam steam2         390x664: level 41 (from a save that ends with level 40) -> ... -> 45; 46 -> ... -> 50 -> closing cards -> present -> to be continued; the finale once more
   en844 ru1280         levels of all houses on a phone lying down and on a computer
   small                two of each later house at 375x553
   save                 a save of the first release: everything is there, "Play" leads to level 4, the dedication lies with the houses
   moved                a save of the first ten levels: everything is there, a new house is open; from house to house and back; a line that breaks
   moved2               a save of the first twenty levels: the same into the chalet
   moved3               a save of the first thirty levels: the same into the court; guests who do not come; the finale waits for her
+  moved4               a finished game of forty levels: the same onto the steamer; the finale stays; another stage of her world
   life                 page hidden, phone turned (also with a finger down), pause, restart, home, time out -> no rush, reload
   frantic              60 s of taps, drags, two fingers, turning and hiding at random
 
@@ -28,9 +30,10 @@ from playwright.sync_api import sync_playwright
 PARTS = {'first': ('390x664', 'ru', 2, True, [(1, 5)]), 'later': ('390x664', 'ru', 2, True, [(6, 10)]),
          'pent': ('390x664', 'ru', 2, True, [(11, 15)]), 'pent2': ('390x664', 'ru', 2, True, [(16, 20)]),
          'chal': ('390x664', 'ru', 2, True, [(21, 25)]), 'chal2': ('390x664', 'ru', 2, True, [(26, 30)]),
-         'en844': ('844x340', 'en', 2, True, [(5, 5), (7, 7), (9, 9), (12, 12), (17, 17), (23, 23), (28, 28), (33, 33), (38, 38)]), 'ru1280': ('1280x800', 'ru', 1, False, [(6, 6), (8, 8), (10, 10), (13, 13), (20, 20), (26, 26), (30, 30), (35, 35), (40, 40)]),
-         'small': ('375x553', 'ru', 2, True, [(14, 14), (18, 18), (24, 24), (29, 29), (34, 34), (39, 39)]),
-         'court': ('390x664', 'ru', 2, True, [(31, 35)]), 'court2': ('390x664', 'ru', 2, True, [(36, 40)])}
+         'en844': ('844x340', 'en', 2, True, [(5, 5), (7, 7), (9, 9), (12, 12), (17, 17), (23, 23), (28, 28), (33, 33), (38, 38), (43, 43), (47, 47), (48, 48)]), 'ru1280': ('1280x800', 'ru', 1, False, [(6, 6), (8, 8), (10, 10), (13, 13), (20, 20), (26, 26), (30, 30), (35, 35), (40, 40), (45, 45), (50, 50)]),
+         'small': ('375x553', 'ru', 2, True, [(14, 14), (18, 18), (24, 24), (29, 29), (34, 34), (39, 39), (42, 42), (46, 46), (49, 49)]),
+         'court': ('390x664', 'ru', 2, True, [(31, 35)]), 'court2': ('390x664', 'ru', 2, True, [(36, 40)]),
+         'steam': ('390x664', 'ru', 2, True, [(41, 45)]), 'steam2': ('390x664', 'ru', 2, True, [(46, 50)])}
 DED = 'Для <b>Тебя</b> & только'
 # written by the page of the first release itself: three levels won and paid for, two things bought, the dedication seen, every setting changed
 FIRST = '{"v":1,"lang":null,"music":0,"fx":1,"easy":1,"glow":"blue","ded":"For a test & <b>nobody</b>","coins":350,"up":{"shoes":1,"mop":1,"wash":0,"coffee":0},"lv":{"l1":{"t":73.33339999999752,"star":1,"n":1},"l2":{"t":151.95480000000208,"star":1,"n":1},"l3":{"t":198.95000000001684,"star":1,"n":1}},"seen":{"open":1,"h1":1,"h3":1,"h4":1,"mid2":1,"h5":1,"h6":1,"h8":1,"h7":1,"mid3":1,"h9":1,"h11":1,"h10":1,"end":1}}'
@@ -136,8 +139,11 @@ class Run:
             # a drag begins on the house, not on a button of the hint that lies there
             a = (vw / 2 - dx / 2, play * .52 - dy / 2); a = (a[0] + s.js('p=>[0,60,-60,120,-120].find(d=>document.elementFromPoint(p[0]+d,p[1])===document.getElementById("g"))||0', a), a[1]); s.drags += 1; s.drag(a, (a[0] + dx, a[1] + dy)); s.sleep(40)
         if 'x' not in q:
-            s.lost += 1; print('      out of reach', ref, json.dumps(s.js('''r=>{const S=SN.flow.S,V=SN.cam,p=SN.render.at(S,r),X=p&&(p[0]-V.x)*V.k+V.ox,Y=p&&(p[1]-V.y)*V.k+V.oy,e=p&&document.elementFromPoint(X,Y+20),g=p&&SN.render.pick(S,X,Y+20);
-              return{level:S.id,t:+S.t.toFixed(1),at:p&&[Math.round(X),Math.round(Y)],view:[V.vw,V.play],useful:SN.sim.useful(S).some(u=>u.type===r.type&&u.id===r.id),lies_there:e&&(e.id||e.className),arrow:!!p&&!!SN.render.arrow(X,Y+20),pick:g&&g.type+' '+g.id,mode:SN.flow.mode}}''', ref), ensure_ascii=False), flush=True); return False
+            r = s.js('''r=>{const S=SN.flow.S,V=SN.cam,p=SN.render.at(S,r),X=p&&(p[0]-V.x)*V.k+V.ox,Y=p&&(p[1]-V.y)*V.k+V.oy,e=p&&document.elementFromPoint(X,Y+20),g=p&&SN.render.pick(S,X,Y+20);
+              return{level:S.id,t:+S.t.toFixed(1),at:p&&[Math.round(X),Math.round(Y)],view:[V.vw,V.play],useful:SN.sim.useful(S).some(u=>u.type===r.type&&u.id===r.id),lies_there:e&&(e.id||e.className),arrow:!!p&&!!SN.render.arrow(X,Y+20),pick:g&&g.type+' '+g.id,mode:SN.flow.mode}}''', ref)
+            # who has settled meanwhile, while the test was dragging, is not out of reach
+            if r['useful']: s.lost += 1; print('      out of reach', ref, json.dumps(r, ensure_ascii=False), flush=True)
+            return False
         s.js('()=>{SN.test.last=SN.test.tap=null}'); s.tap(q['x'], q['y']); s.taps += 1
         got = s.js('r=>!!SN.test.last&&G.same(SN.test.last,r)', ref)
         if not got: s.miss += 1; s.told(ref, q)
@@ -164,6 +170,7 @@ class Run:
         s.wait("SN.flow.mode!=='end'")
         r = s.js('({phase:SN.flow.S.phase,clock:SN.flow.S.clock,left:SN.flow.S.left,made:SN.flow.S.made,caught:SN.flow.S.stats.caught})')
         s.ok(r['phase'] == 'won', f'{level} not won: {r}, mode {s.mode}')
+        if r['phase'] != 'won': print('      where it stood', json.dumps(s.js('(S=>({queue:S.q.concat(S.was||[]),job:S.n.job&&S.n.job.kind,hold:S.n.hold,at:[S.n.x,S.n.y],to:S.n.to,wait:S.n.wait,hint:SN.sim.hint(S),useful:SN.sim.useful(S).length,babies:S.babies.map(b=>[b.id,b.need,b.mood]),calls:S.calls,ppl:S.ppl.map(p=>[p.who,p.anim,p.dust&&p.dust.for]),seen:Object.keys(SN.save.d.seen).length}))(SN.flow.S)'), ensure_ascii=False)[:1500], flush=True)
         print(f'      {s.name} {level}: {r["phase"]} at {r["clock"]:.0f} s, mischief {r["made"]}, caught {r["caught"]}', flush=True)
 
     def finish(s, level):
@@ -205,11 +212,11 @@ class Run:
         s.ctx.close()
 
 
-STORY = {1: 3, 11: 3, 21: 3, 31: 3}   # cards before a level; all others have one
-APRON = {10: 'mimosa', 20: 'stars', 30: 'knit', 40: 'garnet'}   # the last levels of the houses that are out, and their presents
+STORY = {1: 3, 11: 3, 21: 3, 31: 3, 41: 3}   # cards before a level; all others have one
+APRON = {10: 'mimosa', 20: 'stars', 30: 'knit', 40: 'garnet', 50: 'sailor'}   # the last levels of the houses that are out, and their presents
 
-WAY = {10: ('penthouse', 'l11'), 20: ('chalet', 'l21'), 30: ('court', 'l31')}   # where the present is followed by an invitation
-HOUSE = lambda n: ('villa', 'penthouse', 'chalet', 'court')[(n - 1) // 10]
+WAY = {10: ('penthouse', 'l11'), 20: ('chalet', 'l21'), 30: ('court', 'l31'), 40: ('steamer', 'l41')}   # where the present is followed by an invitation
+HOUSE = lambda n: ('villa', 'penthouse', 'chalet', 'court', 'steamer')[(n - 1) // 10]
 
 def whole(s, runs):
     """from the title through the levels, with fingers only. After the last level of the house: closing cards, present, the houses"""
@@ -224,10 +231,10 @@ def whole(s, runs):
         s.button('.menu', 'menu'); s.card('pause'); t = s.js('SN.flow.S.t'); s.sleep(700); s.ok(s.js('SN.flow.S.t') == t, 'time runs in the pause')
         s.button('#screen .foot button.big', 'resume'); s.sleep(400); s.ok(s.mode == 'play' and s.js('SN.flow.S.t') > t, 'resume does not resume')
     for a, z in runs:
-        if a > 1: s.js("a=>{const d=SN.save.d;d.coins=600;d.lv={};for(let i=1;i<a;i++)d.lv['l'+i]={t:900,star:0,n:1};d.seen={open:1};if(a>10)d.seen['gift-villa']=1;if(a>11)d.seen.o2=1;if(a>20)d.seen['gift-penthouse']=1;if(a>21)d.seen.o3=1;if(a>30)d.seen['gift-chalet']=1;if(a>31)d.seen.o4=1;d.last='l'+(a-1);SN.save.write()}", a)
+        if a > 1: s.js("a=>{const d=SN.save.d;d.coins=600;d.lv={};for(let i=1;i<a;i++)d.lv['l'+i]={t:900,star:0,n:1};d.seen={open:1};if(a>10)d.seen['gift-villa']=1;if(a>11)d.seen.o2=1;if(a>20)d.seen['gift-penthouse']=1;if(a>21)d.seen.o3=1;if(a>30)d.seen['gift-chalet']=1;if(a>31)d.seen.o4=1;if(a>40)d.seen['gift-court']=d.seen.fin=1;if(a>41)d.seen.o5=1;d.last='l'+(a-1);SN.save.write()}", a)
         s.pg.reload(); s.ready(); s.card('title'); s.ok(s.js('document.documentElement.lang') == s.lang, 'wrong language'); s.ok(s.js('SN.house.id') == HOUSE(max(1, a - 1)), f'she wakes up in {s.js("SN.house.id")}'); s.button('#screen .btn.play', 'play')
         for n in range(a, z + 1):
-            if n in (11, 21, 31): s.way(HOUSE(n))
+            if n in (11, 21, 31, 41): s.way(HOUSE(n))
             level = f'l{n}'; s.story(STORY.get(n, 1)); s.card('level'); s.ok(s.js('SN.flow.S.id') == level, f'{level} should come, {s.js("SN.flow.S.id")} is there')
             s.button('#screen .foot button.big', 'start'); s.play(level, extras if n == a else None)
             if not s.card('result'): return
@@ -243,16 +250,16 @@ def whole(s, runs):
             # by way of the shop: every thing in it has a name and a picture
             coins = s.js('SN.save.d.coins'); s.button('#screen .pair button:last-child', 'shop'); s.card('shop'); s.ok('<' not in s.js("document.querySelector('#screen').textContent") and not s.js('SN.test.errors.length'), 'the shop sells something without a name or a picture')
             s.button('#screen .foot button.big', 'next')
-            if z < 40: s.story(2)
+            if z != 40: s.story(2)
             if s.card('gift'): s.ok(s.js('SN.save.d.coins') == coins + 200, 'the present has no coins in it'); s.button('#screen .foot button.big', 'wear it'); s.ok(s.js("SN.save.d.wear.apron+SN.people.outfit.apron") == APRON[z] * 2, 'the apron is not worn')
+            if z == 40: s.finale()
             if z in WAY:
                 house, first = WAY[z]; s.way(house); s.story(3); s.card('level'); s.ok(s.js('SN.flow.S.id') == first, f'the new house does not begin with {first}')
                 s.pg.reload(); s.ready(); s.card('title'); s.ok(s.js('SN.house.id') == house, 'the title is not in the new house'); s.button('#screen .links button:nth-child(1)', 'houses'); s.card('map')
-                s.ok(not s.js("!!document.querySelector('.btn.again')"), 'the houses tell of a dedication nobody has seen')
+                s.ok(s.js("!!document.querySelector('.btn.again')") == (z == 40), 'the houses tell of a dedication nobody has seen, or not of the finale')
             else:
-                s.finale()
                 if s.card('soon'): s.button('#screen .foot button.big', 'the houses'); s.card('map')
-                s.button('#screen .btn.again', 'the dedication once more'); s.finale(); s.card('map')
+                s.button('#screen .btn.again', 'the dedication once more'); s.way('court', False); s.finale(); s.card('map')
             s.pg.reload(); s.ready(); s.card('title'); s.button('#screen .btn.play'); s.card('level' if z in WAY else 'map'); s.ok(s.js('SN.save.d.coins') == coins + 200, 'the present came twice, or not at all')
     s.ok(s.js('localStorage.getItem("starlight-nanny-2")') == v2, "version 2's save was changed")
     print(f'      {s.name}: {s.taps} taps on things, {s.miss} meant something else, {s.drags} drags, {s.lost} times a thing could not be brought under the finger')
@@ -276,7 +283,7 @@ def save(s):
     s.finish('l4'); s.card('result'); there('after level 4', ('coins',)); s.ok(s.js('SN.save.d.coins') > 350 and s.js('!!SN.save.d.lv.l4'), 'level 4 is not paid')
     # the dedication she has seen lies with the houses, with the old end
     s.pg.reload(); s.ready(); s.card('title'); s.button('#screen .links button:nth-child(1)', 'houses'); s.card('map')
-    s.ok(s.js("[...document.querySelectorAll('.num')].map(e=>e.disabled?0:1).join('')") == '11111' + '0' * 35, 'which levels are open')
+    s.ok(s.js("[...document.querySelectorAll('.num')].map(e=>e.disabled?0:1).join('')") == '11111' + '0' * 45, 'which levels are open')
     s.button('#screen .btn.again', 'the dedication'); s.story(2)
     if s.card('ded'):
         s.ok(s.js("(document.querySelector('.c-ded .hand')||{}).textContent") == was['ded'], 'the dedication does not show the words as they are')
@@ -289,11 +296,11 @@ def save(s):
 def moved(s):
     """whoever finished the villa when it was the only house: nothing lost, and the penthouse is open"""
     s.js('t=>{localStorage.clear();localStorage.setItem("starlight-nanny-3",t)}', TENTH); s.pg.reload(); s.ready(); was = json.loads(TENTH)
+    was['wear']['band'] = 'sky'   # who had won the blue band and never looked at it begins with it now (save.js)
     def there(when, more=()):
-        d = json.loads(s.js('localStorage.getItem("starlight-nanny-3")')); d = d if when != 'after opening' else s.js('SN.save.d')
+        d = s.js('SN.save.d' if when == 'after opening' else 'SN.save.check(JSON.parse(localStorage.getItem("starlight-nanny-3")))')   # as the game would read it: turning back writes nothing
         for k, v in was.items():
             got = {q: d[k].get(q) for q in v} if isinstance(v, dict) else d[k]
-            got, v = ({**q, 'band': 'first' if q['band'] in ('yellow', 'sky') else q['band']} if k == 'wear' else q for q in (got, v))  # the first band was yellow until version 340
             s.ok(got == v or k in more or k == 'lang', f'{when}: {k} was {v}, is {got}')
     s.card('title'); there('after opening'); s.ok('Cloud Nine' in s.js("(document.querySelector('.news')||{}).textContent||''"), 'the title does not tell of the new house')
     s.ok(s.js('SN.house.id') == 'villa' and s.js('SN.people.outfit.apron') == 'mimosa', 'not in the villa, or without her apron')
@@ -308,7 +315,7 @@ def moved(s):
     # back to the villa, and to the penthouse once more: by itself, without a button; the memory stays that of one house
     mb = []
     for level, house in (('l3', 'villa'), ('l11', 'penthouse'), ('l10', 'villa'), ('l12', 'penthouse')):
-        s.js('SN.flow.map()'); s.card('map'); s.ok(s.js("[...document.querySelectorAll('.num')].map(e=>e.disabled?0:1).join('')") == '1' * 12 + '0' * 28, 'which levels are open')
+        s.js('SN.flow.map()'); s.card('map'); s.ok(s.js("[...document.querySelectorAll('.num')].map(e=>e.disabled?0:1).join('')") == '1' * 12 + '0' * 38, 'which levels are open')
         s.button(f'.num[aria-label^="Level {level[1:]}:"]', level); s.way(house, False); mb.append(s.js('SN.render.bytes()/1048576'))
         if level == 'l12': s.story(1)
         s.card('level'); s.ok(s.js('SN.flow.S.id') == level, f'{level} should come')
@@ -331,12 +338,11 @@ def moved(s):
 
 def moved2(s):
     """whoever finished the penthouse when the chalet was not there yet"""
-    s.js('t=>{localStorage.clear();localStorage.setItem("starlight-nanny-3",t)}', TWENTIETH); s.pg.reload(); s.ready(); was = json.loads(TWENTIETH)
+    s.js('t=>{localStorage.clear();localStorage.setItem("starlight-nanny-3",t)}', TWENTIETH); s.pg.reload(); s.ready(); was = json.loads(TWENTIETH); was['wear']['band'] = 'sky'
     def there(when, more=()):
         d = json.loads(s.js('localStorage.getItem("starlight-nanny-3")')) if when != 'after opening' else s.js('SN.save.d')
         for k, v in was.items():
             got = {q: d[k].get(q) for q in v} if isinstance(v, dict) else d[k]
-            got, v = ({**q, 'band': 'first' if q['band'] in ('yellow', 'sky') else q['band']} if k == 'wear' else q for q in (got, v))  # the first band was yellow until version 340
             s.ok(got == v or k in more or k == 'lang', f'{when}: {k} was {v}, is {got}')
     s.card('title'); there('after opening'); s.ok('Bullfinch' in s.js("(document.querySelector('.news')||{}).textContent||''"), 'the title does not tell of the new house'); s.ok(s.js('SN.house.id') == 'penthouse', 'not where she was')
     s.button('#screen .btn.play', 'play'); s.way('chalet'); s.story(3); s.card('level'); there('on the way to level 21', ('last',))
@@ -353,12 +359,11 @@ def moved2(s):
 
 def moved3(s):
     """whoever finished the chalet when the court was not there yet"""
-    s.js('t=>{localStorage.clear();localStorage.setItem("starlight-nanny-3",t)}', THIRTIETH); s.pg.reload(); s.ready(); was = json.loads(THIRTIETH)
+    s.js('t=>{localStorage.clear();localStorage.setItem("starlight-nanny-3",t)}', THIRTIETH); s.pg.reload(); s.ready(); was = json.loads(THIRTIETH); was['wear']['band'] = 'sky'
     def there(when, more=()):
         d = json.loads(s.js('localStorage.getItem("starlight-nanny-3")')) if when != 'after opening' else s.js('SN.save.d')
         for k, v in was.items():
             got = {q: d[k].get(q) for q in v} if isinstance(v, dict) else d[k]
-            got, v = ({**q, 'band': 'first' if q['band'] in ('yellow', 'sky') else q['band']} if k == 'wear' else q for q in (got, v))  # the first band was yellow until version 340
             s.ok(got == v or k in more or k == 'lang', f'{when}: {k} was {v}, is {got}')
     s.card('title'); there('after opening'); s.ok('Pomegranate' in s.js("(document.querySelector('.news')||{}).textContent||''"), 'the title does not tell of the new house'); s.ok(s.js('SN.house.id') == 'chalet', 'not where she was')
     s.button('#screen .btn.play', 'play'); s.way('court'); s.story(3); s.card('level'); there('on the way to level 31', ('last',))
@@ -374,11 +379,44 @@ def moved3(s):
     s.js('t=>{localStorage.clear();localStorage.setItem("starlight-nanny-3",t)}', json.dumps(d)); s.pg.route('**/houses/chalet/cast.js*', lambda r: r.abort()); s.pg.reload(); s.ready(); s.card('title'); s.button('#screen .btn.play', 'play'); s.story(1); s.card('level')
     s.button('#screen .foot button.big'); s.wait("SN.flow.mode==='play'"); s.ok(s.js('SN.flow.S.id==="l40"&&SN.flow.S.lv.guests.join()') == 'mark,lina,stella', 'the guests of level 40 without the chalet'); s.finish('l40'); s.card('result')
     # she leaves on the result card, comes back, and leaves again after the present: each time "Play" goes on where she was
-    s.pg.reload(); s.ready(); s.card('title'); s.button('#screen .btn.play', 'play'); s.card('gift'); s.button('#screen .foot button.big'); s.wait("SN.screens.open==='fin'", 30000); s.pg.reload(); s.ready(); s.card('title'); s.button('#screen .btn.play', 'play'); s.finale(); s.card('soon'); s.button('#screen .foot button.big'); s.card('map')
+    s.pg.reload(); s.ready(); s.card('title'); s.button('#screen .btn.play', 'play'); s.card('gift'); s.button('#screen .foot button.big'); s.wait("SN.screens.open==='fin'", 30000); s.pg.reload(); s.ready(); s.card('title'); s.button('#screen .btn.play', 'play'); s.finale(); s.card('invite'); s.button('#screen .foot button:not(.big)', 'not yet'); s.card('title')
     s.errs[:] = [e for e in s.errs if 'ERR_FAILED' not in e]
     # a finished game in the code for another phone: all of it but the words
     s.ok(s.js("()=>{const a=SN.save.d,d=SN.code.read(SN.code.make(a)).d;return Object.keys(d.lv).length===40&&Object.keys(a.seen).every(k=>k.startsWith('x-')||d.seen[k])&&!!d.seen.fin&&d.coins===a.coins&&JSON.stringify(d.up)===JSON.stringify(a.up)&&!d.ded}"), 'the code does not hold a finished game')
     s.js("SN.test.screen('move')"); s.card('move'); s.ok(s.js("document.querySelector('.code').textContent===SN.code.make(SN.save.d)"), 'the card does not show the code')
+
+
+def moved4(s):
+    """whoever finished the game when it had forty levels, finale and all"""
+    was = json.loads(THIRTIETH); was['lv'].update({f'l{i}': {'t': 400.5 + i, 'star': i % 2, 'n': 2} for i in range(31, 41)}); was['seen'].update({k: 1 for k in ['o4', *(f's{i}' for i in range(32, 41)), 'gift-court', 'fin', 'w-garnet']}); was.update(last='l40', wear={'apron': 'garnet', 'band': 'sky'})
+    s.js('t=>{localStorage.clear();localStorage.setItem("starlight-nanny-3",t)}', json.dumps(was)); s.pg.reload(); s.ready()
+    def there(when, more=()):
+        d = json.loads(s.js('localStorage.getItem("starlight-nanny-3")')) if when != 'after opening' else s.js('SN.save.d')
+        for k, v in was.items():
+            got = {q: d[k].get(q) for q in v} if isinstance(v, dict) else d[k]
+            s.ok(got == v or k in more or k == 'lang', f'{when}: {k} was {v}, is {got}')
+    s.card('title'); there('after opening'); s.ok('Slow Ahead' in s.js("(document.querySelector('.news')||{}).textContent||''"), 'the title does not tell of the new house'); s.ok(s.js('SN.house.id') == 'court', 'not where she was')
+    s.ok(s.js("document.querySelector('.play small').textContent") == 'Level 41', 'the button names a level nobody has fetched')
+    s.button('#screen .links button:nth-child(1)', 'houses'); s.card('map'); s.ok(s.js("!!document.querySelector('.btn.again')"), 'the finale is gone'); s.ok(s.js("[...document.querySelectorAll('.num')].map(e=>e.disabled?0:1).join('')") == '1' * 41 + '0' * 9, 'which levels are open'); s.button('#screen .foot button.big'); s.card('title')
+    # a line that breaks at the very first of the late files, and in the middle of them
+    for lose in ('more/rules', 'houses/steamer/levels'):
+        s.pg.reload(); s.pg.route(f'**/js/{lose}.js*', lambda r: r.abort()); s.ready(); s.card('title'); s.button('#screen .btn.play', 'play'); s.card('invite'); s.button('#screen .foot button.big')
+        s.wait("document.querySelector('.c-way .words').textContent===SN.t('way.lost')", 20000); s.ok(s.js("SN.house.id==='court'&&!SN.render.busy"), 'a lost file changes the house'); s.button('#screen .foot button:not(.big)', 'back'); s.card('title'); s.pg.unroute(f'**/js/{lose}.js*'); s.errs[:] = [e for e in s.errs if 'ERR_FAILED' not in e]
+    s.button('#screen .btn.play', 'play'); s.way('steamer'); s.story(3); s.card('level'); there('on the way to level 41', ('last',))
+    s.button('#screen .foot button.big'); s.wait("SN.flow.mode==='play'"); s.ok(s.js('SN.flow.S.id==="l41"&&SN.flow.S.up.shoes===3&&!!SN.flow.S.robot&&SN.shell.stage==="pier"'), 'level 41 begins without what she had'); s.finish('l41'); s.card('result'); there('after level 41', ('last', 'coins'))
+    # her world has stages: the next one is painted behind the card, and the button waits for it
+    s.js("()=>{for(let i=42;i<50;i++){SN.save.d.lv['l'+i]={t:300,star:0,n:1};SN.save.d.seen['s'+i]=1}SN.save.write()}")
+    for level, stage in (('l47', 'lock'), ('l42', 'river'), ('l43', 'river')):
+        s.js('SN.flow.map()'); s.card('map'); s.button(f'.num[aria-label^="Level {level[1:]}:"]', level); s.card('level'); s.wait("!document.querySelector('.c-level .big').disabled"); s.ok(s.js('[SN.shell.stage,SN.render.stale,SN.render.busy]') == [stage, False, False], f'{level} is not in the {stage}')
+        s.button('#screen .foot button.big'); s.wait("SN.flow.mode==='play'"); s.sleep(300); s.ok(s.js('G.colours()') > 60, f'{level}: nothing is drawn'); s.js('SN.flow.pause()')
+    mb = []
+    for level, house in (('l3', 'villa'), ('l44', 'steamer'), ('l40', 'court'), ('l45', 'steamer'), ('l3', 'villa')):
+        s.js('SN.flow.map()'); s.card('map'); s.button(f'.num[aria-label^="Level {level[1:]}:"]', level); s.way(house, False); mb.append(s.js('SN.render.bytes()/1048576')); s.card('level'); s.ok(s.js('SN.flow.S.id') == level, f'{level} should come')
+    s.ok(max(mb[3] - mb[1], mb[4] - mb[0]) < 3, f'the memory grows with every move: {mb}')
+    # a time that is good enough now: her star comes with the levels
+    s.js("()=>{const l=SN.save.d.lv;l.l42={t:200,star:0,n:1};SN.save.d.last='l3';SN.save.write()}"); s.pg.reload(); s.ready(); s.js("async()=>{await SN.need('steamer')}"); s.ok(json.loads(s.js('localStorage.getItem("starlight-nanny-3")'))['lv']['l42']['star'] == 1, 'an old time does not get its star')
+    # played again: the chest has less in it
+    s.js("()=>{SN.save.d.lv.l48={t:300,star:0,n:1};return SN.test.level('l48',{seed:1}).then?0:0}"); s.wait("SN.flow.S&&SN.flow.S.id==='l48'&&SN.flow.mode==='play'", 20000); s.finish('l48'); s.ok(s.js('SN.flow.S.loot') == 10, f'the chest pays {s.js("SN.flow.S.loot")} the second time')
 
 
 HIDE = "h=>{Object.defineProperty(document,'hidden',{value:h,configurable:true});document.dispatchEvent(new Event('visibilitychange'))}"
@@ -433,13 +471,13 @@ def life(s):
     s.button('#screen .btn.play'); s.card('level'); s.ok(s.js('SN.flow.S.id') == 'l2', 'Play after that')
     # the list of levels and the language
     s.pg.reload(); s.ready(); s.card('title'); s.button('#screen .links button:nth-child(1)', 'houses'); s.card('map')
-    s.ok(s.js("[...document.querySelectorAll('.num')].map(e=>e.disabled?0:1).join('')") == '11' + '0' * 38, 'which levels are open'); s.button('#screen .foot button.big')
+    s.ok(s.js("[...document.querySelectorAll('.num')].map(e=>e.disabled?0:1).join('')") == '11' + '0' * 48, 'which levels are open'); s.button('#screen .foot button.big')
 
 
 def frantic(s, seconds=60):
     """a small child and a cat at once"""
     R = random.Random(7)
-    s.js("()=>{for(const k of['open','mid2','mid3','s4','s5','s6','s7','s8','s9','s10','o2','o3','o4'])SN.save.d.seen[k]=1;SN.test.level('l10',{seed:5})}")
+    s.js("()=>{for(const k of['open','mid2','mid3','s4','s5','s6','s7','s8','s9','s10','o2','o3','o4','o5'])SN.save.d.seen[k]=1;SN.test.level('l10',{seed:5})}")
     end = time.time() + seconds; n = {'tap': 0, 'drag': 0, 'two': 0, 'other': 0}; back = time.time() + 8; queued = 0
     while time.time() < end:
         w, h = s.pg.viewport_size['width'], s.pg.viewport_size['height']
@@ -461,7 +499,7 @@ def frantic(s, seconds=60):
             queued = max(queued, s.js('SN.flow.S?SN.flow.S.q.length:0'))
         except Exception as e: s.ok(False, f'the page does not answer: {e}'); break
         if time.time() > back:   # back into the thick of it
-            back = time.time() + 8; s.js("R=>{SN.screens.hide();return SN.test.level('l'+R,{seed:R+2})&&1}", R.randrange(1, 41))
+            back = time.time() + 8; s.js("R=>{SN.screens.hide();return SN.test.level('l'+R,{seed:R+2})&&1}", R.randrange(1, 51))
     s.pg.set_viewport_size({'width': 390, 'height': 664}); s.sleep(900)
     print(f'      frantic: {n}, longest list {queued}, mode {s.mode}, card {s.screen}')
     s.ok(s.mode in ('play', 'pause', 'title', 'card'), f'mode {s.mode}')
@@ -472,7 +510,7 @@ def frantic(s, seconds=60):
 
 
 def main():
-    want = sys.argv[1:] or list(PARTS) + ['save', 'moved', 'moved2', 'moved3', 'life', 'frantic']
+    want = sys.argv[1:] or list(PARTS) + ['save', 'moved', 'moved2', 'moved3', 'moved4', 'life', 'frantic']
     with sync_playwright() as p:
         url = shots.serve()
         for part in want:
@@ -483,6 +521,7 @@ def main():
                 elif part == 'moved': r = Run(b, url, part, '390x664', 'en', 2, True, errs); moved(r)
                 elif part == 'moved2': r = Run(b, url, part, '390x664', 'en', 2, True, errs); moved2(r)
                 elif part == 'moved3': r = Run(b, url, part, '390x664', 'en', 2, True, errs); moved3(r)
+                elif part == 'moved4': r = Run(b, url, part, '390x664', 'en', 2, True, errs); moved4(r)
                 elif part == 'life': r = Run(b, url, part, '390x664', 'ru', 2, True, errs); life(r)
                 elif part == 'frantic':
                     r = Run(b, url, part, '390x664', 'ru', 2, True, errs, init="addEventListener('click',e=>{if(e.target.closest&&e.target.closest('a'))e.preventDefault()},true)"); frantic(r)

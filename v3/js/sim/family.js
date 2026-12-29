@@ -14,7 +14,7 @@ SN.build(h=>{H=h;SONG=H.song||[];DROP=[];for(let y=0;y<H.D;y++)for(let x=0;x<H.W
 const between=(S,r)=>r[0]+(r[1]-r[0])*S.rnd(),pick=(S,l)=>l[S.rnd()*l.length|0],mid=c=>[c[0]+.5,c[1]+.5];
 const far=(x0,y0,x1,y1)=>hyp((x0-y0-x1+y1)*24,(x0+y0-x1-y1)*12);          // as the eye sees it, units
 /* a free cell for a mess, the best one round x,y: no other thing so near that a thumb would mix them up */
-function spot(S,x,y,r,ok){let b=null,bd=1e9;for(const c of DROP){const d=hyp(c[0]-x,c[1]-y);if(d>r||ok&&!ok(c[0],c[1]))continue;if(S.items.some(i=>far(i.x,i.y,c[0]+.5,c[1]+.5)<F.gap))continue;const v=d+S.rnd()*r*.8+(GATE.some(g=>g[0]===c[0]&&g[1]===c[1])?r:0);if(v<bd){bd=v;b=c}}return b}
+function spot(S,x,y,r,ok,who){const may=X.ask('spot',S,x,y,who);let b=null,bd=1e9;for(const c of DROP){const d=hyp(c[0]-x,c[1]-y);if(d>r||ok&&!ok(c[0],c[1])||may&&!may(c))continue;if(S.items.some(i=>far(i.x,i.y,c[0]+.5,c[1]+.5)<F.gap))continue;const v=d+S.rnd()*r*.8+(GATE.some(g=>g[0]===c[0]&&g[1]===c[1])?r:0);if(v<bd){bd=v;b=c}}return b}
 
 /* ================= going, hopping, sitting ================= */
 const mate=(S,p)=>p.plan&&p.plan.with?X.person(S,p.plan.with):null;
@@ -42,7 +42,7 @@ function rest(S,p,away){/* who waits for a thing stays where he is, on his seat 
   /* a dance class, or the rehearsal for the feast: every other time they go and dance */
   if(S.lv.dance&&S.lv.dance.includes(p.who)&&p.last!=='dance'&&S.rnd()<.7){const c=pick(S,FLOOR.filter(c=>!crowded(S,p,c)));if(c&&go(S,p,c,{k:'dance'})){p.last='dance';return}}
   const r=away?1:S.rnd(),last=p.last;
-  if(r<.38&&last!=='sit'){const l=SEATS.filter(q=>may(p,q.id)&&!S.f[q.id].dirty&&!S.f[q.id].giggle&&!taken(S,p,q.id,q.s)),q=near(p,some(S,l,3),q=>q.s.from);if(q&&go(S,p,q.s.from,{k:'sit',id:q.id,seat:q.s})){p.last='sit';return}}
+  if(r<.38&&last!=='sit'){const l=SEATS.filter(q=>may(p,q.id)&&!S.f[q.id].dirty&&!S.f[q.id].giggle&&!S.f[q.id].kept&&!taken(S,p,q.id,q.s)&&!X.ask('shut',S,p,q.s.from)),q=near(p,some(S,l,3),q=>q.s.from);if(q&&go(S,p,q.s.from,{k:'sit',id:q.id,seat:q.s})){p.last='sit';return}}
   else if(r<.62&&last!=='talk'){
     /* to somebody who sits, or who stands about */
     const u=near(p,S.ppl.filter(q=>q!==p&&q.seat&&!q.hop&&!q.dust&&q.plan&&q.plan.k==='sit'),q=>[q.x,q.y]);
@@ -50,8 +50,8 @@ function rest(S,p,away){/* who waits for a thing stays where he is, on his seat 
     const q=near(p,S.ppl.filter(q=>q!==p&&!q.seat&&!q.hop&&!q.dust&&!q.fight&&!q.path.length&&q.plan&&q.plan.k==='stand'),q=>[q.x,q.y]);
     if(q){const x=fl(q.x),y=fl(q.y),l=[[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[1,-1]].filter(d=>N.clear(x+.5,y+.5,x+d[0]+.5,y+d[1]+.5)&&N.free(x+d[0],y+d[1])).map(d=>[x+d[0],y+d[1]]),c=l.length?N.near([p.x,p.y],l):null;
       if(c&&go(S,p,c,{k:'talk',with:q.who})){q.plan={k:'listen',with:p.who};q.wait=20;p.last='talk';return}}}
-  else if(r<.8&&last!=='look'){const v=near(p,some(S,VIEWS.filter(v=>!crowded(S,p,v.cell)),2),v=>v.cell);if(v&&go(S,p,v.cell,{k:'look',a:v.a})){p.last='look';return}}
-  const l=H.stroll.filter(c=>!crowded(S,p,c)&&hyp(c[0]-p.x,c[1]-p.y)>(away?3:1)),c=near(p,some(S,l,away?1:3),c=>c);if(c&&go(S,p,c,{k:'stand'})){p.last='stand';return}
+  else if(r<.8&&last!=='look'){const v=near(p,some(S,VIEWS.filter(v=>!crowded(S,p,v.cell)&&!X.ask('shut',S,p,v.cell)),2),v=>v.cell);if(v&&go(S,p,v.cell,{k:'look',a:v.a})){p.last='look';return}}
+  const l=H.stroll.filter(c=>!X.ask('shut',S,p,c)&&!crowded(S,p,c)&&hyp(c[0]-p.x,c[1]-p.y)>(away?3:1)),c=near(p,some(S,l,away?1:3),c=>c);if(c&&go(S,p,c,{k:'stand'})){p.last='stand';return}
   quit(S,p);p.plan={k:'stand'};p.wait=between(S,F.stand);p.last=null}
 
 /* he is where he wanted to be */
@@ -72,9 +72,9 @@ function there(S,p){const k=p.plan;k.go=0;p.mv=0;p.anim='idle';
 /* l: what to choose from; due: the hour of a song has come, and it is sung even if there is nothing left to shake */
 function idea(S,p,l=(S.lv.ideas[p.who]||[]).slice(),due=0){const n=S.n;
   while(l.length){const i=l.splice(S.rnd()*l.length|0,1)[0];
-    if(typeof i==='string'){const o=H.byId[i],s=COTS[i]&&o.seats[0];if(S.f[i].dirty||S.f[i].state||S.f[i].giggle||S.q.some(q=>q.id===i)||S.n.job&&S.n.job.ref.id===i||inUse(S,i)||hyp(o.x+o.w/2-n.x,o.y+o.d/2-n.y)<F.away)continue;
+    if(typeof i==='string'){const o=H.byId[i],s=COTS[i]&&o.seats[0];if(S.f[i].dirty||S.f[i].state||S.f[i].giggle||S.f[i].kept||S.q.some(q=>q.id===i)||S.n.job&&S.n.job.ref.id===i||inUse(S,i)||hyp(o.x+o.w/2-n.x,o.y+o.d/2-n.y)<F.away)continue;
       const c=s?s.from:N.near(p.chair?mid(p.chair.from):[p.x,p.y],o.use);if(c&&hyp(c[0]+.5-n.x,c[1]+.5-n.y)>=F.away&&go(S,p,c,{k:'mess',ref:{type:'f',id:i},seat:s||null}))return true}
-    else{if(i.k==='song'&&!due&&!SONG.some(id=>!S.f[id].dirty))continue;const a=S.rnd()*PI*2,c=spot(S,p.x+Math.cos(a)*5,p.y+Math.sin(a)*5,5,(x,y)=>hyp(x+.5-n.x,y+.5-n.y)>=F.away&&!crowded(S,p,[x,y]));if(c&&go(S,p,c,{k:'mess',drop:i.k,c}))return true}}
+    else{if(i.k==='song'&&!due&&!SONG.some(id=>!S.f[id].dirty))continue;const a=S.rnd()*PI*2,c=spot(S,p.x+Math.cos(a)*5,p.y+Math.sin(a)*5,5,(x,y)=>hyp(x+.5-n.x,y+.5-n.y)>=F.away&&!crowded(S,p,[x,y]),p);if(c&&go(S,p,c,{k:'mess',drop:i.k,c}))return true}}
   return false}
 /* a song of the timetable counts once it is heard: if dinner calls him on the way there, he sings afterwards */
 function cloud(S,p){const k=p.plan,ref=k.ref||{type:'who',id:p.who},song=k.drop==='song'?1:0;S.made++;if(song&&due(S))S.songs.shift();p.dust={t:0,sec:(song?F.song:S.lv.tell)*(S.easy?T.easy:1),for:ref,held:0,song};
@@ -136,6 +136,8 @@ function enter(S,who,[x,y]){const f=SN.folk(who),p={who,walk:f.walk,stride:f.str
     wait:.3+S.rnd()*2.5,plan:{k:'stand'},ask:null,ring:-1,hid:0,hop:null,chair:null,on:null,goal:null,last:null,v:0,stop:0,pass:0,greet:0,sat:0,sleep:0};S.ppl.push(p);return p}
 /* guests come when the doorbell is answered (or not): shared out over the bells that are still to ring, two at a time at most */
 function admit(S,bells){const n=Math.min(2,Math.ceil(S.guests.length/(bells+1)));S.guests.splice(0,n).forEach((who,i)=>{rest(S,enter(S,who,H.byId.door.use[i]),1);SN.emit('guest',{S,who})})}
+/* the way is shut: he thinks of something else */
+const balk=(S,p)=>{quit(S,p);p.anim=p.seat?'sit':'idle';rest(S,p)};
 /* cookies: the family thinks of mischief less often */
 const pause=S=>between(S,S.lv.every)*X.up(S,'cookies');
 function begin(S){const lv=S.lv,guests=lv.guests||[],ring=lv.calls.some(c=>c[1]==='bell');S.fights=lv.fights.slice();S.songs=(lv.songs||[]).slice();S.nextIdea=lv.first*X.up(S,'cookies');S.guests=ring?guests.slice():[];
@@ -150,7 +152,7 @@ function step(S,dt){
   const job=S.n.job;if(S.fight){const f=S.fight;if(!(job&&job.kind==='peace')&&(f.t+=dt)>=f.sec)part(S,'lost')}
   for(const p of S.ppl){one(S,p,dt,job);if(p.sleep&&(p.anim==='walk'||p.anim==='idle'))p.anim='sleepwalk'}}
 /* who is being handed something stands still */
-function one(S,p,dt,job){if(p.hid||job&&job.ref.id===p.who&&/^(give|tea|juice)$/.test(job.kind))return;if(p.good>0)p.good=Math.max(0,p.good-dt);if(p.pass>0)p.pass-=dt;if(p.hop)hopping(p,dt);
+function one(S,p,dt,job){if(p.hid||job&&job.ref.id===p.who&&SN.jobs[job.kind].still)return;if(p.good>0)p.good=Math.max(0,p.good-dt);if(p.pass>0)p.pass-=dt;if(p.hop)hopping(p,dt);
   if(p.dust){const d=p.dust;p.ph+=dt*6;if(!p.hop){X.turn(p,dt,p.ta,8);if(p.seat)p.anim='jump'}
     d.held=X.has(S,{type:'who',id:p.who})?1:0;if(job&&job.kind==='catch'&&job.ref.id===p.who){d.held=1;return}
     d.t+=dt*(d.held?F.slow:1);if(d.t>=d.sec&&!p.hop)settle(S,p);return}
@@ -183,5 +185,5 @@ function pose(S,p,dt){const k=p.plan&&p.plan.k,n=S.n;p.face=null;
 /* the end: nobody hangs in the air; they turn to her and clap */
 function over(S,won){S.fight=null;for(const p of S.ppl){if(p.hop){const h=p.hop;h.t=F.hop;hopping(p,0)}p.path=[];p.mv=0;p.dust=null;p.fight=0;p.plan={k:'stand'};if(!won){p.anim=p.seat?'sit':'idle';continue}
     if(p.seat)p.anim='sit';else{p.a=p.ta=Math.atan2(S.n.y-p.y,S.n.x-p.x);p.anim=p.kid?'jump':'wave'}}}
-SN.family={begin,step,dinner,leave,seated,spot,over,rest,sulk,hide,found,cheer,lend,pat,ready,admit};
+SN.family={begin,step,dinner,leave,seated,spot,over,rest,sulk,hide,found,cheer,lend,pat,ready,admit,balk};
 })(globalThis.SN=globalThis.SN||{});

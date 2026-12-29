@@ -84,7 +84,7 @@ function win(X,Y){word(SN.t('fx.clean'),X,Y-84,{big:2,col:'#4FD46E',keep:1});if(
 
 /* ================= what the work and the coffee throw about ================= */
 let beat=0,heel=0,song=0,rim=0;const TUNE=['#FF5C86','#FFB81E','#3FA7F2','#9A6BE0'],WORK={mop:['drop','bubble'],scrub:['bubble','bubble'],wipe:['bubble','glint'],dust:['puff','glint'],fluff:['feather','puff'],water:['leaf','glint'],tidy:['glint','puff'],vac:['grain','puff']};
-function work(dt){const S=SN.render&&SN.render.S;if(!S||!S.n||S.phase!=='play'||SN.calm)return;const n=S.n,j=n.job,a=n.a||0;
+function work(dt){const S=SN.render&&SN.render.S;if(!S||!S.n||S.phase!=='play'||SN.calm||S.house!==SN.house.id)return;const n=S.n,j=n.job,a=n.a||0;
   if(j&&WORK[j.group]){beat-=dt;if(beat<=0){beat=.13+R()*.08;const l=.62,X=(n.x+cos(a)*l-n.y-sin(a)*l)*24,Y=(n.x+cos(a)*l+n.y+sin(a)*l)*12,m=/^(mop|vac)$/.test(j.group)?2:30,k=WORK[j.group][R()<.65?0:1];add(k,X,Y-m,{n:k==='grain'?3:1,spread:7,s:k==='puff'?.6:k==='bubble'?.75:k==='grain'?1:.8,col:k==='grain'?'#F6D58E':null})}}
   /* steam over the ironing board; the high note that comes out of the cloud */
   if(j&&j.kind==='iron'){beat-=dt;if(beat<=0){beat=.16;const p=SN.render.at(S,j.ref);add('puff',p[0],p[1]+4,{n:1,spread:10,s:.7,v:12,col:'#FFFFFF'})}}
@@ -122,10 +122,10 @@ on('fight',d=>{const a=d.at||(d.S.fight?[d.S.fight.x,d.S.fight.y]:null),p=Array.
 on('leak',d=>{if(d.state!=='fixed')return;const b=d.S.bucket,roof=d.src==='roof',foam=d.src==='washer',p=roof?SN.P(b.x,b.y,34):at(d,{type:'f',id:d.src});word(SN.t({roof:'fx.bucket',washer:'fx.foam',fount:'fx.fount'}[d.src]||'fx.fixed'),p[0],p[1]-10,{big:foam,col:'#4FC9F0'});if(foam)add('bubble',p[0],p[1]+12,{n:14,spread:22,over:.5,s:1.1})});
 /* what a search turns up: the thing itself, held up for a moment */
 const FIND={sock:'fx.sock',ring:'fx.ring'};
-/* who waits. ok: a word where it happens; late: what comes of it lies there already */
+/* who waits. ok: a word where it happens; late: what comes of it lies there already; the fourth: nothing comes of it */
 const CALM={dog:['fx.walk','#FFB81E','star'],fuse:['fx.light','#FFD23A','bolt'],photo:['fx.photo','#4FC9F0','puff'],tantrum:['fx.calm','#FF7FB0','heart'],seek:['fx.found','#4FD46E','conf'],bell:['fx.thanks','#FFB81E','star'],phone:['fx.phone','#FFB81E','note']};
 on('call',d=>{const p=at(d,d.ref);if(d.state==='on'){add('ring',p[0],p[1]+6,{s:34,col:'#C9A8FF'});if(d.kind==='fuse'){const q=head(d);word(SN.t('fx.dark'),q[0],q[1],{big:1,col:'#9FB2FF',keep:1,delay:.3})}return}
-  if(d.state==='late'){if(d.kind==='photo'){const f=SN.house.byId[d.ref.id],q=SN.P(f.x+f.w/2,f.y+f.d/2,(f.h+f.z)/2);add('flash',q[0],q[1]);word(SN.t('fx.flash'),q[0],q[1]-26,{big:1,col:'#FFFFFF'})}else word(SN.t('fx.mess'),p[0],p[1]-6,{col:'#FF7A5A'});return}
+  if(d.state==='late'){if(d.kind==='photo'){const f=SN.house.byId[d.ref.id],q=SN.P(f.x+f.w/2,f.y+f.d/2,(f.h+f.z)/2);add('flash',q[0],q[1]);word(SN.t('fx.flash'),q[0],q[1]-26,{big:1,col:'#FFFFFF'})}else if(!CALM[d.kind][3])word(SN.t('fx.mess'),p[0],p[1]-6,{col:'#FF7A5A'});return}
   if(d.find){const ring=d.find==='ring';find={k:d.find,X:p[0],Y:p[1]-36,t:0};add(ring?'conf':'glint',p[0],p[1],{n:ring?26:6,spread:ring?30:16,over:.4});if(ring)add('glint',p[0],p[1]-36,{n:14,spread:40,over:1.2,s:1.4});word(SN.t(FIND[d.find]||'fx.not'),p[0],p[1]-84,{big:d.find in FIND,col:ring?'#FFD23A':'#4FD46E'});return}
   const c=CALM[d.kind],w=d.kind==='dog'&&SN.house.pets[d.S.pets[0].who].in?'fx.home':c[0];add(c[2],p[0],p[1]+12,{n:9,spread:18,over:.15});word(SN.t(w),p[0],p[1]-46,{big:d.kind!=='bell',col:c[1]})});
 /* somebody or something has waited, and now it has come: [sparks, colour of the word] */
@@ -151,5 +151,7 @@ on('lastcloth',d=>{const p=head(d);word(SN.t('fx.fold'),p[0],p[1],{col:'#FF9A3C'
 on('need',d=>{if(d.state==='ok'){const p=at(d,{type:'who',id:d.who});add('heart',p[0],p[1]+4,{n:7,spread:12,over:.3})}});
 const HELD={clothes:'.wash',wet:'.wash',dry:'.wash',food:'.meal',dish:'.meal',dishes:'.meal',bottle:'.bottle'};   // what fills her hands, so what comes first
 on('refuse',d=>{const k='say.'+d.why+(d.why==='hands'&&HELD[d.k]||'');if(SN.has(k)){const p=head(d,84);word(SN.t(k),p[0],p[1],{say:1})}});
+/* the houses 5 to 8 bring rows of their own (js/more/stage.js) */
+Object.assign(SN.fx,{CALM,WISH,TRAIL,at,head,on});
 on('over',d=>{if(d.won){const p=SN.P(d.S.n.x,d.S.n.y);win(p[0],p[1])}});
 })(globalThis.SN=globalThis.SN||{});

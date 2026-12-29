@@ -10,11 +10,12 @@ run node house.js
 run node text.js
 run node code.js
 run node rules.js
+run node bot.js --same
 run node bot.js
 [ "$1" = quick ] && { echo "ALL OK (quick)"; exit 0; }
 web fingers.py
 # the long ones in parts, so that the one browser of this machine is free in between
-for part in first later pent pent2 chal chal2 court court2 en844 ru1280 small save moved moved2 moved3 life frantic; do web play.py $part; done
+for part in first later pent pent2 chal chal2 court court2 steam steam2 en844 ru1280 small save moved moved2 moved3 moved4 life frantic; do web play.py $part; done
 web flicker.py self play
 web flicker.py cards house
 web flicker.py turn bar

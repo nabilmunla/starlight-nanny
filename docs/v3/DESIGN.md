@@ -1,6 +1,6 @@
 # Version 3: design
 
-Four houses, forty levels, released house by house. The goal: within ten seconds it is clear what to do, and that it is fun.
+Five houses, fifty levels, released house by house. The goal: within ten seconds it is clear what to do, and that it is fun.
 Everything here is decided. File names and calls: ARCHITECTURE.md. **Look, controls, pace and difficulty of the first three levels were right and stay; the rest grows out of them.** Levels 1 to 3 do not change, except for their times (9).
 
 | House | Levels | Where | Chapter |
@@ -9,6 +9,7 @@ Everything here is decided. File names and calls: ARCHITECTURE.md. **Look, contr
 | Cloud Nine Penthouse | 11 to 20 | fortieth floor, late afternoon | 15 |
 | Bullfinch Lodge | 21 to 30 | snow, low sun, fire | 16 |
 | Pomegranate Court | 31 to 40 | old warm town, gold, evening lanterns | 17 |
+| Mail steamer "Slow Ahead" | 41 to 50 | a wide river, clean and cool morning; fog; evening at the pier | 18 |
 
 Pictures, rooms, characters, logo, dial and words are our own, drawn and written for this game. From the genre come only its usual means: angled view, glow round chores, queue, clock, counter, order gauge, combos.
 
@@ -29,7 +30,7 @@ Pictures, rooms, characters, logo, dial and words are our own, drawn and written
 | Grid | One grid for walking and for furniture, 1 cell = 48 x 24 units (about 70 cm) | One truth; no half-tiles |
 | Interface | DOM and CSS over the canvas | Sharp text, screen readers, easy to change |
 | Failing | Time runs out: a friendly card, "again" or "no rush". Nothing is lost | Nobody should leave the game with a bad feeling |
-| Houses | Four, each with its own plan, light, colours and family; all fill the same 28 x 21 cells | Camera, zoom, fingers and speed stay as they are; one can look into four rich and peculiar homes |
+| Houses | Five, each with its own plan, light, colours and family; all fill the same 28 x 21 cells | Camera, zoom, fingers and speed stay as they are; one can look into five rich and peculiar homes |
 | New things | Nearly every level brings one; five small engines carry them all (7.14), each is one tap | New to see, nothing new to learn |
 | Perfect time | Made for a calm player, not for a quick one (9) | A star is praise, not an exam |
 | Turning furniture | A piece may face S or E: mirrored drawing with the shades of the two sides exchanged | Every house looks different with the same furniture |
@@ -422,11 +423,13 @@ Bought with coins, kept for good. A thing has up to three steps; the next one ap
 | `bag` 16 pieces instead of 8 (4) | 90 | | |
 | `cookies` ideas come 20% later (11) | 450 | | |
 | `robot` Beetle: a small robot that clears one sand or rubbish every 30 s, never the last of its kind (21) | 700 | | |
+| `cart` five parcels at once instead of three (41) | 420 | | |
+| `lamp` in fog she sees 6 cells instead of 4.2 (41) | 300 | | |
 
-Income (bot, calm): about 110 to 200 coins a level, 40 more with the star, presents 4 x 200: some 6000 to 8500 over the game; everything together costs 6980. So there is something new to buy after every second level until the last house, and replaying for stars is worth it. Levels are balanced for a careful buyer (9), so the shop makes things easier than right and is never needed.
+Income (bot, calm): about 110 to 200 coins a level, 40 more with the star, presents 5 x 200: some 6000 to 8500 over the game; everything together costs 7700. So there is something new to buy after every second level until the last house, and replaying for stars is worth it. Levels are balanced for a careful buyer (9), so the shop makes things easier than right and is never needed.
 
-**House-warming.** The first time a house is finished: 200 coins and an apron: mimosa (house 1: white with yellow sprigs), stars (2: midnight hem, gold stars), knitted (3: red and green border), pomegranate (4: garnet embroidery). The apron stays light with a white bib, so that Karina is found at a glance.
-The first hairband is sky blue. **Stars** open the others: yellow 5, polka dots 12, emerald 20, pearl 30, gold with a small star 40. Nothing else depends on stars.
+**House-warming.** The first time a house is finished: 200 coins and an apron: mimosa (house 1: white with yellow sprigs), stars (2: midnight hem, gold stars), knitted (3: red and green border), pomegranate (4: garnet embroidery), sailor (5: navy hem, small anchors). The apron stays light with a white bib, so that Karina is found at a glance.
+The first hairband is sky blue. **Stars** open the others: yellow 5, polka dots 12, emerald 20, pearl 30, gold with a small star 40, navy with an anchor 48. Nothing else depends on stars.
 Both are chosen under "Outfit", the second page of the shop: she turns this way and that in it. Only what is worn is saved; what is owned follows from houses and stars.
 
 ---
@@ -501,6 +504,16 @@ From level 11 on the times are more generous: the calm player gets the star in a
 | 38 | heat: plants wilt again | amir jasmine leila rafi zuzu | 8 rubbish, 3 puddle, 6 clothes; 15 pieces | juice 25 · juice 85 · tantrum 115 · juice 150 | 5:45 / 11:30 |
 | 39 | everything of the house | amir jasmine leila rafi zuzu rosa pupil* pupil2* | 5 rubbish, 2 puddle, 5 clothes, 3 toy, 5 sand; 12 pieces | peacock 20 · bell 50 · leak fount 75 · bell 105 · robot 125 · quarrel 160 | 5:00 / 10:00 |
 | 40 | guests from all houses | amir jasmine leila zuzu mark* lina* stella* zoya* | 6 rubbish, 3 puddle, 3 toy, 6 sand; 12 pieces | dinner and cake · bell 18 · bell 60 · juice 85 · bell 105 · peacock 130 · juice 150 · tantrum 200 | 6:00 / 12:00 |
+| 41 | **sort**: parcels with three marks, three in her hands at most, each to its rack | glasha pasha tolik | 7 rubbish, 4 puddle, 3 toy, 9 parcel; 14 pieces | - | 4:00 / 8:00 |
+| 42 | **lure**: a goat that eats letters; cabbage makes her follow, and she eats the rubbish along the way | pasha dusya matvey | 9 rubbish, 4 puddle, 5 clothes, 3 sand; 9 pieces | goat 14 · goat 82 · goat 150 | 4:45 / 9:30 |
+| 43 | **wait for it**: the ship leans, everything loose slides to one rail | glasha dusya tolik matvey | 11 rubbish, 5 puddle, 6 toy, 4 parcel; 16 pieces | wave S 22 · wave E 66 · wave N 112 · wave S 158 | 4:15 / 8:30 |
+| 44 ~ | **lead**: seven ducklings waddle in a row behind her to their mother | tolik matvey | 7 rubbish, 5 puddle, 7 duck; 14 pieces | - | 3:15 / 6:30 |
+| 45 | **feel your way**: fog, five lamps, and a bell that drives it back for 6 s | glasha pasha | 8 rubbish, 4 puddle, 3 toy, 4 parcel; 8 pieces | gong 34 · gong 92 · gong 150 | 4:30 / 9:00 |
+| 46 | **fish**: twelve letters drift round ship and barge | pasha dusya tolik | 12 letters afloat, 4 rubbish, 4 puddle, 3 toy, 2 sand; 20 pieces | - | 5:30 / 11:00 |
+| 47 | **choose a side**: the gangways go up for 35 s, twice | glasha matvey dusya tolik | 8 rubbish, 5 puddle, 2 toy, 6 clothes; 15 pieces | dinner · gangways 45 · gangways 125 | 5:15 / 10:30 |
+| 48 ~ | **obey**: five orders, three of a kind in a row each; then a treasure | dusya tolik matvey | 8 rubbish, 4 puddle, 6 toy, 5 sand; 8 pieces | - | 3:15 / 6:30 |
+| 49 | **deduce**: nine places, three clues, one hare | glasha pasha dusya matvey | 6 rubbish, 4 puddle, 3 clothes, 4 sand, 4 parcel; 14 pieces | - | 4:30 / 9:00 |
+| 50 | **hand over**: three guests, to each the parcel with their mark; wave and goat | glasha pasha dusya tolik matvey lady* angler* photo* | 5 rubbish, 2 puddle, 4 toy, 2 sand, 6 parcel; 15 pieces | dinner and cake · bell 25 · claim lady 45 · bell 80 · claim angler 100 · wave S 120 · bell 140 · claim photo 165 · goat 190 | 6:15 / 12:30 |
 
 The counter stands at 16 to 42 at the start. For the calm player it may stand still for a while when wishes and mischief come as fast as she works: 75 s at most (`bot.js` checks it), otherwise the timetable is spread.
 
@@ -520,7 +533,7 @@ The counter stands at 16 to 42 at the start. For the calm player it may stand st
 **Title:** the real house in the background, slowly drifting, name in Rubik 900 with the gloss of the bar, "Play", levels, settings, language. The small link "The earlier game" to `../` stands at the foot of the settings.
 **Level card:** one line about the level and `l.star` with the perfect time. **Result without the star:** up to 30 s missing `res.near`, more `res.far`.
 
-**The houses** (`map`, instead of the list of levels): four postcards, 342 x 150, one under the other upright, two by two lying: a painted view (villa and sea, tower at sunset, chalet in the snow, gate with pomegranates), a scalloped white edge, a stamp with the number, the name in Rubik 900, the place in small type, and "7 of 10" beside a star. Below the card ten round buttons, 5 x 2, each 52 px with the number and its star (gold, grey, none); the next one to play pulses gently; levels ahead are pale. A house that is not out yet: the postcard under tracing paper (white .62, slightly blurred drawing: painted at a fifth of the size and enlarged), a ribbon "coming soon" across the corner, no buttons. A house that is out but not reached: in colour, with the buttons pale. The page opens at the house one is in. At its foot, for whoever has seen it before: "This game is for you".
+**The houses** (`map`, instead of the list of levels): a postcard for each, 342 x 150, one under the other upright, two by two lying: a painted view (villa and sea, tower at sunset, chalet in the snow, gate with pomegranates), a scalloped white edge, a stamp with the number, the name in Rubik 900, the place in small type, and "7 of 10" beside a star. Below the card ten round buttons, 5 x 2, each 52 px with the number and its star (gold, grey, none); the next one to play pulses gently; levels ahead are pale. A house that is not out yet: the postcard under tracing paper (white .62, slightly blurred drawing: painted at a fifth of the size and enlarged), a ribbon "coming soon" across the corner, no buttons. A house that is out but not reached: in colour, with the buttons pale. The page opens at the house one is in. At its foot, for whoever has seen it before: "This game is for you".
 **Moving house.** "Pack the suitcase" → travel card: Karina with her suitcase before the postcard of the next house, a bar that fills while its pictures are painted, then "Off we go!" becomes tappable.
 **End of what is there.** After the last level of a house: two closing cards, the present, then either the travel card or "To be continued" with the pale postcard of the next house and a button to the houses.
 **Before a level:** the story card the first time, afterwards only the level card. Level cards are painted from the level itself: its own mess at its own place (`cam`), and the person named in `card` large in front.
@@ -765,11 +778,70 @@ SN.text({
 });
 ```
 
+### 11.6 Mail steamer
+The first four lines stand in `js/text.js`, because the page of the houses and the shop need them before the house has been fetched; the rest is `js/houses/steamer/words.js`.
+```js
+SN.text({
+'h2.steamer':['Пароход «Тихий ход»','The Slow Ahead'], 'place.steamer':['на большой реке','on a wide river'],
+'shop.cart':['Тележка','Trolley'], 'shop.cart.line':['Карина несёт пять посылок, а не три','She carries five parcels, not three'],
+'shop.lamp':['Яркий фонарь','Bright lantern'], 'shop.lamp.line':['В тумане видно дальше','See further in the fog'],
+'wear.sailor':['Морской фартук','Sailor apron'], 'band.anchor':['Ободок с якорем','Anchor band'],
+'o5.1':['Почтовый пароход «Тихий ход» третий год везёт Карине письмо. Она всё время только что уехала.','The mail steamer Slow Ahead has carried a letter for Karina for three years. She had always just left.'],
+'o5.2':['Капитан Глаша командует всем, даже чайником. Почтальона Пашу укачивает. У причала.','Captain Grace commands everything, even the kettle. Percy the postman gets seasick. At the pier.'],
+'o5.3':['На конверте написано: «Карине. Вскрыть дома». «Дома?» — переспросила Карина и взялась за тряпку.','The envelope says: “For Karina. Open at home.” “At home?” said Karina, and picked up a cloth.'],
+
+'l41.title':['Отдать швартовы!','Cast off!'], 'l41.sub':['Солнце к солнцу, якорь к якорю','Sun to sun, anchor to anchor'],
+'l42.title':['Коза Бандероль','A goat called Parcel'], 'l42.sub':['Идёт за капустой. Ест всё, что по дороге','Follows cabbage. Eats what is on the way'],
+'s42':['Козу сдали на почту, и никто за ней не пришёл. Теперь она работает с письмами. Ест их.','Somebody posted a goat, and nobody ever collected her. Now she works with the letters. She eats them.'],
+'l43.title':['Волна!','Here comes a wave'], 'l43.sub':['Всё поедет. Посмотрите, где остановится','Everything slides. See where it stops'],
+'s43':['Мимо прошёл большой теплоход и вежливо погудел. Вся посуда на борту ответила.','A big liner went by and hooted politely. Every cup on board answered.'],
+'l44.title':['Семь утят','Seven ducklings'], 'l44.sub':['Соберите всех и отведите к маме','Gather them all and lead them to Mum'],
+'s44':['На борт зашли семь утят. Дед Матвей уступил им тапок. Левый: правый занят.','Seven ducklings have come aboard. Grandpa Matt gave them his slipper. The left one. The right one is taken.'],
+'l45.title':['Туман','Fog'], 'l45.sub':['Зажигайте фонари и звоните в колокол','Light the lamps and ring the bell'],
+'s45':['Туман такой, что чай наливают на слух.','The fog is so thick that tea is poured by ear.'],
+'l46.title':['Почта за бортом','Mail overboard'], 'l46.sub':['Двенадцать писем уплыли. Ловите сачком!','Twelve letters are afloat. Fetch the net!'],
+'s46':['Паша открыл окно, чтобы проветрить письма. Письма давно мечтали искупаться.','Percy opened a window to air the letters. The letters had been longing for a swim.'],
+'l47.title':['Шлюз','The lock'], 'l47.sub':['Мостики поднимут. На какой вы стороне?','The gangways go up. Which side are you on?'],
+'s47':['В шлюзе пароход и баржу поднимают по очереди. Кто вышел за солью, вернётся не скоро.','In the lock, ship and barge go up one at a time. Whoever popped over for salt will be a while.'],
+'l48.title':['Капитан Дуся','Captain Daisy'], 'l48.sub':['Выполняйте приказы: по три подряд!','Follow the orders: three in a row!'],
+'s48':['Глаша спит после вахты, командует Дуся. Повязка сегодня на левом глазу. Вчера была на правом.','Grace is asleep after her watch, so Daisy is in command. Today the eye patch is on the left. Yesterday it was not.'],
+'l49.title':['Заяц на борту','Stowaway'], 'l49.sub':['Три улики, и ясно, где он сидит','Three clues will tell you where he is'],
+'s49':['Пропали пирожки с морковкой. «У\u00a0нас заяц!» — сказала Глаша. Она даже не знала, насколько права.','All the carrot pies are gone. “A\u00a0stowaway!” said Grace. She had no idea how long his ears were.'],
+'l50.title':['Большая пристань','The big landing'], 'l50.sub':['Каждому свою посылку. И чаю','To each their own parcel. And some tea'],
+'s50':['Конечная! На берегу оркестр, самовар и все, кто с весны ждёт посылку.','End of the line! On shore: a band, a samovar and everybody who has been waiting for a parcel since spring.'],
+'c5.1':['Все письма розданы. Кроме одного. Оно теперь едет в Каринином чемодане.','Every letter has been delivered but one. That one now travels in Karina’s suitcase.'],
+'c5.2':['На берегу стоял пустой кривой домик. Карина ему помахала. Сама не поняла зачем.','On the bank stood a crooked little empty house. Karina waved to it. She had no idea why.'],
+
+'h-parcel':['Посылки: несколько сразу. Значок подскажет, на какую полку','Parcels: several at once. The sign tells you which rack'],
+'h-goat':['Бандероль жуёт письма! Нажмите на капусту: коза пойдёт за ней','Parcel is eating the mail! Tap the cabbages and she will follow'],
+'h-munch':['Она идёт следом и подъедает мусор. Потом отведите её в домик','She follows you and eats the rubbish on the way. Then to her shed'],
+'h-wave':['Колокол! Сейчас качнёт, и всё поедет к борту','The bell! A wave is coming, and everything will slide to the side'],
+'h-duck':['Утята идут следом. Всех собрали? Ведите к лесенке на барже','The ducklings follow you. Got them all? To the ramp on the barge'],
+'h-fog':['В тумане видно только рядом. Зажгите фонари!','In fog you only see what is near. Light the lamps!'],
+'h-gong':['Звоните в колокол: туман ненадолго отступит','Ring the bell, and the fog steps back for a while'],
+'h-letter':['Письма плывут по кругу. Нажмите: Карина выловит сачком','The letters drift round and round. Tap one: Karina will net it'],
+'h-gate':['Сейчас поднимут мостики! Выберите, где остаться','The gangways are about to go up! Choose your side'],
+'h-orders':['Приказ вверху: три одинаковых дела подряд','The order is at the top: three jobs of one kind in a row'],
+'h-hunt':['Знак вопроса: здесь может сидеть заяц. Улики подскажут, где','A question mark: he may be in here. The clues will tell you'],
+'h-claim':['Гость ждёт посылку. Возьмите её с полки с таким же значком','A guest wants a parcel: take it from the rack with the same sign'],
+
+'fx.stow':['На месте!','Stowed!'], 'fx.goat':['Ме-е!','Meh-eh!'], 'fx.munch':['Хрум!','Crunch!'], 'fx.wave':['Держитесь!','Hold on!'], 'fx.duck':['Кря!','Quack!'], 'fx.ducks':['Все семь!','All seven!'],
+'fx.gong':['Бом-м!','Bonggg!'], 'fx.lamp':['Светло!','Lit!'], 'fx.letter':['Поймали!','Got it!'], 'fx.gateup':['Мостики подняты','Gangways up'], 'fx.gatedown':['Мостики на месте','Gangways down'],
+'fx.order':['Есть, капитан!','Aye aye, captain!'], 'fx.ease':['Вольно!','At ease!'], 'fx.chest':['Сокровище!','Treasure!'], 'fx.nobody':['Тут никого','Nobody here'], 'fx.clue':['Улика!','A clue!'], 'fx.hare':['Заяц! Настоящий!','A hare! A real one!'], 'fx.claim':['Моя!','That’s mine!'],
+'say.gate':['Мостик поднят. Подождём','The gangway is up. Let’s wait'], 'say.cabbage':['Сначала капусту','Cabbage first'], 'say.arms':['Больше не унести','My arms are full'], 'say.mark':['Это не та полка','Wrong rack'],
+
+
+'name.glasha':['Глаша','Grace'], 'name.pasha':['Паша','Percy'], 'name.dusya':['Дуся','Daisy'], 'name.tolik':['Толик','Toby'], 'name.matvey':['Дед Матвей','Grandpa Matt'], 'name.goat':['Бандероль','Parcel'], 'name.hare':['Заяц','The hare'],
+'name.duck':['Утёнок','Duckling'], 'name.lady':['Дама с зонтом','Lady with umbrella'], 'name.angler':['Рыбак','The angler'],
+'env.to':['Карине.','For Karina.'], 'env.home':['Вскрыть дома','Open at home']
+});
+```
+
 ---
 
 ## 12. Finale and dedication
 
-They belong to the end of the first forty levels. After level 40: result, shop, the present (she wears the garnet apron from here on), the finale, "to be continued", the houses. From then on a button at the foot of the houses plays the finale again.
+They belong to the end of the first forty levels. After level 40: result, shop, the present (she wears the garnet apron from here on), the finale, then the invitation of the next house (18); as long as there is none, "to be continued" and the houses. From then on a button at the foot of the houses plays the finale again.
 
 **The finale** is one picture over the whole screen, painted live; the words lie on a plate at the bottom, the button comes only when there has been time to look. It is made for a phone held upright and has a layout of its own for one that lies on its side. With less motion everything stands where it ends.
 1. **The photograph** (`f.1`). Night, lanterns, and everybody from all four houses in rows, waving, Karina in the middle, pets and babies in front; seen through the finder with its red light. "Next": the photographer runs past us to the others, the red light hurries, everybody throws up his arms, flash. The picture comes out so large that every face can be found, then it goes up to the line. Whoever's files have not come leaves no gap.
@@ -780,7 +852,7 @@ They belong to the end of the first forty levels. After level 40: result, shop, 
 **The words.** Those written by hand win: a star beside the name on the title, held for 3 s, opens the field; they stay in the save and in the transfer code. Without them come the words that lie in the game. They are somebody's private words: `save.js` carries them only scrambled, unrolls them at the moment they are shown and writes them nowhere, neither into the save nor into the code. No paper, comment or test says them; tests know how long they are and a number made of them.
 - **Until then.** Level 3 no longer ends the game. Whoever has seen the old end after level 3 (`seen.end`) keeps its button at the foot of the houses: `end.1`, `end.2` and a card with the line written by hand, or, without one, only "ded.foot". Nothing on it tells of the finale. After the finale (`seen.fin`) the button plays the finale.
 - Ends of the houses 1 to 3: two closing cards, present, invitation to the next house.
-- "To be continued" shows the postcard of the next house under tracing paper; if none has a name yet, a road by night with one lit window at its end.
+- "To be continued" stands behind the last level there is, today 50. It shows the postcard of the next house under tracing paper; if none has a name yet, a road by night with one lit window at its end.
 - Whoever leaves between level 40 and the end of the finale finds what is missing behind "Play".
 - Of the earlier game only the language is read (`localStorage['starlight-nanny-2']`, inside `try`), as the first choice of language; nothing is ever written there.
 
@@ -1040,3 +1112,80 @@ Rugs: carpet in the lounge pomegranate with a cream medallion, two runners in bl
 
 **Joke that runs:** Aunt Rosa has come for the weekend. Nobody asks which one.
 **Evening of level 40:** lanterns in the trees and on strings over the court, stars, windows of the town lit; the light layer is 7.21.
+
+---
+
+## 18. House 5: mail steamer "Slow Ahead" (levels 41 to 50)
+
+**In one line:** a paddle steamer that is never late because nobody dares to ask, a barge with a vegetable garden at her side, a postman who gets seasick at the pier, and a goat that was once posted and never collected.
+
+**One verb a level.** Here she does something for the first time in every level: sort, lure, wait, lead, feel, fish, choose, obey, deduce, hand over. It is always one tap on the thing itself and is told by sign and picture; nothing asks for quick fingers, nothing is lost by bad luck, nothing can become impossible.
+
+**Place and light.** A wide slow river, a clean cool morning, birch woods, meadows, storks, a village; far away on a hill a small crooked house with boarded windows, which nobody explains. Three stages of the world: `river` (the far bank slides by, the wheel turns), `pier` (planks, the village behind the bow; 41 and 50), `lock` (wet walls right and left; 47). Another stage is painted behind the level card, and the button waits for it (1 to 1.5 s). 45 lies in fog, 49 and 50 in the evening, lamps lit.
+**Colours:** deck planks `#D8B483`, hull white, bottle green `#2C6B57`, signal red `#D2453B`, brass `#D9A441`, navy `#27466B`.
+**Way of getting about:** two gangways between ship and barge, so that every way to the garden and the washing machine is a choice of left or right. Rails are ropes: a wall for the feet, not for the eyes.
+
+```
+    0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7
+ 0  a b b c d e e|k l l l l m|n n n o o|q q r r t|
+ 1  f . . . . . .|. l l l l .|. . . o o|. . . . .|. .|
+                                                      - -
+ 2  f . . . . . .|. l l l l .|. . . o o|s . . . .|. . . L|
+ 3  g . . i i . h|. l l l l .|p p . o o|s . . . .|. . . .|
+                                                          -
+ 4  . . . . . . .|. l l l l .|. . . . . . . . . . . . K . .|
+ 5  . . . . . . j|. . . . . .|. . . . . . . . . . . . K . .|
+    - - - - -     - - -     -   - - - -
+ 6  w w w . . . . . . . . . . .|G G H H|. . u u u|N . . . .|
+ 7  w w w . . . . . y z A B . .|G G . .|. . u u u|N . M M O|
+                                                          -
+ 8  w w w . . . .|C E E E E . F|G G . J|v . . . .|. . M M|
+ 9  x . . . . . .|D E E E E . .|I I . .|v . . . .|. . . .|
+    - -     - - -               - -     -     - -     - -
+10  . . . . . . . . . . . . . . . . . . . . . . . . .|
+                                                  - -
+11  Q . . . . . . . . . . . . . . . . . . . . . P|
+    - - - -     - - - - - - - - -     - - - - - -
+12         |. .|                 |. .|
+13         |. .|                 |. .|
+      - - -     - - - - - - - - -     - - -
+14   |. . . . . W Z . . . . . 0 . . . 2 2 2|
+15   |R . . . . . . X X X . . . . . . 2 2 2|
+16   |S . . . . . . X X X . . . . . . 2 2 2|
+17   |T . . . . . . . . . . . . 3 . . . . .|
+18   |. U U U U . . Y Y Y . . . 3 . . . . 5|
+19   |. . . . . . . Y Y Y 1 1 1 . . . . . .|
+20   |V . . . . . . . . . 1 1 1 6 . . . . 4|
+      - - - - - - - - - - - - - - - - - - -
+a ctr1, b stove, c ctr2, d coffee, e fridge, f sink, g dishw, h kplant, i isl1, j kbin, k ns1, l bed3, m ns2, n dresser, o bunk, p toys, q racka, r rackb, s rackc, t pbin, u mdesk, v sacks, w boiler, x coal, y ch1, z ch2, A ch3, B ch4, C ch5, D ch6, E table, F splant, G tub, H basin, I toilet, J bbin, K helm, L bell, M anchor, N dc1, O lamp1, P lamp2, Q lamp3, R washer, S dryer, T basket, U lines, V wbin, W lamp4, X patch1, Y patch2, Z cab, 0 tree1, 1 ham, 2 pen, 3 dc2, 4 lamp5, 5 ramp, 6 ybin
+```
+
+| Who | ru / en | Look | Mischief, quirk |
+|---|---|---|---|
+| `glasha` | Глаша / Grace, captain | tall and broad, blond plaits, white cap, navy jacket, felt boots | helm, bell; commands the kettle |
+| `pasha` | Паша / Percy, postman | thin, round glasses, big moustache, bag | drops parcels; seasick at the pier |
+| `dusya` | Дуся / Daisy, 10 | black hair, striped shirt, wooden sword, an eye patch that changes sides from level to level | hammock, bunk; pirate orders |
+| `tolik` | Толик / Toby, 6 | life jacket over everything, bucket hat | toys, puddles |
+| `matvey` | Дед Матвей / Grandpa Matt, stoker | white beard with soot that gets less every level, slippers | boiler, naps in the hammock |
+| `goat` | Бандероль / Parcel | white, one brown ear, a postage stamp on her side | eats letters |
+| guests | the lady with an umbrella, the angler, the photographer with a ticket | | each wants a parcel |
+
+### What is new, and how it tells of itself
+
+| What | Rule | Sign |
+|---|---|---|
+| Parcels | three marks: sun, anchor, leaf. .4 s to pick up, three at most (five with the trolley); .5 s at the rack and .15 for each further one of the same mark, 30 points each, a chain of their own. With parcels in her hands they come first; when idle she takes them away by herself | the right racks glow yellow and carry the mark large on top; a mark has a shape of its own, not only a colour |
+| Goat | runs about, scraps of paper every 8 s, three at most. A tap on her or on the cabbages: Karina fetches cabbage, the goat comes and follows; rubbish within 1.1 cells of her way is eaten, 20 points each; into the shed 1 s, 75 points | goat over her head; the cabbages, later the shed, glow |
+| Wave | 3 s of warning, then everything loose slides up to so many cells, until a wall, a rail or another thing stops it. It makes no mess. Who stands sways, work goes on | the bell, a round sign with a wave at the top, white arrows at each thing that will slide, the way it will go; then the picture leans and water splashes over that rail |
+| Ducklings | .5 s each, they follow in her track; at the ramp 1 s for all, 30 points each, "All seven!" takes 5 s off the clock | the ramp glows when none is left outside; then they swim with their mother |
+| Fog | she sees 4.2 cells round herself (6 with the bright lantern) and 5.5 round a burning lamp. Unseen things are not drawn and cannot be tapped, the counter counts them. What she knows of stays, pale. A tap on the bare floor sends her there | white and friendly; dark lamps, clouds of dust and whoever calls shine through; an arrow bounces over each dark lamp |
+| Ship's bell | calls 30 s; .8 s, 60 points; for 6 s all of the fog is gone. Missed: nothing happens | horn sign, rings of light |
+| Letters in the water | drift round on a closed line, once in 155 s, so none is ever lost. She goes to the nearest place at the rail and nets it from up to 3.3 cells away; eight in the bag, then to the mail desk, 30 points each | gold rim, rings in the water, a net that dips |
+| Gangways | 8 s of warning, up for 35 s, both at once. Nobody is caught on them; what cannot be reached is pale, has no arrow and answers a tap with a word; what is queued waits; laundry goes on | both ends blink red and white, a round sign with the time over each of them |
+| Orders | one after the other, three of a kind in a row; 100 points each. When there is not enough left of a kind: "At ease!", it counts as done. After the fifth the capstan glitters: a chest with 50 coins, 10 when the level is played again | six small pictures beside the menu, with three dots each: the present one larger, a tick on what is done |
+| Stowaway | nine places with a question mark; each of three clues (40 points) takes three, three and two wrong ones away with a puff. Looking: .6 s; wrong costs only the way; right: 150 points. He really is a hare, and comes out with a ticket | question marks; carrot, tuft of fur, paw prints in flour |
+| Claims | a guest shows a mark, waits 60 s, late costs 5 s once; from that rack to him, 100 points. One of each mark is always there | the mark over his head, the rack glows |
+
+**Story.** The steamer has carried a letter for Karina for three years; she had always just left. On the envelope: "Open at home." "At home?" says Karina, and picks up a cloth. After level 50 all letters are delivered but this one: it travels on in her suitcase. On the bank stands the crooked little house, and she waves to it without knowing why.
+
+**Music:** a barcarole in F for accordion. In the fog only bass, bell and a far horn; a voice comes back with each lamp.

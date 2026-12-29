@@ -229,7 +229,8 @@ function watch(){const t=ctx.currentTime;if(!S)return;if(S.t!==sT){if(S.t>sT)sAt
   if(live&&S.bucket){const a=Math.floor(S.t/2.4);if(a!==plinkN)fx('plink',{v:.55});plinkN=a}
   const want={};if(live){const f=S.f||{};if(f.washer&&f.washer.state==='run')want.washer=1;if(f.dryer&&f.dryer.state==='run')want.dryer=1;if(f.stove&&f.stove.state==='cook')want.sizzle=1;if(n.job&&n.job.group==='vac')want.vacuum=1;if(S.lv.mood==='rain')want.rain=1;if(S.lv.mood==='storm')want.storm=1;if(f.hearth&&f.hearth.state!=='low')want.fire=1;if(f.fount)want[S.leaks.fount?'gush':'fountain']=1;if(S.runs.some(p=>p.who==='robot'&&p.anim!=='shake'))want.whirr=1;
     if(S.ppl.some(p=>p.dust&&p.dust.song))want.aria=1;else if(S.fight)want.quarrel=1;else if(S.ppl&&S.ppl.some(p=>p.dust))want.dust=1}
-  for(const k of['washer','dryer','sizzle','dust','quarrel','vacuum','rain','aria','storm','fire','fountain','gush','whirr']){if(want[k])loopOn(k,1,true);else if(looped[k]&&looped[k].own)loopOff(k)}}
+  for(const f of SN.audio.kit.MORE)f(S,live,want);
+  for(const k of SN.audio.kit.LOOPS){if(want[k])loopOn(k,1,true);else if(looped[k]&&looped[k].own)loopOff(k)}}
 
 const painted=(x,name,v)=>{x.b=x.b||[];if(!x.b[v]){Y.grain(name,v);x.b[v]=x.make(v)}return x.b[v]};
 /* the shared doing: engine e, deck d. A sound never comes twice at quite the same pitch */
@@ -261,7 +262,8 @@ SN.audio={unlock(){unlock()},                   // inside the first tap
   set(o){try{setBy=1;if(o.music!=null)sound.music=+o.music;if(o.fx!=null)sound.fx=+o.fx;gains();if(!sound.fx)for(const k in looped)loopOff(k)}catch(e){}},   // {music:0|1, fx:0|1}
   stats(){return{voices:E?E.live():0,late:E?E.late:0,peak:E?E.peak:0,dropped:E?E.dropped:0,state:ctx?ctx.state:'locked',track:PL?PL.name:want||'none',loops:Object.keys(looped),painted:Math.round(Y.work.ms)}},
   names:()=>Object.keys(X).concat(Object.keys(SN.score.J)),
-  _:{X,attach,perform,jingle,painted,MUSIC,hear:a=>{heard=a}}};
+  _:{X,attach,perform,jingle,painted,MUSIC,hear:a=>{heard=a}},
+  kit:{P,O,noise,svf,tone,add,dec,hump,end,seam,clink,drops,throat,lp,buf,level,h1,LOOPS:['washer','dryer','sizzle','dust','quarrel','vacuum','rain','aria','storm','fire','fountain','gush','whirr'],MORE:[]}};
 
 /* ---------- listening to the game ---------- */
 const hear=(name,fn)=>{if(SN.on)SN.on(name,d=>{try{if(!d||d.S&&d.S!==S)return;if(on())fn(d)}catch(e){}})};
@@ -306,6 +308,7 @@ if(SN.on){
   /* who or what waits, and when it has come. The dog says himself that his bowl is empty */
   const WISH={dress:['sigh','hug'],tea:['sigh','hug'],log:['burn','blaze'],bowl:['bark'],trim:['bauble','shimmer'],juice:['sigh','hug']},DEEP=/^(amir|zakhar)$/;
   hear('wish',d=>{const n=d.state==='ready'?'chimeup':(WISH[d.kind]||[])[d.state==='on'?0:d.state==='ok'?1:2];if(n)fx(n,{pan:side(d.ref),rate:n==='bark'?voice():n==='sigh'&&DEEP.test(d.ref.id)?.74:1,n:d.n||0});if(d.n===4)fx('cake',{at:.6})});
+  Object.assign(SN.audio.kit,{WORK,RUN,WISH,CALL,hear,side});
   hear('melt',d=>fx('drip',{v:.45,pan:side(d.ref)}));
   hear('stow',d=>{if(!d.left)fx('chimeup',{at:.2})});
   hear('wilt',d=>fx('droop',{pan:side(d.ref)}));
