@@ -2,80 +2,71 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<base href="v3/">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Starlight Nanny</title>
-<meta name="description" content="Звёздная няня / Starlight Nanny: a cosy time-management game for phones, in Russian and English.">
-<meta name="theme-color" content="#2B1730">
+<title>Звёздная няня</title>
+<meta name="description" content="Звёздная няня / Starlight Nanny: one big untidy villa, one quick nanny. In Russian and English.">
+<meta name="theme-color" content="#0E7F99">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="format-detection" content="telephone=no">
-<meta name="apple-mobile-web-app-title" content="Starlight Nanny">
-<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Звёздная няня">
 <link rel="icon" href="icon-180.png">
-<link rel="manifest" href="manifest.json">
-<script src="js/boot.js?v=213"></script>
-<link rel="stylesheet" href="css/fonts.css?v=213">
-<link rel="stylesheet" href="css/style.css?v=213">
+<link rel="apple-touch-icon" href="icon-180.png">
+<script src="js/boot.js?v=361"></script>
+<link rel="stylesheet" href="css/style.css?v=361">
 </head>
 <body>
 <div id="stage">
 <canvas id="g" role="img"></canvas>
-<canvas id="v" width="1" height="1"></canvas>
-<p id="name" class="logo">Звёздная няня<small lang="en">Starlight Nanny</small></p>
-<div id="over" hidden></div>
-<div id="top" hidden><button id="bPause" type="button"></button></div>
-<div id="bottom" hidden></div>
-<div id="screen"></div>
+<div id="hud" hidden></div>
+<div id="screen" hidden></div>
+<div id="load"><p id="name" class="name">Звёздная няня<small lang="en">Starlight Nanny</small></p><p id="wait"></p></div>
+<div id="safe"></div>
 </div>
-<div id="turn"></div>
-<!-- js/boot.js stands above: it sees to it that all of these arrive. Order: core, save, data, text, rules (data-sim files also run in Node, see tests/load.js), layouts, brushes, art, paintings, frame, sound, scenes, interface, main. -->
-<script src="js/core.js?v=213" data-sim></script>
-<script src="js/save.js?v=213" data-sim></script>
-<script src="js/data/tune.js?v=213" data-sim></script>
-<script src="js/data/days.js?v=213" data-sim></script>
-<script src="js/data/shop.js?v=213" data-sim></script>
-<script src="js/text/story.js?v=213" data-sim></script>
-<script src="js/text/chatter.js?v=213" data-sim></script>
-<script src="js/text/ui.js?v=213" data-sim></script>
-<script src="js/sim/world.js?v=213" data-sim></script>
-<script src="js/sim/engine.js?v=213" data-sim></script>
-<script src="js/sim/chores.js?v=213" data-sim></script>
-<script src="js/sim/family.js?v=213" data-sim></script>
-<script src="js/sim/cook.js?v=213" data-sim></script>
-<script src="js/sim/bedtime.js?v=213" data-sim></script>
-<script src="js/sim/mech-a.js?v=213" data-sim></script>
-<script src="js/sim/mech-b.js?v=213" data-sim></script>
-<script src="js/sim/mech-c.js?v=213" data-sim></script>
-<script src="js/places/mansion.js?v=213" data-sim></script>
-<script src="js/places/yacht.js?v=213" data-sim></script>
-<script src="js/places/villa.js?v=213" data-sim></script>
-<script src="js/places/train.js?v=213" data-sim></script>
-<script src="js/places/granny.js?v=213" data-sim></script>
-<script src="js/art/kit.js?v=213"></script>
-<script src="js/art/light.js?v=213"></script>
-<script src="js/art/cast.js?v=213"></script>
-<script src="js/art/animals.js?v=213"></script>
-<script src="js/art/stations.js?v=213"></script>
-<script src="js/art/items.js?v=213"></script>
-<script src="js/art/home.js?v=213"></script>
-<script src="js/places/mansion.art.js?v=213"></script>
-<script src="js/places/winter.art.js?v=213"></script>
-<script src="js/places/yacht.art.js?v=213"></script>
-<script src="js/places/villa.art.js?v=213"></script>
-<script src="js/places/train.art.js?v=213"></script>
-<script src="js/places/granny.art.js?v=213"></script>
-<script src="js/render.js?v=213"></script>
-<script src="js/fx.js?v=213"></script>
-<script src="js/audio/synth.js?v=213"></script>
-<script src="js/audio/score.js?v=213"></script>
-<script src="js/audio/sfx.js?v=213"></script>
-<script src="js/scene/player.js?v=213"></script>
-<script src="js/scene/part1.js?v=213"></script>
-<script src="js/scene/part2.js?v=213"></script>
-<script src="js/minis.js?v=213"></script>
-<script src="js/ui/hud.js?v=213"></script>
-<script src="js/ui/screens.js?v=213"></script>
-<script src="js/main.js?v=213"></script>
+<!-- js/boot.js stands above: it sees to it that all of these arrive. data-sim files also run in Node (tests/load.js). -->
+<script src="js/core.js?v=361" data-sim></script>
+<script src="js/save.js?v=361" data-sim></script>
+<script src="js/code.js?v=361" data-sim></script>
+<script src="js/text.js?v=361" data-sim></script>
+<script src="js/houses/penthouse/words.js?v=361" data-sim></script>
+<script src="js/houses/chalet/words.js?v=361" data-sim></script>
+<script src="js/houses/court/words.js?v=361" data-sim></script>
+<script src="js/need.js?v=361"></script>
+<script src="js/data/house.js?v=361" data-sim></script>
+<script src="js/data/levels.js?v=361" data-sim></script>
+<script src="js/houses/villa/data.js?v=361" data-sim></script>
+<script src="js/houses/penthouse/data.js?v=361" data-sim></script>
+<script src="js/houses/chalet/data.js?v=361" data-sim></script>
+<script src="js/houses/court/data.js?v=361" data-sim></script>
+<script src="js/houses/villa/levels.js?v=361" data-sim></script>
+<script src="js/houses/penthouse/levels.js?v=361" data-sim></script>
+<script src="js/houses/chalet/levels.js?v=361" data-sim></script>
+<script src="js/houses/court/levels.js?v=361" data-sim></script>
+<script src="js/data/tune.js?v=361" data-sim></script>
+<script src="js/sim/nav.js?v=361" data-sim></script>
+<script src="js/sim/engine.js?v=361" data-sim></script>
+<script src="js/sim/chains.js?v=361" data-sim></script>
+<script src="js/sim/family.js?v=361" data-sim></script>
+<script src="js/sim/calls.js?v=361" data-sim></script>
+<script src="js/art/iso.js?v=361"></script>
+<script src="js/art/kit.js?v=361"></script>
+<script src="js/art/furn-a.js?v=361"></script>
+<script src="js/art/furn-b.js?v=361"></script>
+<script src="js/houses/villa/shell.js?v=361"></script>
+<script src="js/art/people.js?v=361"></script>
+<script src="js/art/faces.js?v=361"></script>
+<script src="js/art/pets.js?v=361"></script>
+<script src="js/art/items.js?v=361"></script>
+<script src="js/fx.js?v=361"></script>
+<script src="js/render.js?v=361"></script>
+<script src="js/audio/synth.js?v=361"></script>
+<script src="js/audio/score.js?v=361"></script>
+<script src="js/audio/sfx.js?v=361"></script>
+<script src="js/ui/hud.js?v=361"></script>
+<script src="js/ui/screens.js?v=361"></script>
+<script src="js/ui/map.js?v=361"></script>
+<script src="js/main.js?v=361"></script>
 </body>
 </html>

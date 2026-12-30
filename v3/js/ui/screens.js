@@ -256,7 +256,7 @@ const B=SN.screens={open:null,
     row('music',T('ui.music'),yn(d.music),d.music,1,0);row('fx',T('ui.sounds'),yn(d.fx),d.fx,1,0);
     row('easy',T('ui.easy'),yn(d.easy),d.easy,1,0,T('ui.easy.note'));row('glow',T('ui.glow'),T('ui.glow.'+d.glow),true,'red','blue');
     if(full)btn(T('ui.move'),()=>B.move({back:()=>B.settings(back,full),home:SN.flow.title}),'btn way',b);
-    const f=el('div','foot',null,s);btn(T('ui.back'),back,'btn big',f);if(full)el('a','old',T('ui.old'),f).href='../';show()},
+    const f=el('div','foot',null,s);btn(T('ui.back'),back,'btn big',f);show()},
 
   /* The game as a code. first: with the field for a code open. home: where one lands after the change.
      A code is read as soon as it lies in the field; what is in it and what would make room for it is said before anything happens */

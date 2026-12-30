@@ -206,7 +206,6 @@ textarea.code{display:block;border-style:solid;font-size:16px;text-align:left;re
 .say{display:flex;flex-direction:column;gap:3px;min-height:20px;text-wrap:balance}.say b{font-size:16px;color:#17603A}.say.bad{color:#A32613;font-weight:700}
 
 /* ---------- settings, pause ---------- */
-.old{align-self:center;min-height:48px;padding:0 16px;display:flex;align-items:center;margin-bottom:-12px;color:#0A5A6E;font-weight:700;font-size:14px}
 .c-settings .body{gap:12px;padding-top:14px}
 .btn.set{width:100%;min-height:52px;justify-content:space-between;text-align:left;gap:10px;padding:7px 9px 7px 14px}
 .set .what{display:flex;flex-direction:column;min-width:0}.set small{font-weight:500;font-size:12px;line-height:1.25;color:#35545E}

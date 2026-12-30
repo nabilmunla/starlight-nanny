@@ -8,7 +8,7 @@ SN.text({
 'ui.sounds':['Звуки','Sounds'], 'ui.music':['Музыка','Music'], 'ui.on':['вкл.','on'], 'ui.off':['выкл.','off'],
 'ui.easy':['Без спешки','No rush'], 'ui.easy.note':['Время не заканчивается, а семья шалит реже','Time never runs out and the family misbehaves more slowly'],
 'ui.glow':['Цвет контура','Glow colour'], 'ui.glow.red':['красный','red'], 'ui.glow.blue':['синий','blue'],
-'ui.old':['Прежняя игра','The earlier game'], 'ui.lang':['English','Русский'], 'ui.clear':['Очистить очередь','Clear the queue'], 'ui.loading':['Расставляем мебель…','Arranging the furniture…'],
+'ui.lang':['English','Русский'], 'ui.clear':['Очистить очередь','Clear the queue'], 'ui.loading':['Расставляем мебель…','Arranging the furniture…'],
 'ui.aria.game':['Дом. Нажимайте на беспорядок','The house. Tap the messes'], 'ui.lost':['Игра загрузилась не вся: слабая связь','Part of the game did not arrive: the connection is weak'],
 
 'hud.time':['Время','Time'], 'hud.perfect':['Идеально','Perfect'], 'hud.score':['Счёт','Score'], 'hud.mess':['Беспорядок','Messes'],

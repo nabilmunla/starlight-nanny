@@ -23,6 +23,8 @@ if(require.main===module){
   const out=load().houses.list.filter(h=>h.out).map(h=>h.id),later=f=>{if(f.startsWith('js/more/'))return true;const m=/^js\/houses\/(\w+)\/(\w+)\.js$/.exec(f);return!!m&&!(late.has(m[1])?0:/^(words|data|levels)$/.test(m[2])?out.includes(m[1]):m[1]==='villa'&&m[2]==='shell')};
   for(const f of walk('js'))if(f.endsWith('.js')&&listed.has(f)===later(f))bad.push(f+(later(f)?' must not be in index.html yet':' is not in index.html'));
   if(all.some(t=>!t.src))bad.push('inline script in index.html');
+  /* the short address shows the same page: index.html one folder up is this one with a line that says where the files are */
+  {const up=path.join(ROOT,'..','index.html');if(fs.existsSync(up)&&fs.readFileSync(up,'utf8').replace('<base href="v3/">\n','')!==read('index.html'))bad.push('../index.html is not the same page')}
   const page=read('index.html'),vs=new Set([...page.matchAll(/(?:src|href)="[^"]+\.(?:js|css)(\?v=\w+)?"/g)].map(m=>m[1]));
   if(vs.size!==1||vs.has(undefined))bad.push('scripts and styles need one and the same ?v=, found '+[...vs].join(', '));
   if(all.at(-1).src!=='js/main.js')bad.push('main.js must be the last script');
@@ -41,10 +43,10 @@ if(require.main===module){
     if(!code.startsWith('(function(SN){')||!code.endsWith('(globalThis.SN=globalThis.SN||{});'))bad.push(src+' is not wrapped like the others');
     /* names of things in strings are allowed, so strings go first; save.js finds localStorage itself */
     const bare=code.replace(/'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`/g,'""'),m=sim&&src!=='js/save.js'&&NO.exec(bare);if(m)bad.push(src+' uses '+m[1]+', rules may not')}
-  /* nothing from outside: the only way out is the link to the earlier game */
+  /* nothing from outside */
   for(const f of ['index.html',...walk('js'),...walk('css')]){const s=/\.html$/.test(f)?read(f).replace(/<!--[\s\S]*?-->/g,''):plain(read(f));
     for(const m of s.matchAll(/https?:\/\/[^\s'"`)]+|(['"`(])(\.\.\/[^'"`)]*)|(['"`(=])(\/\/?[a-z][^'"`)\s]*\.(?:js|css|png|jpg|woff2|json|mp3|html))/gi)){const u=m[2]||m[4]||m[0];
-      if(f==='js/ui/screens.js'&&u==='../')continue;if(f.startsWith('css/')&&/^\.\.\/fonts\/[\w.-]+$/.test(u)){if(!fs.existsSync(path.join(ROOT,'css',u)))bad.push(f+' names a missing font '+u);continue}
+      if(f.startsWith('css/')&&/^\.\.\/fonts\/[\w.-]+$/.test(u)){if(!fs.existsSync(path.join(ROOT,'css',u)))bad.push(f+' names a missing font '+u);continue}
       bad.push(f+' leads outside v3/: '+u)}
     /* version 2's save: its name may stand once, in save.js, and nothing writes to it */
     const n=(s.match(/starlight-nanny(-2\w*)?['"`]/g)||[]).length;if(n&&f!=='js/save.js'||n>1)bad.push(f+' names the save of version 2');
