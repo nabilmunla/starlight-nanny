@@ -43,10 +43,10 @@ if(require.main===module){
     if(!code.startsWith('(function(SN){')||!code.endsWith('(globalThis.SN=globalThis.SN||{});'))bad.push(src+' is not wrapped like the others');
     /* names of things in strings are allowed, so strings go first; save.js finds localStorage itself */
     const bare=code.replace(/'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`/g,'""'),m=sim&&src!=='js/save.js'&&NO.exec(bare);if(m)bad.push(src+' uses '+m[1]+', rules may not')}
-  /* nothing from outside */
+  /* nothing from outside; only boot.js leads to the short address one folder up */
   for(const f of ['index.html',...walk('js'),...walk('css')]){const s=/\.html$/.test(f)?read(f).replace(/<!--[\s\S]*?-->/g,''):plain(read(f));
     for(const m of s.matchAll(/https?:\/\/[^\s'"`)]+|(['"`(])(\.\.\/[^'"`)]*)|(['"`(=])(\/\/?[a-z][^'"`)\s]*\.(?:js|css|png|jpg|woff2|json|mp3|html))/gi)){const u=m[2]||m[4]||m[0];
-      if(f.startsWith('css/')&&/^\.\.\/fonts\/[\w.-]+$/.test(u)){if(!fs.existsSync(path.join(ROOT,'css',u)))bad.push(f+' names a missing font '+u);continue}
+      if(f==='js/boot.js'&&u==='../')continue;if(f.startsWith('css/')&&/^\.\.\/fonts\/[\w.-]+$/.test(u)){if(!fs.existsSync(path.join(ROOT,'css',u)))bad.push(f+' names a missing font '+u);continue}
       bad.push(f+' leads outside v3/: '+u)}
     /* version 2's save: its name may stand once, in save.js, and nothing writes to it */
     const n=(s.match(/starlight-nanny(-2\w*)?['"`]/g)||[]).length;if(n&&f!=='js/save.js'||n>1)bad.push(f+' names the save of version 2');

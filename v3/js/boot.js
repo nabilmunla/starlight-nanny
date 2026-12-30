@@ -2,6 +2,8 @@
    missing again, it says so and offers a button. It uses nothing else of the game, neither its styles nor its words: they may be what
    is missing. #name stands in index.html from the first moment; main.js takes it away when it has started. */
 (function(SN){'use strict';
+/* there is one address, the short one: whoever comes to the folder itself is sent there. The save is the same */
+if(/\.github\.io$/.test(location.hostname)&&/\/v3\/(index\.html)?$/.test(location.pathname)){location.replace('../'+location.search+location.hash);return}
 const KEY='starlight-nanny-3-again',$=(tag,css,text,to)=>{const e=document.createElement(tag);e.style.cssText=css;e.textContent=text;to.append(e);return e};
 let done=false;
 /* was this page already loaded anew? A browser that cannot remember it gets the words at once, not an endless circle */

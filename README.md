@@ -18,7 +18,7 @@ Open the link in Safari, tap Share, then **Add to Home Screen**, and play from t
 |---|---|
 | `v3/` | The game. Plain files, no build step, no libraries. Its papers: `docs/v3/`, its tests: `v3/tests/` |
 | `index.html` | The same page as `v3/index.html` with one line more, `<base href="v3/">`. `load.js` checks it |
-| `css/`, `js/`, `tests/`, `docs/v1/` | Earlier work, no longer used by the game |
+| `css/`, `js/`, `tests/` | Earlier work, no longer used by the game |
 | `fonts/` | Lobster, Rubik and Caveat, under the SIL Open Font License |
 | `docs/` | How it was designed and built. `DESIGN.md` gives the whole story away |
 
